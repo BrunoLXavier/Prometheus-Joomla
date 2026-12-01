@@ -39,8 +39,17 @@ services:
       JOOMLA_ADMIN_USERNAME: ${JOOMLA_ADMIN_USUARIO}
       JOOMLA_ADMIN_EMAIL: ${JOOMLA_ADMIN_EMAIL}
       JOOMLA_ADMIN_PASSWORD: ${JOOMLA_ADMIN_SENHA:?preencha JOOMLA_ADMIN_SENHA no .env}
+      JOOMLA_SMTP_HOST: email
+      JOOMLA_SMTP_HOST_PORT: 1025
     volumes:
       - site:/var/www/html
+
+  # Captura todo e-mail do Joomla; nada sai para fora. A 8025 é do prometheus-v2.
+  email:
+    image: axllent/mailpit:v1.32.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8026:8025"
 
 volumes:
   dados-bd:

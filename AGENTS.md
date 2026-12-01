@@ -102,9 +102,10 @@ No Prometheus:
 
 `[PROJETO]` Instalação local na AL_XAVIER (guia em `docs/operacao/instalacao-al-xavier.md`), na pasta do repositório:
 
-- Subir ou atualizar: `docker compose up -d` (site em <http://localhost:8080/>, administração em `/administrator/`).
+- Subir ou atualizar: `docker compose up -d` (site em <http://localhost:8080/>, administração em `/administrator/`, e-mails capturados pelo Mailpit em <http://localhost:8026/>).
 - Estado e log: `docker compose ps` e `docker compose logs --tail 100 joomla`.
 - Parar sem perder dados: `docker compose stop`.
+- Cópia, restauração e diagnóstico: comandos no guia; a cópia vai para `C:\Projetos\Prometheus-Joomla-copias`, fora do repositório.
 
 Lint, testes e build saem do plano da migração.
 
@@ -200,6 +201,7 @@ Ao fim de cada mudança, registre aqui uma linha com o aprendizado durável (com
 - `bind()` do banco do Joomla recebe a variável por referência: literal dá erro fatal no PHP 8.
 - Docker na AL_XAVIER: todo comando leva o projeto `prometheus-joomla` (o `compose.yaml` já o nomeia). Nada de `prune`, `down -v` ou comando sobre o projeto `prometheus-v2`, que é a homologação congelada.
 - A imagem oficial do Joomla só instala na primeira subida, com volume vazio; depois, `JOOMLA_ADMIN_*` não têm efeito e o Joomla se atualiza pela administração, não pela troca da imagem (`docs/operacao/instalacao-al-xavier.md`).
+- No PowerShell 5.1, aspas duplas dentro de `sh -c '...'` somem ao passar para o `docker`. Senha do banco vai por `MYSQL_PWD=$MARIADB_ROOT_PASSWORD`, sem aspas, lida dentro do contêiner. O `mariadb-dump` leva `--add-drop-database`, senão a restauração deixa tabelas que não estavam na cópia.
 
 ## 16. Nunca
 
