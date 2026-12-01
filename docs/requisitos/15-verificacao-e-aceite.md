@@ -36,6 +36,8 @@ Desde 2026-12-01 ([ADR 0003](../decisoes/0003-migracao-para-o-joomla.md)), a ver
 
 ## 5. Onda 5: testes automatizados
 
+Histórico: a onda 5 foi cancelada em 01/12/2026 ([ADR 0003](../decisoes/0003-migracao-para-o-joomla.md)), e as ferramentas abaixo são da pilha TypeScript da versão congelada. A estratégia de testes da versão em Joomla sai do plano da migração; o manual do Joomla usa PHPUnit e Cypress nos testes do núcleo ([mapeamento](../migracao/mapeamento.md), seção 10).
+
 | Nível | O que cobre | Ferramenta |
 | --- | --- | --- |
 | Unidade | Regras de domínio, transições, cálculos (Risco de P&D, carga, empresa nova) | Vitest |
