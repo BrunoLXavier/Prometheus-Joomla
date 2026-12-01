@@ -55,7 +55,7 @@ Esta característica pesa mais que o normal, porque o código é escrito e manti
 | ID | Nome | Cenário | Medida |
 | --- | --- | --- | --- |
 | RQ-MAN-01 | Mudança de regra | Uma regra de negócio muda no manual | a mudança toca 1 módulo de domínio e seus testes; parâmetros mudam sem deploy |
-| RQ-MAN-02 | Tamanho de arquivos e funções | Tamanho dos arquivos e das funções (Clean Code) | ≤ 300 linhas por arquivo, ≤ 40 linhas por função, complexidade ciclomática ≤ 10 e ≤ 4 parâmetros por função; o lint falha acima disso |
+| RQ-MAN-02 | Tamanho de arquivos e funções | Tamanho dos arquivos e das funções (Clean Code) | ≤ 300 linhas por arquivo, ≤ 40 linhas por função, complexidade ciclomática ≤ 10 e ≤ 4 parâmetros por função; o CI falha acima disso, pela ferramenta que o plano da migração escolher para o PHP |
 | RQ-MAN-03 | Domínio isolado | Regras de domínio isoladas de framework e banco | domínio testável sem banco e sem rede; cobertura de linhas ≥ 90% no domínio a partir da onda 5 |
 | RQ-MAN-04 | Tempo do CI | Tempo do CI de um PR em homologação | ≤ 10 min do push ao resultado, mesmo sem testes |
 | RQ-MAN-05 | Dependências | Dependências | 0 vulnerabilidades críticas ou altas conhecidas sem exceção registrada |

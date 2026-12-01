@@ -10,9 +10,9 @@ Este arquivo nasce do modelo `BrunoLXavier/padrao-projetos` e do `AGENTS.md` de 
 
 Esta é a versão em Joomla, decidida pelo Bruno em 01/12/2026 ([ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md)). A versão anterior, em TypeScript, está congelada em `BrunoLXavier/Prometheus`, na homologação da AL_XAVIER e no Azure, sem correções; a equipe a usa para dar o feedback que alimenta o planejamento desta versão.
 
-Comece por `docs/requisitos/00-guia-dos-requisitos.md`, pelo [ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md) e pelo levantamento `docs/migracao/skills-e-boas-praticas.md`. Não leia as pastas inteiras: abra só os arquivos que a tarefa cita.
+Comece por `docs/requisitos/00-guia-dos-requisitos.md`, pelo [ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md), pelo levantamento `docs/migracao/skills-e-boas-praticas.md` e pelo mapeamento `docs/migracao/mapeamento.md`. Não leia as pastas inteiras: abra só os arquivos que a tarefa cita.
 
-Estado: só documentação. Próximos passos, um por conversa: mapeamento do estado atual (cada componente e regra classificado como "nativo do Joomla", "extensão da comunidade" ou "desenvolver"); instalação do Joomla na AL_XAVIER; skill própria de desenvolvimento Joomla; plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
+Estado: só documentação. O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com oito decisões do Bruno pendentes na seção 11. Próximos passos, um por conversa: instalação do Joomla na AL_XAVIER; skill própria de desenvolvimento Joomla; plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
 
 ## 2. Fontes e hierarquia
 
