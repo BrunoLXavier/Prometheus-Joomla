@@ -1,0 +1,5 @@
+_scratch/
+.env*
+!.env.exemplo
+*.log
+.DS_Store
