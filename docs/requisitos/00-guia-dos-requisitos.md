@@ -51,7 +51,7 @@ Uma categoria a mais, própria de engenharia com IA, atravessa todos os arquivos
 
 Um identificador nunca muda de significado nem é reaproveitado. Requisito descartado fica com situação `Descartado` e o motivo.
 
-Nas tabelas de regras e requisitos, a coluna "Nome", logo depois do código, diz o assunto em 2 a 5 palavras, com os termos do dicionário (Administração › Termos › Dicionário; o padrão versionado é o `src/base/termos/dicionario.json`); a página da regra na wiki a mostra no título ("RN-71 Mudança de etapa"). O RF definido por título já tem o nome no título.
+Nas tabelas de regras e requisitos, a coluna "Nome", logo depois do código, diz o assunto em 2 a 5 palavras, com os termos do dicionário (Administração › Termos › Dicionário; o padrão versionado é o `docs/termos/dicionario.json`); a página da regra na wiki a mostra no título ("RN-71 Mudança de etapa"). O RF definido por título já tem o nome no título.
 
 ### 2.2 Ficha
 
@@ -117,7 +117,7 @@ Estas regras vêm da prática com o Prometheus e das recomendações de desenvol
 
 1. **Um arquivo por capacidade, curto.** Meta de até 300 linhas. Um agente carrega só o que a mudança precisa. No Prometheus, arquivos de 38 KB a 100 KB lidos inteiros custaram contexto sem necessidade.
 2. **Referência, não cópia.** Uma regra vive em um lugar; os outros arquivos citam o ID. Cópias divergem.
-3. **Dicionário obrigatório.** Termo novo entra no dicionário (o cadastro, e o `src/base/termos/dicionario.json` pela exportação) antes de aparecer num requisito.
+3. **Dicionário obrigatório.** Termo novo entra no dicionário (o cadastro, e o `docs/termos/dicionario.json` pela exportação) antes de aparecer num requisito.
 4. **"Fora do escopo" explícito** em cada arquivo. O agente trata o silêncio como permissão.
 5. **Exemplos concretos** (especificação por exemplo): valores, datas, nomes fictícios. O agente erra menos com exemplo do que com descrição abstrata.
 6. **Requisito negativo também é requisito** ("o sistema não deve enviar e-mail à empresa").
@@ -150,7 +150,7 @@ Cada requisito aponta para trás (origem: manual, RN, decisão, parte interessad
 
 Quando duas fontes divergem, vale a de cima, e a divergência é registrada como pendência:
 
-O sistema é a referência e o manual acompanha o sistema. Por isso o manual deixa de ser uma fonte acima dos requisitos e passa a ser **documentação gerada junto com cada mudança**: todo PR que muda comportamento atualiza, no mesmo PR, o markdown do processo (`docs/processo/`) e as regras (arquivo 04), que alimentam a wiki.
+O sistema é a referência e o manual acompanha o sistema. Por isso o manual deixa de ser uma fonte acima dos requisitos e passa a ser **documentação gerada junto com cada mudança**: todo PR que muda comportamento atualiza, no mesmo PR, as regras (arquivo 04), que alimentam as páginas das regras na wiki. O manual do processo vive na wiki do Joomla depois da carga inicial de `docs/processo/` (ADR 0004); como mantê-lo em acordo com cada mudança está na PEN-199.
 
 1. Lei (LGPD e outras) e normas internas da instituição.
 2. Requisitos aprovados (esta pasta, incluindo as regras do arquivo 04).

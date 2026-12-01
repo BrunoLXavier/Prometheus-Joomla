@@ -1,14 +1,14 @@
 # Mapeamento do estado atual para o Joomla
 
-Mapeamento de 01/12/2026, segundo passo da migração ([ADR 0003](../decisoes/0003-migracao-para-o-joomla.md)). Cada capacidade dos requisitos está classificada como **nativo do Joomla**, **extensão da comunidade** ou **desenvolver**, com a justificativa, a fonte e se a classificação foi verificada ou é palpite.
+Mapeamento de 01/12/2026, segundo passo da migração ([ADR 0003](../decisoes/0003-migracao-para-o-joomla.md)). As decisões do Bruno sobre ele estão no [ADR 0004](../decisoes/0004-decisoes-do-mapeamento-joomla.md) e já estão aplicadas aqui. Cada capacidade dos requisitos está classificada como **nativo do Joomla**, **extensão da comunidade** ou **desenvolver**, com a justificativa, a fonte e se a classificação foi verificada ou é palpite.
 
 ## 1. Resultado
 
 - **O núcleo do Joomla cobre a casca, não o negócio.** Contas, grupos, ACL (lista de controle de acesso) com negação por padrão, idiomas com sobreposição pela interface, bloqueio de edição (check-out), agendador de tarefas, modelos de e-mail, autenticação multifator (MFA), cores, logo e modo escuro da administração, ligar e desligar extensões e atualização vêm prontos e foram conferidos no código do Joomla 6.1.4.
 - **Quase todo o processo é "desenvolver".** Prospecção, Canvas, cronograma de custos, proposta, delegação, reunião semanal, funil, indicadores, portal, IA, captura de bugs e as 80 regras de negócio não têm equivalente no núcleo nem em extensão que caiba nas regras do projeto. O ganho do Joomla está em não reescrever a base (contas, ACL, idiomas, agendador, painel), que na versão congelada era cerca de um terço do código.
-- **Extensões da comunidade entram em dois pontos:** backup (Akeeba Backup Core) e limite de tentativas de login (Brute Force Stop). Ambas a ler antes de instalar, como pede o ADR 0003.
-- **Seis achados mudam o plano** (seção 3). O maior: **o Joomla 6.1 já está sem suporte**. O 6.2.0 saiu em 12/10/2026, e a regra do projeto Joomla é que uma minor deixa de ter suporte quando sai a seguinte; o próprio manual marca o 6.1 como "Archived".
-- **Oito decisões dependem do Bruno** (seção 11), em entrevista numerada.
+- **Extensões da comunidade entram em três pontos:** backup (Akeeba Backup Core), limite de tentativas de login (Brute Force Stop) e link mágico do portal (SimpleLogin, decisão 6B). Todas a ler antes de instalar, como pede o ADR 0003.
+- **Seis achados mudam o plano** (seção 3). O maior: **o Joomla 6.1 já está sem suporte**. O 6.2.0 saiu em 12/10/2026, e a regra do projeto Joomla é que uma minor deixa de ter suporte quando sai a seguinte; o próprio manual marca o 6.1 como "Archived". Decisão 1A: o Prometheus segue a minor atual do Joomla 6.
+- **As oito decisões do Bruno** estão na seção 11, com as respostas de 01/12/2026.
 
 Números: 171 requisitos funcionais no catálogo, mais os 20 do Canvas e dos sistemas externos; 80 regras de negócio; 19 regras de dados (RD); 30 de segurança (RS); 11 de IA (RIA). Na seção 5 há 33 linhas de capacidade: 4 nativas e 29 a desenvolver, 6 delas sobre um recurso nativo. As duas extensões estão na seção 8.
 
@@ -27,12 +27,12 @@ Números: 171 requisitos funcionais no catálogo, mais os 20 do Canvas e dos sis
 
 ## 3. Achados que mudam o plano
 
-1. **Joomla 6.1 sem suporte.** "A software release is no longer supported when the next minor release is released" (F19). O 6.1.4 (29/09/2026) foi a última do 6.1; o 6.2.0 saiu em 12/10 e o 6.2.2 em 27/11. Seguir no 6.1 é instalar uma versão sem correção de segurança. Pergunta 1.
+1. **Joomla 6.1 sem suporte.** "A software release is no longer supported when the next minor release is released" (F19). O 6.1.4 (29/09/2026) foi a última do 6.1; o 6.2.0 saiu em 12/10 e o 6.2.2 em 27/11. Seguir no 6.1 é instalar uma versão sem correção de segurança. Decidido (1A): minor atual do Joomla 6.
 2. **O bloqueio de edição nativo não expira em minutos.** O check-out do Joomla mostra quem edita e desde quando, e o Administrador o encerra (F02). A tarefa nativa que solta bloqueios antigos conta o atraso em horas inteiras, com padrão 1 hora (F03). A expiração por falta de sinal de vida em 15 minutos (RF-BAS-005) e a regra "toda escrita exige o bloqueio" (RF-BAS-007) são código nosso.
-3. **O workflow nativo não guarda histórico e tem manual incompleto.** O `com_workflow` tem estágios, transições com permissão própria (`core.execute.transition`) e um evento que pode recusar a transição (`onWorkflowBeforeTransition` com `stopTransition`) (F04). Não grava o histórico das transições (RN-73), não tem campos obrigatórios por transição (RN-71) e a página do manual sobre plugin de workflow está marcada como inacabada (F05). Pergunta 3.
+3. **O workflow nativo não guarda histórico e tem manual incompleto.** O `com_workflow` tem estágios, transições com permissão própria (`core.execute.transition`) e um evento que pode recusar a transição (`onWorkflowBeforeTransition` com `stopTransition`) (F04). Não grava o histórico das transições (RN-73), não tem campos obrigatórios por transição (RN-71) e a página do manual sobre plugin de workflow está marcada como inacabada (F05). Decidido (3A): workflow nativo, depois de uma prova de conceito.
 4. **A auditoria nativa não serve como auditoria do Prometheus.** O registro de ações (Action Logs) grava login, falha de login e gravações, sem valores de antes e depois, e o Administrador pode apagá-lo (botão "purge") (F07). O histórico de versões nativo (`Versioning`) guarda a cópia de cada gravação, mas apaga as versões acima do limite configurado (F06). A auditoria com antes e depois, sem expurgo (RD-05, RD-12), continua sob medida.
 5. **Arquivos nativos ficam na área pública.** O gerenciador de mídia trabalha com pastas dentro da raiz do site (F17). Os arquivos da prospecção, a 08_Restrito e o armazém do pedido à empresa precisam de armazém próprio fora da área pública, entregue só pela rota que confere a ACL.
-6. **Link mágico não existe no núcleo e foi recusado nele.** O pedido para incluí-lo no 6.1 foi fechado em 07/01/2026; os mantenedores sugeriram uma extensão, e um deles o chamou de "insecure by design" (F25). Há uma extensão gratuita (SimpleLogin, F24), de um único mantenedor e sem histórico público de uso. Pergunta 6.
+6. **Link mágico não existe no núcleo e foi recusado nele.** O pedido para incluí-lo no 6.1 foi fechado em 07/01/2026; os mantenedores sugeriram uma extensão, e um deles o chamou de "insecure by design" (F25). Há uma extensão gratuita (SimpleLogin, F24), de um único mantenedor e sem histórico público de uso. Decidido (6B): usar a SimpleLogin, depois de lido o código.
 
 Outros pontos conferidos: o núcleo não tem proteção contra tentativas repetidas de login (F27); não tem IA nem captura de bugs (F22); o aviso de privacidade nativo pede consentimento com prazo de expiração, mas não versiona o texto nem pede novo aceite a cada versão (F15).
 
@@ -52,7 +52,7 @@ Outros pontos conferidos: o núcleo não tem proteção contra tentativas repeti
 | Componente de privacidade (pedidos de exportação e remoção, plugins por extensão) | não havia | RS-21 (base) | F15 | verificado |
 | Datas em UTC (tempo universal coordenado), exibidas no fuso do usuário ou do site | código próprio | RD-06 | F29 | verificado |
 | Tours guiados, também para extensões de terceiros | tutoriais da wiki | RT-06 (apoio) | F11 | verificado |
-| Artigos, categorias e busca inteligente (`com_finder`) | `wiki` (parte) | RF-WIK-001, 003 | F22 | palpite (caber a wiki neles; pergunta 5) |
+| Artigos, categorias e busca inteligente (`com_finder`) | `wiki` (parte) | RF-WIK-001, 003 | F22 | palpite (caber a wiki neles; decisão 5B) |
 
 ## 5. Requisitos funcionais por capacidade
 
@@ -61,16 +61,16 @@ Outros pontos conferidos: o núcleo não tem proteção contra tentativas repeti
 | BAS Inativação e exclusão definitiva | RF-BAS-001, 002 | Desenvolver | O estado publicado ou não publicado das tabelas serve de base, mas motivo, auditoria, a lixeira fora do alcance do usuário e a verificação de dependências antes da exclusão são nossos | F02 | palpite (a lixeira e a exclusão nativas não conferem dependências) |
 | BAS Bloqueio de edição | RF-BAS-003 a 007 | Desenvolver sobre o check-out | 003, 004 e 006 nativos; expiração sem sinal de vida, aviso a quem editava, auditoria do encerramento e bloqueio exigido em transição e ação em massa são nossos | F02, F03 | verificado |
 | BAS Dinheiro e domínios | RF-BAS-008, 009 | Desenvolver | Não há tipo monetário nem cadastro genérico de listas com valores protegidos | F28 | verificado (lista de campos padrão) |
-| ADM Usuários e perfis | RF-ADM-001, 005 a 012 | Nativo | Perfis viram grupos do Joomla; o cadastro de grupos não tem nome em três idiomas, inativação nem cópia de permissões como a versão congelada | F01, F13 | palpite (comportamento fino do cadastro de grupos; pergunta 4) |
+| ADM Usuários e perfis | RF-ADM-001, 005 a 012 | Nativo | Perfis são grupos do Joomla, com o comportamento nativo (decisão 4A, RF-ADM-005 a 011 reescritos); um plugin pequeno recusa a exclusão dos três perfis protegidos e de perfil com usuários | F01, F13 | palpite (comportamento fino do cadastro de grupos) |
 | ADM Parâmetros com vigência | RF-ADM-002, RF-REG-001, 005 | Desenvolver | As opções dos componentes não têm vigência; parâmetros viram tabela própria | F01 | palpite |
 | ADM Domínios | RF-ADM-003 | Desenvolver | Ver BAS | — | palpite |
 | ADM e ACL Auditoria | RF-ADM-004, RF-ACL-003 | Desenvolver sobre o registro de ações | Antes e depois em tabela própria, sem exclusão; o registro de ações nativo continua para login e falha de login | F06, F07 | verificado |
 | ACL Controle de acesso | RF-ACL-001, 002, 005 | Nativo | Ações personalizadas em `access.xml`; "só nos próprios" do Joomla é por autor (`core.edit.own`), e a do Prometheus é pelo Líder e pela equipe, que fica em código | F01 | verificado |
 | ACL Semente e menus | RF-ACL-004, 006 | Desenvolver | Semente da matriz de responsabilidades (RACI) do manual no script de instalação; menus e botões conferem `authorise()` | F01 | verificado |
 | I18N Idiomas e termos | RF-I18N-001, 002, 003, 005 | Nativo | `.ini` em pt-BR, en-US e es-ES por extensão; sobreposições em Sistema › Idiomas | F10 | verificado; palpite na queda para PT-BR quando falta a tradução |
-| I18N Pendências e dicionário | RF-I18N-004, 006 | Desenvolver | Lista de traduções que faltam e de sinônimos proibidos; o dicionário depende da pergunta 8 | — | palpite |
+| I18N Pendências e dicionário | RF-I18N-004, 006 | Desenvolver | Lista de traduções que faltam e de sinônimos proibidos; dicionário como cadastro, com o arquivo versionado (decisão 8B) | — | verificado (não há equivalente) |
 | ORG Cadastros | RF-ORG-001 a 007 | Desenvolver | Componente com empresa, unidade, colaborador, contratos anteriores e Classificação Nacional de Atividades Econômicas (CNAE) | F28 | verificado (não há equivalente) |
-| PRO Prospecção | RF-PRO-001 a 014 | Desenvolver sobre `com_workflow` | Status como estágio do workflow e transição pelo evento que recusa; ficha, seções, quadro da etapa e histórico são nossos | F04, F05 | verificado (API); palpite (esforço; pergunta 3) |
+| PRO Prospecção | RF-PRO-001 a 014 | Desenvolver sobre `com_workflow` | Status como estágio do workflow e transição pelo evento que recusa; ficha, seções, quadro da etapa e histórico são nossos | F04, F05 | verificado (API); palpite (esforço; prova de conceito da decisão 3A) |
 | DEM Demanda e questionário | RF-DEM-001 a 014 | Desenvolver | Questionário versionado, pontos e qualificação | — | verificado (não há equivalente) |
 | DEL Delegação e fila | RF-DEL-001 a 009 | Desenvolver | Fila, carga, aceite | — | verificado (não há equivalente) |
 | NDA (acordo de confidencialidade) | RF-NDA-001 a 006 | Desenvolver | Registro, datas, alerta (tarefa do agendador) | F08 | verificado |
@@ -86,10 +86,10 @@ Outros pontos conferidos: o núcleo não tem proteção contra tentativas repeti
 | MOD Modelos de e-mail | RF-MOD-001 a 005 | Desenvolver sobre `com_mails` | Texto dos E-xx nos modelos nativos, lido sem enviar (`MailTemplate::getTemplate`); `mailto:`, registro do envio, destinatários e áreas de e-mail são nossos | F09 | verificado |
 | DOC Documentos | RF-DOC-001 a 004 | Desenvolver | Formulário, prévia em HTML e folha de estilo (CSS) de impressão para o PDF do navegador (RR-09) | — | verificado (não há equivalente) |
 | SHP Arquivos da prospecção | RF-SHP-001 a 005 | Desenvolver | Armazém fora da área pública, rota com ACL, gravação de áudio | F17 | verificado |
-| POR Portal | RF-POR-001 a 008 | Desenvolver | No site, com template filho do Cassiopeia; convidado é usuário de um grupo sem acesso à administração; link mágico, marca-d'água, link assinado e auditoria das visualizações são nossos | F01, F24, F25 | verificado; pergunta 6 |
+| POR Portal | RF-POR-001 a 008 | Desenvolver | No site, com template filho do Cassiopeia; convidado é usuário de um grupo sem acesso à administração; link mágico pela extensão SimpleLogin (decisão 6B); marca-d'água, link assinado e auditoria das visualizações são nossos | F01, F24, F25 | verificado |
 | IA Chat | RIA-01 a 11 | Desenvolver | O núcleo 6.1 não tem IA | F22 | verificado |
 | BUG Captura de bugs | RF-BUG-001 a 005 | Desenvolver | O núcleo não tem | F22 | verificado |
-| WIK Wiki | RF-WIK-001 a 007 | Desenvolver sobre artigos e busca | Importar o markdown para artigos, com a busca inteligente | F22 | palpite (pergunta 5) |
+| WIK Wiki | RF-WIK-001 a 007 | Desenvolver sobre artigos e busca | Artigos editáveis no Joomla, com a carga inicial do markdown (decisão 5B); páginas das regras, trilhas e links das telas são nossos | F22 | palpite (PEN-199) |
 | TEM Temas e módulos | RF-TEM-001 a 004 | Nativo | Atum e Cassiopeia; extensões ligáveis; página inicial pelo menu | F16, F20 | verificado; palpite na página inicial por item de menu |
 
 Capacidades sem requisito funcional próprio, só regras: FUN, IND, SIM e EMB. Ficam na seção 6, todas "desenvolver".
@@ -125,7 +125,7 @@ Capacidades sem requisito funcional próprio, só regras: FUN, IND, SIM e EMB. F
 | Regra | Requisitos | Classe | Como fica | Fonte | Verificação |
 | --- | --- | --- | --- | --- | --- |
 | RN-18: filtro único do que sai à empresa | RN-18, RS-13, RF-PRP-006, RF-DOC-003, RF-POR-007 | Desenvolver | Um serviço do componente por onde passam documento, portal e e-mail | — | verificado (não há equivalente) |
-| Portal | RS-05a, RS-06a, RS-15, RS-24, RF-POR-001 a 008 | Desenvolver | Grupo e nível de acesso do convidado são nativos; link mágico, data limite, marca-d'água, link assinado, auditoria e aviso de privacidade versionado são nossos | F01, F15, F24, F25 | verificado |
+| Portal | RS-05a, RS-06a, RS-15, RS-24, RF-POR-001 a 008 | Desenvolver | Grupo e nível de acesso do convidado são nativos; link mágico pela SimpleLogin; data limite, marca-d'água, link assinado, auditoria e aviso de privacidade versionado são nossos | F01, F15, F24, F25 | verificado |
 | IA | RS-16, RS-17, RIA-01 a 11 | Desenvolver | Leitura com a ACL de quem pergunta, política de saída, chaves cifradas | F22 | verificado |
 | RN-51: documentos restritos | RN-51, RD-03, RF-NDA-005, RF-SHP-004 | Desenvolver | Subpasta 08_Restrito no armazém próprio, com ação de ACL própria e download auditado | F17 | verificado |
 | Arquivos | RS-14, RF-SHP-002, 003 | Desenvolver | Armazém fora da área pública; tipo real e tamanho conferidos; sempre como anexo | F17 | verificado |
@@ -157,20 +157,20 @@ O ADR 0003 pede que as pendências que importam entrem no mapeamento.
 | --- | --- | --- |
 | RR-07 Integração contínua (CI) nos runners do GitHub | Vale | Nada |
 | RR-13 Testes após verificação humana | Vale (AGENTS.md, seção 9) | Nada |
-| RR-16, RQ-MAN-03, 07, 08 Clean Architecture e SOLID | O padrão do Joomla é MVC (modelo, visão e controlador) com injeção de dependência; "dependency-cruiser", "Drizzle" e "Next.js" não existem aqui | Aguarda a pergunta 7 |
+| RR-16, RQ-MAN-03, 07, 08 Clean Architecture e SOLID | O padrão do Joomla é MVC (modelo, visão e controlador) com injeção de dependência; "dependency-cruiser", "Drizzle" e "Next.js" não existem aqui | Decisão 7A com Clean Architecture: RR-16, RQ-MAN-03, 07 e 08 reescritos (ADR 0004) |
 | RQ-MAN-02 Tamanho de arquivos e funções | Os limites continuam (AGENTS.md, seção 7) | Medida reescrita: verificação no CI pela ferramenta do plano |
 | RQ-MAN-09 e RI-48 Padrão de telas no CI | `pnpm padrao` não existe; o padrão nasce com a skill e o mockup | Ficam para o plano da migração |
 | RR-18 e R20 Merge com CI verde | Vale para documentação (AGENTS.md, seção 10); para código, sai do plano | Ficam para o plano |
 | R15 Sem testes até a onda 5 | Já anotado em 01/12 | Nada |
 | R16 Node e Cloudflare Workers | Não se aplica | Descartado |
 | Seção 5 do arquivo 15 (Vitest, Playwright) | O manual do Joomla usa PHPUnit e Cypress nos testes do núcleo (F21) | Marcada como histórica; a estratégia sai do plano |
-| RF-I18N-006 Dicionário como cadastro | Hoje é o arquivo `docs/termos/dicionario.json` | Aguarda a pergunta 8 |
+| RF-I18N-006 Dicionário como cadastro | Hoje é o arquivo `docs/termos/dicionario.json` | Decisão 8B: volta a ser cadastro, com o arquivo como padrão versionado |
 | RT-04, RT-08, RO-09 (pilha, implantação e log da AL_XAVIER) | Também são da pilha TypeScript, e não estavam na lista | Acrescentados à PEN-198 |
 | Referências a `src/`, Drizzle, `pnpm`, Next.js, decimal.js | Descrevem a versão congelada (AGENTS.md, seção 2) | Ficam como estão; cada uma é reescrita na especificação da capacidade em Joomla |
 
 ## 11. Decisões do Bruno
 
-Perguntas em entrevista numerada, com recomendação. As respostas são aplicadas nos requisitos, no `AGENTS.md` e no ADR 0003 (pergunta 1).
+Perguntas feitas em entrevista numerada, com recomendação. Resposta do Bruno em 01/12/2026: **1A 2A 3A 4A 5B 6B 7A com Clean Architecture 8B**. As respostas estão aplicadas nos requisitos, no `AGENTS.md` e no [ADR 0004](../decisoes/0004-decisoes-do-mapeamento-joomla.md), que altera a versão fixada no ADR 0003. Na 7A, "com Clean Architecture" quer dizer que as classes puras de regras e cálculos se organizam em domínio, casos de uso e portas, e o MVC do Joomla é a camada de interface.
 
 1. **Versão do Joomla.** A) Seguir a minor atual do Joomla 6 (hoje 6.2) e atualizar a cada minor; B) manter o 6.1 fixo; C) começar no 6.2 e congelar nele. Recomendo A: só a minor atual recebe correção de segurança (F19).
 2. **Onde os internos trabalham.** A) Na administração do Joomla, com o template Atum, e o site só para o portal; B) tudo no site, com template próprio; C) misto. Recomendo A: listas, edição com check-out, ACL, workflow e painel vêm prontos lá.

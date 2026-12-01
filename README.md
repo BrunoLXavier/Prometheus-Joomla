@@ -2,7 +2,7 @@
 
 Sistema que controla todo o processo de prospecção de projetos de pesquisa, desenvolvimento e inovação (PD&I) do Instituto SENAI de Inovação em Sistemas Virtuais de Produção (ISI SVP), da demanda ao contrato e à delegação da execução, com portal para a empresa convidada.
 
-Esta é a versão em Joomla 6.1, com MySQL ou MariaDB, decidida em 01/12/2026 ([ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md)). A versão anterior, em TypeScript, está congelada em `BrunoLXavier/Prometheus`.
+Esta é a versão em Joomla 6 (sempre na minor atual), com MySQL ou MariaDB, decidida em 01/12/2026 ([ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md) e [ADR 0004](docs/decisoes/0004-decisoes-do-mapeamento-joomla.md)). A versão anterior, em TypeScript, está congelada em `BrunoLXavier/Prometheus`.
 
 Situação: só documentação, levada da versão congelada no commit `27fa6c4` mais o ADR 0003. Nenhum código ainda.
 
