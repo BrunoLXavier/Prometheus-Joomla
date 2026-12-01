@@ -1,0 +1,753 @@
+[
+  {
+    "codigo": "prospeccao",
+    "termo": {
+      "pt-BR": "Prospecção",
+      "en-US": "Opportunity",
+      "es-ES": "Prospección"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Oportunidade de projeto com uma empresa, da demanda ao contrato ou ao encerramento. Uma demanda pode gerar várias prospecções (RN-03)",
+    "nomeNoCodigo": "prospeccao",
+    "fonte": "2.3, RN-01 a RN-04"
+  },
+  {
+    "codigo": "demanda",
+    "termo": {
+      "pt-BR": "Demanda",
+      "en-US": "Demand",
+      "es-ES": "Demanda"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Necessidade trazida por uma das cinco portas de entrada",
+    "nomeNoCodigo": "demanda",
+    "fonte": "1.2"
+  },
+  {
+    "codigo": "origem",
+    "termo": {
+      "pt-BR": "Porta de entrada",
+      "en-US": "Source",
+      "es-ES": "Origen"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Origem da demanda: 1 negócios, 2 contato direto, 3 site de fomento, 4 reativação, 5 prospecção ativa",
+    "nomeNoCodigo": "origem",
+    "fonte": "1.2, C03"
+  },
+  {
+    "codigo": "status",
+    "termo": {
+      "pt-BR": "Status",
+      "en-US": "Status",
+      "es-ES": "Estado"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Situação única da prospecção (quadro 5 do manual)",
+    "nomeNoCodigo": "status",
+    "fonte": "2.4"
+  },
+  {
+    "codigo": "etapa",
+    "termo": {
+      "pt-BR": "Etapa",
+      "en-US": "Stage",
+      "es-ES": "Etapa"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Um dos 7 macroprocessos (1 Receber demanda a 7 Encerrar)",
+    "nomeNoCodigo": "etapa",
+    "fonte": "2.1"
+  },
+  {
+    "codigo": "marco",
+    "termo": {
+      "pt-BR": "Marco",
+      "en-US": "Milestone",
+      "es-ES": "Hito"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Ponto do funil (M0 a M6) derivado do histórico de status",
+    "nomeNoCodigo": "marco",
+    "fonte": "6.1.1"
+  },
+  {
+    "codigo": "lider",
+    "termo": {
+      "pt-BR": "Líder Responsável",
+      "en-US": "Responsible Lead",
+      "es-ES": "Líder Responsable"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Colaborador que conduz a prospecção de ponta a ponta; exatamente um por prospecção (RN-02). Quem registra a demanda é o Líder até a primeira delegação aceita",
+    "nomeNoCodigo": "lider",
+    "fonte": "3.1"
+  },
+  {
+    "codigo": "sigla_da_raiz",
+    "termo": {
+      "pt-BR": "Sigla da raiz",
+      "en-US": "Acronym of the root",
+      "es-ES": "Sigla de la raíz"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "De 2 a 10 caracteres (letras maiúsculas e algarismos, começando por letra), única no sistema; as unidades da raiz do CNPJ usam a da matriz",
+    "nomeNoCodigo": "sigla_da_raiz",
+    "fonte": "RF-ORG-006"
+  },
+  {
+    "codigo": "codigo_exibido",
+    "termo": {
+      "pt-BR": "Código exibido",
+      "en-US": "Displayed code",
+      "es-ES": "Código mostrado"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "`SIGLA-NNN/AAAA`: sigla da raiz, número da empresa no ano (três dígitos ou mais) e ano da abertura; calculado na leitura, seguido da empresa",
+    "nomeNoCodigo": "codigo_exibido",
+    "fonte": "RN-04"
+  },
+  {
+    "codigo": "codigo",
+    "termo": {
+      "pt-BR": "Código interno",
+      "en-US": "Internal code",
+      "es-ES": "Código interno"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "`PROS-AAAA-NNNN`: a chave da prospecção (URL, auditoria); nunca muda",
+    "nomeNoCodigo": "codigo",
+    "fonte": "RN-04"
+  },
+  {
+    "codigo": "numero_do_cliente",
+    "termo": {
+      "pt-BR": "Número da empresa",
+      "en-US": "Company number",
+      "es-ES": "Número de la empresa"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Sequencial da raiz do CNPJ no ano da data de abertura; dado na criação, nunca muda",
+    "nomeNoCodigo": "numero_do_cliente",
+    "fonte": "RN-04"
+  },
+  {
+    "codigo": "prospeccao_pessoa",
+    "termo": {
+      "pt-BR": "Pessoas da prospecção",
+      "en-US": "People of the opportunity",
+      "es-ES": "Personas de la prospección"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Colaboradores e contatos cadastrados ligados à prospecção, em grupos (Empresa e parceiros, Negócios, ISI SVP, Outros institutos e áreas); cada um com a marca \"Ponto focal\" (um ou mais)",
+    "nomeNoCodigo": "prospeccao_pessoa",
+    "fonte": "C02, C09"
+  },
+  {
+    "codigo": "lotacao",
+    "termo": {
+      "pt-BR": "Lotação",
+      "en-US": "Assignment",
+      "es-ES": "Asignación"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Onde o colaborador trabalha: ISI SVP, Negócios ou outra área (domínio `lotacao`); define o grupo em que ele aparece",
+    "nomeNoCodigo": "lotacao",
+    "fonte": "C34"
+  },
+  {
+    "codigo": "questionario",
+    "termo": {
+      "pt-BR": "Questionário de qualificação",
+      "en-US": "Qualification questionnaire",
+      "es-ES": "Cuestionario de calificación"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Questionário em versões, mantido pelo Administrador, cuja resposta dá a aderência, a área principal, as de apoio e a natureza (D-23)",
+    "nomeNoCodigo": "questionario",
+    "fonte": "RF-DEM-008 a 010"
+  },
+  {
+    "codigo": "delegacao_resposta",
+    "termo": {
+      "pt-BR": "Aceite da condução",
+      "en-US": "Acceptance of the lead role",
+      "es-ES": "Aceptación de la conducción"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "A delegação da condução ou da execução fica pendente até quem recebe aceitar (vira Líder ou responsável pela execução) ou recusar com motivo; quem delegou e a Coordenação cancelam",
+    "nomeNoCodigo": "delegacao_resposta",
+    "fonte": "RF-DEL-008"
+  },
+  {
+    "codigo": "redirecionamento",
+    "termo": {
+      "pt-BR": "Redirecionamento",
+      "en-US": "Redirection",
+      "es-ES": "Redirección"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Sugestão aberta quando a área principal do questionário não é a do Líder: o primeiro colaborador apto da área que assumir vira Líder",
+    "nomeNoCodigo": "redirecionamento",
+    "fonte": "RF-DEL-009"
+  },
+  {
+    "codigo": "responsavel_execucao",
+    "termo": {
+      "pt-BR": "Responsável pela execução",
+      "en-US": "Execution lead",
+      "es-ES": "Responsable de la ejecución"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Colaborador que recebe o handoff e conduz o projeto",
+    "nomeNoCodigo": "responsavel_execucao",
+    "fonte": "3.1, 5.1"
+  },
+  {
+    "codigo": "area",
+    "termo": {
+      "pt-BR": "Área de enquadramento",
+      "en-US": "Classification area",
+      "es-ES": "Área de encuadre"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "SCF, IAC ou MS; define a fila de delegação",
+    "nomeNoCodigo": "area",
+    "fonte": "1.5"
+  },
+  {
+    "codigo": "fila",
+    "termo": {
+      "pt-BR": "Fila",
+      "en-US": "Queue",
+      "es-ES": "Cola"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Ordem de colaboradores por área para a delegação; o designado vai para o fim (rodízio, RN-37)",
+    "nomeNoCodigo": "fila",
+    "fonte": "5.1"
+  },
+  {
+    "codigo": "carga",
+    "termo": {
+      "pt-BR": "Carga",
+      "en-US": "Workload",
+      "es-ES": "Carga"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Número de prospecções conduzidas (máx. 20, RN-34, contando a partir de Apresentação, RN-78) ou projetos executados (máx. 5)",
+    "nomeNoCodigo": "carga",
+    "fonte": "3.1, RN-34"
+  },
+  {
+    "codigo": "organizacao",
+    "termo": {
+      "pt-BR": "Empresa",
+      "en-US": "Company",
+      "es-ES": "Empresa"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [
+        "Organização",
+        "Organizações",
+        "Cliente",
+        "Clientes"
+      ],
+      "en-US": [
+        "Organization",
+        "Organizations"
+      ],
+      "es-ES": [
+        "Organización",
+        "Organizaciones",
+        "Cliente",
+        "Clientes"
+      ]
+    },
+    "definicao": "Quem aparece nas prospecções, a atendida ou uma parceira, identificada pela raiz do CNPJ. No código o nome do cadastro continua `organizacao`",
+    "nomeNoCodigo": "organizacao",
+    "fonte": "C04 a C06"
+  },
+  {
+    "codigo": "cliente",
+    "termo": {
+      "pt-BR": "Empresa atendida",
+      "en-US": "Served company",
+      "es-ES": "Empresa atendida"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "A empresa a que a prospecção serve (a principal). No código o nome continua `cliente` (ex.: `organizacaoId` como empresa atendida, `numeroCliente`, `paraOCliente`)",
+    "nomeNoCodigo": "cliente",
+    "fonte": "C04, RN-04, RN-18"
+  },
+  {
+    "codigo": "empresa_parceira",
+    "termo": {
+      "pt-BR": "Empresa parceira",
+      "en-US": "Partner company",
+      "es-ES": "Empresa asociada"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [
+        "Partner organization"
+      ],
+      "es-ES": []
+    },
+    "definicao": "Empresa que participa do projeto sem ser a atendida",
+    "nomeNoCodigo": "organizacao",
+    "fonte": "C05, C06"
+  },
+  {
+    "codigo": "cliente_novo",
+    "termo": {
+      "pt-BR": "Empresa nova",
+      "en-US": "New company",
+      "es-ES": "Empresa nueva"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Empresa sem contrato nos últimos 3 anos (RN-25)",
+    "nomeNoCodigo": "cliente_novo",
+    "fonte": "RN-25"
+  },
+  {
+    "codigo": "porte",
+    "termo": {
+      "pt-BR": "Porte (critério ISI)",
+      "en-US": "Size (ISI criterion)",
+      "es-ES": "Tamaño (criterio ISI)"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Receita anual até ou acima de R$ 50 mi",
+    "nomeNoCodigo": "porte",
+    "fonte": "RN-25"
+  },
+  {
+    "codigo": "nda",
+    "termo": {
+      "pt-BR": "NDA",
+      "en-US": "NDA",
+      "es-ES": "NDA"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Termo de confidencialidade; um por prospecção, novo e assinado antes da entrada em Demanda(s) Identificada(s) (RN-06)",
+    "nomeNoCodigo": "nda",
+    "fonte": "5.2"
+  },
+  {
+    "codigo": "estimativa_rapida",
+    "termo": {
+      "pt-BR": "Ordem de grandeza",
+      "en-US": "Order of magnitude",
+      "es-ES": "Orden de magnitud"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Estimativa rápida de valor (D-26) na etapa 3",
+    "nomeNoCodigo": "estimativa_rapida",
+    "fonte": "4.3"
+  },
+  {
+    "codigo": "cronograma_custos",
+    "termo": {
+      "pt-BR": "Cronograma de custos",
+      "en-US": "Cost schedule",
+      "es-ES": "Cronograma de costes"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Planilha D-08 validada pelo PMO (RN-10)",
+    "nomeNoCodigo": "cronograma_custos",
+    "fonte": "4.5"
+  },
+  {
+    "codigo": "pontos_risco",
+    "termo": {
+      "pt-BR": "Risco de P&D",
+      "en-US": "R&D risk",
+      "es-ES": "Riesgo de I+D"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Percentual calculado pelos 14 critérios da D-08 (RN-13); nunca mostrado à empresa (RN-18). Não é coluna: a atividade guarda a pontuação (`pontos_risco`) e o risco sai de `riscoDaAtividade` com os parâmetros `risco.*`",
+    "nomeNoCodigo": "pontos_risco, riscoDaAtividade",
+    "fonte": "RN-13, RN-18"
+  },
+  {
+    "codigo": "proposta",
+    "termo": {
+      "pt-BR": "Proposta",
+      "en-US": "Proposal",
+      "es-ES": "Propuesta"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Proposta Comercial Técnica (D-10, \"Capa Azul\"); cada versão enviada numerada, só a última vigente (RN-79)",
+    "nomeNoCodigo": "proposta",
+    "fonte": "4.5"
+  },
+  {
+    "codigo": "renegociacao",
+    "termo": {
+      "pt-BR": "Renegociação",
+      "en-US": "Renegotiation",
+      "es-ES": "Renegociación"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Nova versão da proposta durante Em Avaliação, registrada no D-12",
+    "nomeNoCodigo": "renegociacao",
+    "fonte": "4.6"
+  },
+  {
+    "codigo": "fomento",
+    "termo": {
+      "pt-BR": "Fomento",
+      "en-US": "Funding",
+      "es-ES": "Fomento"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Fonte de financiamento (EMBRAPII, editais, contratação direta)",
+    "nomeNoCodigo": "fomento",
+    "fonte": "4.4, 4.5.2"
+  },
+  {
+    "codigo": "handoff",
+    "termo": {
+      "pt-BR": "Handoff",
+      "en-US": "Handoff",
+      "es-ES": "Handoff"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Passagem da prospecção aceita para a execução (D-15)",
+    "nomeNoCodigo": "handoff",
+    "fonte": "4.7"
+  },
+  {
+    "codigo": "situacao_registro",
+    "termo": {
+      "pt-BR": "Situação do registro",
+      "en-US": "Record status",
+      "es-ES": "Estado del registro"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Ativo ou Inativo. Vale para todo registro e é diferente do status da prospecção",
+    "nomeNoCodigo": "situacao_registro",
+    "fonte": "RD-10"
+  },
+  {
+    "codigo": "inativar",
+    "termo": {
+      "pt-BR": "Inativar / Reativar",
+      "en-US": "Deactivate / Reactivate",
+      "es-ES": "Inactivar / Reactivar"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "O que o usuário faz no lugar de excluir: o registro sai das listas e seleções, com motivo, e pode voltar",
+    "nomeNoCodigo": "inativar, reativar",
+    "fonte": "RD-10"
+  },
+  {
+    "codigo": "excluir_definitivo",
+    "termo": {
+      "pt-BR": "Exclusão definitiva",
+      "en-US": "Permanent deletion",
+      "es-ES": "Eliminación definitiva"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Remoção do registro do banco, só pelo Administrador e só sem dependências",
+    "nomeNoCodigo": "excluir_definitivo",
+    "fonte": "RD-14"
+  },
+  {
+    "codigo": "bloqueio_edicao",
+    "termo": {
+      "pt-BR": "Bloqueio de edição",
+      "en-US": "Edit lock",
+      "es-ES": "Bloqueo de edición"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Reserva do registro para um usuário enquanto ele o edita; os outros só consultam",
+    "nomeNoCodigo": "bloqueio_edicao",
+    "fonte": "RF-BAS-003"
+  },
+  {
+    "codigo": "moeda",
+    "termo": {
+      "pt-BR": "Moeda / Moeda base",
+      "en-US": "Currency / Base currency",
+      "es-ES": "Moneda / Moneda base"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Moeda de um valor (código ISO 4217). A moeda base (semente BRL) é a de somas, indicadores e regras",
+    "nomeNoCodigo": "moeda, moeda_base",
+    "fonte": "RD-15"
+  },
+  {
+    "codigo": "cotacao",
+    "termo": {
+      "pt-BR": "Cotação",
+      "en-US": "Exchange rate",
+      "es-ES": "Cotización"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Quanto vale 1 unidade da moeda na moeda base numa data; fica gravada no registro",
+    "nomeNoCodigo": "cotacao",
+    "fonte": "RD-16, RD-17"
+  },
+  {
+    "codigo": "dominio",
+    "termo": {
+      "pt-BR": "Domínio (lista)",
+      "en-US": "Domain (list)",
+      "es-ES": "Dominio (lista)"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Conjunto de valores de um campo de seleção, mantido pelo Administrador",
+    "nomeNoCodigo": "dominio",
+    "fonte": "RD-19"
+  },
+  {
+    "codigo": "ticket_medio",
+    "termo": {
+      "pt-BR": "Ticket médio de referência",
+      "en-US": "Reference average ticket",
+      "es-ES": "Ticket medio de referencia"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Valor dos projetos convertidos ÷ número de convertidos do ano anterior (RN-11)",
+    "nomeNoCodigo": "ticket_medio",
+    "fonte": "RN-11"
+  },
+  {
+    "codigo": "temperatura",
+    "termo": {
+      "pt-BR": "Temperatura",
+      "en-US": "Temperature",
+      "es-ES": "Temperatura"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Avaliação Quente/Fria da prospecção (D-28)",
+    "nomeNoCodigo": "temperatura",
+    "fonte": "9.27"
+  },
+  {
+    "codigo": "conta_alvo",
+    "termo": {
+      "pt-BR": "Conta-alvo",
+      "en-US": "Target account",
+      "es-ES": "Cuenta objetivo"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Empresa do backlog de prospecção ativa (D-19)",
+    "nomeNoCodigo": "conta_alvo",
+    "fonte": "6.1, C35"
+  },
+  {
+    "codigo": "indicador_nacional",
+    "termo": {
+      "pt-BR": "Indicadores Nacionais",
+      "en-US": "National Indicators",
+      "es-ES": "Indicadores Nacionales"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Planilha D-27 dos ISIs, apurada pelo roteiro D-17",
+    "nomeNoCodigo": "indicador_nacional",
+    "fonte": "6.2"
+  },
+  {
+    "codigo": "modelo_email",
+    "termo": {
+      "pt-BR": "Modelo E-xx",
+      "en-US": "E-xx template",
+      "es-ES": "Modelo E-xx"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Modelo de e-mail do manual (capítulo 8)",
+    "nomeNoCodigo": "modelo_email",
+    "fonte": "8"
+  },
+  {
+    "codigo": "modelo_documento",
+    "termo": {
+      "pt-BR": "Modelo D-xx",
+      "en-US": "D-xx template",
+      "es-ES": "Modelo D-xx"
+    },
+    "sinonimosProibidos": {
+      "pt-BR": [],
+      "en-US": [],
+      "es-ES": []
+    },
+    "definicao": "Modelo de documento do manual (capítulo 9)",
+    "nomeNoCodigo": "modelo_documento",
+    "fonte": "9"
+  }
+]
