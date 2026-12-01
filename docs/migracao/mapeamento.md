@@ -50,7 +50,7 @@ Outros pontos conferidos: o núcleo não tem proteção contra tentativas repeti
 | Template Atum: logo, cores para claro e escuro, modo claro, escuro ou do sistema por usuário | `base/tema` (parte) | RF-TEM-001, 002 | F16 | verificado |
 | Ligar e desligar extensões; atualização por servidor de atualização do pacote | `base/modulos` | RF-TEM-003, RO-04 | F20 | verificado |
 | Componente de privacidade (pedidos de exportação e remoção, plugins por extensão) | não havia | RS-21 (base) | F15 | verificado |
-| Datas em UTC, exibidas no fuso do usuário ou do site | código próprio | RD-06 | F29 | verificado |
+| Datas em UTC (tempo universal coordenado), exibidas no fuso do usuário ou do site | código próprio | RD-06 | F29 | verificado |
 | Tours guiados, também para extensões de terceiros | tutoriais da wiki | RT-06 (apoio) | F11 | verificado |
 | Artigos, categorias e busca inteligente (`com_finder`) | `wiki` (parte) | RF-WIK-001, 003 | F22 | palpite (caber a wiki neles; pergunta 5) |
 
@@ -66,14 +66,14 @@ Outros pontos conferidos: o núcleo não tem proteção contra tentativas repeti
 | ADM Domínios | RF-ADM-003 | Desenvolver | Ver BAS | — | palpite |
 | ADM e ACL Auditoria | RF-ADM-004, RF-ACL-003 | Desenvolver sobre o registro de ações | Antes e depois em tabela própria, sem exclusão; o registro de ações nativo continua para login e falha de login | F06, F07 | verificado |
 | ACL Controle de acesso | RF-ACL-001, 002, 005 | Nativo | Ações personalizadas em `access.xml`; "só nos próprios" do Joomla é por autor (`core.edit.own`), e a do Prometheus é pelo Líder e pela equipe, que fica em código | F01 | verificado |
-| ACL Semente e menus | RF-ACL-004, 006 | Desenvolver | Semente da RACI no script de instalação; menus e botões conferem `authorise()` | F01 | verificado |
+| ACL Semente e menus | RF-ACL-004, 006 | Desenvolver | Semente da matriz de responsabilidades (RACI) do manual no script de instalação; menus e botões conferem `authorise()` | F01 | verificado |
 | I18N Idiomas e termos | RF-I18N-001, 002, 003, 005 | Nativo | `.ini` em pt-BR, en-US e es-ES por extensão; sobreposições em Sistema › Idiomas | F10 | verificado; palpite na queda para PT-BR quando falta a tradução |
 | I18N Pendências e dicionário | RF-I18N-004, 006 | Desenvolver | Lista de traduções que faltam e de sinônimos proibidos; o dicionário depende da pergunta 8 | — | palpite |
-| ORG Cadastros | RF-ORG-001 a 007 | Desenvolver | Componente com empresa, unidade, colaborador, contratos anteriores e CNAE | F28 | verificado (não há equivalente) |
+| ORG Cadastros | RF-ORG-001 a 007 | Desenvolver | Componente com empresa, unidade, colaborador, contratos anteriores e Classificação Nacional de Atividades Econômicas (CNAE) | F28 | verificado (não há equivalente) |
 | PRO Prospecção | RF-PRO-001 a 014 | Desenvolver sobre `com_workflow` | Status como estágio do workflow e transição pelo evento que recusa; ficha, seções, quadro da etapa e histórico são nossos | F04, F05 | verificado (API); palpite (esforço; pergunta 3) |
 | DEM Demanda e questionário | RF-DEM-001 a 014 | Desenvolver | Questionário versionado, pontos e qualificação | — | verificado (não há equivalente) |
 | DEL Delegação e fila | RF-DEL-001 a 009 | Desenvolver | Fila, carga, aceite | — | verificado (não há equivalente) |
-| NDA | RF-NDA-001 a 006 | Desenvolver | Registro, datas, alerta (tarefa do agendador) | F08 | verificado |
+| NDA (acordo de confidencialidade) | RF-NDA-001 a 006 | Desenvolver | Registro, datas, alerta (tarefa do agendador) | F08 | verificado |
 | CAN Canvas | RF-CAN-001 a 008 | Desenvolver | Blocos, versões, revisão no portal | — | verificado (não há equivalente) |
 | EXT Sistemas externos e pedido à empresa | RF-EXT-001 a 012 | Desenvolver | Página de apoio, arquivo gerado, pedido no portal e revisão | — | verificado (não há equivalente) |
 | APR, TEC, COM | RF-APR-001, RF-TEC-001 a 003, RF-COM-001, 002 | Desenvolver | Registros e validações do processo | — | verificado (não há equivalente) |
@@ -84,7 +84,7 @@ Outros pontos conferidos: o núcleo não tem proteção contra tentativas repeti
 | PAI Painéis | RF-PAI-001 a 009 | Desenvolver | O painel nativo da administração é montado pelo Administrador com módulos por posição; bloco pessoal por usuário não existe | F18 | verificado |
 | REG Motor de regras | RF-REG-002 a 004 | Desenvolver sobre `com_workflow` | Transições pelo workflow; campos obrigatórios por transição, dispensas e auditoria das mudanças em tabela própria | F04 | verificado |
 | MOD Modelos de e-mail | RF-MOD-001 a 005 | Desenvolver sobre `com_mails` | Texto dos E-xx nos modelos nativos, lido sem enviar (`MailTemplate::getTemplate`); `mailto:`, registro do envio, destinatários e áreas de e-mail são nossos | F09 | verificado |
-| DOC Documentos | RF-DOC-001 a 004 | Desenvolver | Formulário, prévia em HTML e CSS de impressão para o PDF do navegador (RR-09) | — | verificado (não há equivalente) |
+| DOC Documentos | RF-DOC-001 a 004 | Desenvolver | Formulário, prévia em HTML e folha de estilo (CSS) de impressão para o PDF do navegador (RR-09) | — | verificado (não há equivalente) |
 | SHP Arquivos da prospecção | RF-SHP-001 a 005 | Desenvolver | Armazém fora da área pública, rota com ACL, gravação de áudio | F17 | verificado |
 | POR Portal | RF-POR-001 a 008 | Desenvolver | No site, com template filho do Cassiopeia; convidado é usuário de um grupo sem acesso à administração; link mágico, marca-d'água, link assinado e auditoria das visualizações são nossos | F01, F24, F25 | verificado; pergunta 6 |
 | IA Chat | RIA-01 a 11 | Desenvolver | O núcleo 6.1 não tem IA | F22 | verificado |
@@ -98,7 +98,7 @@ Capacidades sem requisito funcional próprio, só regras: FUN, IND, SIM e EMB. F
 
 | Grupo | Regras | Classe | Como fica | Fonte | Verificação |
 | --- | --- | --- | --- | --- | --- |
-| Validação de transição configurável no motor | RN-06, 08, 09, 10, 12, 16, 17, 21, 25, 28, 30, 31, 33, 34, 35, 42, 44, 54, 55, 56, 57, 58, 60, 63, 71, 80 | Desenvolver sobre `com_workflow` | Cada requisito é uma classe PHP avaliada no `onWorkflowBeforeTransition`, lendo os parâmetros com vigência | F04 | verificado (o evento recusa); palpite (cabem todos) |
+| Validação de transição configurável no motor | RN-06, 08, 09, 10, 12, 16, 17, 21, 25, 28, 30, 31, 33, 34, 35, 42, 44, 54, 55, 56, 57, 58, 60, 63, 71, 80 | Desenvolver sobre `com_workflow` | Cada requisito é uma classe na linguagem PHP avaliada no `onWorkflowBeforeTransition`, lendo os parâmetros com vigência | F04 | verificado (o evento recusa); palpite (cabem todos) |
 | Validação estrutural | RN-01, 02, 22, 26, 27, 29, 36, 72, 79 | Desenvolver | Regras no modelo e na tabela do componente | — | verificado (não há equivalente) |
 | Cálculo | RN-04, 11, 13, 14, 32, 37, 41, 43, 61, 67, 70, 73, 76, 78 | Desenvolver | Decimal exato; a RN-73 (histórico) não existe no workflow nativo | F04 | verificado |
 | Alerta e prazo | RN-23, 45, 50, 53, 59, 65, 66, 74, 75 | Desenvolver sobre `com_scheduler` | Tarefas nossas no agendador nativo | F08 | verificado |
@@ -135,7 +135,7 @@ Capacidades sem requisito funcional próprio, só regras: FUN, IND, SIM e EMB. F
 | Tentativas de login | RS-04 | Extensão | Brute Force Stop: gratuita, Joomla 6, bloqueia o IP após falhas; o Admin Tools não conta falhas de login, segundo o próprio desenvolvedor | F23, F27 | verificado (página); palpite (qualidade do código) |
 | Backup | RS-12, RO-01, RO-02 | Extensão | Akeeba Backup Core: gratuito, compatível com Joomla 6.0 a 6.2 na versão 10.5.1 | F26 | verificado (compatibilidade); palpite (cifragem do arquivo na edição gratuita) |
 
-Demais requisitos externos e de operação: e-mail interno (RX-02) e HTTPS (RS-10) são configuração nativa; consulta de CNPJ (RX-03), exportação (RX-06), verificação de saúde (RO-03) e versão do pacote na tela (RO-06) são "desenvolver", palpite; entrada por SSO (RX-01) fica para depois, com o plugin LDAP nativo ou uma extensão de OIDC, palpite.
+Demais requisitos externos e de operação: e-mail interno (RX-02) e o protocolo seguro HTTPS (RS-10) são configuração nativa; consulta do Cadastro Nacional da Pessoa Jurídica, CNPJ (RX-03), exportação (RX-06), verificação de saúde (RO-03) e versão do pacote na tela (RO-06) são "desenvolver", palpite; entrada pelo login único corporativo, SSO (RX-01), fica para depois, com o plugin nativo do diretório (LDAP) ou uma extensão de OpenID Connect (OIDC), palpite.
 
 ## 9. Pendências abertas da versão congelada
 
@@ -155,9 +155,9 @@ O ADR 0003 pede que as pendências que importam entrem no mapeamento.
 
 | Requisito | Situação no Joomla | O que foi feito |
 | --- | --- | --- |
-| RR-07 CI nos runners do GitHub | Vale | Nada |
+| RR-07 Integração contínua (CI) nos runners do GitHub | Vale | Nada |
 | RR-13 Testes após verificação humana | Vale (AGENTS.md, seção 9) | Nada |
-| RR-16, RQ-MAN-03, 07, 08 Clean Architecture e SOLID | O padrão do Joomla é MVC com injeção de dependência; "dependency-cruiser", "Drizzle" e "Next.js" não existem aqui | Aguarda a pergunta 7 |
+| RR-16, RQ-MAN-03, 07, 08 Clean Architecture e SOLID | O padrão do Joomla é MVC (modelo, visão e controlador) com injeção de dependência; "dependency-cruiser", "Drizzle" e "Next.js" não existem aqui | Aguarda a pergunta 7 |
 | RQ-MAN-02 Tamanho de arquivos e funções | Os limites continuam (AGENTS.md, seção 7) | Medida reescrita: verificação no CI pela ferramenta do plano |
 | RQ-MAN-09 e RI-48 Padrão de telas no CI | `pnpm padrao` não existe; o padrão nasce com a skill e o mockup | Ficam para o plano da migração |
 | RR-18 e R20 Merge com CI verde | Vale para documentação (AGENTS.md, seção 10); para código, sai do plano | Ficam para o plano |
