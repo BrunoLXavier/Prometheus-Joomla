@@ -8,11 +8,11 @@ Este arquivo nasce do modelo `BrunoLXavier/padrao-projetos` e do `AGENTS.md` de 
 
 `[PROJETO]` Sistema que controla todo o processo de prospecção de projetos de pesquisa, desenvolvimento e inovação (PD&I) do Instituto SENAI de Inovação em Sistemas Virtuais de Produção (ISI SVP), da demanda ao contrato e à delegação da execução, com portal para a empresa convidada. Usuários internos (~25) e contatos convidados das empresas. Interface em PT-BR, EN-US e ES-ES; documentação em PT-BR.
 
-Esta é a versão em Joomla, decidida pelo Bruno em 01/12/2026 ([ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md)). A versão anterior, em TypeScript, está congelada em `BrunoLXavier/Prometheus`, na homologação da AL_XAVIER e no Azure, sem correções; a equipe a usa para dar o feedback que alimenta o planejamento desta versão.
+Esta é a versão em Joomla, decidida pelo Bruno em 01/12/2026 ([ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md)), com as escolhas do mapeamento no [ADR 0004](docs/decisoes/0004-decisoes-do-mapeamento-joomla.md). A versão anterior, em TypeScript, está congelada em `BrunoLXavier/Prometheus`, na homologação da AL_XAVIER e no Azure, sem correções; a equipe a usa para dar o feedback que alimenta o planejamento desta versão.
 
 Comece por `docs/requisitos/00-guia-dos-requisitos.md`, pelo [ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md), pelo levantamento `docs/migracao/skills-e-boas-praticas.md` e pelo mapeamento `docs/migracao/mapeamento.md`. Não leia as pastas inteiras: abra só os arquivos que a tarefa cita.
 
-Estado: só documentação. O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com oito decisões do Bruno pendentes na seção 11. Próximos passos, um por conversa: instalação do Joomla na AL_XAVIER; skill própria de desenvolvimento Joomla; plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
+Estado: só documentação. O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). Próximos passos, um por conversa: instalação do Joomla na AL_XAVIER; skill própria de desenvolvimento Joomla; plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
 
 ## 2. Fontes e hierarquia
 
@@ -31,7 +31,7 @@ No Prometheus:
 
 - Os requisitos, o manual do processo (`docs/processo/`) e o dicionário de termos (`docs/termos/dicionario.json`) vieram da versão congelada em 01/12/2026 e são a referência desta versão. Os requisitos escritos para a pilha TypeScript estão listados na PEN-198 e são revistos no mapeamento.
 - Referências a `src/`, a especificações e a planos com data até 2026-11-30 apontam para `BrunoLXavier/Prometheus`.
-- O manual em markdown (`docs/processo/`) e as regras (`docs/requisitos/04-regras-de-negocio.md`) descrevem o sistema e alimentam a wiki. O PR que muda comportamento atualiza os dois.
+- As regras (`docs/requisitos/04-regras-de-negocio.md`) descrevem o sistema e alimentam as páginas das regras na wiki; o PR que muda comportamento as atualiza. O manual do processo (`docs/processo/`) é a carga inicial da wiki; depois dela, o manual vive nos artigos da wiki no Joomla, editáveis lá (ADR 0004), e o PR que muda comportamento segue a PEN-199 para mantê-lo em acordo.
 
 ## 3. Decisões
 
@@ -72,13 +72,16 @@ No Prometheus:
 No Prometheus:
 
 - O escopo é o de `docs/requisitos/` e pode crescer por decisão do Bruno.
-- Nada da wiki do Prometheus (repositório `Prometheus-wiki`, conteúdo, código ou configuração) é lido ou reaproveitado. A wiki nasce de `docs/processo/`.
+- Nada da wiki do Prometheus (repositório `Prometheus-wiki`, conteúdo, código ou configuração) é lido ou reaproveitado. A wiki nasce de `docs/processo/` e dos tutoriais, como carga inicial.
 
 ## 6. Arquitetura
 
-`[PROJETO]` Joomla 6.1 com MySQL ou MariaDB (ADR 0003). O sistema é um pacote (`pkg_prometheus`) de componentes, módulos, plugins, template e idiomas, sem alterar o núcleo. A divisão em extensões e as regras de código saem do mapeamento e do plano da migração e entram aqui. Até lá, valem as boas práticas do levantamento (`docs/migracao/skills-e-boas-praticas.md`, seção 3) e do manual oficial do Joomla.
+`[PROJETO]` Joomla 6, sempre na versão intermediária (minor) atual, com MySQL ou MariaDB (ADR 0003 e 0004). Em 01/12/2026, a 6.2. Cada minor nova é testada antes de instalada. O sistema é um pacote (`pkg_prometheus`) de componentes, módulos, plugins, template e idiomas, sem alterar o núcleo. A divisão em extensões sai do plano da migração e entra aqui. Até lá, valem o mapeamento (`docs/migracao/mapeamento.md`), as boas práticas do levantamento (`docs/migracao/skills-e-boas-praticas.md`, seção 3) e o manual oficial do Joomla.
 
-- Status só muda por transição que aplica as regras do motor (RN-71 a RN-73).
+- **Telas:** os internos trabalham na administração do Joomla (template Atum); o site (template filho do Cassiopeia) serve só ao portal da empresa.
+- **Clean Architecture dentro de cada componente.** Domínio (entidades, valores e regras) e casos de uso em classes PHP puras, que não usam classes do Joomla; casos de uso dependem de portas. O MVC do Joomla (controladores, modelos e visões) é a interface e só chama casos de uso; tabelas e acesso ao banco do Joomla são adaptadores das portas. A regra de dependência é verificada no CI (RQ-MAN-07).
+- **Perfis** são grupos de usuários do Joomla, com o comportamento nativo; um plugin protege da exclusão Administrador, Coordenação e Empresa / Parceiro convidado.
+- Status só muda por transição do workflow nativo (`com_workflow`), com o plugin que aplica as regras do motor (RN-71 a RN-73), depois da prova de conceito.
 - Não use recursos exclusivos de um provedor de nuvem.
 
 ## 7. Código
@@ -92,7 +95,7 @@ No Prometheus:
 
 No Prometheus:
 
-- Os termos do domínio são os do dicionário (`docs/termos/dicionario.json`: o termo, os sinônimos proibidos e o nome no código). Nada de abreviação obscura.
+- Os termos do domínio são os do dicionário: um cadastro no sistema (RF-I18N-006), com o padrão versionado em `docs/termos/dicionario.json` (o termo, os sinônimos proibidos e o nome no código). Nada de abreviação obscura.
 - Nenhum texto de interface escrito no código: todo texto tem chave nos arquivos de idioma `.ini` da extensão, nos três idiomas.
 
 ## 8. Comandos

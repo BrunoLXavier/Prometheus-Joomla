@@ -28,7 +28,7 @@ Cuidado: skill de terceiro vira instrução para o agente. Por isso recomendo n�
 Fonte: manual oficial (manual.joomla.org) e o que sei do Joomla 5 e 6. Os itens marcados com (a conferir) são do meu conhecimento e ainda não foram checados página a página.
 
 ### Base comum a toda extensão
-- Joomla 6.1 é a versão atual; o 5.4 segue com correções. PHP 8.3 ou superior (a conferir).
+- Joomla 6.1 era tido como a versão atual neste levantamento; o mapeamento mostrou que o 6.2.0 saiu em 12/10/2026 e que só a minor atual recebe correções. O Prometheus segue a minor atual do Joomla 6 ([ADR 0004](../decisoes/0004-decisoes-do-mapeamento-joomla.md)). PHP 8.3 ou superior (a conferir).
 - Código com namespace e PSR-4, declarado no manifesto; serviços registrados em `services/provider.php` (injeção de dependência).
 - Tudo empacotado num pacote (`pkg_prometheus`) que instala componentes, módulos, plugins, template e idiomas de uma vez, com servidor de atualização próprio.
 - Textos em arquivos de idioma `.ini` (pt-BR, en-GB, es-ES), nunca no código.
@@ -81,7 +81,7 @@ Fonte: manual oficial (manual.joomla.org) e o que sei do Joomla 5 e 6. Os itens 
 
 ## 5. Decisões do Bruno (01/12/2026)
 
-1. Joomla 6.1.
+1. Joomla 6.1. Alterada pelo [ADR 0004](../decisoes/0004-decisoes-do-mapeamento-joomla.md): minor atual do Joomla 6 (6.2 em 01/12/2026).
 2. Banco MySQL ou MariaDB.
 3. O Prometheus atual fica na homologação como está, sem funcionalidade nova nem correção. O Bruno está coletando o feedback de dois membros da equipe sobre ele; as correções que saírem do feedback entram só no novo Prometheus em Joomla (no mapeamento).
 4. Skills: ler as da comunidade e montar uma skill própria, versionada no repositório.

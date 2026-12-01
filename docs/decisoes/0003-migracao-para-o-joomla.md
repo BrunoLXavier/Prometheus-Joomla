@@ -1,6 +1,6 @@
 # Registro de decisão de arquitetura (ADR) 0003: o Prometheus migra para o CMS Joomla 6.1, e a versão atual fica congelada
 
-Data: 2026-12-01 · Situação: Aceito · Decidido por: Bruno
+Data: 2026-12-01 · Situação: Aceito; a versão (6.1) foi alterada pelo [ADR 0004](0004-decisoes-do-mapeamento-joomla.md): Joomla 6 na minor atual · Decidido por: Bruno
 
 ## Contexto
 
