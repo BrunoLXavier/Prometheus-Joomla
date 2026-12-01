@@ -6,6 +6,8 @@ Levantamento de 01/12/2026. Primeiro passo da migração do Prometheus para o Jo
 
 Não há skill oficial do Joomla nem do Anthropic. Há skills da comunidade boas para módulos, plugins, overrides e banco, e uma razoável para componentes. Recomendo lê-las, juntar o que presta numa skill própria versionada no repositório e completar com o manual oficial.
 
+Resultado (01/12/2026): a skill própria está em `.claude/skills/joomla-prometheus/`; o que entrou e o que foi descartado de cada skill abaixo está em `fontes-e-descartes.md`, na mesma pasta. A seção 3 abaixo é o levantamento inicial; onde divergir da skill, vale a skill.
+
 ## 2. Skills encontradas
 
 | Skill | Autor | Cobre | Versão do Joomla | Auditoria no skills.sh |
