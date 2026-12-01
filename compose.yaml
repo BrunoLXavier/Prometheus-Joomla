@@ -1,0 +1,56 @@
+# Instalação do Joomla na AL_XAVIER (Docker Desktop). Guia: docs/operacao/instalacao-al-xavier.md
+# Imagem na minor atual do Joomla 6 (ADR 0004); a troca de minor é testada antes.
+name: prometheus-joomla
+
+services:
+  bd:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${BD_NOME}
+      MARIADB_USER: ${BD_USUARIO}
+      MARIADB_PASSWORD: ${BD_SENHA:?preencha BD_SENHA no .env}
+      MARIADB_ROOT_PASSWORD: ${BD_SENHA_ROOT:?preencha BD_SENHA_ROOT no .env}
+    volumes:
+      - dados-bd:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  joomla:
+    image: joomla:6.2-php8.4-apache
+    restart: unless-stopped
+    depends_on:
+      bd:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      JOOMLA_DB_TYPE: mysqli
+      JOOMLA_DB_HOST: bd
+      JOOMLA_DB_NAME: ${BD_NOME}
+      JOOMLA_DB_USER: ${BD_USUARIO}
+      JOOMLA_DB_PASSWORD: ${BD_SENHA}
+      JOOMLA_SITE_NAME: ${JOOMLA_NOME_SITE}
+      JOOMLA_ADMIN_USER: ${JOOMLA_ADMIN_NOME}
+      JOOMLA_ADMIN_USERNAME: ${JOOMLA_ADMIN_USUARIO}
+      JOOMLA_ADMIN_EMAIL: ${JOOMLA_ADMIN_EMAIL}
+      JOOMLA_ADMIN_PASSWORD: ${JOOMLA_ADMIN_SENHA:?preencha JOOMLA_ADMIN_SENHA no .env}
+      JOOMLA_SMTP_HOST: email
+      JOOMLA_SMTP_HOST_PORT: 1025
+    volumes:
+      - site:/var/www/html
+
+  # Captura todo e-mail do Joomla; nada sai para fora. A 8025 é do prometheus-v2.
+  email:
+    image: axllent/mailpit:v1.32.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8026:8025"
+
+volumes:
+  dados-bd:
+  site:

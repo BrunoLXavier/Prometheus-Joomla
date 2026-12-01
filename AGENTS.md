@@ -12,7 +12,7 @@ Esta é a versão em Joomla, decidida pelo Bruno em 01/12/2026 ([ADR 0003](docs/
 
 Comece por `docs/requisitos/00-guia-dos-requisitos.md`, pelo [ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md), pelo levantamento `docs/migracao/skills-e-boas-praticas.md` e pelo mapeamento `docs/migracao/mapeamento.md`. Não leia as pastas inteiras: abra só os arquivos que a tarefa cita.
 
-Estado: só documentação. O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). A skill própria de desenvolvimento Joomla está em `.claude/skills/joomla-prometheus/`. Próximos passos, um por conversa: instalação do Joomla na AL_XAVIER; plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
+Estado: documentação e a instalação do Joomla 6.2 na AL_XAVIER (`compose.yaml`, guia em `docs/operacao/`). O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). A skill própria de desenvolvimento Joomla está em `.claude/skills/joomla-prometheus/`. Próximo passo: plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
 
 ## 2. Fontes e hierarquia
 
@@ -100,7 +100,14 @@ No Prometheus:
 
 ## 8. Comandos
 
-`[PROJETO]` A definir com a instalação do Joomla na AL_XAVIER e o plano da migração.
+`[PROJETO]` Instalação local na AL_XAVIER (guia em `docs/operacao/instalacao-al-xavier.md`), na pasta do repositório:
+
+- Subir ou atualizar: `docker compose up -d` (site em <http://localhost:8080/>, administração em `/administrator/`, e-mails capturados pelo Mailpit em <http://localhost:8026/>).
+- Estado e log: `docker compose ps` e `docker compose logs --tail 100 joomla`.
+- Parar sem perder dados: `docker compose stop`.
+- Cópia, restauração e diagnóstico: comandos no guia; a cópia vai para `C:\Projetos\Prometheus-Joomla-copias`, fora do repositório.
+
+Lint, testes e build saem do plano da migração.
 
 Antes de dizer "pronto": rode lint, tipos, build, os testes existentes e os checks do projeto, e mostre a evidência. Nunca diga que passou sem ter rodado.
 
@@ -192,6 +199,9 @@ Ao fim de cada mudança, registre aqui uma linha com o aprendizado durável (com
 - Skill de terceiro vira instrução para o agente: não se instala direto; é lida, filtrada e incorporada à skill própria deste repositório (ADR 0003), com o que entrou e o que saiu em `.claude/skills/joomla-prometheus/fontes-e-descartes.md`.
 - O contêiner na nuvem não abre `manual.joomla.org`: o manual se lê clonando `joomla/Manual` (pasta `versioned_docs/version-6.x`) e o código por etiqueta de `joomla/joomla-cms`. Os exemplos do manual têm erros (por exemplo `bind()` com literal); o código da etiqueta decide.
 - `bind()` do banco do Joomla recebe a variável por referência: literal dá erro fatal no PHP 8.
+- Docker na AL_XAVIER: todo comando leva o projeto `prometheus-joomla` (o `compose.yaml` já o nomeia). Nada de `prune`, `down -v` ou comando sobre o projeto `prometheus-v2`, que é a homologação congelada.
+- A imagem oficial do Joomla só instala na primeira subida, com volume vazio; depois, `JOOMLA_ADMIN_*` não têm efeito e o Joomla se atualiza pela administração, não pela troca da imagem (`docs/operacao/instalacao-al-xavier.md`).
+- No PowerShell 5.1, aspas duplas dentro de `sh -c '...'` somem ao passar para o `docker`. Senha do banco vai por `MYSQL_PWD=$MARIADB_ROOT_PASSWORD`, sem aspas, lida dentro do contêiner. O `mariadb-dump` leva `--add-drop-database`, senão a restauração deixa tabelas que não estavam na cópia.
 
 ## 16. Nunca
 
