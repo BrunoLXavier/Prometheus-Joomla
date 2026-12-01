@@ -12,7 +12,7 @@ Esta é a versão em Joomla, decidida pelo Bruno em 01/12/2026 ([ADR 0003](docs/
 
 Comece por `docs/requisitos/00-guia-dos-requisitos.md`, pelo [ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md), pelo levantamento `docs/migracao/skills-e-boas-praticas.md` e pelo mapeamento `docs/migracao/mapeamento.md`. Não leia as pastas inteiras: abra só os arquivos que a tarefa cita.
 
-Estado: só documentação. O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). Próximos passos, um por conversa: instalação do Joomla na AL_XAVIER; skill própria de desenvolvimento Joomla; plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
+Estado: só documentação. O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). A skill própria de desenvolvimento Joomla está em `.claude/skills/joomla-prometheus/`. Próximos passos, um por conversa: instalação do Joomla na AL_XAVIER; plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
 
 ## 2. Fontes e hierarquia
 
@@ -76,7 +76,7 @@ No Prometheus:
 
 ## 6. Arquitetura
 
-`[PROJETO]` Joomla 6, sempre na versão intermediária (minor) atual, com MySQL ou MariaDB (ADR 0003 e 0004). Em 01/12/2026, a 6.2. Cada minor nova é testada antes de instalada. O sistema é um pacote (`pkg_prometheus`) de componentes, módulos, plugins, template e idiomas, sem alterar o núcleo. A divisão em extensões sai do plano da migração e entra aqui. Até lá, valem o mapeamento (`docs/migracao/mapeamento.md`), as boas práticas do levantamento (`docs/migracao/skills-e-boas-praticas.md`, seção 3) e o manual oficial do Joomla.
+`[PROJETO]` Joomla 6, sempre na versão intermediária (minor) atual, com MySQL ou MariaDB (ADR 0003 e 0004). Em 01/12/2026, a 6.2. Cada minor nova é testada antes de instalada. O sistema é um pacote (`pkg_prometheus`) de componentes, módulos, plugins, template e idiomas, sem alterar o núcleo. A divisão em extensões sai do plano da migração e entra aqui. Até lá, valem o mapeamento (`docs/migracao/mapeamento.md`), a skill própria (`.claude/skills/joomla-prometheus/`) e o manual oficial do Joomla.
 
 - **Telas:** os internos trabalham na administração do Joomla (template Atum); o site (template filho do Cassiopeia) serve só ao portal da empresa.
 - **Clean Architecture dentro de cada componente.** Domínio (entidades, valores e regras) e casos de uso em classes PHP puras, que não usam classes do Joomla; casos de uso dependem de portas. O MVC do Joomla (controladores, modelos e visões) é a interface e só chama casos de uso; tabelas e acesso ao banco do Joomla são adaptadores das portas. A regra de dependência é verificada no CI (RQ-MAN-07).
@@ -189,7 +189,9 @@ Ao fim de cada mudança, registre aqui uma linha com o aprendizado durável (com
 
 `[PROJETO]`
 
-- Skill de terceiro vira instrução para o agente: não se instala direto; é lida, filtrada e incorporada à skill própria deste repositório (ADR 0003).
+- Skill de terceiro vira instrução para o agente: não se instala direto; é lida, filtrada e incorporada à skill própria deste repositório (ADR 0003), com o que entrou e o que saiu em `.claude/skills/joomla-prometheus/fontes-e-descartes.md`.
+- O contêiner na nuvem não abre `manual.joomla.org`: o manual se lê clonando `joomla/Manual` (pasta `versioned_docs/version-6.x`) e o código por etiqueta de `joomla/joomla-cms`. Os exemplos do manual têm erros (por exemplo `bind()` com literal); o código da etiqueta decide.
+- `bind()` do banco do Joomla recebe a variável por referência: literal dá erro fatal no PHP 8.
 
 ## 16. Nunca
 

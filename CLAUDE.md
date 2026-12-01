@@ -12,7 +12,7 @@ O Claude Code lê este arquivo, não o `AGENTS.md`; a linha acima importa as reg
 | Mockups de telas e de documentos | `frontend-design`, subordinada à identidade institucional e ao template do Prometheus |
 | Plano | `superpowers:writing-plans` |
 | Execução do plano | `superpowers:subagent-driven-development` (ou `superpowers:executing-plans`, se o Bruno escolher execução sem subagentes) |
-| Desenvolvimento Joomla (componentes, módulos, plugins, template) | a skill própria deste repositório, quando estiver pronta (ADR 0003); skill da comunidade não se instala direto |
+| Desenvolvimento Joomla (componentes, módulos, plugins, template, banco, idiomas, pacote) | `joomla-prometheus`, a skill própria deste repositório, em `.claude/skills/joomla-prometheus/` (ADR 0003); skill da comunidade não se instala direto: entra por ela, depois de lida e filtrada |
 | Testes | `superpowers:test-driven-development`, só depois da verificação humana (seção 9 do `AGENTS.md`) |
 | Antes de dizer pronto | `superpowers:verification-before-completion`, com a evidência da seção 8 do `AGENTS.md` |
 | Revisão | `code-review`; `security-review` quando tocar acesso, dado pessoal ou saída de dados |
