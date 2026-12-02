@@ -15,7 +15,7 @@ Skill própria do repositório (ADR 0003). Junta o que presta das skills da comu
 
 1. Especificação e plano aprovados pelo Bruno (`AGENTS.md`, seção 4). Sem isso, pare.
 2. O Joomla já faz? Confira o mapeamento (`docs/migracao/mapeamento.md`): nativo, extensão da comunidade ou desenvolver. Desenvolver é a última opção.
-3. Nunca altere o núcleo do Joomla. O que faltar entra por extensão, override em template filho ou plugin.
+3. Nunca altere o núcleo do Joomla (ADR 0006). Todo componente, módulo, plugin, template, biblioteca, idioma e pacote segue o padrão oficial de extensões do Joomla 6; o que faltar entra por extensão, override em template filho ou plugin. Código só em `extensoes/<extensão>/`; o CI recusa o resto (`ferramentas/verificar-nucleo-intocado.sh`).
 4. Leia o arquivo de referência do tipo de extensão que vai mexer (tabela abaixo) e o [regras-sensiveis.md](regras-sensiveis.md) sempre.
 
 ## Arquivos de referência
@@ -36,7 +36,8 @@ Skill própria do repositório (ADR 0003). Junta o que presta das skills da comu
 
 | Regra | Como |
 | --- | --- |
-| Namespace próprio, com PSR-4 (padrão de carga automática de classes) | `<namespace path="src">Prometheus\Component\Nome</namespace>` no manifesto; nunca o prefixo `Joomla\`, que é do núcleo. O nome de cada extensão sai do plano da migração. |
+| Nome e namespace (ADR 0005) | Componente `com_prometheus_<capacidade>`, namespace `Prometheus\Component\<Capacidade>`; plugin `plg_<grupo>_prometheus<função>`, `Prometheus\Plugin\<Grupo>\<Função>`; módulo `mod_prometheus_<função>`, `Prometheus\Module\<Função>`; biblioteca `lib_prometheus`, `Prometheus\Biblioteca`. No manifesto, `<namespace path="src">…</namespace>` (PSR-4); nunca o prefixo `Joomla\`, que é do núcleo. Lista das extensões na especificação do plano (`docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md`, seção 2). |
+| Dependência entre extensões (ADR 0005) | Um componente usa outro só pelo serviço público dele (`bootComponent()`), nunca pelas tabelas nem por classe interna; quem está abaixo pergunta a quem está acima pelos eventos `onPrometheusRequisitosDaTransicao` e `onPrometheusAbasDaFicha`. Conferido pelo Deptrac no CI. |
 | Ponto de entrada | `services/provider.php` devolve `new class () implements ServiceProviderInterface`; nada de arquivo `mod_x.php` ou `com_x.php` legado. |
 | Toda classe em `src/`, com `\defined('_JEXEC') or die;` | Arquivo PHP solto (tmpl, layout, provider) começa com essa linha. |
 | API moderna | Usuário: `$this->app->getIdentity()` no controlador, `$this->getCurrentUser()` no modelo e na visão. Banco: `$this->getDatabase()` ou `DatabaseInterface` injetado; consulta com `$db->createQuery()`. Entrada: `$this->input` (`Joomla\Input\Input`). Erro: exceção, nunca `setError()` em modelo. |
@@ -45,7 +46,7 @@ Skill própria do repositório (ADR 0003). Junta o que presta das skills da comu
 | Saída | Escape em toda saída: `$this->escape()` na visão, `htmlspecialchars($v, ENT_QUOTES, 'UTF-8')` fora dela. URL interna com `Route::_()`. |
 | CSS e JavaScript | Só pelo Web Asset Manager (`joomla.asset.json` em `media/<extensão>/`); nada de `<script>` ou `<link>` à mão. |
 | Limites de código (`AGENTS.md`, seção 7) | Arquivo até 300 linhas, função até 40, complexidade até 10, até 4 parâmetros. |
-| Padrão de código | PSR-12 com o conjunto `joomla/coding-standards` (PHPCS) e análise estática (PHPStan); comandos na seção 8 do `AGENTS.md`, quando o plano os definir. |
+| Padrão de código | PSR-12 com o conjunto `joomla/coding-standards` (PHPCS) e análise estática (PHPStan); Deptrac para a regra de dependência e PHP Mess Detector para os limites; comandos na seção 8 do `AGENTS.md`. |
 
 ## Mudanças da 6.1 para a 6.2 que afetam o Prometheus
 

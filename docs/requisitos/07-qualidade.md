@@ -55,13 +55,13 @@ Esta característica pesa mais que o normal, porque o código é escrito e manti
 | ID | Nome | Cenário | Medida |
 | --- | --- | --- | --- |
 | RQ-MAN-01 | Mudança de regra | Uma regra de negócio muda no manual | a mudança toca 1 módulo de domínio e seus testes; parâmetros mudam sem deploy |
-| RQ-MAN-02 | Tamanho de arquivos e funções | Tamanho dos arquivos e das funções (Clean Code) | ≤ 300 linhas por arquivo, ≤ 40 linhas por função, complexidade ciclomática ≤ 10 e ≤ 4 parâmetros por função; o CI falha acima disso, pela ferramenta que o plano da migração escolher para o PHP |
+| RQ-MAN-02 | Tamanho de arquivos e funções | Tamanho dos arquivos e das funções (Clean Code) | ≤ 300 linhas por arquivo, ≤ 40 linhas por função, complexidade ciclomática ≤ 10 e ≤ 4 parâmetros por função; o CI falha acima disso, pelo PHP Mess Detector e por um script de linhas (ADR 0007) |
 | RQ-MAN-03 | Domínio isolado | Regras de domínio isoladas de framework e banco | domínio e casos de uso testáveis sem banco, sem rede e sem carregar o Joomla; a meta de cobertura sai do plano da migração |
 | RQ-MAN-04 | Tempo do CI | Tempo do CI de um PR em homologação | ≤ 10 min do push ao resultado, mesmo sem testes |
 | RQ-MAN-05 | Dependências | Dependências | 0 vulnerabilidades críticas ou altas conhecidas sem exceção registrada |
-| RQ-MAN-07 | Regra de dependência | Regra de dependência da Clean Architecture | verificada no CI pela ferramenta do plano da migração: o domínio de cada componente não usa nada de fora dele; os casos de uso usam só o domínio e as próprias portas; os adaptadores (tabelas e banco do Joomla, arquivos, e-mail, IA) implementam as portas; o MVC do Joomla só chama casos de uso; um componente usa outro só pelos casos de uso dele; 0 violações (ADR 0004) |
+| RQ-MAN-07 | Regra de dependência | Regra de dependência da Clean Architecture | verificada no CI pelo Deptrac (ADR 0007): o domínio de cada componente não usa nada de fora dele; os casos de uso usam só o domínio e as próprias portas; os adaptadores (tabelas e banco do Joomla, arquivos, e-mail, IA) implementam as portas; o MVC do Joomla só chama casos de uso; um componente usa outro só pelo serviço público dele (`bootComponent()`) ou pelos eventos próprios, nunca pelas tabelas; 0 violações (ADR 0004 e 0005) |
 | RQ-MAN-08 | SOLID | SOLID | cada caso de uso é uma classe com uma responsabilidade; casos de uso dependem de portas (interfaces), nunca de classes do Joomla nem de kit de desenvolvimento (SDK); as implementações são ligadas no provedor de serviços (`services/provider.php`) de cada extensão; revisão de cada PR confere |
-| RQ-MAN-09 | Padrão de telas | Padrão de telas | verificado no CI (lint próprio e `pnpm padrao`): controle, cor, classe, texto e código fora do padrão falham o PR; a lista de exceções conhecidas só diminui (RI-48) |
+| RQ-MAN-09 | Padrão de telas | Padrão de telas | verificado no CI por script próprio em `ferramentas/` (ADR 0007): controle, cor, classe, texto e código fora do padrão falham o PR; a lista de exceções conhecidas só diminui (RI-48) |
 | RQ-MAN-06 | Ambiente de desenvolvimento | Uma pessoa nova sobe o ambiente de desenvolvimento | ≤ 30 min seguindo o README, com um comando |
 
 ## 8. Flexibilidade

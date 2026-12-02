@@ -12,7 +12,7 @@ Esta é a versão em Joomla, decidida pelo Bruno em 01/12/2026 ([ADR 0003](docs/
 
 Comece por `docs/requisitos/00-guia-dos-requisitos.md`, pelo [ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md), pelo levantamento `docs/migracao/skills-e-boas-praticas.md` e pelo mapeamento `docs/migracao/mapeamento.md`. Não leia as pastas inteiras: abra só os arquivos que a tarefa cita.
 
-Estado: documentação e a instalação do Joomla 6.2 na AL_XAVIER (`compose.yaml`, guia em `docs/operacao/`). O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). A skill própria de desenvolvimento Joomla está em `.claude/skills/joomla-prometheus/`. Próximo passo: plano de desenvolvimento e instalação dos pacotes. As seções 6, 8, 9 e 10 ganham as regras da pilha com esse plano.
+Estado: documentação e a instalação do Joomla 6.2 na AL_XAVIER (`compose.yaml`, guia em `docs/operacao/`). O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). A skill própria de desenvolvimento Joomla está em `.claude/skills/joomla-prometheus/`. O plano de desenvolvimento está escrito (`docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md` e `docs/planos/2026-12-02-plano-de-desenvolvimento-joomla.md`, ADRs 0005 a 0010), à espera da aprovação do Bruno. Próximo passo: entrega 0, a prova de conceito. O feedback da equipe sobre a versão congelada ainda não chegou (PEN-201).
 
 ## 2. Fontes e hierarquia
 
@@ -76,13 +76,16 @@ No Prometheus:
 
 ## 6. Arquitetura
 
-`[PROJETO]` Joomla 6, sempre na versão intermediária (minor) atual, com MySQL ou MariaDB (ADR 0003 e 0004). Em 01/12/2026, a 6.2. Cada minor nova é testada antes de instalada. O sistema é um pacote (`pkg_prometheus`) de componentes, módulos, plugins, template e idiomas, sem alterar o núcleo. A divisão em extensões sai do plano da migração e entra aqui. Até lá, valem o mapeamento (`docs/migracao/mapeamento.md`), a skill própria (`.claude/skills/joomla-prometheus/`) e o manual oficial do Joomla.
+`[PROJETO]` Joomla 6, sempre na versão intermediária (minor) atual, com MySQL ou MariaDB (ADR 0003 e 0004). Em 01/12/2026, a 6.2. Cada minor nova é testada antes de instalada. O sistema é um pacote (`pkg_prometheus`) de componentes, módulos, plugins, templates e idiomas. Referências: a especificação do plano (`docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md`), o mapeamento (`docs/migracao/mapeamento.md`), a skill própria (`.claude/skills/joomla-prometheus/`) e o manual oficial do Joomla.
 
-- **Telas:** os internos trabalham na administração do Joomla (template Atum); o site (template filho do Cassiopeia) serve só ao portal da empresa.
+- **Núcleo intocado (ADR 0006).** Nenhum arquivo do núcleo do Joomla é alterado. Todo componente, módulo, plugin, template, biblioteca, idioma e pacote segue o padrão oficial de extensões do Joomla 6 (manifesto, namespace PSR-4 `Prometheus\…`, `services/provider.php`, eventos, override no template filho). O CI recusa PR que muda arquivo fora das pastas do repositório previstas, e cada instalação compara o núcleo com o pacote oficial.
+- **Divisão (ADR 0005).** 26 componentes `com_prometheus_<capacidade>` (namespace `Prometheus\Component\<Capacidade>`), em Base, Cadastros, Processo, Gestão, Portal e Apoio; `lib_prometheus` com dinheiro, parâmetros, domínios, auditoria, bloqueio, inativação, filtro da RN-18 e relógio; 8 plugins; 5 módulos; 2 templates. Lista e tabelas de cada um na especificação do plano, seção 2. Uma pasta por extensão em `extensoes/`; ferramentas em `ferramentas/`.
+- **Dependência entre extensões.** Só aponta para cima (Base ← Cadastros ← Processo ← Gestão, Portal, Apoio; todos usam a biblioteca). Um componente usa outro só pelo serviço público dele (`bootComponent()`), nunca pelas tabelas; quem está abaixo pergunta a quem está acima pelos eventos `onPrometheusRequisitosDaTransicao` e `onPrometheusAbasDaFicha`. Conferida no CI pelo Deptrac.
+- **Telas e temas (ADR 0010):** os internos trabalham na administração do Joomla, no padrão do Atum, com o template filho `tpl_prometheus_admin`; o site, com o filho do Cassiopeia `tpl_prometheus_portal`, serve só ao portal da empresa. Temas gratuitos, simples, futuristas e tecnológicos, com a identidade da Firjan SENAI (destaque `#00ABE5` só como fundo, texto `#212529`, fonte livre servida pelo sistema). Mobile-first em toda tela, inclusive as nativas: camada responsiva no filho do Atum e override de layout onde o CSS não basta, conferidos a cada minor.
 - **Clean Architecture dentro de cada componente.** Domínio (entidades, valores e regras) e casos de uso em classes PHP puras, que não usam classes do Joomla; casos de uso dependem de portas. O MVC do Joomla (controladores, modelos e visões) é a interface e só chama casos de uso; tabelas e acesso ao banco do Joomla são adaptadores das portas. A regra de dependência é verificada no CI (RQ-MAN-07).
 - **Perfis** são grupos de usuários do Joomla, com o comportamento nativo; um plugin protege da exclusão Administrador, Coordenação e Empresa / Parceiro convidado.
 - Status só muda por transição do workflow nativo (`com_workflow`), com o plugin que aplica as regras do motor (RN-71 a RN-73), depois da prova de conceito.
-- Não use recursos exclusivos de um provedor de nuvem.
+- Não use recursos exclusivos de um provedor de nuvem. Produção numa VM do Azure pelo crédito pessoal do Bruno, com Docker (ADR 0009).
 
 ## 7. Código
 
@@ -107,7 +110,7 @@ No Prometheus:
 - Parar sem perder dados: `docker compose stop`.
 - Cópia, restauração e diagnóstico: comandos no guia; a cópia vai para `C:\Projetos\Prometheus-Joomla-copias`, fora do repositório.
 
-Lint, testes e build saem do plano da migração.
+Checks (a partir da entrega 0, com o Composer; nomes finais no `composer.json`): `composer install`, depois `vendor/bin/phpcs`, `vendor/bin/phpstan analyse`, `vendor/bin/deptrac analyse`, `vendor/bin/phpmd`, `vendor/bin/phpunit` e os scripts de `ferramentas/` (núcleo intocado, idiomas, padrão de telas, linhas, `montar-pacote.sh`). Instalação do pacote na AL_XAVIER e comparação do núcleo: `docs/operacao/instalacao-do-pacote.md` (entrega 0).
 
 Antes de dizer "pronto": rode lint, tipos, build, os testes existentes e os checks do projeto, e mostre a evidência. Nunca diga que passou sem ter rodado.
 
@@ -117,7 +120,12 @@ Antes de dizer "pronto": rode lint, tipos, build, os testes existentes e os chec
 - Todo teste cita o ID do requisito, como `RN-71: recusa transição sem campo obrigatório`.
 - Nunca desligue um teste para ficar verde.
 
-`[PROJETO]` A estratégia de testes sai do plano da migração.
+`[PROJETO]` Estratégia (ADR 0007), sempre depois da verificação do Bruno:
+
+- **Unidade:** PHPUnit no domínio e nos casos de uso, sem banco, rede ou Joomla carregado; meta de 80% das linhas de `Dominio/` e `Aplicacao/`. Roda no CI.
+- **Integração:** PHPUnit com MariaDB (serviço do runner): adaptadores, tabelas, semente e instalação do pacote num Joomla limpo. Roda no CI.
+- **Tela:** Cypress com `joomla-cypress` só nos fluxos sensíveis (filtro da RN-18, portal, ACL). Roda na AL_XAVIER, na instalação de cada entrega.
+- O teste vem num PR próprio, depois do PR do comportamento.
 
 ## 10. Git, PR e integração contínua
 
@@ -125,7 +133,11 @@ Antes de dizer "pronto": rode lint, tipos, build, os testes existentes e os chec
 - Nunca faça push direto no `main` nem reescreva histórico compartilhado.
 - Nunca faça commit vazio para reexecutar a integração contínua (CI): use o rerun.
 
-`[PROJETO]` Repositório `BrunoLXavier/Prometheus-Joomla`, privado. CI só nos runners do GitHub; a AL_XAVIER não é runner. A regra de merge e o conteúdo do CI saem do plano da migração; até lá, o PR de documentação é mesclado (squash) pelo agente sem achado bloqueante na revisão.
+`[PROJETO]` Repositório `BrunoLXavier/Prometheus-Joomla`, privado. CI só nos runners gratuitos do GitHub, em até 10 minutos; a AL_XAVIER não é runner (ADR 0007). Checks: núcleo intocado, padrão de código do Joomla, PHPStan, Deptrac, tamanho e complexidade, idiomas nos três arquivos, padrão de telas com exceções que só diminuem, manifestos, `composer audit`, build do pacote e PHPUnit.
+
+- **Merge (ADR 0008, RR-18):** o agente mescla (squash) com o CI verde e a revisão sem achado bloqueante, sem esperar o Bruno.
+- **Homologação:** ao fim de cada entrega, o agente instala o pacote na AL_XAVIER pelo Remote Control, com cópia do banco e dos arquivos antes e comparação do núcleo depois; falhou, restaura. A homologação externa reaproveita a VM do Azure só depois que o Bruno liberar (ADR 0002).
+- **Produção (ADR 0009):** só com o ok explícito do Bruno, com `claude-security` antes da primeira publicação.
 
 Fechamento de uma mudança:
 
