@@ -1,6 +1,6 @@
 # Desenvolvimento e instalação do Prometheus em Joomla: especificação
 
-Data: 2026-12-02 · Pedido por: Bruno Xavier · Situação: rascunho
+Data: 2026-12-02 · Pedido por: Bruno Xavier · Situação: aprovada (Bruno, 02/12/2026)
 
 ## Objetivo
 

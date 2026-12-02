@@ -12,7 +12,7 @@ Esta é a versão em Joomla, decidida pelo Bruno em 01/12/2026 ([ADR 0003](docs/
 
 Comece por `docs/requisitos/00-guia-dos-requisitos.md`, pelo [ADR 0003](docs/decisoes/0003-migracao-para-o-joomla.md), pelo levantamento `docs/migracao/skills-e-boas-praticas.md` e pelo mapeamento `docs/migracao/mapeamento.md`. Não leia as pastas inteiras: abra só os arquivos que a tarefa cita.
 
-Estado: documentação e a instalação do Joomla 6.2 na AL_XAVIER (`compose.yaml`, guia em `docs/operacao/`). O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). A skill própria de desenvolvimento Joomla está em `.claude/skills/joomla-prometheus/`. O plano de desenvolvimento está escrito (`docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md` e `docs/planos/2026-12-02-plano-de-desenvolvimento-joomla.md`, ADRs 0005 a 0010), à espera da aprovação do Bruno. Próximo passo: entrega 0, a prova de conceito. O feedback da equipe sobre a versão congelada ainda não chegou (PEN-201).
+Estado: documentação e a instalação do Joomla 6.2 na AL_XAVIER (`compose.yaml`, guia em `docs/operacao/`). O mapeamento do estado atual está feito (`docs/migracao/mapeamento.md`), com as decisões do Bruno aplicadas (ADR 0004). A skill própria de desenvolvimento Joomla está em `.claude/skills/joomla-prometheus/`. O plano de desenvolvimento está escrito (`docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md` e `docs/planos/2026-12-02-plano-de-desenvolvimento-joomla.md`, ADRs 0005 a 0010), aprovado pelo Bruno em 02/12/2026. Próximo passo: entrega 0, a prova de conceito. O feedback da equipe sobre a versão congelada está em andamento e entra no planejamento depois (PEN-201).
 
 ## 2. Fontes e hierarquia
 

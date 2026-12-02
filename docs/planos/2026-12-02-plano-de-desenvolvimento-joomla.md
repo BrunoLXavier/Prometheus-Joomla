@@ -156,7 +156,7 @@ Depois da entrega 7 e da liberação do Bruno: homologação externa na VM do Az
 
 ## Andamento
 
-- [ ] Especificação e plano aprovados
+- [x] Especificação e plano aprovados (Bruno, 02/12/2026)
 - [ ] Entrega 0: prova de conceito e relatório
 - [ ] Entrega 1: Base
 - [ ] Entrega 2: Cadastros
