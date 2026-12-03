@@ -75,10 +75,12 @@ final class Parametro
     }
 
     /**
-     * Agenda uma vigência de hoje em diante (RF-REG-001). A vigência sem fim que começou antes termina onde a nova
-     * começa; qualquer outra sobreposição é recusada (cancele antes a futura).
+     * Agenda uma vigência de hoje em diante, sem fim (RF-REG-001): o fim só é posto aqui, ao encerrar a anterior. A
+     * vigência sem fim que começou antes termina onde a nova começa; qualquer outra sobreposição é recusada (cancele
+     * antes a futura). Início hoje, mas antes de agora, passa a ser agora: o valor de um instante passado não muda
+     * (RD-07).
      *
-     * @param   Vigencia            $nova  Vigência nova.
+     * @param   Vigencia            $nova  Vigência nova, sem fim.
      * @param   \DateTimeImmutable  $hoje  Agora; o dia é o do fuso do início da nova.
      *
      * @return  self
@@ -87,10 +89,18 @@ final class Parametro
      */
     public function agendar(Vigencia $nova, \DateTimeImmutable $hoje): self
     {
+        if ($nova->fim !== null) {
+            throw new VigenciaRecusada(VigenciaRecusada::AGENDADA_COM_FIM);
+        }
+
         $diaDeHoje = $hoje->setTimezone($nova->inicio->getTimezone())->format('Y-m-d');
 
         if ($nova->inicio->format('Y-m-d') < $diaDeHoje) {
             throw new VigenciaRecusada(VigenciaRecusada::INICIO_NO_PASSADO);
+        }
+
+        if ($nova->inicio < $hoje) {
+            $nova = new Vigencia($nova->valor, $hoje, null, $nova->motivo);
         }
 
         $vigencias = [];

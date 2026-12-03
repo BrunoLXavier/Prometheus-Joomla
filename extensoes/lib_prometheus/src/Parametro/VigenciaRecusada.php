@@ -11,6 +11,7 @@ final class VigenciaRecusada extends \DomainException
     public const FIM_ANTES_DO_INICIO = 'FIM_ANTES_DO_INICIO';
     public const INICIO_NO_PASSADO   = 'INICIO_NO_PASSADO';
     public const SOBREPOSICAO        = 'SOBREPOSICAO';
+    public const AGENDADA_COM_FIM    = 'AGENDADA_COM_FIM';
     public const SEM_VIGENCIA        = 'SEM_VIGENCIA';
 
     /**
