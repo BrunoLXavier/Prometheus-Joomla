@@ -214,6 +214,8 @@ Ao fim de cada mudança, registre aqui uma linha com o aprendizado durável (com
 - Docker na AL_XAVIER: todo comando leva o projeto `prometheus-joomla` (o `compose.yaml` já o nomeia). Nada de `prune`, `down -v` ou comando sobre o projeto `prometheus-v2`, que é a homologação congelada.
 - A imagem oficial do Joomla só instala na primeira subida, com volume vazio; depois, `JOOMLA_ADMIN_*` não têm efeito e o Joomla se atualiza pela administração, não pela troca da imagem (`docs/operacao/instalacao-al-xavier.md`).
 - No PowerShell 5.1, aspas duplas dentro de `sh -c '...'` somem ao passar para o `docker`. Senha do banco vai por `MYSQL_PWD=$MARIADB_ROOT_PASSWORD`, sem aspas, lida dentro do contêiner. O `mariadb-dump` leva `--add-drop-database`, senão a restauração deixa tabelas que não estavam na cópia.
+- Instalação pela CLI do Joomla no contêiner: `-u www-data` e `umask 022` (no contêiner da nuvem o `docker exec` rodou com `umask 0000` e os arquivos saíram graváveis por todos). Montagem, instalação e comparação do núcleo: `docs/operacao/instalacao-do-pacote.md`.
+- Soma do pacote oficial do Joomla: campo `digest` do arquivo na API de lançamentos do GitHub; a imagem Docker oficial guarda o SHA-512 do `.tar.zst` em `JOOMLA_SHA512`, útil para conferência cruzada.
 
 ## 16. Nunca
 
