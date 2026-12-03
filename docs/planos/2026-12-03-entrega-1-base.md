@@ -117,13 +117,13 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 **Arquivos:** `extensoes/com_prometheus_configuracao/` no molde do `com_prometheus_poc`; tabelas `#__prometheus_configuracao_dominio`, `_dominio_valor`, `_moeda`, `_cotacao`; `presets/prometheus.xml`; `Infraestrutura/RepositorioDeDominiosJoomla`, `VerificadorDeDependenciasDoValor` (consulta os componentes pelo evento `onPrometheusUsoDoValor`, definido na biblioteca nesta tarefa, para não ler tabela alheia).
 
-- [ ] Telas do mockup: Domínios L/E, Valores do domínio L/E, Moedas L/E, Cotações L/E; cartões no celular.
-- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (logo depois da biblioteca).
-- [ ] Opções: os três grupos de que o código depende, nos campos `grupo_administrador`, `grupo_coordenacao` e `grupo_empresa` (o script do pacote os preenche com os grupos que criou, só se vazios; cada campo das Opções leva `default`, mesmo vazio, para os padrões se gravarem); Permissões com `prometheus.inativar`, `prometheus.reativar`, `prometheus.excluir_definitivo`, `prometheus.cotacao_criar`.
-- [ ] Serviço público `ConfiguracaoService` (`valoresAtivos()`, `rotulo()`, `moedaBase()`, `cotacao(Moeda, data)`) para os outros componentes.
-- [ ] A classe Extension implementa `FonteDosCampos` da biblioteca (`valoresAtivos()`, `valor()`, `rotulo()`, `moedasAtivas()`, `moeda(codigo)` com ativa ou inativa, `moedaBase()`) e `PerfilAdministrador` (`ehAdministrador()`: o usuário está no grupo Administrador escolhido nas Opções, RF-ADM-006).
-- [ ] Semente: BRL, USD, EUR, pela `SementeDoComponente` da biblioteca, que a classe Extension implementa (o script do pacote a chama em toda instalação e atualização; idempotente pelo código da moeda: só cria a que falta).
-- [ ] Conferir as telas a 360 px e os pontos de atenção 2 e 4.
+- [x] Telas do mockup: Domínios L/E, Valores do domínio L/E, Moedas L/E, Cotações L/E; cartões no celular.
+- [x] Acrescentar a entrada ao `pkg_prometheus.xml` (logo depois da biblioteca).
+- [x] Opções: os três grupos de que o código depende, nos campos `grupo_administrador`, `grupo_coordenacao` e `grupo_empresa` (o script do pacote os preenche com os grupos que criou, só se vazios; cada campo das Opções leva `default`, mesmo vazio, para os padrões se gravarem); Permissões com `prometheus.inativar`, `prometheus.reativar`, `prometheus.excluir_definitivo`, `prometheus.cotacao_criar`.
+- [x] Serviço público `ConfiguracaoService` (`valoresAtivos()`, `rotulo()`, `moedaBase()`, `cotacao(Moeda, data)`) para os outros componentes.
+- [x] A classe Extension implementa `FonteDosCampos` da biblioteca (`valoresAtivos()`, `valor()`, `rotulo()`, `moedasAtivas()`, `moeda(codigo)` com ativa ou inativa, `moedaBase()`) e `PerfilAdministrador` (`ehAdministrador()`: o usuário está no grupo Administrador escolhido nas Opções, RF-ADM-006).
+- [x] Semente: BRL, USD, EUR, pela `SementeDoComponente` da biblioteca, que a classe Extension implementa (o script do pacote a chama em toda instalação e atualização; idempotente pelo código da moeda: só cria a que falta).
+- [x] Conferir as telas a 360 px e os pontos de atenção 2 e 4.
 
 ### Tarefa 1.6: `com_prometheus_regras`
 
@@ -131,7 +131,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 - [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (componente, depois do `com_prometheus_configuracao`); a semente pela `SementeDoComponente` da classe Extension.
 - [ ] Telas do mockup: Parâmetros L/E (vigências), Requisitos da transição L/E, Dispensas L.
-- [ ] Serviço público `RegrasService` (`valor(string $codigo): string`, `requisitos(int $transicaoId): array`) que a biblioteca e os plugins usam.
+- [ ] Serviço público `RegrasService` (`valor(string $codigo): string`, `requisitos(int $transicaoId): array`) que a biblioteca e os plugins usam; a classe Extension implementa também a porta `RepositorioDeParametros` da biblioteca, que o `MoedaBaseJoomla` do `com_prometheus_configuracao` usa para ler `moeda_base`.
 - [ ] Semente: `bloqueio.expira_minutos` 15, `moeda_base` BRL, `sessao.horas_maximas` (valor do manual ou da versão congelada, conferido antes; sem valor conhecido, perguntar ao Bruno).
 - [ ] Conferir: agendar vigência não muda o valor de hoje; cancelar a futura funciona; a passada não se cancela.
 
@@ -215,7 +215,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 - [x] 1.2 Biblioteca: valores e base do MVC
 - [x] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
 - [x] 1.4 Pacote, semente e menu
-- [ ] 1.5 Configuração
+- [x] 1.5 Configuração
 - [ ] 1.6 Regras
 - [ ] 1.7 Auditoria
 - [ ] 1.8 Bloqueio

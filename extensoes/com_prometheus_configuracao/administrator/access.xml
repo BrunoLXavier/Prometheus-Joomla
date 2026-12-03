@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sem core.delete: ninguém apaga registro de negócio (RD-10); a exclusão definitiva é a ação própria
+     prometheus.excluir_definitivo, que só vale para o perfil Administrador (RD-14). As telas de domínios, valores e moedas
+     exigem também core.create (quem mantém o cadastro; o menu esconde Domínios pelo mesmo critério); as Cotações, só
+     core.manage, para que quem tem prometheus.cotacao_criar (Coordenação e Financeiro, RD-17) as veja e registre
+     sem abrir o resto. -->
+<access component="com_prometheus_configuracao">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="JACTION_MANAGE" />
+        <action name="core.create" title="JACTION_CREATE" />
+        <action name="core.edit" title="JACTION_EDIT" />
+        <action name="prometheus.inativar" title="COM_PROMETHEUS_CONFIGURACAO_ACAO_INATIVAR" />
+        <action name="prometheus.reativar" title="COM_PROMETHEUS_CONFIGURACAO_ACAO_REATIVAR" />
+        <action name="prometheus.excluir_definitivo" title="COM_PROMETHEUS_CONFIGURACAO_ACAO_EXCLUIR_DEFINITIVO" />
+        <action name="prometheus.cotacao_criar" title="COM_PROMETHEUS_CONFIGURACAO_ACAO_COTACAO_CRIAR" />
+    </section>
+</access>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Moeda (RD-15). O código ISO 4217 não muda depois de criado: as cotações e os valores em dinheiro o guardam. -->
+<form>
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="codigo"
+            type="text"
+            label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_CODIGO_DA_MOEDA_LABEL"
+            description="COM_PROMETHEUS_CONFIGURACAO_CAMPO_CODIGO_DA_MOEDA_DESC"
+            required="true"
+            maxlength="3"
+            pattern="[A-Z]{3}"
+            filter="string"
+        />
+        <field name="nome_pt_br" type="text" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_NOME_PT_BR_LABEL" required="true" maxlength="255" filter="string" />
+        <field name="nome_en_us" type="text" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_NOME_EN_US_LABEL" maxlength="255" filter="string" />
+        <field name="nome_es_es" type="text" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_NOME_ES_ES_LABEL" maxlength="255" filter="string" />
+        <field name="simbolo" type="text" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_SIMBOLO_LABEL" maxlength="10" filter="string" />
+        <field
+            name="casas"
+            type="number"
+            label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_CASAS_LABEL"
+            default="2"
+            min="0"
+            max="4"
+            required="true"
+            validate="number"
+            filter="integer"
+        />
+    </fieldset>
+</form>

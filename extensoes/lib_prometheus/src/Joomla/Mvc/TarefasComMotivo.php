@@ -144,7 +144,7 @@ trait TarefasComMotivo
      * Pega o registro livre para quem age (check-out nativo), executa e o devolve. Registro aberto por outra pessoa
      * fica com ela: o caso de uso recusa (SemBloqueio). Registro já aberto por quem age continua aberto.
      */
-    private function comPosse(int $id, int $usuario, \Closure $acao): void
+    protected function comPosse(int $id, int $usuario, \Closure $acao): void
     {
         $modelo = $this->getModel();
 

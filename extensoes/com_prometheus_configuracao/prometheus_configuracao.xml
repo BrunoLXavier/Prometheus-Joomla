@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+    <name>com_prometheus_configuracao</name>
+    <author>ISI SVP</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>ISI SVP</copyright>
+    <license>Proprietária</license>
+    <version>1.0.0</version>
+    <description>COM_PROMETHEUS_CONFIGURACAO_XML_DESCRIPTION</description>
+    <namespace path="src">Prometheus\Component\Configuracao</namespace>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+        </schemas>
+    </update>
+
+    <administration>
+        <!-- Sem submenu: o menu "Prometheus" (preset) leva às telas e esconde Domínios de quem só registra cotações. -->
+        <menu link="option=com_prometheus_configuracao&amp;view=cotacoes">COM_PROMETHEUS_CONFIGURACAO</menu>
+        <files folder="administrator">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <folder>forms</folder>
+            <folder>layouts</folder>
+            <folder>language</folder>
+            <folder>presets</folder>
+            <folder>services</folder>
+            <folder>sql</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+        </files>
+    </administration>
+</extension>

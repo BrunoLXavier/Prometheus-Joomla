@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cotação salva (RD-17): moeda e dia não mudam depois de gravados (CotacaoModel::IMUTAVEIS). As moedas da lista
+     (ativas, fora a base) entram pelo CotacaoModel; o valor se digita no formato do idioma. -->
+<form>
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="moeda"
+            type="list"
+            label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_MOEDA_LABEL"
+            required="true"
+            validate="options"
+            >
+            <option value="">COM_PROMETHEUS_CONFIGURACAO_CAMPO_MOEDA_ESCOLHA</option>
+        </field>
+        <field
+            name="data"
+            type="calendar"
+            label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_DATA_DA_COTACAO_LABEL"
+            required="true"
+            format="%Y-%m-%d"
+            translateformat="true"
+            showtime="false"
+            filter="string"
+        />
+        <field
+            name="valor"
+            type="text"
+            label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_VALOR_NA_BASE_LABEL"
+            description="COM_PROMETHEUS_CONFIGURACAO_CAMPO_VALOR_NA_BASE_DESC"
+            required="true"
+            inputmode="decimal"
+            maxlength="30"
+            filter="string"
+        />
+        <field
+            name="fonte"
+            type="text"
+            label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_FONTE_LABEL"
+            description="COM_PROMETHEUS_CONFIGURACAO_CAMPO_FONTE_DESC"
+            required="true"
+            maxlength="255"
+            filter="string"
+        />
+    </fieldset>
+</form>

@@ -1,0 +1,25 @@
+<?php
+
+namespace Prometheus\Component\Configuracao\Administrator\Extension;
+
+use Prometheus\Biblioteca\Joomla\Campo\FonteDosCampos;
+use Prometheus\Biblioteca\Valor\Cotacao;
+use Prometheus\Biblioteca\Valor\Moeda;
+
+/**
+ * Serviço público do com_prometheus_configuracao para os outros componentes, que o alcançam por
+ * bootComponent('com_prometheus_configuracao') (ADR 0005): valores dos domínios, rótulos, moedas, a moeda base e a
+ * cotação salva de uma data (RD-15 a RD-17, RD-19). A classe Extension do componente o implementa.
+ */
+interface ConfiguracaoService extends FonteDosCampos
+{
+    /**
+     * @param   Moeda               $moeda  Moeda cotada, fora da base.
+     * @param   \DateTimeImmutable  $data   Dia da cotação.
+     *
+     * @return  Cotacao|null  A cotação ativa salva para a moeda naquele dia, na moeda base (RD-17); null se não há.
+     *
+     * @throws  \DomainException  Moeda base indefinida.
+     */
+    public function cotacao(Moeda $moeda, \DateTimeImmutable $data): ?Cotacao;
+}

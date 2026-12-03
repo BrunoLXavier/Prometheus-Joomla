@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- Menu "Prometheus" da administração: o script do pacote cria um módulo mod_menu com este preset. Um título
+     (heading) por grupo, com as telas de cada componente abaixo; cada tarefa acrescenta as suas. O mod_menu tira o
+     item sem core.manage no componente do link e o grupo que ficar vazio. Domínios leva scope="edit": o mod_menu
+     o mostra só a quem tem core.create no componente, porque Coordenação e Financeiro têm core.manage só para as
+     Cotações (prometheus.cotacao_criar, RD-17). A tela confere a ACL de novo. -->
+<menu
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="urn:joomla.org"
+    xsi:schemaLocation="urn:joomla.org menu.xsd"
+    >
+    <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_PROMETHEUS" type="heading" class="class:fire">
+        <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_BASE" type="heading">
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_DOMINIOS"
+                type="component"
+                element="com_prometheus_configuracao"
+                link="index.php?option=com_prometheus_configuracao&amp;view=dominios"
+                scope="edit"
+            />
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_MOEDAS_E_COTACOES"
+                type="component"
+                element="com_prometheus_configuracao"
+                link="index.php?option=com_prometheus_configuracao&amp;view=cotacoes"
+            />
+        </menuitem>
+    </menuitem>
+</menu>
