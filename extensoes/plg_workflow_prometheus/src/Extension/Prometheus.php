@@ -79,7 +79,8 @@ final class Prometheus extends CMSPlugin implements SubscriberInterface
         $descricao = htmlspecialchars($requisito->descricao, ENT_QUOTES, 'UTF-8');
 
         if ($requisito->link !== '') {
-            $descricao = '<a href="' . Route::_($requisito->link) . '">' . $descricao . '</a>';
+            $href      = htmlspecialchars(Route::_($requisito->link), ENT_QUOTES, 'UTF-8');
+            $descricao = '<a href="' . $href . '">' . $descricao . '</a>';
         }
 
         $this->getApplication()->enqueueMessage(
