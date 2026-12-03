@@ -8,7 +8,9 @@ use Joomla\Event\SubscriberInterface;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
+use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
+use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -31,6 +33,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
             'onAfterRoute'                   => 'carregarIdiomaDoFluxo',
             AbasDaFichaEvent::NOME           => 'abasDaFicha',
             RequisitosDaTransicaoEvent::NOME => 'requisitosDaTransicao',
+            UsoDoValorEvent::NOME            => 'usoDoValor',
         ];
     }
 
@@ -55,6 +58,18 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     {
         foreach ($this->componentesQue(OuveRequisitosDaTransicao::class) as $componente) {
             $componente->requisitosDaTransicao($event);
+        }
+    }
+
+    /**
+     * @param   UsoDoValorEvent  $event  Pergunta de quem usa um valor de domínio ou uma moeda.
+     *
+     * @return  void
+     */
+    public function usoDoValor(UsoDoValorEvent $event): void
+    {
+        foreach ($this->componentesQue(OuveUsoDoValor::class) as $componente) {
+            $componente->usoDoValor($event);
         }
     }
 

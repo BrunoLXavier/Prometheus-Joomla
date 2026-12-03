@@ -37,11 +37,13 @@ use Deptrac\Deptrac\Contract\Config\Ruleset;
  * componentes; "eventos" são as classes dos eventos entre componentes, na biblioteca (Prometheus\Biblioteca\Evento).
  * Dominio → só a biblioteca pura (valores comuns, como Dinheiro); Aplicacao → Dominio e biblioteca pura;
  * Model e Table nunca → Dominio nem Aplicacao; nenhum componente → Table, Model ou Infraestrutura de outro.
+ * Infraestrutura → eventos: o adaptador que pergunta aos outros componentes (VerificadorDeDependencias) dispara
+ * o evento.
  */
 const PERMITIDO = [
     'Dominio'        => ['BibliotecaPura'],
     'Aplicacao'      => ['proprio:Dominio', 'BibliotecaPura'],
-    'Infraestrutura' => ['proprio:Dominio', 'proprio:Aplicacao', 'proprio:Extension', 'joomla', 'servicos'],
+    'Infraestrutura' => ['proprio:Dominio', 'proprio:Aplicacao', 'proprio:Extension', 'joomla', 'servicos', 'eventos'],
     'Table'          => ['proprio:Extension', 'joomla'],
     'Model'          => ['proprio:Table', 'proprio:Extension', 'joomla', 'servicos'],
     'View'           => ['proprio:Model', 'proprio:Extension', 'joomla', 'servicos', 'eventos'],

@@ -13,4 +13,12 @@ final class Contexto
      * Item da prova de conceito (com_prometheus_poc), que sai do pacote na tarefa 1.4.
      */
     public const POC_ITEM = 'com_prometheus_poc.item';
+
+    /**
+     * Cadastros do com_prometheus_configuracao.
+     */
+    public const CONFIGURACAO_DOMINIO = 'com_prometheus_configuracao.dominio';
+    public const CONFIGURACAO_VALOR   = 'com_prometheus_configuracao.valor';
+    public const CONFIGURACAO_MOEDA   = 'com_prometheus_configuracao.moeda';
+    public const CONFIGURACAO_COTACAO = 'com_prometheus_configuracao.cotacao';
 }
