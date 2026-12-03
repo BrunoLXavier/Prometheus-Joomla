@@ -11,7 +11,7 @@ fi
 base="$1"
 
 pastas_permitidas="extensoes ferramentas testes docs .github .claude"
-arquivos_raiz="AGENTS.md CLAUDE.md README.md compose.yaml .gitignore .gitattributes .env.exemplo composer.json composer.lock phpcs.xml phpstan.neon deptrac.yaml phpmd.xml phpunit.xml"
+arquivos_raiz="AGENTS.md CLAUDE.md README.md compose.yaml .gitignore .gitattributes .env.exemplo composer.json composer.lock phpcs.xml phpstan.neon deptrac.php phpmd.xml phpunit.xml"
 prefixos_extensao="pkg_ lib_ com_prometheus_ plg_ mod_prometheus_ tpl_prometheus_"
 
 erros=0
