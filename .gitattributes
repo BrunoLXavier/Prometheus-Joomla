@@ -1,0 +1,3 @@
+# Fim de linha LF em todo texto, também no Windows: os scripts de ferramentas/ rodam no bash (Git Bash ou
+# contêiner) e o pacote montado sai igual em qualquer máquina.
+* text=auto eol=lf
