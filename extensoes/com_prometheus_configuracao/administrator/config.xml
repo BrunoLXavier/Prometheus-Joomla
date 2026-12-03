@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Todo campo leva default, mesmo vazio: o script do pacote grava os padrões (PadroesDoConfig) e depois preenche os
+     grupos que ele criou, só nos campos vazios. -->
+<config>
+    <fieldset
+        name="perfis"
+        label="COM_PROMETHEUS_CONFIGURACAO_OPCOES_PERFIS_LABEL"
+        description="COM_PROMETHEUS_CONFIGURACAO_OPCOES_PERFIS_DESC"
+        >
+        <field
+            name="grupo_administrador"
+            type="usergrouplist"
+            label="COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_ADMINISTRADOR_LABEL"
+            description="COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_ADMINISTRADOR_DESC"
+            default=""
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_NENHUM</option>
+        </field>
+        <field
+            name="grupo_coordenacao"
+            type="usergrouplist"
+            label="COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_COORDENACAO_LABEL"
+            description="COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_COORDENACAO_DESC"
+            default=""
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_NENHUM</option>
+        </field>
+        <field
+            name="grupo_empresa"
+            type="usergrouplist"
+            label="COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_EMPRESA_LABEL"
+            description="COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_EMPRESA_DESC"
+            default=""
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_CONFIGURACAO_OPCOES_GRUPO_NENHUM</option>
+        </field>
+    </fieldset>
+    <fieldset
+        name="permissions"
+        label="JCONFIG_PERMISSIONS_LABEL"
+        description="JCONFIG_PERMISSIONS_DESC"
+        >
+        <field
+            name="rules"
+            type="rules"
+            label="JCONFIG_PERMISSIONS_LABEL"
+            validate="rules"
+            filter="rules"
+            component="com_prometheus_configuracao"
+            section="component"
+        />
+    </fieldset>
+</config>
