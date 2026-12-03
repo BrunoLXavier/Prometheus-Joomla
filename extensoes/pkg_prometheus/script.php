@@ -61,13 +61,13 @@ return new class () implements ServiceProviderInterface {
             ];
 
             /**
-             * ACL da Base (especificação, "Escolhas"): ativo => ação => códigos dos grupos; "*" são todas as ações do
-             * access.xml do componente. Os internos entram na administração pela permissão global do pai comum.
+             * ACL da Base (especificação, "Escolhas"): ativo => ação => grupos; "*" são as ações do access.xml. Os
+             * internos entram na administração pelo pai comum; core.manage na configuração só abre as Cotações.
              */
             private const ACL = [
                 'root.1'                      => ['core.login.admin' => ['interno']],
                 'com_prometheus_configuracao' => [
-                    '*'                        => ['administrador'],
+                    '*' => ['administrador'], 'core.manage' => ['coordenacao', 'financeiro'],
                     'prometheus.cotacao_criar' => ['coordenacao', 'financeiro'],
                 ],
                 'com_prometheus_regras'       => ['*' => ['administrador']],
