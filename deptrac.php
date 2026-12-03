@@ -27,11 +27,11 @@ use Deptrac\Deptrac\Contract\Config\Ruleset;
 /**
  * O que cada camada do componente pode usar, além dela mesma. "proprio:X" é a camada X do mesmo componente;
  * "joomla" é o núcleo do Joomla, o PSR e toda a biblioteca; "servicos" são as camadas Extension dos componentes.
- * Dominio → nada; Aplicacao → Dominio e biblioteca pura; Model e Table nunca → Dominio nem Aplicacao; nenhum
- * componente → Table, Model ou Infraestrutura de outro.
+ * Dominio → só a biblioteca pura (valores comuns, como Dinheiro); Aplicacao → Dominio e biblioteca pura;
+ * Model e Table nunca → Dominio nem Aplicacao; nenhum componente → Table, Model ou Infraestrutura de outro.
  */
 const PERMITIDO = [
-    'Dominio'        => [],
+    'Dominio'        => ['BibliotecaPura'],
     'Aplicacao'      => ['proprio:Dominio', 'BibliotecaPura'],
     'Infraestrutura' => ['proprio:Dominio', 'proprio:Aplicacao', 'proprio:Extension', 'joomla', 'servicos'],
     'Table'          => ['proprio:Extension', 'joomla'],

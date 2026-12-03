@@ -57,7 +57,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 - [ ] Acrescentar ao `composer.json` (dev): `phpstan/phpstan`, `deptrac/deptrac`, `phpmd/phpmd`, `phpunit/phpunit`, e o stub do Joomla para o PHPStan (`joomla/joomla-cms` na etiqueta `6.2.2`, só como `scanDirectories`, sem autoload no pacote).
 - [ ] `phpstan.neon`: nível 6, `paths: [extensoes, ferramentas]`, código do Joomla em `scanDirectories`.
-- [ ] `deptrac.php` (em PHP para montar as camadas de cada componente a partir dos manifestos): camadas por componente (`Dominio`, `Aplicacao`, `Infraestrutura`, `Model`, `Table`, `Controller`, `View`) e componentes entre si. Regras: `Dominio` → nada; `Aplicacao` → `Dominio` e `Prometheus\Biblioteca` puro; `Model` e `Table` não → `Dominio` nem `Aplicacao`; nenhum componente → `Table`/`Model`/`Infraestrutura` de outro; tudo → `lib_prometheus`; nada fora de `Joomla/` e `Infraestrutura/` → `Joomla\`.
+- [ ] `deptrac.php` (em PHP para montar as camadas de cada componente a partir dos manifestos): camadas por componente (`Dominio`, `Aplicacao`, `Infraestrutura`, `Model`, `Table`, `Controller`, `View`) e componentes entre si. Regras: `Dominio` → só a biblioteca pura (valores comuns, como `Dinheiro`); `Aplicacao` → `Dominio` e `Prometheus\Biblioteca` puro; `Model` e `Table` não → `Dominio` nem `Aplicacao`; nenhum componente → `Table`/`Model`/`Infraestrutura` de outro; tudo → `lib_prometheus`; nada fora de `Joomla/` e `Infraestrutura/` → `Joomla\`.
 - [ ] `phpmd.xml` com `CyclomaticComplexity` 10, `ExcessiveMethodLength` 40, `ExcessiveParameterList` 4; `verificar-linhas.php` falha em arquivo PHP acima de 300 linhas.
 - [ ] `verificar-idiomas.php`: toda chave `[A-Z_]+` usada em PHP e XML de uma extensão existe nos três `.ini`/`.sys.ini` dela; nenhuma chave sobra; nenhum texto literal em `Text::_('...')` que não seja chave. Sai com código 1 e a lista.
 - [ ] `verificar-telas.php`: em `tmpl/` e `layouts/`, falha em `style=`, cor literal (`#[0-9a-f]{3,6}`) e classe fora da lista do Atum/Bootstrap, salvo linha listada em `excecoes-de-telas.txt`; falha também se o arquivo de exceções ganhou linhas em relação ao `main`.
@@ -198,7 +198,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 - [x] Questionário respondido (Bruno, 03/12/2026: 1A 2A 3A 4A 5A)
 - [ ] Especificação e plano aprovados (a 1.1 começa antes, pela decisão 5A)
-- [ ] 1.1 CI completo
+- [x] 1.1 CI completo
 - [ ] 1.2 Biblioteca: valores e base do MVC
 - [ ] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
 - [ ] 1.4 Pacote, semente e menu
