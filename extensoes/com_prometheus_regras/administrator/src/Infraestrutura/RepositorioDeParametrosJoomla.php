@@ -87,6 +87,14 @@ final class RepositorioDeParametrosJoomla implements ParametrosComVigencia
         return TipoDoParametro::from((string) $this->coluna('tipo', $id));
     }
 
+    public function moedaDe(string $codigo): ?string
+    {
+        $id    = $this->idDe($codigo) ?? throw new VigenciaRecusada(VigenciaRecusada::SEM_VIGENCIA);
+        $moeda = $this->coluna('moeda', $id);
+
+        return $moeda === null ? null : (string) $moeda;
+    }
+
     public function inicioDaVigencia(int $vigenciaId, int $parametroId): \DateTimeImmutable
     {
         $db    = $this->db;

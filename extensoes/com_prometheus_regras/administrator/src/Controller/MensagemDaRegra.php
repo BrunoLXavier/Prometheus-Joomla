@@ -6,7 +6,9 @@ use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
+use Prometheus\Component\Regras\Administrator\Aplicacao\CadastroIndisponivel;
 use Prometheus\Component\Regras\Administrator\Dominio\CancelamentoRecusado;
+use Prometheus\Component\Regras\Administrator\Dominio\MoedaRecusada;
 use Prometheus\Component\Regras\Administrator\Dominio\TrocaDaMoedaBaseRecusada;
 use Prometheus\Component\Regras\Administrator\Dominio\ValorRecusado;
 use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
@@ -40,6 +42,13 @@ final class MensagemDaRegra
         TrocaDaMoedaBaseRecusada::COM_VALORES => 'COM_PROMETHEUS_REGRAS_ERRO_MOEDA_BASE_COM_VALORES',
     ];
 
+    private const MOEDA = [
+        MoedaRecusada::FORMATO          => 'COM_PROMETHEUS_REGRAS_ERRO_MOEDA_FORMATO',
+        MoedaRecusada::FORA_DO_CADASTRO => 'COM_PROMETHEUS_REGRAS_ERRO_MOEDA_FORA_DO_CADASTRO',
+        MoedaRecusada::SEM_MOEDA        => 'COM_PROMETHEUS_REGRAS_ERRO_MOEDA_AUSENTE',
+        MoedaRecusada::CASAS            => 'COM_PROMETHEUS_REGRAS_ERRO_MOEDA_CASAS',
+    ];
+
     /**
      * @throws  \DomainException  Recusa que nenhum dos dois conhece: segue para quem chamou.
      */
@@ -51,6 +60,8 @@ final class MensagemDaRegra
             $e instanceof VigenciaRecusada         => Text::_(self::VIGENCIA[$e->codigo]),
             $e instanceof CancelamentoRecusado     => Text::_(self::CANCELAMENTO[$e->codigo]),
             $e instanceof TrocaDaMoedaBaseRecusada => Text::_(self::TROCA_DA_MOEDA_BASE[$e->codigo]),
+            $e instanceof MoedaRecusada            => Text::_(self::MOEDA[$e->codigo]),
+            $e instanceof CadastroIndisponivel     => Text::_('COM_PROMETHEUS_REGRAS_ERRO_CADASTRO_INDISPONIVEL'),
             $e instanceof ValorRecusado            => Text::_(ParametroModel::TIPOS[$e->tipo->value][1]),
             default                                => MensagemDaRecusa::de($e),
         };

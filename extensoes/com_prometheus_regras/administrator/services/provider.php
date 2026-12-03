@@ -23,11 +23,12 @@ use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Biblioteca\Relogio\RelogioDoSistema;
 use Prometheus\Component\Regras\Administrator\Aplicacao\AgendarVigencia;
+use Prometheus\Component\Regras\Administrator\Aplicacao\ConferenciaDaMoeda;
 use Prometheus\Component\Regras\Administrator\Aplicacao\CancelarVigencia;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
+use Prometheus\Component\Regras\Administrator\Infraestrutura\CadastroDeMoedasJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeParametrosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeRequisitosJoomla;
-use Prometheus\Component\Regras\Administrator\Infraestrutura\ValoresForaDaMoedaBaseJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\VerificadorDeDependenciasDoRequisito;
 
 return new class () implements ServiceProviderInterface {
@@ -80,7 +81,7 @@ return new class () implements ServiceProviderInterface {
             AgendarVigencia::class,
             fn (Container $c) => new AgendarVigencia(
                 $c->get(RepositorioDeParametrosJoomla::class),
-                new ValoresForaDaMoedaBaseJoomla(),
+                new ConferenciaDaMoeda($c->get(RepositorioDeParametrosJoomla::class), new CadastroDeMoedasJoomla()),
                 $c->get(Relogio::class),
                 $this->portas($c, RegrasComponent::CONTEXTO_PARAMETRO)
             )

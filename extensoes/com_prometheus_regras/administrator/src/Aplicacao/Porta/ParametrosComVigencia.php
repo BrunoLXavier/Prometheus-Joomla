@@ -20,6 +20,11 @@ interface ParametrosComVigencia extends RepositorioDeParametros
     public function tipoDe(string $codigo): TipoDoParametro;
 
     /**
+     * @return  string|null  A moeda do parâmetro em dinheiro; null se não tem.
+     */
+    public function moedaDe(string $codigo): ?string;
+
+    /**
      * @param   int  $vigenciaId   Vigência que vale (não cancelada).
      * @param   int  $parametroId  Parâmetro dela.
      *
