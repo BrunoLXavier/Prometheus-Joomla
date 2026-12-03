@@ -58,7 +58,7 @@ $formato = Text::_('DATE_FORMAT_LC5');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?>
                             </span>
-                            <?php echo $this->escape($item->quem ?? Text::_('COM_PROMETHEUS_AUDITORIA_SISTEMA')); ?>
+                            <?php echo $this->escape(Rotulos::quem($item->quem, (int) $item->usuario_id)); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">

@@ -25,11 +25,6 @@ class EventosModel extends ModeloDeLista
     public const TABELA = '#__prometheus_auditoria_evento';
 
     /**
-     * Período do filtro => quantos dias antes de hoje (no fuso de quem consulta) a trilha começa.
-     */
-    private const PERIODOS = ['hoje' => 0, '7' => 6, '30' => 29, '90' => 89, '365' => 364];
-
-    /**
      * @param   mixed  ...$argumentos  Os do construtor do ListModel, repassados sem mudança.
      */
     public function __construct(mixed ...$argumentos)
@@ -88,7 +83,7 @@ class EventosModel extends ModeloDeLista
      */
     protected function getStoreId($id = '')
     {
-        $filtros = ['search', 'periodo', 'usuario_id', 'acao', 'componente', 'contexto', 'registro_id'];
+        $filtros = ['search', 'de', 'ate', 'usuario_id', 'acao', 'componente', 'contexto', 'registro_id'];
 
         foreach ($filtros as $filtro) {
             $id .= ':' . $this->getState('filter.' . $filtro);
@@ -163,21 +158,40 @@ class EventosModel extends ModeloDeLista
         $consulta->where('(' . implode(' OR ', $partes) . ')');
     }
 
+    /**
+     * "De" e "até" são dias inteiros no fuso de quem consulta: de 00:00 do primeiro dia até antes de 00:00 do dia
+     * seguinte ao último, convertidos para UTC, como a trilha grava.
+     */
     private function filtrarPorPeriodo(QueryInterface $consulta): void
     {
-        $dias = self::PERIODOS[(string) $this->getState('filter.periodo')] ?? null;
+        $db = $this->getDatabase();
+        $de = $this->inicioDoDia((string) $this->getState('filter.de'), 0);
+        $ate = $this->inicioDoDia((string) $this->getState('filter.ate'), 1);
 
-        if ($dias === null) {
-            return;
+        if ($de !== null) {
+            $consulta->where($db->quoteName('a.criado') . ' >= :de')->bind(':de', $de);
         }
 
-        $fuso   = $this->getCurrentUser()->getParam('timezone', Factory::getApplication()->get('offset', 'UTC'));
-        $inicio = (new \DateTimeImmutable('today', new \DateTimeZone((string) $fuso)))
-            ->modify('-' . $dias . ' days')
-            ->setTimezone(new \DateTimeZone('UTC'))
-            ->format('Y-m-d H:i:s');
+        if ($ate !== null) {
+            $consulta->where($db->quoteName('a.criado') . ' < :ate')->bind(':ate', $ate);
+        }
+    }
 
-        $consulta->where($this->getDatabase()->quoteName('a.criado') . ' >= :inicio')->bind(':inicio', $inicio);
+    /**
+     * @return  string|null  00:00 do dia (mais $dias) no fuso de quem consulta, em UTC; null se a data não vale.
+     */
+    private function inicioDoDia(string $dia, int $dias): ?string
+    {
+        $fuso = new \DateTimeZone(
+            (string) $this->getCurrentUser()->getParam('timezone', Factory::getApplication()->get('offset', 'UTC'))
+        );
+        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($dia), $fuso);
+
+        if ($data === false || $data->format('Y-m-d') !== trim($dia)) {
+            return null;
+        }
+
+        return $data->modify('+' . $dias . ' days')->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 
     /**

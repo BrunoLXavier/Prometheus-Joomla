@@ -41,7 +41,7 @@ $formato = Text::_('DATE_FORMAT_LC5');
                 </th>
                 <td class="d-block d-md-table-cell text-break">
                     <?php echo htmlspecialchars(
-                        $item->quem ?? Text::_('COM_PROMETHEUS_AUDITORIA_SISTEMA'),
+                        Rotulos::quem($item->quem, (int) $item->usuario_id),
                         ENT_QUOTES,
                         'UTF-8'
                     ); ?>

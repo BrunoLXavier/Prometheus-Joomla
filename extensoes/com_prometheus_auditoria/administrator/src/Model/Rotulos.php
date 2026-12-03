@@ -48,6 +48,18 @@ final class Rotulos
         'ultimo_sinal'  => 'COM_PROMETHEUS_AUDITORIA_CAMPO_ULTIMO_SINAL',
     ];
 
+    /**
+     * Quem agiu: "Sistema" só sem usuário (0); usuário apagado aparece pelo número, nunca como "Sistema".
+     */
+    public static function quem(?string $nome, int $usuarioId): string
+    {
+        return match (true) {
+            $usuarioId === 0 => Text::_('COM_PROMETHEUS_AUDITORIA_SISTEMA'),
+            $nome !== null   => $nome,
+            default          => Text::sprintf('COM_PROMETHEUS_AUDITORIA_USUARIO_N', $usuarioId),
+        };
+    }
+
     public static function acao(string $acao): string
     {
         return isset(self::ACOES[$acao]) ? Text::_(self::ACOES[$acao]) : $acao;

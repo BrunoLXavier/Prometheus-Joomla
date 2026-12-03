@@ -19,7 +19,7 @@ $evento = $this->evento;
         <dd class="col-sm-9"><?php echo HTMLHelper::_('date', $evento->criado, Text::_('DATE_FORMAT_LC6')); ?></dd>
         <dt class="col-sm-3"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></dt>
         <dd class="col-sm-9 text-break">
-            <?php echo $this->escape($evento->quem ?? Text::_('COM_PROMETHEUS_AUDITORIA_SISTEMA')); ?>
+            <?php echo $this->escape(Rotulos::quem($evento->quem, (int) $evento->usuario_id)); ?>
         </dd>
         <dt class="col-sm-3"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></dt>
         <dd class="col-sm-9"><?php echo $this->escape(Rotulos::acao($evento->acao)); ?></dd>

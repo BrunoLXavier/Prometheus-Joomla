@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Filtros da trilha: período (no fuso de quem consulta), pessoa, ação e componente. As ações são os códigos da
+<!-- Filtros da trilha: período de/até (dias no fuso de quem consulta), pessoa, ação e componente. As ações são os códigos da
      AcaoAuditada da biblioteca; pessoas e componentes são os que aparecem na trilha. -->
 <form>
     <fields name="filter">
@@ -10,14 +10,24 @@
             label="COM_PROMETHEUS_AUDITORIA_FILTRO_BUSCA_LABEL"
             hint="COM_PROMETHEUS_AUDITORIA_FILTRO_BUSCA_DICA"
         />
-        <field name="periodo" type="list" label="COM_PROMETHEUS_AUDITORIA_FILTRO_PERIODO" onchange="this.form.submit();">
-            <option value="">COM_PROMETHEUS_AUDITORIA_FILTRO_PERIODO_TODOS</option>
-            <option value="hoje">COM_PROMETHEUS_AUDITORIA_FILTRO_PERIODO_HOJE</option>
-            <option value="7">COM_PROMETHEUS_AUDITORIA_FILTRO_PERIODO_7</option>
-            <option value="30">COM_PROMETHEUS_AUDITORIA_FILTRO_PERIODO_30</option>
-            <option value="90">COM_PROMETHEUS_AUDITORIA_FILTRO_PERIODO_90</option>
-            <option value="365">COM_PROMETHEUS_AUDITORIA_FILTRO_PERIODO_365</option>
-        </field>
+        <field
+            name="de"
+            type="calendar"
+            label="COM_PROMETHEUS_AUDITORIA_FILTRO_DE"
+            hint="COM_PROMETHEUS_AUDITORIA_FILTRO_DE"
+            format="%Y-%m-%d"
+            filter="string"
+            onchange="this.form.submit();"
+        />
+        <field
+            name="ate"
+            type="calendar"
+            label="COM_PROMETHEUS_AUDITORIA_FILTRO_ATE"
+            hint="COM_PROMETHEUS_AUDITORIA_FILTRO_ATE"
+            format="%Y-%m-%d"
+            filter="string"
+            onchange="this.form.submit();"
+        />
         <field
             name="usuario_id"
             type="sql"

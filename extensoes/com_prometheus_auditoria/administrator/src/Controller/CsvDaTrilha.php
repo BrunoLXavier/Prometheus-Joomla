@@ -22,7 +22,8 @@ final class CsvDaTrilha
 {
     private const COLUNAS = [
         'COM_PROMETHEUS_AUDITORIA_COLUNA_EVENTO', 'COM_PROMETHEUS_AUDITORIA_COLUNA_QUANDO',
-        'COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM', 'COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO',
+        'COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM', 'COM_PROMETHEUS_AUDITORIA_COLUNA_USUARIO_ID',
+        'COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO',
         'COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO', 'COM_PROMETHEUS_AUDITORIA_COLUNA_CONTEXTO',
         'COM_PROMETHEUS_AUDITORIA_COLUNA_MOTIVO', 'COM_PROMETHEUS_AUDITORIA_COLUNA_ANTES',
         'COM_PROMETHEUS_AUDITORIA_COLUNA_DEPOIS',
@@ -50,7 +51,8 @@ final class CsvDaTrilha
             $this->linha([
                 (string) $evento->id,
                 HTMLHelper::_('date', $evento->criado, 'Y-m-d H:i:s'),
-                $evento->quem ?? Text::_('COM_PROMETHEUS_AUDITORIA_SISTEMA'),
+                Rotulos::quem($evento->quem, (int) $evento->usuario_id),
+                (string) $evento->usuario_id,
                 Rotulos::acao($evento->acao),
                 Rotulos::registro($evento->contexto, (int) $evento->registro_id),
                 $evento->contexto,
