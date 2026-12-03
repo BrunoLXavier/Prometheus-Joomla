@@ -11,8 +11,8 @@
  *   (select, textarea, input que não seja hidden): campo vem do formulário do Joomla (renderField);
  * - classe fora das que o Atum, o Bootstrap e as telas da administração do Joomla 6.2.2 usam
  *   (lidas de vendor/joomla/joomla-cms); classe montada em PHP não é conferida.
- * Linha listada em ferramentas/excecoes-de-telas.txt não falha. A lista só diminui: falha se ela tiver mais
- * entradas que na <ref-base> ou se uma entrada não corresponder mais a nenhuma linha.
+ * Linha listada em ferramentas/excecoes-de-telas.txt, com o comentário do motivo logo acima, não falha. A lista só
+ * diminui: falha se tiver entrada que a <ref-base> não tem ou se uma entrada não corresponder mais a nenhuma linha.
  */
 
 declare(strict_types=1);
@@ -29,10 +29,13 @@ const FONTES_TELAS = [
     'layouts/joomla'               => '/\.php$/',
 ];
 
+const HEXADECIMAL = '#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b';
+
 const PROIBIDOS = [
     'atributo style='      => '/\bstyle\s*=/i',
-    'cor literal'          => '/(?<![&\w])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b|\b(?:rgba?|hsla?)\(/i',
-    'controle feito à mão' => '/<(?:select|textarea)\b|<input\b(?![^>]*type="hidden")/i',
+    // Cor só no valor de uma propriedade CSS (depois de ":"); href="#add" e data-bs-target="#cafe" não são cor.
+    'cor literal'          => '/:\s*(?:[^;{}"\'<>]*\s)?' . HEXADECIMAL . '|\b(?:rgba?|hsla?)\(/i',
+    'controle feito à mão' => '/<(?:select|textarea)\b|<input\b(?![^>]*type\s*=\s*["\']hidden["\'])/i',
 ];
 
 /**
@@ -153,20 +156,40 @@ function verificarArquivo(string $relativo, string $conteudo, array $padrao, arr
 }
 
 /**
- * @return  list<string>  Problemas da própria lista: cresceu em relação à base.
+ * @param   list<string>  $lista  Entradas atuais da lista.
+ *
+ * @return  list<string>  Entradas que não estão na lista da base: a lista só diminui.
  */
-function verificarCrescimento(string $raiz, string $base, int $quantidade): array
+function verificarCrescimento(string $raiz, string $base, array $lista): array
 {
     $comando = 'git -C ' . escapeshellarg($raiz) . ' show ' . escapeshellarg($base . ':' . EXCECOES) . ' 2>/dev/null';
-    $naBase  = \count(entradas((string) shell_exec($comando)));
+    $naBase  = entradas((string) shell_exec($comando));
+    $erros   = [];
 
-    if ($quantidade > $naBase) {
-        $modelo = '%s tem %d entradas, mais que as %d de %s: a lista só diminui';
-
-        return [sprintf($modelo, EXCECOES, $quantidade, $naBase, $base)];
+    foreach (array_diff($lista, $naBase) as $nova) {
+        $erros[] = "exceção nova em relação a {$base} (a lista só diminui): {$nova}";
     }
 
-    return [];
+    return $erros;
+}
+
+/**
+ * @return  list<string>  Entradas sem o comentário "# <motivo>; aprovada por <nome>" na linha logo acima.
+ */
+function verificarMotivos(string $conteudo): array
+{
+    $erros    = [];
+    $anterior = '';
+
+    foreach (array_map('trim', explode("\n", $conteudo)) as $linha) {
+        if ($linha !== '' && !str_starts_with($linha, '#') && !preg_match('/^#.+aprovad[ao] por \S/iu', $anterior)) {
+            $erros[] = 'exceção sem o comentário "# <motivo>; aprovada por <nome>" na linha acima: ' . $linha;
+        }
+
+        $anterior = $linha;
+    }
+
+    return $erros;
 }
 
 if ($argc !== 2) {
@@ -176,9 +199,10 @@ if ($argc !== 2) {
 
 $raiz     = dirname(__DIR__);
 $padrao   = classesDoPadrao($raiz);
-$lista    = entradas(is_file($raiz . '/' . EXCECOES) ? (string) file_get_contents($raiz . '/' . EXCECOES) : '');
+$conteudo = is_file($raiz . '/' . EXCECOES) ? (string) file_get_contents($raiz . '/' . EXCECOES) : '';
+$lista    = entradas($conteudo);
 $excecoes = array_fill_keys($lista, true);
-$erros    = verificarCrescimento($raiz, $argv[1], \count($lista));
+$erros    = array_merge(verificarCrescimento($raiz, $argv[1], $lista), verificarMotivos($conteudo));
 
 foreach (arquivos($raiz . '/extensoes', '#/(tmpl|layouts)/.*\.php$#') as $arquivo) {
     $relativo = substr($arquivo, strlen($raiz) + 1);
