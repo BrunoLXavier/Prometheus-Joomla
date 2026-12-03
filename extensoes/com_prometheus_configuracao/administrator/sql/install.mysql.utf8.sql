@@ -82,8 +82,9 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_configuracao_cotacao` (
   `created_by` INT UNSIGNED NOT NULL DEFAULT 0,
   `modified` DATETIME NOT NULL,
   `modified_by` INT UNSIGNED NOT NULL DEFAULT 0,
+  `_ativa` TINYINT GENERATED ALWAYS AS (IF(`situacao` = 'ativo', 1, NULL)) STORED,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `idx_moeda_data` (`moeda`, `data`),
+  UNIQUE KEY `idx_moeda_data_ativa` (`moeda`, `data`, `_ativa`),
   KEY `idx_checkout` (`checked_out`),
   KEY `idx_situacao` (`situacao`),
   CONSTRAINT `fk_prometheus_configuracao_cotacao_moeda` FOREIGN KEY (`moeda`)

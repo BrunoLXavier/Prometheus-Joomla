@@ -44,9 +44,12 @@ class HtmlView extends ListaDoCadastro
         $this->base           = $this->codigoDaMoedaBase();
     }
 
+    /**
+     * Sem a moeda base conhecida não há em que cotar (CotacaoController::allowAdd).
+     */
     protected function podeCriar(): bool
     {
-        return parent::podeCriar()
-            || ContentHelper::getActions(ConfiguracaoComponent::OPCAO)->get('prometheus.cotacao_criar');
+        return $this->base !== '' && (parent::podeCriar()
+            || ContentHelper::getActions(ConfiguracaoComponent::OPCAO)->get('prometheus.cotacao_criar'));
     }
 }

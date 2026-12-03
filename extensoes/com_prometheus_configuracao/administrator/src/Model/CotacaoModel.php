@@ -103,7 +103,10 @@ class CotacaoModel extends FichaDoCadastro
         }
     }
 
-    private function moedaBase(): ?string
+    /**
+     * @return  string|null  Código da moeda base; null sem o parâmetro moeda_base.
+     */
+    public function moedaBase(): ?string
     {
         $configuracao = Factory::getApplication()->bootComponent(self::OPCAO);
 

@@ -20,6 +20,13 @@ class CotacaoTable extends CadastroTable
 
     protected const string ERRO_REPETIDO = 'COM_PROMETHEUS_CONFIGURACAO_ERRO_COTACAO_REPETIDA';
 
+    /**
+     * Uma cotação ativa por moeda e dia; a inativada não impede registrar outra. No banco, o índice único junta a
+     * coluna gerada _ativa (1 na ativa, NULL na inativa, e NULL não conflita); o sublinhado a deixa fora do que a
+     * Table grava, porque coluna gerada não aceita valor.
+     */
+    protected const bool UNICAS_SO_ENTRE_ATIVOS = true;
+
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
         parent::__construct('#__prometheus_configuracao_cotacao', $db, $dispatcher);

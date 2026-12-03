@@ -10,6 +10,7 @@ use Joomla\CMS\User\CurrentUserTrait;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
+use Prometheus\Biblioteca\Valor\Situacao;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -34,6 +35,11 @@ abstract class CadastroTable extends Table implements CurrentUserInterface
      * Mensagem de quando as colunas de UNICAS repetem as de outro registro.
      */
     protected const string ERRO_REPETIDO = 'COM_PROMETHEUS_CONFIGURACAO_ERRO_REPETIDO';
+
+    /**
+     * Se UNICAS vale só entre os registros ativos (o inativo não impede outro igual).
+     */
+    protected const bool UNICAS_SO_ENTRE_ATIVOS = false;
 
     /**
      * @param   string                    $tabela      #__prometheus_configuracao_<entidade>.
@@ -99,6 +105,12 @@ abstract class CadastroTable extends Table implements CurrentUserInterface
      */
     private function repetido(): bool
     {
+        $ativo = Situacao::Ativo->value;
+
+        if (static::UNICAS_SO_ENTRE_ATIVOS && ($this->situacao ?: $ativo) !== $ativo) {
+            return false;
+        }
+
         $db       = $this->getDatabase();
         $id       = (int) $this->id;
         $consulta = $db->createQuery()
@@ -107,6 +119,10 @@ abstract class CadastroTable extends Table implements CurrentUserInterface
             ->where($db->quoteName('id') . ' <> :id')
             ->bind(':id', $id, ParameterType::INTEGER);
         $valores  = [];
+
+        if (static::UNICAS_SO_ENTRE_ATIVOS) {
+            $consulta->where($db->quoteName('situacao') . ' = :ativo')->bind(':ativo', $ativo);
+        }
 
         foreach (static::UNICAS as $i => $coluna) {
             $valores[$i] = (string) $this->$coluna;
