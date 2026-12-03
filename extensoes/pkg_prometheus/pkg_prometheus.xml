@@ -6,7 +6,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>0.0.1</version>
+    <version>1.0.0</version>
     <description>PKG_PROMETHEUS_XML_DESCRIPTION</description>
     <scriptfile>script.php</scriptfile>
     <blockChildUninstall>true</blockChildUninstall>
@@ -15,13 +15,12 @@
         <language tag="en-US">en-US/pkg_prometheus.sys.ini</language>
         <language tag="es-ES">es-ES/pkg_prometheus.sys.ini</language>
     </languages>
-    <!-- Ordem de instalação: a biblioteca, com as classes dos eventos e as bases do MVC, vem antes de quem as usa.
-         O nome de cada zip é o da pasta da extensão em extensoes/ (ferramentas/montar-pacote.sh). -->
+    <!-- Ordem de instalação: a biblioteca, com as classes dos eventos, as bases do MVC e as classes do script deste
+         pacote, vem antes de quem as usa; depois os componentes da Base, os plugins e o tema. Cada tarefa da entrega
+         acrescenta aqui a sua extensão. O nome de cada zip é o da pasta em extensoes/ (ferramentas/montar-pacote.sh). -->
     <files folder="packages">
         <file type="library" id="prometheus">lib_prometheus.zip</file>
         <file type="plugin" id="prometheusficha" group="system">plg_system_prometheusficha.zip</file>
         <file type="plugin" id="prometheus" group="workflow">plg_workflow_prometheus.zip</file>
-        <file type="component" id="com_prometheus_poc">com_prometheus_poc.zip</file>
-        <file type="component" id="com_prometheus_pocsatelite">com_prometheus_pocsatelite.zip</file>
     </files>
 </extension>
