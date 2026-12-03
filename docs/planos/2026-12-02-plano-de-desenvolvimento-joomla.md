@@ -44,7 +44,7 @@ Situações que a especificação implica e que nenhuma tarefa cobre sozinha; a 
 | `extensoes/` | Todas as extensões do pacote, uma pasta por extensão (especificação, seção 3) |
 | `ferramentas/` | Checks do CI, build do pacote, comparação do núcleo |
 | `.github/workflows/ci.yml` | CI do repositório |
-| `composer.json`, `phpcs.xml`, `phpstan.neon`, `deptrac.yaml`, `phpmd.xml`, `phpunit.xml` | Configuração das ferramentas de desenvolvimento |
+| `composer.json`, `phpcs.xml`, `phpstan.neon`, `deptrac.php`, `phpmd.xml`, `phpunit.xml` | Configuração das ferramentas de desenvolvimento |
 | `testes/` | Testes de unidade, integração e tela, só depois da verificação humana |
 | `docs/` | Especificação e plano de cada entrega; requisitos e regras atualizados em cada PR que muda comportamento |
 
