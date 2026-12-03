@@ -1,0 +1,86 @@
+<?php
+
+namespace Prometheus\Biblioteca\Auditoria;
+
+/**
+ * O que aconteceu com um registro, quem fez e, quando houver, os valores antes e depois e o motivo (RD-12).
+ * A hora é de quem grava o evento (o adaptador, pelo relógio em UTC).
+ */
+final class EventoDeAuditoria
+{
+    /**
+     * @var array<string, mixed>
+     */
+    private array $antes = [];
+
+    /**
+     * @var array<string, mixed>
+     */
+    private array $depois = [];
+
+    private ?string $motivo = null;
+
+    /**
+     * Antes, depois e motivo entram por comValores() e comMotivo(): o construtor fica no limite de quatro parâmetros
+     * (AGENTS.md, seção 7).
+     *
+     * @param   string  $contexto    com_prometheus_<capacidade>.<entidade>.
+     * @param   int     $registroId  Registro afetado.
+     * @param   string  $acao        Uma das constantes de AcaoAuditada.
+     * @param   int     $usuarioId   Quem agiu.
+     */
+    public function __construct(
+        public readonly string $contexto,
+        public readonly int $registroId,
+        public readonly string $acao,
+        public readonly int $usuarioId
+    ) {
+        if ($contexto === '' || !\in_array($acao, AcaoAuditada::todas(), true)) {
+            throw new \InvalidArgumentException('acao');
+        }
+    }
+
+    /**
+     * @param   array<string, mixed>  $antes   Valores antes da ação.
+     * @param   array<string, mixed>  $depois  Valores depois da ação.
+     *
+     * @return  self  Cópia com os valores.
+     */
+    public function comValores(array $antes, array $depois): self
+    {
+        $copia         = clone $this;
+        $copia->antes  = $antes;
+        $copia->depois = $depois;
+
+        return $copia;
+    }
+
+    public function comMotivo(string $motivo): self
+    {
+        $copia         = clone $this;
+        $copia->motivo = $motivo;
+
+        return $copia;
+    }
+
+    /**
+     * @return  array<string, mixed>
+     */
+    public function antes(): array
+    {
+        return $this->antes;
+    }
+
+    /**
+     * @return  array<string, mixed>
+     */
+    public function depois(): array
+    {
+        return $this->depois;
+    }
+
+    public function motivo(): ?string
+    {
+        return $this->motivo;
+    }
+}
