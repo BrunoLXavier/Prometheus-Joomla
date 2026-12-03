@@ -107,6 +107,7 @@ return new class () implements ServiceProviderInterface {
                 'grupos'   => 'PKG_PROMETHEUS_ERRO_GRUPOS',
                 'acl'      => 'PKG_PROMETHEUS_ERRO_ACL',
                 'perfis'   => 'PKG_PROMETHEUS_ERRO_PERFIS_NAS_OPCOES',
+                'opcoes'   => 'PKG_PROMETHEUS_ERRO_OPCOES',
                 'menu'     => 'PKG_PROMETHEUS_ERRO_MENU',
                 'semente'  => 'PKG_PROMETHEUS_ERRO_SEMENTE',
                 'registro' => 'PKG_PROMETHEUS_ERRO_REGISTRO',
