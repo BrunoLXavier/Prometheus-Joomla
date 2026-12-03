@@ -79,9 +79,9 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 - `abstract class ControladorDeLista extends AdminController` e `abstract class ControladorDeFicha extends FormController`, `abstract class ModeloDeLista extends ListModel`, `abstract class ModeloDeFicha extends AdminModel`, em `Prometheus\Biblioteca\Joomla\Mvc`, que fixam `$option` e `$view_list` a partir de constantes da subclasse (`OPCAO`, `LISTA`) (ADR 0012).
 - Eventos em `Prometheus\Biblioteca\Evento`: `AbasDaFichaEvent`, `RequisitosDaTransicaoEvent`, `AbaDaFicha`, `RequisitoDaTransicao`, `OuveAbasDaFicha`, `OuveRequisitosDaTransicao`, e `final class Contexto` com constantes `com_prometheus_<capacidade>.<entidade>`. Interfaces e resultados sem guarda `_JEXEC`.
 
-- [ ] Escrever as classes acima; nenhuma de `Valor/`, `Parametro/`, `Dominio/`, `Relogio/` usa `Joomla\`.
-- [ ] Mover os eventos do `plg_system_prometheusficha` para a biblioteca e apontar o plugin e o `com_prometheus_poc` para eles.
-- [ ] Conferir: checks verdes; num script descartável em `_scratch/`, `Dinheiro::fromString('0.1')` somado dez vezes dá `1.0000`; `Parametro` com vigências 5 (até 28/02) e 6 (desde 01/03) responde 6 em 02/12/2026 e 5 em 15/02/2026.
+- [x] Escrever as classes acima; nenhuma de `Valor/`, `Parametro/`, `Dominio/`, `Relogio/` usa `Joomla\`.
+- [x] Mover os eventos do `plg_system_prometheusficha` para a biblioteca e apontar o plugin e o `com_prometheus_poc` para eles.
+- [x] Conferir: checks verdes; num script descartável em `_scratch/`, `Dinheiro::fromString('0.1')` somado dez vezes dá `1.0000`; `Parametro` com vigências 5 (até 28/02) e 6 (desde 01/03) responde 6 em 02/12/2026 e 5 em 15/02/2026.
 
 ### Tarefa 1.3: biblioteca, portas comuns, campos e trait do fluxo
 
@@ -199,7 +199,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 - [x] Questionário respondido (Bruno, 03/12/2026: 1A 2A 3A 4A 5A)
 - [x] Especificação e plano aprovados (Bruno, 03/12/2026; a 1.1 começou antes, pela decisão 5A)
 - [x] 1.1 CI completo
-- [ ] 1.2 Biblioteca: valores e base do MVC
+- [x] 1.2 Biblioteca: valores e base do MVC
 - [ ] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
 - [ ] 1.4 Pacote, semente e menu
 - [ ] 1.5 Configuração
