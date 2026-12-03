@@ -6,6 +6,7 @@ use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\Toolbar;
+use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoComponent;
 use Prometheus\Component\Configuracao\Administrator\Model\ValoresModel;
 use Prometheus\Component\Configuracao\Administrator\View\ListaDoCadastro;
@@ -29,7 +30,8 @@ class HtmlView extends ListaDoCadastro
     public ?\stdClass $dominio = null;
 
     /**
-     * As linhas se arrastam: quem edita, com a lista na ordem do domínio.
+     * As linhas se arrastam: quem edita, com a lista inteira dos ativos numa página, sem busca, na ordem do domínio
+     * (o ValoresController renumera os ativos do domínio a partir das linhas enviadas).
      */
     public bool $reordenar = false;
 
@@ -40,6 +42,9 @@ class HtmlView extends ListaDoCadastro
 
         $this->dominio   = $model->getDominio();
         $this->reordenar = ContentHelper::getActions(ConfiguracaoComponent::OPCAO)->get('core.edit')
+            && $this->situacao === Situacao::Ativo
+            && trim((string) $this->state->get('filter.search')) === ''
+            && $this->pagination->pagesTotal <= 1
             && $this->state->get('list.ordering') === 'a.ordem'
             && strtoupper((string) $this->state->get('list.direction')) === 'ASC';
     }
@@ -51,7 +56,7 @@ class HtmlView extends ListaDoCadastro
 
     protected function podeCriar(): bool
     {
-        return $this->dominio !== null && parent::podeCriar();
+        return $this->dominio !== null && $this->dominio->situacao === Situacao::Ativo->value && parent::podeCriar();
     }
 
     protected function botoesProprios(Toolbar $toolbar): void

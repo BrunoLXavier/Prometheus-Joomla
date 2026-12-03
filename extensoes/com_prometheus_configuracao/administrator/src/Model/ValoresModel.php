@@ -51,9 +51,9 @@ class ValoresModel extends ListaDoCadastro
     {
         $app = Factory::getApplication();
 
-        // O domínio fica guardado na sessão (ValorModel::DOMINIO_DA_LISTA): o valor novo entra nele.
+        // O domínio da lista fica na sessão; o valor novo leva o seu na URL (valor.add&dominio_id=).
         if ($app instanceof CMSWebApplicationInterface) {
-            $dominio = $app->getUserStateFromRequest(ValorModel::DOMINIO_DA_LISTA, 'dominio_id', '0', 'int');
+            $dominio = $app->getUserStateFromRequest(self::OPCAO . '.valores.dominio_id', 'dominio_id', '0', 'int');
             $this->setState('filter.dominio_id', (int) $dominio);
         }
 

@@ -186,5 +186,6 @@ $urlDaOrdem = 'index.php?option=com_prometheus_configuracao&task=valores.saveOrd
     <?php echo DialogoDeMotivo::html(); ?>
     <input type="hidden" name="task" value="">
     <input type="hidden" name="boxchecked" value="0">
+    <input type="hidden" name="dominio_id" value="<?php echo (int) ($this->dominio->id ?? 0); ?>">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>

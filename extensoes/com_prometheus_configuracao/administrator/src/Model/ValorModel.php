@@ -2,27 +2,23 @@
 
 namespace Prometheus\Component\Configuracao\Administrator\Model;
 
-use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Valor\Situacao;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Ficha do valor de um domínio (RD-19). O valor novo entra no domínio que a lista mostra.
+ * Ficha do valor de um domínio (RD-19). O valor novo entra no domínio do pedido (valor.add&dominio_id=), que o
+ * ValorController confere.
  */
 class ValorModel extends FichaDoCadastro
 {
     protected const string FORMULARIO = 'valor';
 
     protected const IMUTAVEIS = ['codigo', 'dominio_id'];
-
-    /**
-     * Onde a lista dos valores guarda o domínio que mostra (ValoresModel).
-     */
-    public const DOMINIO_DA_LISTA = self::OPCAO . '.valores.dominio_id';
 
     /**
      * O valor com o código do domínio, que os outros componentes guardam junto com o do valor.
@@ -54,15 +50,34 @@ class ValorModel extends FichaDoCadastro
     }
 
     /**
+     * @return  list<int>  Os valores ativos do domínio, na ordem gravada (desempate pelo id, como a lista).
+     */
+    public function idsAtivosNaOrdem(int $dominioId): array
+    {
+        $db    = $this->getDatabase();
+        $ativo = Situacao::Ativo->value;
+
+        return array_map('intval', $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName('#__prometheus_configuracao_dominio_valor'))
+                ->where($db->quoteName('dominio_id') . ' = :dominio')
+                ->where($db->quoteName('situacao') . ' = :ativo')
+                ->bind(':dominio', $dominioId, ParameterType::INTEGER)
+                ->bind(':ativo', $ativo)
+                ->order($db->quoteName(['ordem', 'id']))
+        )->loadColumn());
+    }
+
+    /**
      * @return  mixed
      */
     protected function loadFormData()
     {
         $dados = (array) parent::loadFormData();
-        $app   = Factory::getApplication();
 
-        if ((int) ($dados['id'] ?? 0) === 0 && $app instanceof CMSWebApplicationInterface) {
-            $dados['dominio_id'] = (int) $app->getUserState(self::DOMINIO_DA_LISTA, 0);
+        if ((int) ($dados['id'] ?? 0) === 0 && empty($dados['dominio_id'])) {
+            $dados['dominio_id'] = (int) Factory::getApplication()->getInput()->getInt('dominio_id');
         }
 
         return $dados;
