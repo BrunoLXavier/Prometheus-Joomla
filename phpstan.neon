@@ -9,6 +9,8 @@ parameters:
     # não é analisado nem entra no pacote do Prometheus.
     scanDirectories:
         - vendor/joomla/joomla-cms/libraries/src
+        # A tarefa agendada do plg_system_prometheusbloqueio usa o TaskPluginTrait e os eventos do com_scheduler.
+        - vendor/joomla/joomla-cms/administrator/components/com_scheduler/src
         - vendor/joomla/joomla-cms/libraries/vendor/joomla
         - vendor/joomla/joomla-cms/libraries/vendor/psr
     bootstrapFiles:

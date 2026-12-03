@@ -213,6 +213,27 @@ function textosDoXml(string $arquivo): array
 }
 
 /**
+ * Chaves que o Joomla monta de uma usada: Text::plural() procura <chave>_<n> (_1) antes dela; o agendador junta
+ * _TITLE e _DESC ao langConstPrefix da rotina (TaskPluginTrait), que não tem entrada própria.
+ * @param   array<string, true>  $usadas    Usadas no PHP e no XML.
+ * @param   array<string, true>  $proprias  Dos arquivos da extensão.
+ * @return  array<string, true>
+ */
+function chavesDerivadas(array $usadas, array $proprias): array
+{
+    foreach (array_keys($proprias) as $chave) {
+        $usadas[$chave] ??= isset($usadas[preg_replace('/_(?:[0-9]+|MORE)$/', '', $chave)]) ? true : null;
+    }
+
+    foreach (array_keys(array_filter($usadas)) as $c) {
+        $rotina = !isset($proprias[$c]) && isset($proprias[$c . '_TITLE'], $proprias[$c . '_DESC']);
+        $usadas = $rotina ? [$c . '_TITLE' => true, $c . '_DESC' => true, $c => null] + $usadas : $usadas;
+    }
+
+    return array_filter($usadas);
+}
+
+/**
  * @param   array<string, true>  $nucleo  Chaves do en-GB do núcleo.
  *
  * @return  list<string>  Problemas da extensão.
@@ -243,6 +264,7 @@ function verificarExtensao(string $pasta, array $nucleo): array
     }
 
     $usadas = array_fill_keys(array_filter($textos, fn ($t) => preg_match(PADRAO_CHAVE, $t) === 1), true);
+    $usadas = chavesDerivadas($usadas, $proprias);
 
     foreach (array_keys(array_diff_key($usadas, $proprias, $nucleo)) as $chave) {
         $erros[] = "chave usada sem entrada nos idiomas: {$chave}";

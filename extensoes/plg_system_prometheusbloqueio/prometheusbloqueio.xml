@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_PROMETHEUSBLOQUEIO</name>
+    <author>ISI SVP</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>ISI SVP</copyright>
+    <license>Proprietária</license>
+    <version>1.0.0</version>
+    <description>PLG_SYSTEM_PROMETHEUSBLOQUEIO_XML_DESCRIPTION</description>
+    <namespace path="src">Prometheus\Plugin\System\Bloqueio</namespace>
+    <!-- O script cria a tarefa agendada que encerra os bloqueios sem sinal de vida (e a apaga na desinstalação). -->
+    <scriptfile>script.php</scriptfile>
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+        </sql>
+    </uninstall>
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+        </schemas>
+    </update>
+    <files>
+        <folder plugin="prometheusbloqueio">services</folder>
+        <folder>src</folder>
+        <folder>sql</folder>
+        <folder>language</folder>
+    </files>
+    <!-- Script do sinal de vida das telas de edição, pelo Web Asset Manager (media/plg_system_prometheusbloqueio). -->
+    <media destination="plg_system_prometheusbloqueio" folder="media">
+        <filename>joomla.asset.json</filename>
+        <folder>js</folder>
+    </media>
+</extension>
