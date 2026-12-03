@@ -33,6 +33,7 @@ A homologação da versão congelada (`C:\Projetos\Prometheus-v2`, projeto `prom
    ```
 
 5. Entre na administração com o usuário de `JOOMLA_ADMIN_USUARIO`.
+6. Em Sistema > Configuração Global > Servidor, escolha `America/Sao_Paulo` (São Paulo) em Fuso horário do site e salve. O Joomla grava as datas em UTC e as exibe pelo fuso do site; o Prometheus as mostra no horário de Brasília e conta o dia das vigências por ele. A imagem instala com UTC, e o instalador do pacote avisa enquanto o fuso for outro, sem mudar a configuração.
 
 Depois da instalação, mudar as variáveis `JOOMLA_ADMIN_*` não tem efeito: a senha do administrador passa a ser trocada no próprio Joomla.
 

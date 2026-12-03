@@ -110,6 +110,7 @@ return new class () implements ServiceProviderInterface {
                 'menu'     => 'PKG_PROMETHEUS_ERRO_MENU',
                 'semente'  => 'PKG_PROMETHEUS_ERRO_SEMENTE',
                 'registro' => 'PKG_PROMETHEUS_ERRO_REGISTRO',
+                'fuso'     => 'PKG_PROMETHEUS_AVISO_FUSO',
             ];
 
             /**
@@ -189,10 +190,8 @@ return new class () implements ServiceProviderInterface {
                 }
 
                 $this->registrarBiblioteca();
-                $passos = new PassosDaInstalacao($this->db(), $this->semente(), new RegistroDaInstalacao(
-                    $this->db(),
-                    'pkg_prometheus'
-                ));
+                $registro = new RegistroDaInstalacao($this->db(), 'pkg_prometheus');
+                $passos   = new PassosDaInstalacao($this->db(), $this->semente(), $registro);
                 $passos->executar($this->extensoesDoPacote(), $this->jaExistiam);
 
                 foreach ($passos->falhas as [$passo, $item]) {

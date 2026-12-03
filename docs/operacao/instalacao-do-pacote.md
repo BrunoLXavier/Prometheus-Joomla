@@ -86,6 +86,7 @@ docker compose exec -T -u www-data joomla php cli/joomla.php extension:list --ty
 
 - Esperado: `[OK] Extension installed successfully.` e a linha `PKG_PROMETHEUS` (ou `Prometheus`, com o idioma instalado) na lista. Anote o `Extension ID` dela.
 - O script do pacote recusa PHP abaixo de 8.3 e Joomla abaixo de 6.2. Na primeira instalação, liga os plugins do pacote (o núcleo os cria desligados) e grava nos componentes os padrões das Opções (o núcleo os cria com `params` vazios, o que deixa o fluxo de trabalho desligado). Numa atualização, o que já existia fica como o Administrador deixou.
+- Se o fuso do site não for `America/Sao_Paulo`, o script mostra um aviso amarelo e não muda nada: ajuste em Sistema > Configuração Global > Servidor > Fuso horário do site (`docs/operacao/instalacao-al-xavier.md`, passo 6 da primeira instalação).
 - O script nunca aborta depois de instalar (`postflight`): se um passo da semente falha, ele desfaz o passo, mostra o aviso em amarelo ou vermelho e deixa o resto instalado; a instalação seguinte do mesmo pacote (atualização) tenta de novo. Abortar ali deixaria a extensão registrada e impossível de desinstalar (ADR 0012).
 - Se a instalação der erro, ou a administração passar a dar erro 500, vá para a seção 7. Erro num plugin de sistema derruba também a CLI do Joomla: aí só a restauração da cópia resolve.
 
