@@ -24,7 +24,8 @@ class PocComponent extends MVCComponent implements BootableExtensionInterface, W
     use WorkflowServiceTrait;
 
     /**
-     * O Joomla deduz a opção do namespace ("Poc" daria com_poc); quem herda do MVC a declara em $option.
+     * O Joomla deduz a opção do namespace ("Poc" daria com_poc); controladores e modelos herdam das bases do MVC da
+     * lib_prometheus (Prometheus\Biblioteca\Joomla\Mvc) e a repassam na constante OPCAO.
      */
     public const OPCAO = 'com_prometheus_poc';
 

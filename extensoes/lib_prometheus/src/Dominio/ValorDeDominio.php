@@ -42,7 +42,10 @@ final class ValorDeDominio
     }
 
     /**
-     * @param   Motivo  $m  Por que sai da lista (RD-10); quem grava o leva para a auditoria.
+     * O motivo não fica no valor: é exigido aqui para que quem inativa seja obrigado a tê-lo, e o caso de uso de
+     * inativação (tarefa 1.3) o leva à auditoria.
+     *
+     * @param   Motivo  $m  Por que sai da lista (RD-10).
      *
      * @return  self  O mesmo valor, inativo.
      *
