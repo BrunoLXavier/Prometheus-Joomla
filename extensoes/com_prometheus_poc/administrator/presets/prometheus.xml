@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- Menu próprio da administração (prova da tarefa 0.5): um módulo mod_menu com este preset mostra o grupo
+     "Prometheus" no menu lateral. O mod_menu tira o item sem core.manage no componente do link e o grupo vazio. -->
+<menu
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="urn:joomla.org"
+    xsi:schemaLocation="urn:joomla.org menu.xsd"
+    >
+    <menuitem title="COM_PROMETHEUS_POC_MENU_PROMETHEUS" type="heading" class="class:fire">
+        <menuitem title="COM_PROMETHEUS_POC_MENU_GRUPO_PROCESSO" type="heading">
+            <menuitem
+                title="COM_PROMETHEUS_POC_MENU_ITENS"
+                type="component"
+                element="com_prometheus_poc"
+                link="index.php?option=com_prometheus_poc&amp;view=itens"
+            />
+        </menuitem>
+        <menuitem title="COM_PROMETHEUS_POC_MENU_GRUPO_CONFIGURACAO" type="heading">
+            <menuitem
+                title="COM_PROMETHEUS_POC_MENU_FLUXOS"
+                type="component"
+                element="com_workflow"
+                link="index.php?option=com_workflow&amp;view=workflows&amp;extension=com_prometheus_poc.item"
+            />
+            <menuitem
+                title="COM_PROMETHEUS_POC_MENU_OPCOES_SATELITE"
+                type="component"
+                element="com_config"
+                link="index.php?option=com_config&amp;view=component&amp;component=com_prometheus_pocsatelite"
+            />
+        </menuitem>
+    </menuitem>
+</menu>

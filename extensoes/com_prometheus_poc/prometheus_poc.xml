@@ -32,6 +32,7 @@
             <filename>config.xml</filename>
             <folder>forms</folder>
             <folder>language</folder>
+            <folder>presets</folder>
             <folder>services</folder>
             <folder>sql</folder>
             <folder>src</folder>
