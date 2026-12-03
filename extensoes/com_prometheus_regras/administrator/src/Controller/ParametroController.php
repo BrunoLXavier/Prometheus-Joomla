@@ -38,7 +38,8 @@ class ParametroController extends FichaDasRegras
     }
 
     /**
-     * Salvar e Aplicar: agenda a vigência nova. Recusada, volta à ficha com o que foi digitado.
+     * Salvar e Aplicar: agenda a vigência nova. Recusada, volta à ficha com o que foi digitado. Sem a posse (venceu ou
+     * foi encerrada), só segue se ninguém alterou nem pegou o parâmetro (RF-BAS-005).
      *
      * @param   string|null  $key     Chave primária.
      * @param   string|null  $urlVar  Nome do id na URL.
@@ -49,7 +50,12 @@ class ParametroController extends FichaDasRegras
     {
         $this->checkToken();
 
-        $id     = $this->exigirEdicao();
+        $id = $this->exigirEdicao();
+
+        if (!$this->retomarPosse($id)) {
+            return false;
+        }
+
         $dados  = (array) $this->input->post->get('jform', [], 'array');
         $estado = $this->option . '.edit.parametro.data';
 
