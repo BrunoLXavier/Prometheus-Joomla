@@ -1,11 +1,10 @@
 <?xml version="1.0"?>
 <ruleset name="Prometheus">
-    <description>Padrão de código do Joomla sobre o código próprio do Prometheus.</description>
+    <description>Padrão de código do Joomla 6 sobre o código próprio do Prometheus: PSR-12, como o ruleset.xml do joomla-cms 6.2.2.</description>
 
-    <!-- O pacote não registra o padrão sozinho; sem installed_paths o phpcs não acha as
-         classes-mãe dos sniffs e quebra conforme a ordem de leitura das pastas. -->
-    <config name="installed_paths" value="vendor/joomla/coding-standards"/>
-    <rule ref="Joomla"/>
+    <!-- Não o joomla/coding-standards 3.0.0-alpha: é o padrão antigo (tabulação, chave em linha nova) e
+         recusa nomes herdados do núcleo ($default_view, $view_list). -->
+    <rule ref="PSR12"/>
 
     <file>extensoes</file>
     <file>ferramentas</file>

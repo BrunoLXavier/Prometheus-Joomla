@@ -1,0 +1,115 @@
+<?php
+
+namespace Prometheus\Component\Poc\Administrator\Extension;
+
+use Joomla\CMS\Extension\BootableExtensionInterface;
+use Joomla\CMS\Extension\MVCComponent;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Workflow\WorkflowServiceInterface;
+use Joomla\CMS\Workflow\WorkflowServiceTrait;
+use Prometheus\Component\Poc\Administrator\Aplicacao\MudarSituacao;
+use Psr\Container\ContainerInterface;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Componente da prova de conceito: expõe os casos de uso ao MVC e liga o item ao com_workflow.
+ */
+class PocComponent extends MVCComponent implements BootableExtensionInterface, WorkflowServiceInterface
+{
+    use WorkflowServiceTrait;
+
+    /**
+     * O Joomla deduz a opção do namespace ("Poc" daria com_poc); quem herda do MVC a declara em $option.
+     */
+    public const OPCAO = 'com_prometheus_poc';
+
+    /**
+     * Contexto do item no com_workflow (#__workflows.extension).
+     */
+    public const CONTEXTO_ITEM = self::OPCAO . '.item';
+
+    /**
+     * Nenhuma funcionalidade do núcleo (publicar, destacar) muda junto com o estágio: a situação é só o estágio.
+     *
+     * @var array
+     */
+    protected $supportedFunctionality = [];
+
+    /**
+     * Contêiner filho onde o provider.php registrou os casos de uso.
+     *
+     * @var ContainerInterface
+     */
+    private ContainerInterface $container;
+
+    /**
+     * @param   ContainerInterface  $container  Contêiner do componente.
+     *
+     * @return  void
+     */
+    public function boot(ContainerInterface $container): void
+    {
+        $this->container = $container;
+
+        // Nomes do fluxo, dos estágios e das transições ficam no .sys.ini: o com_workflow mostra esses títulos
+        // sem carregar o idioma do componente, mas o inicia (bootComponent) antes.
+        Factory::getApplication()->getLanguage()
+            ->load(self::OPCAO . '.sys', JPATH_ADMINISTRATOR . '/components/' . self::OPCAO);
+    }
+
+    /**
+     * @return  MudarSituacao
+     */
+    public function mudarSituacao(): MudarSituacao
+    {
+        return $this->container->get(MudarSituacao::class);
+    }
+
+    /**
+     * @return  array
+     */
+    public function getWorkflowContexts(): array
+    {
+        return [self::CONTEXTO_ITEM => Text::_('COM_PROMETHEUS_POC_ITEM')];
+    }
+
+    /**
+     * @param   string|null  $section  Seção (não usada: há um só contexto).
+     *
+     * @return  string
+     */
+    public function getCategoryWorkflowContext(?string $section = null): string
+    {
+        return self::CONTEXTO_ITEM;
+    }
+
+    /**
+     * @param   string|null  $section  Seção (não usada: há uma só tabela).
+     *
+     * @return  string
+     */
+    public function getWorkflowTableBySection(?string $section = null): string
+    {
+        return '#__prometheus_poc_itens';
+    }
+
+    /**
+     * @param   array  $transitions  Transições candidatas.
+     * @param   int    $pk           Estágio atual.
+     *
+     * @return  array
+     */
+    public function filterTransitions(array $transitions, int $pk): array
+    {
+        return array_values(
+            array_filter(
+                $transitions,
+                fn ($transicao) => \in_array((int) ($transicao['from_stage_id'] ?? 0), [-1, $pk], true)
+            )
+        );
+    }
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="titulo"
+            type="text"
+            label="COM_PROMETHEUS_POC_CAMPO_TITULO_LABEL"
+            required="true"
+            maxlength="255"
+            filter="string"
+        />
+    </fieldset>
+</form>
