@@ -131,7 +131,7 @@ docker compose exec -T -u www-data joomla php cli/joomla.php extension:list --ty
 ```
 
 - O pacote leva junto os dois componentes e os dois plugins. Um deles sozinho não se desinstala (`blockChildUninstall`).
-- Ficam no banco, de propósito, a tabela de itens da prova e as linhas do fluxo de trabalho: desinstalar não apaga dado de negócio (`AGENTS.md`, seção 12).
+- Fica no banco, de propósito, a tabela de itens da prova: desinstalar não apaga dado de negócio (`AGENTS.md`, seção 12). O fluxo de trabalho semeado (fluxo, estágios, transições e associações) é configuração da prova e sai com o `uninstall()` do `script.php` do `com_prometheus_poc`.
 - Rode de novo a seção 5: saída 0 e nenhuma pasta de extensão do Prometheus na lista.
 
 ## 7. Restaurar se falhar

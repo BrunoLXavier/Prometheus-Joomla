@@ -92,7 +92,7 @@ Objetivo: provar o desenho antes de escrever o resto. Sai um relatório (`docs/m
 
 - [x] `montar-pacote.sh <versao>`: compacta cada extensão e monta `build/pkg_prometheus-<versao>.zip`; sai com 1 se algum manifesto faltar.
 - [x] `comparar-nucleo.sh <versao-do-joomla> <pasta-instalada>`: baixa o pacote completo oficial da versão (página de lançamentos do `joomla/joomla-cms`), confere a soma SHA-256 publicada, compara arquivo a arquivo, ignora `configuration.php`, `images/`, `tmp/`, `administrator/logs/`, `cache/` e as pastas das extensões instaladas que não são do núcleo, e lista as diferenças; sai com 1 se houver.
-- [ ] Instalação na AL_XAVIER pelo Remote Control: cópia antes (guia de `docs/operacao/`), instalação do zip, comparação do núcleo, desinstalação da prova ao fim. Guia em `docs/operacao/instalacao-do-pacote.md`.
+- [x] Instalação na AL_XAVIER pelo Remote Control: cópia antes (guia de `docs/operacao/`), instalação do zip, comparação do núcleo, desinstalação da prova ao fim. Guia em `docs/operacao/instalacao-do-pacote.md`.
 
 #### Tarefa 0.5: telas nativas no celular e menu da administração
 

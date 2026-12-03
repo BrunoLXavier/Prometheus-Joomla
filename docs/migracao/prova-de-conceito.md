@@ -23,7 +23,16 @@ Relatório das tarefas 0.1 a 0.5 do plano (`docs/planos/2026-12-02-plano-de-dese
 
 ## Instalação na AL_XAVIER
 
-<!-- preencher com o resultado da AL_XAVIER -->
+Feita em 03/12/2026, às 00:53 (horário de Brasília), pelo Remote Control, seguindo `docs/operacao/instalacao-do-pacote.md` com o pacote do PR #11 (antes do menu da tarefa 0.5). **Deu certo, e o núcleo ficou intocado.**
+
+- Joomla instalado na AL_XAVIER: **6.2.0** (a nuvem testou a 6.2.2). Atualizar para a 6.2.2 pela administração antes da entrega 1, depois de testada (AGENTS.md, seção 6).
+- Pacote montado na própria AL_XAVIER com a mesma soma SHA-256 da nuvem e do CI (`4A59029F…1CF0133C`): o zip é determinístico.
+- Cópia antes, conferida pelo guia: banco (o dump termina em `-- Dump completed`) e arquivos (o `tar` se lê de volta), em `C:\Projetos\Prometheus-Joomla-copias\2026-12-03_0053`.
+- Instalação pela CLI: o pacote e as quatro extensões entraram ligados; o componente com o fluxo ligado; a tabela, o fluxo padrão, os três estágios e as três transições criados. Site e administração respondem sem erro.
+- Comparação do núcleo: saída 0 antes de instalar, depois de instalar e depois de desinstalar (0 alterados, 0 faltando, 0 sobrando). A soma do pacote oficial veio do campo `digest` da API de lançamentos do GitHub, sem alternativa.
+- A função `Conferir` e os comandos do guia funcionaram no PowerShell 5.1 como escritos.
+- Desinstalação: removeu o pacote, as quatro extensões e o fluxo semeado; ficou só a tabela vazia de itens da prova (o guia dizia que o fluxo ficava; corrigido neste PR).
+- **Não conferido na AL_XAVIER:** o uso pela tela (criar, editar com bloqueio, transição), porque a administração pede a senha do Administrador, que só o Bruno digita. Esse uso foi conferido pela tela na nuvem (tarefas 0.2 a 0.4); a verificação pelo Bruno na AL_XAVIER fica para quando ele quiser, com o pacote reinstalado.
 
 ## Tarefa 0.1: esqueleto do repositório e integração contínua
 
