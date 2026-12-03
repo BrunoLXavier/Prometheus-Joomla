@@ -39,5 +39,19 @@
                 link="index.php?option=com_prometheus_regras&amp;view=requisitos"
             />
         </menuitem>
+        <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_AUDITORIA" type="heading">
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_TRILHA"
+                type="component"
+                element="com_prometheus_auditoria"
+                link="index.php?option=com_prometheus_auditoria&amp;view=eventos"
+            />
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_BLOQUEIOS"
+                type="component"
+                element="com_prometheus_auditoria"
+                link="index.php?option=com_prometheus_auditoria&amp;view=bloqueios"
+            />
+        </menuitem>
     </menuitem>
 </menu>

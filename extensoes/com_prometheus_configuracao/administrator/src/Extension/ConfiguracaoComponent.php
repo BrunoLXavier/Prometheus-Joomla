@@ -13,6 +13,7 @@ use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\CasosDeUsoComuns;
+use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Biblioteca\Joomla\Mvc\PerfilAdministrador;
 use Prometheus\Biblioteca\Valor\Cotacao;
 use Prometheus\Biblioteca\Valor\Moeda;
@@ -36,7 +37,8 @@ class ConfiguracaoComponent extends MVCComponent implements
     ConfiguracaoService,
     PerfilAdministrador,
     SementeDoComponente,
-    CasosDeUsoComuns
+    CasosDeUsoComuns,
+    RegistrosComBloqueio
 {
     /**
      * O Joomla deduziria com_configuracao do namespace; controladores e modelos a repassam na constante OPCAO.
@@ -69,6 +71,11 @@ class ConfiguracaoComponent extends MVCComponent implements
     public function boot(ContainerInterface $container): void
     {
         $this->container = $container;
+    }
+
+    public function tabelasComBloqueio(): array
+    {
+        return self::TABELAS;
     }
 
     public function valoresAtivos(string $dominio): array
