@@ -75,7 +75,7 @@ function chavesDoNucleo(string $raiz): array
 }
 
 /**
- * Agrupa os .ini da extensão por idioma e confere que os três idiomas têm os mesmos arquivos e as mesmas chaves.
+ * Agrupa os .ini da extensão por arquivo e idioma e confere que os três idiomas têm os mesmos arquivos e chaves.
  *
  * @param   list<string>  $erros  Recebe os problemas.
  *
@@ -86,8 +86,10 @@ function chavesDaExtensao(string $pasta, array &$erros): array
     $porArquivo = [];
 
     foreach (arquivos($pasta, '/\.ini$/') as $arquivo) {
+        // Agrupa pelo caminho na extensão sem a pasta do idioma: site e administração podem ter arquivos de mesmo nome.
         $idioma                     = basename(dirname($arquivo));
-        $nome                       = str_replace($idioma . '.', '', basename($arquivo));
+        $relativo                   = substr($arquivo, \strlen($pasta) + 1);
+        $nome                       = str_replace(['/' . $idioma . '/', $idioma . '.'], ['/', ''], $relativo);
         $porArquivo[$nome][$idioma] = chavesDoIni($arquivo);
     }
 
