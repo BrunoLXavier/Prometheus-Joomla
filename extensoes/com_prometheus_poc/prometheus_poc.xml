@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+    <name>com_prometheus_poc</name>
+    <author>ISI SVP</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>ISI SVP</copyright>
+    <license>Proprietária</license>
+    <version>0.0.1</version>
+    <description>COM_PROMETHEUS_POC_XML_DESCRIPTION</description>
+    <namespace path="src">Prometheus\Component\Poc</namespace>
+    <scriptfile>script.php</scriptfile>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+        </schemas>
+    </update>
+
+    <administration>
+        <menu link="option=com_prometheus_poc">COM_PROMETHEUS_POC</menu>
+        <submenu>
+            <menu link="option=com_prometheus_poc&amp;view=itens">COM_PROMETHEUS_POC_MENU_ITENS</menu>
+            <menu link="option=com_workflow&amp;view=workflows&amp;extension=com_prometheus_poc.item">COM_PROMETHEUS_POC_MENU_FLUXOS</menu>
+        </submenu>
+        <files folder="administrator">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <folder>forms</folder>
+            <folder>language</folder>
+            <folder>services</folder>
+            <folder>sql</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+        </files>
+    </administration>
+</extension>
