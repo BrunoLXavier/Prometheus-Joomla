@@ -15,9 +15,10 @@
         <language tag="en-US">en-US/pkg_prometheus.sys.ini</language>
         <language tag="es-ES">es-ES/pkg_prometheus.sys.ini</language>
     </languages>
-    <!-- Ordem de instalação: o plugin que guarda as classes dos eventos vem antes dos componentes que as usam.
+    <!-- Ordem de instalação: a biblioteca, com as classes dos eventos e as bases do MVC, vem antes de quem as usa.
          O nome de cada zip é o da pasta da extensão em extensoes/ (ferramentas/montar-pacote.sh). -->
     <files folder="packages">
+        <file type="library" id="prometheus">lib_prometheus.zip</file>
         <file type="plugin" id="prometheusficha" group="system">plg_system_prometheusficha.zip</file>
         <file type="plugin" id="prometheus" group="workflow">plg_workflow_prometheus.zip</file>
         <file type="component" id="com_prometheus_poc">com_prometheus_poc.zip</file>
