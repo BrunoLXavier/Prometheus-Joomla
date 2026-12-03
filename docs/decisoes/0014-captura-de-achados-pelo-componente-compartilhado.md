@@ -1,4 +1,4 @@
-# Registro de decisão de arquitetura (ADR) 0013: captura de achados pelo componente compartilhado `com_achados`
+# Registro de decisão de arquitetura (ADR) 0014: captura de achados pelo componente compartilhado `com_achados`
 
 Data: 2026-12-03 · Situação: Aceito · Decidido por: Bruno Xavier
 
