@@ -1,0 +1,108 @@
+<?php
+
+namespace Prometheus\Plugin\System\Ficha\Extension;
+
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Event\SubscriberInterface;
+use Prometheus\Plugin\System\Ficha\Evento\AbasDaFichaEvent;
+use Prometheus\Plugin\System\Ficha\Evento\OuveAbasDaFicha;
+use Prometheus\Plugin\System\Ficha\Evento\OuveRequisitosDaTransicao;
+use Prometheus\Plugin\System\Ficha\Evento\RequisitosDaTransicaoEvent;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Ponte entre os componentes do Prometheus: o Joomla só entrega eventos a plugins, então este plugin ouve os eventos
+ * do Prometheus e os repassa aos componentes ligados que os ouvem.
+ */
+final class Ficha extends CMSPlugin implements SubscriberInterface
+{
+    private const PREFIXO = 'com_prometheus_';
+
+    /**
+     * @return  array
+     */
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onAfterRoute'                   => 'carregarIdiomaDoFluxo',
+            AbasDaFichaEvent::NOME           => 'abasDaFicha',
+            RequisitosDaTransicaoEvent::NOME => 'requisitosDaTransicao',
+        ];
+    }
+
+    /**
+     * @param   AbasDaFichaEvent  $event  Pedido das abas.
+     *
+     * @return  void
+     */
+    public function abasDaFicha(AbasDaFichaEvent $event): void
+    {
+        foreach ($this->componentesQue(OuveAbasDaFicha::class) as $componente) {
+            $componente->abasDaFicha($event);
+        }
+    }
+
+    /**
+     * @param   RequisitosDaTransicaoEvent  $event  Pedido dos requisitos.
+     *
+     * @return  void
+     */
+    public function requisitosDaTransicao(RequisitosDaTransicaoEvent $event): void
+    {
+        foreach ($this->componentesQue(OuveRequisitosDaTransicao::class) as $componente) {
+            $componente->requisitosDaTransicao($event);
+        }
+    }
+
+    /**
+     * As telas do com_workflow traduzem os títulos do fluxo, dos estágios e das transições sem carregar o idioma da
+     * extensão dona; os nossos ficam no .sys.ini do componente.
+     *
+     * @return  void
+     */
+    public function carregarIdiomaDoFluxo(): void
+    {
+        $app = $this->getApplication();
+
+        if (!$app->isClient('administrator') || $app->getInput()->getCmd('option') !== 'com_workflow') {
+            return;
+        }
+
+        $opcao = explode('.', $app->getInput()->getCmd('extension', ''))[0];
+
+        if (preg_match('/^' . self::PREFIXO . '[a-z0-9_]+$/', $opcao)) {
+            $app->getLanguage()->load($opcao . '.sys', JPATH_ADMINISTRATOR . '/components/' . $opcao);
+        }
+    }
+
+    /**
+     * Componentes do Prometheus ligados que implementam a interface. Desligado no Gerenciador de Extensões fica fora,
+     * porque o ComponentHelper só lista os ligados.
+     *
+     * @param   string  $interface  Interface do ouvinte.
+     *
+     * @return  object[]
+     */
+    private function componentesQue(string $interface): array
+    {
+        $componentes = [];
+
+        foreach (array_keys(ComponentHelper::getComponents()) as $opcao) {
+            if (!str_starts_with($opcao, self::PREFIXO)) {
+                continue;
+            }
+
+            $componente = $this->getApplication()->bootComponent($opcao);
+
+            if ($componente instanceof $interface) {
+                $componentes[] = $componente;
+            }
+        }
+
+        return $componentes;
+    }
+}

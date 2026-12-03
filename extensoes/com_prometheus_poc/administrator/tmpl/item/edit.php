@@ -13,8 +13,6 @@ use Joomla\CMS\Router\Route;
 $this->getDocument()->getWebAssetManager()
     ->useScript('keepalive')
     ->useScript('form.validate');
-
-// A ficha é um conjunto de abas para que outras extensões acrescentem as suas depois (tarefa 0.3).
 ?>
 <?php $acao = 'index.php?option=com_prometheus_poc&layout=edit&id=' . (int) $this->item->id; ?>
 <form action="<?php echo Route::_($acao); ?>" method="post" name="adminForm" id="item-form" class="form-validate">
@@ -35,6 +33,13 @@ $this->getDocument()->getWebAssetManager()
             </div>
         </div>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
+
+        <?php foreach ($this->abas as $aba) : ?>
+            <?php echo HTMLHelper::_('uitab.addTab', 'fichaAbas', $aba->chave, Text::_($aba->titulo)); ?>
+            <?php // O addTab escapa o título; a chave só aceita [a-z0-9_] e o HTML vem escapado pela extensão dona. ?>
+            <?php echo $aba->html; ?>
+            <?php echo HTMLHelper::_('uitab.endTab'); ?>
+        <?php endforeach; ?>
 
         <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
     </div>

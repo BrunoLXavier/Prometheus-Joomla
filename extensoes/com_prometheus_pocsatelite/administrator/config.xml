@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+    <fieldset name="requisito" label="COM_PROMETHEUS_POCSATELITE_FIELDSET_REQUISITO_LABEL">
+        <field
+            name="requisito_cumprido"
+            type="radio"
+            label="COM_PROMETHEUS_POCSATELITE_CAMPO_REQUISITO_CUMPRIDO_LABEL"
+            description="COM_PROMETHEUS_POCSATELITE_CAMPO_REQUISITO_CUMPRIDO_DESC"
+            layout="joomla.form.field.radio.switcher"
+            default="0"
+            >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+    </fieldset>
+    <fieldset
+        name="permissions"
+        label="JCONFIG_PERMISSIONS_LABEL"
+        description="JCONFIG_PERMISSIONS_DESC"
+        >
+        <field
+            name="rules"
+            type="rules"
+            label="JCONFIG_PERMISSIONS_LABEL"
+            validate="rules"
+            filter="rules"
+            component="com_prometheus_pocsatelite"
+            section="component"
+        />
+    </fieldset>
+</config>
