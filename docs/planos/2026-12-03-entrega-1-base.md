@@ -1,6 +1,6 @@
 # Entrega 1, a Base: plano
 
-Data: 2026-12-03 · Especificação: `docs/especificacoes/2026-12-03-entrega-1-base.md` · Situação: rascunho
+Data: 2026-12-03 · Especificação: `docs/especificacoes/2026-12-03-entrega-1-base.md` · Situação: aprovado (Bruno, 03/12/2026)
 
 > **Para agentes:** execute com `superpowers:subagent-driven-development`, como o plano de desenvolvimento já prevê (cada tarefa em contexto novo, um PR por componente ou tarefa, sem teto de linhas, commits legíveis; ADR 0011). Use a skill `joomla-prometheus` em todo código Joomla e `verification-before-completion` antes de dizer pronto. **Testes automatizados não entram nos PRs das tarefas 1.1 a 1.12** (AGENTS.md, seção 9): a conferência de cada tarefa é feita pelos checks e num Joomla descartável no contêiner (AGENTS.md, seção 15); os testes vêm no PR da tarefa 1.13, depois da verificação do Bruno. Os passos usam caixas (`- [ ]`).
 
@@ -197,7 +197,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 ## Andamento
 
 - [x] Questionário respondido (Bruno, 03/12/2026: 1A 2A 3A 4A 5A)
-- [ ] Especificação e plano aprovados (a 1.1 começa antes, pela decisão 5A)
+- [x] Especificação e plano aprovados (Bruno, 03/12/2026; a 1.1 começou antes, pela decisão 5A)
 - [x] 1.1 CI completo
 - [ ] 1.2 Biblioteca: valores e base do MVC
 - [ ] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
