@@ -33,6 +33,11 @@ class HtmlView extends ListaDasRegras
      */
     public array $componentes = [];
 
+    /**
+     * Link do botão "Abrir o workflow"; vazio sem fluxo do Prometheus ou sem permissão de gerenciá-lo.
+     */
+    private string $linkDoFluxo = '';
+
     public function display($tpl = null): void
     {
         /** @var \Prometheus\Component\Regras\Administrator\Model\RequisitosModel $model */
@@ -40,6 +45,7 @@ class HtmlView extends ListaDasRegras
         $origens           = $model->origens();
         $this->transicoes  = $origens->transicoes();
         $this->componentes = $origens->componentes();
+        $this->linkDoFluxo = $this->linkDoFluxo($origens->fluxo((int) $model->getState('filter.transicao')));
 
         parent::display($tpl);
     }
@@ -55,5 +61,33 @@ class HtmlView extends ListaDasRegras
         $toolbar->linkButton('dispensas', 'COM_PROMETHEUS_REGRAS_DISPENSAS_TITULO')
             ->url(Route::_('index.php?option=' . RegrasComponent::OPCAO . '&view=dispensas', false))
             ->icon('icon-list');
+
+        if ($this->linkDoFluxo !== '') {
+            $toolbar->linkButton('fluxo', 'COM_PROMETHEUS_REGRAS_ABRIR_FLUXO')
+                ->url($this->linkDoFluxo)
+                ->icon('icon-project-diagram');
+        }
+    }
+
+    /**
+     * Com a transição filtrada, as transições do fluxo dela; sem filtro, a lista dos fluxos do contexto. Só para quem
+     * gerencia os fluxos do componente dono (core.manage.workflow, a mesma conferência do com_workflow).
+     *
+     * @param   array{id: int, contexto: string}|null  $fluxo  O fluxo (OrigensDosRequisitos::fluxo).
+     */
+    private function linkDoFluxo(?array $fluxo): string
+    {
+        $componente = $fluxo === null ? '' : explode('.', $fluxo['contexto'])[0];
+
+        if ($componente === '' || !$this->getCurrentUser()->authorise('core.manage.workflow', $componente)) {
+            return '';
+        }
+
+        $link = 'index.php?option=com_workflow&extension=' . rawurlencode($fluxo['contexto']);
+        $link .= $this->getModel()->getState('filter.transicao')
+            ? '&view=transitions&workflow_id=' . $fluxo['id']
+            : '&view=workflows';
+
+        return Route::_($link, false);
     }
 }

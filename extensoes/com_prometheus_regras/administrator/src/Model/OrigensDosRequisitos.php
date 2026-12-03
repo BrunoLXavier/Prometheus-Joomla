@@ -87,6 +87,36 @@ final class OrigensDosRequisitos
     }
 
     /**
+     * O fluxo da transição, ou, sem transição (0), o primeiro fluxo do Prometheus pelo título, para o botão "Abrir o
+     * workflow".
+     *
+     * @return  array{id: int, contexto: string}|null  Id e contexto (extension) do fluxo; null se não há fluxo.
+     */
+    public function fluxo(int $transicaoId): ?array
+    {
+        $db      = $this->db;
+        $prefixo = 'com\_prometheus\_%';
+        $consulta = $db->createQuery()
+            ->select($db->quoteName(['w.id', 'w.extension']))
+            ->from($db->quoteName('#__workflows', 'w'))
+            ->where($db->quoteName('w.extension') . ' LIKE :prefixo')
+            ->bind(':prefixo', $prefixo)
+            ->order($db->quoteName('w.title'))
+            ->setLimit(1);
+
+        if ($transicaoId > 0) {
+            $consulta->join('INNER', $db->quoteName('#__workflow_transitions', 't'), $db->quoteName('t.workflow_id')
+                . ' = ' . $db->quoteName('w.id'))
+                ->where($db->quoteName('t.id') . ' = :transicao')
+                ->bind(':transicao', $transicaoId, ParameterType::INTEGER);
+        }
+
+        $linha = $db->setQuery($consulta)->loadObject();
+
+        return $linha ? ['id' => (int) $linha->id, 'contexto' => (string) $linha->extension] : null;
+    }
+
+    /**
      * Nome traduzido de um componente (o do seu .sys.ini); sem tradução, o elemento.
      */
     public function nome(string $componente): string
