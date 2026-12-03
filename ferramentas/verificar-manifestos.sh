@@ -7,6 +7,11 @@
 set -euo pipefail
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
+
+if ! command -v xmllint >/dev/null; then
+    echo "ERRO: falta a ferramenta xmllint (no Ubuntu, pacote libxml2-utils); nenhum XML foi conferido." >&2
+    exit 2
+fi
 esquema_de_menu="${raiz}/ferramentas/esquemas/menu.xsd"
 erros=0
 

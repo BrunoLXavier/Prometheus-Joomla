@@ -68,7 +68,10 @@ jobs:
         run: php ferramentas/verificar-telas.php "${{ steps.base.outputs.ref }}"
 
       - name: manifestos
-        run: ferramentas/verificar-manifestos.sh
+        # O runner do GitHub não traz o xmllint.
+        run: |
+          sudo apt-get install -y --no-install-recommends libxml2-utils
+          ferramentas/verificar-manifestos.sh
 
       - name: composer-audit
         # Falha só em vulnerabilidade crítica ou alta (ou sem gravidade informada); exceção registrada vai em
