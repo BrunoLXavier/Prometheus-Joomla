@@ -56,17 +56,21 @@ final class ExtensoesQueSairam
      * mais estiver lá não é do Prometheus e fica.
      *
      * @param   list<string>  $arquivos  Nomes dos arquivos dentro da pasta.
+     *
+     * @throws  \RuntimeException  Arquivo ou pasta que não se apagou.
      */
     public static function apagarArquivos(string $pasta, array $arquivos): void
     {
         foreach ($arquivos as $arquivo) {
-            if (is_file($pasta . '/' . $arquivo)) {
-                unlink($pasta . '/' . $arquivo);
+            $caminho = $pasta . '/' . $arquivo;
+
+            if (is_file($caminho) && !unlink($caminho)) {
+                throw new \RuntimeException($caminho);
             }
         }
 
-        if (is_dir($pasta) && \count(scandir($pasta) ?: []) === 2) {
-            rmdir($pasta);
+        if (is_dir($pasta) && \count(scandir($pasta) ?: []) === 2 && !rmdir($pasta)) {
+            throw new \RuntimeException($pasta);
         }
     }
 }

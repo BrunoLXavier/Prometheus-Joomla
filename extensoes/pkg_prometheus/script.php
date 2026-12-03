@@ -102,6 +102,7 @@ return new class () implements ServiceProviderInterface {
             /** Aviso de cada passo que falhou. */
             private const ERRO_DO_PASSO = [
                 'saida'    => 'PKG_PROMETHEUS_ERRO_DESINSTALAR',
+                'arquivos' => 'PKG_PROMETHEUS_ERRO_ARQUIVOS_ANTIGOS',
                 'preparo'  => 'PKG_PROMETHEUS_ERRO_PREPARAR_EXTENSAO',
                 'grupos'   => 'PKG_PROMETHEUS_ERRO_GRUPOS',
                 'acl'      => 'PKG_PROMETHEUS_ERRO_ACL',
@@ -131,8 +132,8 @@ return new class () implements ServiceProviderInterface {
             }
 
             /**
-             * Tira o módulo do menu: sem o preset, ele cairia no preset "default" e duplicaria o menu do Joomla.
-             * Grupos e permissões ficam: há usuários neles.
+             * Tira o módulo do menu (sem o preset, cairia no "default" e duplicaria o menu do Joomla) e o anota: se a
+             * desinstalação abortar depois, a instalação seguinte o recria. Grupos e permissões ficam (há usuários).
              */
             public function uninstall(InstallerAdapter $adapter): bool
             {
@@ -140,6 +141,9 @@ return new class () implements ServiceProviderInterface {
 
                 try {
                     (new MenuDaAdministracao($this->db()))->remover(self::MENU['preset']);
+                    $registro                = new RegistroDaInstalacao($this->db(), 'pkg_prometheus');
+                    $registro->feito['menu'] = false;
+                    $registro->gravar();
                 } catch (\Throwable) {
                     $this->avisar('warning', 'PKG_PROMETHEUS_ERRO_MENU', self::MENU['preset']);
                 }
