@@ -11,7 +11,7 @@ Base: manual v1.13, seção 7.4 (dicionário C01 a C37); ISO/IEC 25012 (qualidad
 | RD-03 | Documentos restritos | Documentos com CPF, dados de signatários ou societários só ficam na subpasta 08_Restrito dos arquivos da prospecção (RF-SHP-004) ou, até a revisão, no armazém do pedido à empresa que os recebeu, com a mesma regra (RF-EXT-010; a revisão só se conclui com eles guardados na 08_Restrito, RF-EXT-011); nunca em campo de cadastro, auditoria, log ou contexto da IA. | RN-51 | Deve |
 | RD-04 | Dados pessoais de contato | Dados pessoais de contato (nome, e-mail, telefone) devem ter finalidade registrada e poder ser anonimizados a pedido do titular sem quebrar a auditoria. | LGPD art. 18; ADR-0003 e ADR-0010 do Prometheus | Deve |
 | RD-05 | Guarda do histórico e auditoria | O histórico de status e a auditoria devem ser guardados sem expurgo, salvo anonimização LGPD. | RN-73; ADR-0003 do Prometheus | Deve |
-| RD-06 | Datas com fuso | Datas devem ser gravadas com fuso horário e exibidas em America/Sao_Paulo. | 7.4 | Deve |
+| RD-06 | Datas com fuso | Datas devem ser gravadas em UTC, o fuso conhecido do Joomla, e exibidas em America/Sao_Paulo (PEN-200, decisão 4A da entrega 1). | 7.4 | Deve |
 | RD-07 | Parâmetros com vigência | Valores numéricos das regras (limites, prazos, faixas) devem ser parâmetros com vigência; mudar um parâmetro não altera registros passados. | 04, seção 1 | Deve |
 | RD-08 | Valores em decimal exato | Valores monetários devem ser gravados em decimal exato (`numeric`), nunca em ponto flutuante, sempre junto com a moeda. | boa prática; RD-16 | Deve |
 | RD-09 | Marcos pelo histórico | Os marcos M0 a M6 devem ser derivados do histórico de status; preencher marco com data retroativa exige justificativa. | RN-44, RN-73 | Deve |

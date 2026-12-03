@@ -104,7 +104,7 @@ Objetivo: provar o desenho antes de escrever o resto. Sai um relatório (`docs/m
 
 ### Entrega 1: Base
 
-Antes: alta fidelidade das telas da Base e do `tpl_prometheus_admin`, com a identidade da Firjan SENAI e a versão de 360 px; especificação e plano da entrega aprovados. As tarefas abaixo são a divisão em PRs; o plano da entrega detalha interfaces e passos.
+Antes: alta fidelidade das telas da Base e do `tpl_prometheus_admin`, com a identidade da Firjan SENAI e a versão de 360 px; especificação e plano da entrega aprovados. Especificação: `docs/especificacoes/2026-12-03-entrega-1-base.md`; plano: `docs/planos/2026-12-03-entrega-1-base.md`. As tarefas abaixo são a divisão em PRs; o plano da entrega detalha interfaces e passos.
 
 | Tarefa | Conteúdo |
 | --- | --- |
@@ -151,7 +151,7 @@ Passos que as decisões da prova de conceito acrescentam (ADR 0012; relatório e
 
 **Tarefa 1.12**
 - [ ] Camada de CSS das telas nativas medida na prova (títulos com reticência, tabelas largas rolando por dentro, `position: relative` na tabela); conferir a 360 px as 12 telas que rolavam e as que não rolavam.
-- [ ] Override de lista nativa só se o Bruno pedir (candidata: Usuários, para grupos e e-mail).
+- [x] Override de lista nativa só se o Bruno pedir; Usuários fica sem override (decisão da entrega 1, 3A).
 
 ### Entregas 2 a 9
 

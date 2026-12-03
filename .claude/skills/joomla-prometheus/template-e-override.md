@@ -83,7 +83,7 @@ Regra: **nenhuma tela rola na horizontal** a 360 px. Nas telas nativas, a camada
 
 - O `position: relative` na tabela é necessário: o texto oculto dos botões de ordenação (`visually-hidden`, posição absoluta) escapa da tabela e alarga a página.
 - **Cartões só nas listas próprias do Prometheus**, em layout nosso, com o rótulo de cada campo vindo do `.ini`. Cartão só com CSS numa lista nativa perde o cabeçalho da coluna, e pôr o rótulo no CSS seria texto de interface fora dos `.ini`.
-- **Override de lista nativa só onde o Bruno pedir** (candidata: Usuários, para mostrar grupos e e-mail, que o Atum esconde abaixo de 768 px). Cada override é uma cópia de layout do núcleo a conferir a cada minor.
+- **Override de lista nativa só onde o Bruno pedir** (Usuários fica sem override, decisão 3A da entrega 1: grupos e e-mail, que o Atum esconde abaixo de 768 px, ficam na tabela que rola por dentro). Cada override é uma cópia de layout do núcleo a conferir a cada minor.
 - A cada minor nova, conferir a 360 px as telas medidas na prova (`document.documentElement.scrollWidth > clientWidth` acusa a rolagem). Com `debug` ligado, a barra de depuração cobre o botão do menu no rodapé.
 
 ## Campos personalizados (`com_fields`)

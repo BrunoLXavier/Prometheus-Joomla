@@ -23,4 +23,4 @@ Os requisitos de interface vieram da versão congelada, que tinha padrão de tel
 
 - Mais fácil: listas, edição, check-out, ACL e mensagens vêm prontos do Atum.
 - Mais difícil: requisitos de interface ficam menos ricos (navegação com recarga, menu nativo); overrides precisam ser conferidos a cada minor.
-- A fazer: alta fidelidade da entrega 1 com a identidade; escolha da fonte; pedido do manual à Comunicação da Firjan.
+- Feito na entrega 1 (03/12/2026): alta fidelidade com a identidade; fonte Figtree (1A); cores medidas até o manual oficial chegar (2A).
