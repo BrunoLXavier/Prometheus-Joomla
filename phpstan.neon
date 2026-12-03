@@ -16,6 +16,7 @@ parameters:
     # Valor só conhecido no Joomla em execução: o PHPStan não deve tirar conclusão do valor de constantes.php.
     dynamicConstantNames:
         - JPATH_ADMINISTRATOR
+        - JPATH_LIBRARIES
         - JVERSION
     ignoreErrors:
         # Exceção: o Joomla inclui o arquivo de tmpl/ dentro de um método da visão (HtmlView::loadTemplate()), então
