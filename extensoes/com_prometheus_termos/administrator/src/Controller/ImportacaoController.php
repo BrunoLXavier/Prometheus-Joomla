@@ -7,7 +7,9 @@ use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Prometheus\Component\Termos\Administrator\Aplicacao\TermosEmEdicao;
 use Prometheus\Component\Termos\Administrator\Dominio\ArquivoRecusado;
+use Prometheus\Component\Termos\Administrator\Dominio\Idioma;
 use Prometheus\Component\Termos\Administrator\Dominio\PlanoDeImportacao;
 use Prometheus\Component\Termos\Administrator\Dominio\TermoDoDicionario;
 use Prometheus\Component\Termos\Administrator\Extension\TermosComponent;
@@ -51,8 +53,8 @@ class ImportacaoController extends BaseController
 
         try {
             $termos = $this->componente()->lerArquivoEnviado($envio);
-            $plano  = $this->componente()->importarDicionario()->previa($termos);
-        } catch (ArquivoRecusado $e) {
+            $plano  = $this->componente()->importarDicionario()->previa($termos, (int) $this->app->getIdentity()->id);
+        } catch (ArquivoRecusado | TermosEmEdicao $e) {
             $this->recusar($e);
 
             return;
@@ -82,7 +84,7 @@ class ImportacaoController extends BaseController
 
         try {
             $plano = $this->componente()->importarDicionario()->aplicar($termos, $usuario);
-        } catch (ArquivoRecusado $e) {
+        } catch (ArquivoRecusado | TermosEmEdicao $e) {
             $this->recusar($e);
 
             return;
@@ -90,8 +92,8 @@ class ImportacaoController extends BaseController
 
         $this->setMessage(Text::sprintf(
             'COM_PROMETHEUS_TERMOS_IMPORTACAO_APLICADA',
-            \count($plano->novos),
-            $plano->quantosSinonimos()
+            Text::plural('COM_PROMETHEUS_TERMOS_N_TERMOS_NOVOS', \count($plano->novos)),
+            Text::plural('COM_PROMETHEUS_TERMOS_N_SINONIMOS_ACRESCENTADOS', $plano->quantosSinonimos())
         ));
     }
 
@@ -144,9 +146,10 @@ class ImportacaoController extends BaseController
     /**
      * Nada foi gravado: a mensagem diz por que, um problema por linha.
      */
-    private function recusar(ArquivoRecusado $e): void
+    private function recusar(ArquivoRecusado|TermosEmEdicao $e): void
     {
-        $linhas = implode('<br>', MensagemDoTermo::doArquivo($e));
+        $problemas = $e instanceof TermosEmEdicao ? MensagemDoTermo::emEdicao($e) : MensagemDoTermo::doArquivo($e);
+        $linhas    = implode('<br>', $problemas);
         $this->setMessage(Text::_('COM_PROMETHEUS_TERMOS_IMPORTACAO_RECUSADA') . '<br>' . $linhas, 'error');
     }
 
@@ -160,7 +163,7 @@ class ImportacaoController extends BaseController
         $sinonimos = [];
 
         foreach ($plano->novos as $termo) {
-            $novos[$termo->codigo] = $termo->termo('pt-BR');
+            $novos[$termo->codigo] = $termo->termo(Idioma::PT_BR);
         }
 
         foreach ($plano->acrescimos as $codigo => $ganhos) {

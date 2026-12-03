@@ -9,6 +9,7 @@ use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Termos\Administrator\Aplicacao\PedidoDeTermo;
+use Prometheus\Component\Termos\Administrator\Dominio\Idioma;
 use Prometheus\Component\Termos\Administrator\Dominio\Sinonimos;
 use Prometheus\Component\Termos\Administrator\Dominio\TermoRecusado;
 use Prometheus\Component\Termos\Administrator\Extension\TermosComponent;
@@ -28,8 +29,6 @@ class TermoController extends ControladorDeFicha
     protected const string OPCAO = TermosComponent::OPCAO;
 
     protected const string LISTA = 'termos';
-
-    private const IDIOMAS = ['pt-BR' => 'pt_br', 'en-US' => 'en_us', 'es-ES' => 'es_es'];
 
     /**
      * Os sinônimos conferidos do pedido, que o postSaveHook grava.
@@ -150,7 +149,7 @@ class TermoController extends ControladorDeFicha
         $termos    = [];
         $sinonimos = [];
 
-        foreach (self::IDIOMAS as $idioma => $sufixo) {
+        foreach (Idioma::TODOS as $idioma => $sufixo) {
             $termos[$idioma]    = trim((string) ($dados['termo_' . $sufixo] ?? ''));
             $sinonimos[$idioma] = (string) ($dados['sinonimos_' . $sufixo] ?? '');
         }

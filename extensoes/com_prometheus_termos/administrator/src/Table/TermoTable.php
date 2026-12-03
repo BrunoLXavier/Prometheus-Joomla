@@ -40,9 +40,10 @@ class TermoTable extends Table implements CurrentUserInterface
             return false;
         }
 
-        $erro = match (true) {
-            !preg_match('/^[a-z][a-z0-9_]{0,99}$/', (string) $this->codigo),
-            trim((string) $this->termo_pt_br) === '' => 'COM_PROMETHEUS_TERMOS_ERRO_CODIGO',
+        $codigoValido = preg_match('/^[a-z][a-z0-9_]{0,99}$/', (string) $this->codigo) === 1;
+        $erro         = match (true) {
+            !$codigoValido                           => 'COM_PROMETHEUS_TERMOS_ERRO_CODIGO',
+            trim((string) $this->termo_pt_br) === '' => 'COM_PROMETHEUS_TERMOS_ERRO_TERMO_VAZIO',
             $this->repetido()                        => 'COM_PROMETHEUS_TERMOS_ERRO_REPETIDO',
             default                                  => null,
         };

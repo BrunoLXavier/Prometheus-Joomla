@@ -6,6 +6,7 @@ use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeLista;
+use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Termos\Administrator\Extension\TermosComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -57,17 +58,25 @@ class TermosController extends ControladorDeLista
         return parent::checkin();
     }
 
+    /**
+     * O aviso dos afetados só vale para quem estava inativo e voltou: marcar um termo já ativo não o reativa.
+     */
     public function reativar(): void
     {
+        $tabela   = $this->getModel()->getTable();
+        $inativos = array_filter(
+            array_map('intval', (array) $this->input->get('cid', [], 'int')),
+            fn (int $id) => $tabela->load($id) && $tabela->situacao === Situacao::Inativo->value
+        );
+
         parent::reativar();
 
         /** @var TermosComponent $componente */
         $componente = $this->app->bootComponent($this->option);
-        $tabela     = $this->getModel()->getTable();
 
-        foreach ((array) $this->input->get('cid', [], 'int') as $id) {
-            if ($tabela->load((int) $id) && $tabela->situacao === 'ativo') {
-                AvisoDosAfetados::enfileirar($this->app, $componente->termosAfetados()->doReativado((int) $id));
+        foreach ($inativos as $id) {
+            if ($tabela->load($id) && $tabela->situacao === Situacao::Ativo->value) {
+                AvisoDosAfetados::enfileirar($this->app, $componente->termosAfetados()->doReativado($id));
             }
         }
     }

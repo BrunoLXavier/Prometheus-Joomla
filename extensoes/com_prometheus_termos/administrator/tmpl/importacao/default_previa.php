@@ -21,9 +21,9 @@ $vazia  = $previa['novos'] === [] && $previa['sinonimos'] === [];
 <div class="alert alert-info">
     <?php echo Text::sprintf(
         'COM_PROMETHEUS_TERMOS_PREVIA_RESUMO',
-        \count($previa['novos']),
-        \count($previa['sinonimos']),
-        (int) $previa['mantidos']
+        Text::plural('COM_PROMETHEUS_TERMOS_N_TERMOS_NOVOS', \count($previa['novos'])),
+        Text::plural('COM_PROMETHEUS_TERMOS_N_TERMOS_GANHAM', \count($previa['sinonimos'])),
+        Text::plural('COM_PROMETHEUS_TERMOS_N_TERMOS_MANTIDOS', (int) $previa['mantidos'])
     ); ?>
 </div>
 <?php if ($previa['novos'] !== []) : ?>

@@ -3,6 +3,10 @@
 namespace Prometheus\Component\Termos\Administrator\Controller;
 
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
+use Prometheus\Biblioteca\Joomla\Idioma;
+use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
+use Prometheus\Component\Termos\Administrator\Aplicacao\TermosEmEdicao;
 use Prometheus\Component\Termos\Administrator\Dominio\ArquivoRecusado;
 use Prometheus\Component\Termos\Administrator\Dominio\TermoRecusado;
 
@@ -64,6 +68,25 @@ final class MensagemDoTermo
             fn (array $p) => Text::sprintf(self::ARQUIVO[$p[0]], $p[1], self::escapar($p[2])),
             $e->problemas
         );
+    }
+
+    /**
+     * @return  list<string>  Uma linha por termo em edição, com quem o edita e desde quando.
+     */
+    public static function emEdicao(TermosEmEdicao $e): array
+    {
+        Idioma::carregar();
+        $linhas = [];
+
+        foreach ($e->termos as $codigo => $posse) {
+            $linhas[] = Text::sprintf(
+                'COM_PROMETHEUS_TERMOS_ERRO_EM_EDICAO',
+                self::escapar((string) $codigo),
+                MensagemDaRecusa::de(new SemBloqueio($posse))
+            );
+        }
+
+        return $linhas;
     }
 
     private static function escapar(string $texto): string
