@@ -7,7 +7,8 @@ use Prometheus\Biblioteca\Valor\Motivo;
 use Prometheus\Biblioteca\Valor\Situacao;
 
 /**
- * O passo comum a Inativar e Reativar: confere motivo, existência, bloqueio e situação atual, grava e audita.
+ * O passo comum a Inativar e Reativar: confere motivo, existência, bloqueio e situação atual; grava e audita numa só
+ * transação (falhou a auditoria, a situação não muda).
  */
 final class MudancaDeSituacao
 {
@@ -41,11 +42,13 @@ final class MudancaDeSituacao
             throw new InativacaoRecusada($codigo);
         }
 
-        $this->repositorio->mudarSituacao($comando->id, $nova, $motivo);
+        $evento = (new EventoDeAuditoria($this->portas->contexto, $comando->id, $acao, $comando->usuarioId))
+            ->comValores(['situacao' => $atual->value], ['situacao' => $nova->value])
+            ->comMotivo($motivo->texto);
 
-        $evento = new EventoDeAuditoria($this->portas->contexto, $comando->id, $acao, $comando->usuarioId);
-        $this->portas->auditoria->registrar(
-            $evento->comValores(['situacao' => $atual->value], ['situacao' => $nova->value])->comMotivo($motivo->texto)
-        );
+        $this->portas->transacao->executar(function () use ($comando, $nova, $motivo, $evento): void {
+            $this->repositorio->mudarSituacao($comando->id, $nova, $motivo);
+            $this->portas->auditoria->registrar($evento);
+        });
     }
 }

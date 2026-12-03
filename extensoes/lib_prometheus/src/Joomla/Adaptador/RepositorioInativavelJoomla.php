@@ -89,27 +89,18 @@ final class RepositorioInativavelJoomla implements RepositorioInativavel, Reposi
         )->loadAssoc();
     }
 
-    public function excluir(int $id, \Closure $naMesmaTransacao): void
+    public function excluir(int $id): void
     {
         $db = $this->db;
-        $db->transactionStart();
 
-        try {
-            $db->setQuery(
-                $db->createQuery()
-                    ->delete($db->quoteName($this->tabela))
-                    ->where($db->quoteName('id') . ' = :id')
-                    ->bind(':id', $id, ParameterType::INTEGER)
-            )->execute();
+        $db->setQuery(
+            $db->createQuery()
+                ->delete($db->quoteName($this->tabela))
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->execute();
 
-            $this->excluirAssociacaoDoFluxo($id);
-            $naMesmaTransacao();
-            $db->transactionCommit();
-        } catch (\Throwable $e) {
-            $db->transactionRollback();
-
-            throw $e;
-        }
+        $this->excluirAssociacaoDoFluxo($id);
     }
 
     private function excluirAssociacaoDoFluxo(int $id): void

@@ -21,6 +21,7 @@ use Prometheus\Biblioteca\Inativacao\Reativar;
 use Prometheus\Biblioteca\Joomla\Adaptador\AuditoriaJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\RepositorioInativavelJoomla;
+use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\RelogioDoSistema;
 use Prometheus\Component\Poc\Administrator\Aplicacao\MudarSituacao;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
@@ -79,6 +80,7 @@ return new class () implements ServiceProviderInterface {
             fn (Container $c) => new PortasComuns(
                 new BloqueioJoomla($c->get(DatabaseInterface::class), [PocComponent::CONTEXTO_ITEM => $tabela]),
                 new AuditoriaJoomla($c->get(DatabaseInterface::class), new RelogioDoSistema()),
+                new TransacaoJoomla($c->get(DatabaseInterface::class)),
                 PocComponent::CONTEXTO_ITEM
             )
         );

@@ -48,6 +48,9 @@ final class ExcluirDefinitivamente implements CasoComMotivo
             $comando->usuarioId
         ))->comValores($dados, [])->comMotivo($motivo->texto);
 
-        $this->repositorio->excluir($comando->id, fn () => $this->portas->auditoria->registrar($evento));
+        $this->portas->transacao->executar(function () use ($comando, $evento): void {
+            $this->repositorio->excluir($comando->id);
+            $this->portas->auditoria->registrar($evento);
+        });
     }
 }

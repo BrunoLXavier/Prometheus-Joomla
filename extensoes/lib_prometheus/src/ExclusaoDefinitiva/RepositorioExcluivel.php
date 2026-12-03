@@ -20,10 +20,8 @@ interface RepositorioExcluivel
     public function protegido(int $id): bool;
 
     /**
-     * Apaga o registro e roda $naMesmaTransacao (a auditoria) numa só transação: falhou um, nada fica.
-     *
-     * @param   int       $id                Registro.
-     * @param   \Closure  $naMesmaTransacao  Trabalho que confirma ou desfaz junto com a exclusão.
+     * Apaga o registro e o que é só dele (como a associação com o estágio do fluxo). O caso de uso chama dentro da
+     * transação em que audita.
      */
-    public function excluir(int $id, \Closure $naMesmaTransacao): void;
+    public function excluir(int $id): void;
 }
