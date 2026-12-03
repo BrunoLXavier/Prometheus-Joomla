@@ -56,6 +56,14 @@ final class Trilha
         }
     }
 
+    /**
+     * Alteração sem o estado anterior (o evento de antes não chegou ou o registro não estava no banco).
+     */
+    public function semAntes(string $registro): void
+    {
+        $this->falhou($registro, new \RuntimeException('alteração sem o estado anterior; evento não gravado'));
+    }
+
     public function contextoDaTabela(string $tabela): ?string
     {
         try {

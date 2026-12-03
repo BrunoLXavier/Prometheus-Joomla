@@ -9,6 +9,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Table\Asset;
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Event\EventInterface;
 use Joomla\Event\SubscriberInterface;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
@@ -22,7 +23,8 @@ use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
  * evento com antes e depois pelo serviço do com_prometheus_auditoria, que guarda só o que mudou. Escuta:
  * - a gravação dos registros do Prometheus (contexto com_prometheus_*), criação ou alteração;
  * - a gravação de um grupo de usuários e das regras da ACL de um ativo, como mudança de permissão (RF-ACL-003);
- * - o desbloqueio, pelo check-in nativo, de registro do Prometheus aberto por outra pessoa (RF-BAS-006).
+ * - o desbloqueio, pelo check-in nativo da lista ou pelo check-in global, de registro do Prometheus aberto por outra
+ *   pessoa (RF-BAS-006).
  * Inativar, reativar, excluir definitivamente, agendar vigência e encerrar bloqueio pela tela dos Bloqueios ativos
  * gravam pelos casos de uso, que auditam eles mesmos e não passam por estes eventos: nada entra duas vezes.
  */
@@ -50,6 +52,8 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
 
     private ?Trilha $trilha = null;
 
+    private ?CheckinGlobal $checkinGlobal = null;
+
     /**
      * @return  array<string, string>
      */
@@ -64,6 +68,8 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
             'onTableAfterStore'     => 'depoisDasRegras',
             'onTableBeforeCheckin'  => 'antesDoDesbloqueio',
             'onTableAfterCheckin'   => 'depoisDoDesbloqueio',
+            'onAfterRoute'          => 'antesDoCheckinGlobal',
+            'onAfterCheckin'        => 'depoisDoCheckinGlobal',
         ];
     }
 
@@ -72,7 +78,11 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
         $tabela = $event->getItem();
 
         if (str_starts_with($event->getContext(), self::PREFIXO) && $tabela instanceof Table && !$event->getIsNew()) {
-            $this->antes[$event->getContext()] = $this->trilha()->linha($tabela, $this->id($tabela)) ?? [];
+            $linha = $this->trilha()->linha($tabela, $this->id($tabela));
+
+            if ($linha !== null) {
+                $this->antes[$event->getContext() . ':' . $this->id($tabela)] = $linha;
+            }
         }
     }
 
@@ -85,10 +95,18 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $antes = $event->getIsNew() ? [] : ($this->antes[$contexto] ?? []);
-        unset($this->antes[$contexto]);
-        $acao  = $event->getIsNew() ? AcaoAuditada::CRIACAO : AcaoAuditada::ALTERACAO;
         $id    = $this->id($tabela);
+        $chave = $contexto . ':' . $id;
+        $antes = $event->getIsNew() ? [] : ($this->antes[$chave] ?? null);
+        unset($this->antes[$chave]);
+        $acao  = $event->getIsNew() ? AcaoAuditada::CRIACAO : AcaoAuditada::ALTERACAO;
+
+        // Sem o antes, a alteração pareceria um registro todo novo: fica no log, não na trilha.
+        if ($antes === null) {
+            $this->trilha()->semAntes($chave);
+
+            return;
+        }
 
         $this->trilha()->registrar(
             (new EventoDeAuditoria($contexto, $id, $acao, $this->usuario()))
@@ -101,7 +119,9 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
         $grupo = $event->getItem();
 
         if ($grupo instanceof Table && !$event->getIsNew()) {
-            $this->antes[self::GRUPO] = $this->doGrupo($this->trilha()->linha($grupo, $this->id($grupo)));
+            $this->antes[self::GRUPO . ':' . $this->id($grupo)] = $this->doGrupo(
+                $this->trilha()->linha($grupo, $this->id($grupo))
+            );
         }
     }
 
@@ -113,9 +133,16 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $antes = $event->getIsNew() ? [] : ($this->antes[self::GRUPO] ?? []);
-        unset($this->antes[self::GRUPO]);
         $id    = $this->id($grupo);
+        $chave = self::GRUPO . ':' . $id;
+        $antes = $event->getIsNew() ? [] : ($this->antes[$chave] ?? null);
+        unset($this->antes[$chave]);
+
+        if ($antes === null) {
+            $this->trilha()->semAntes($chave);
+
+            return;
+        }
 
         $this->trilha()->registrar(
             (new EventoDeAuditoria(self::GRUPO, $id, AcaoAuditada::PERMISSAO, $this->usuario()))
@@ -150,14 +177,11 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
 
         $antes = (string) $this->antes[$chave]['rules'];
         unset($this->antes[$chave]);
+        [$contexto, $id] = RegrasDaAcl::registro((string) $ativo->name, (int) $ativo->id);
 
         $this->trilha()->registrar(
-            (new EventoDeAuditoria(
-                RegrasDaAcl::contexto($ativo->name),
-                (int) $ativo->id,
-                AcaoAuditada::PERMISSAO,
-                $this->usuario()
-            ))->comValores(RegrasDaAcl::achatar($antes), RegrasDaAcl::achatar((string) $ativo->rules))
+            (new EventoDeAuditoria($contexto, $id, AcaoAuditada::PERMISSAO, $this->usuario()))
+                ->comValores(RegrasDaAcl::achatar($antes), RegrasDaAcl::achatar((string) $ativo->rules))
         );
     }
 
@@ -207,6 +231,33 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
     }
 
     /**
+     * O check-in global solta a tabela inteira e só diz o nome dela depois: os presos são lidos ao chegar ao
+     * com_checkin (ver CheckinGlobal).
+     */
+    public function antesDoCheckinGlobal(): void
+    {
+        $app     = $this->getApplication();
+        $entrada = $app->getInput();
+
+        if (
+            $app->isClient('administrator')
+            && $entrada->getCmd('option') === 'com_checkin'
+            && \in_array($entrada->getCmd('task'), ['checkin', 'display.checkin'], true)
+        ) {
+            $this->checkinGlobal()->lerAntes((array) $entrada->get('cid', [], 'string'), $this->usuario());
+        }
+    }
+
+    public function depoisDoCheckinGlobal(EventInterface $event): void
+    {
+        $tabela = $event->getArgument('subject');
+
+        if (\is_string($tabela)) {
+            $this->checkinGlobal()->registrar($tabela, $this->usuario());
+        }
+    }
+
+    /**
      * @param   array<string, mixed>|null  $linha  O grupo como está no banco.
      *
      * @return  array<string, mixed>
@@ -234,5 +285,10 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
     private function trilha(): Trilha
     {
         return $this->trilha ??= new Trilha($this->getApplication(), $this->getDatabase());
+    }
+
+    private function checkinGlobal(): CheckinGlobal
+    {
+        return $this->checkinGlobal ??= new CheckinGlobal($this->getDatabase(), $this->trilha());
     }
 }
