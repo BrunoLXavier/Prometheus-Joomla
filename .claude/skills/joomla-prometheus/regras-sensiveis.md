@@ -14,7 +14,7 @@ Como as regras da seção 12 do `AGENTS.md` se implementam no Joomla. O `AGENTS.
 ## Ninguém apaga, só inativa (RD-10, RD-14)
 
 - Registro de negócio não usa a lixeira nativa (estado `-2`) nem a tarefa `delete` padrão. No `AdminModel`, `canDelete()` devolve `false`; a barra de ferramentas não mostra "Lixeira" nem "Esvaziar lixeira".
-- Inativar e reativar são tarefas próprias, com motivo obrigatório e auditoria. Se a especificação usar a coluna nativa `state` (publicado e despublicado) para ativo e inativo, o motivo e o autor ficam em colunas próprias; a especificação decide.
+- Inativar e reativar são tarefas próprias, com motivo obrigatório e auditoria (casos de uso `Inativar` e `Reativar` da `lib_prometheus`, sobre as colunas `situacao` e `motivo_inativacao`). Se a especificação usar a coluna nativa `state` (publicado e despublicado) para ativo e inativo, o motivo e o autor ficam em colunas próprias; a especificação decide.
 - Listas e campos de seleção mostram só ativos, com filtro para ver inativos.
 - Exclusão definitiva: tarefa própria, ação concedida só ao Administrador, que confere antes todas as referências (chaves estrangeiras e referências por código), pede motivo e grava auditoria. Não é a `delete` padrão do Joomla.
 - O desinstalador do pacote não apaga tabelas de negócio ([pacote.md](pacote.md)).

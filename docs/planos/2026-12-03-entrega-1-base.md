@@ -99,7 +99,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 - `final class PadroesDoConfig { static ler(string $caminhoConfigXml): array }`: campos com `default`, fora o tipo `rules`.
 - Controlador base ganha as tarefas `inativar`, `reativar` (diálogo com motivo) e `excluirDefinitivamente`, cada uma com `authorise()` da ação `prometheus.*` e o `Bloqueio::exigir()`.
 
-- [ ] Escrever; conferir no Joomla descartável com o `com_prometheus_poc` adaptado: inativar sem motivo recusa; inativar com motivo some da lista; o diálogo funciona a 360 px.
+- [x] Escrever; conferir no Joomla descartável com o `com_prometheus_poc` adaptado: inativar sem motivo recusa; inativar com motivo some da lista; o diálogo funciona a 360 px.
 
 ### Tarefa 1.4: pacote definitivo, semente e menu
 
@@ -200,7 +200,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 - [x] Especificação e plano aprovados (Bruno, 03/12/2026; a 1.1 começou antes, pela decisão 5A)
 - [x] 1.1 CI completo
 - [x] 1.2 Biblioteca: valores e base do MVC
-- [ ] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
+- [x] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
 - [ ] 1.4 Pacote, semente e menu
 - [ ] 1.5 Configuração
 - [ ] 1.6 Regras
