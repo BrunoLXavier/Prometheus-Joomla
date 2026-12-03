@@ -21,4 +21,10 @@ final class Contexto
     public const CONFIGURACAO_VALOR   = 'com_prometheus_configuracao.valor';
     public const CONFIGURACAO_MOEDA   = 'com_prometheus_configuracao.moeda';
     public const CONFIGURACAO_COTACAO = 'com_prometheus_configuracao.cotacao';
+
+    /**
+     * Cadastros do com_prometheus_regras.
+     */
+    public const REGRAS_PARAMETRO = 'com_prometheus_regras.parametro';
+    public const REGRAS_REQUISITO = 'com_prometheus_regras.requisito';
 }

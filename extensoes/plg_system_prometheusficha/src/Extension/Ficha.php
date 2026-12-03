@@ -6,7 +6,9 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\DinheiroEmOutraMoedaEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
+use Prometheus\Biblioteca\Evento\OuveDinheiroEmOutraMoeda;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
@@ -34,6 +36,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
             AbasDaFichaEvent::NOME           => 'abasDaFicha',
             RequisitosDaTransicaoEvent::NOME => 'requisitosDaTransicao',
             UsoDoValorEvent::NOME            => 'usoDoValor',
+            DinheiroEmOutraMoedaEvent::NOME  => 'dinheiroEmOutraMoeda',
         ];
     }
 
@@ -70,6 +73,18 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     {
         foreach ($this->componentesQue(OuveUsoDoValor::class) as $componente) {
             $componente->usoDoValor($event);
+        }
+    }
+
+    /**
+     * @param   DinheiroEmOutraMoedaEvent  $event  Pergunta de quem guarda dinheiro fora da moeda base.
+     *
+     * @return  void
+     */
+    public function dinheiroEmOutraMoeda(DinheiroEmOutraMoedaEvent $event): void
+    {
+        foreach ($this->componentesQue(OuveDinheiroEmOutraMoeda::class) as $componente) {
+            $componente->dinheiroEmOutraMoeda($event);
         }
     }
 

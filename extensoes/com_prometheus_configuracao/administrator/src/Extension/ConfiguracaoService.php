@@ -22,4 +22,10 @@ interface ConfiguracaoService extends FonteDosCampos
      * @throws  \DomainException  Moeda base indefinida.
      */
     public function cotacao(Moeda $moeda, \DateTimeImmutable $data): ?Cotacao;
+
+    /**
+     * @return  bool  Se há alguma cotação gravada, de qualquer moeda e situação: com ela, a moeda base não se troca
+     *                (trava da RD-15).
+     */
+    public function haCotacaoSalva(): bool;
 }

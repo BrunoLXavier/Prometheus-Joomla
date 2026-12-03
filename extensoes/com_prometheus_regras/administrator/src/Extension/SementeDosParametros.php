@@ -1,0 +1,105 @@
+<?php
+
+namespace Prometheus\Component\Regras\Administrator\Extension;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryInterface;
+use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\CMS\User\User;
+use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
+use Prometheus\Biblioteca\Parametro\Parametro;
+use Prometheus\Biblioteca\Parametro\RepositorioDeParametros;
+use Prometheus\Biblioteca\Parametro\Vigencia;
+use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
+use Prometheus\Biblioteca\Relogio\Relogio;
+use Prometheus\Component\Regras\Administrator\Table\ParametroTable;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Semente dos parâmetros que a Base usa (especificação da entrega 1, Regras), com vigência desde a instalação.
+ * Idempotente pela vigência: cria o parâmetro que falta e dá a primeira vigência ao que não tem nenhuma (a instalação
+ * interrompida se repara na seguinte); o que tem vigência fica como o Administrador o deixou. Parâmetro e primeira
+ * vigência gravam numa transação só. O nome é uma chave de idioma do componente, traduzida na tela.
+ */
+final class SementeDosParametros
+{
+    /**
+     * Código => tipo, valor, regra de origem e a chave do nome. sessao.horas_maximas: 16 h, do manual
+     * (docs/processo/07-artefatos-e-ferramentas.md, "Tempo da sessão").
+     */
+    private const PARAMETROS = [
+        'bloqueio.expira_minutos' => ['minutos', '15', 'RF-BAS-005', 'COM_PROMETHEUS_REGRAS_PARAMETRO_BLOQUEIO'],
+        'moeda_base'              => ['texto', 'BRL', 'RD-15', 'COM_PROMETHEUS_REGRAS_PARAMETRO_MOEDA_BASE'],
+        'sessao.horas_maximas'    => ['inteiro', '16', 'RS-03', 'COM_PROMETHEUS_REGRAS_PARAMETRO_SESSAO_HORAS'],
+    ];
+
+    public function __construct(
+        private readonly MVCFactoryInterface $fabrica,
+        private readonly RepositorioDeParametros $parametros,
+        private readonly Relogio $relogio
+    ) {
+    }
+
+    /**
+     * @throws  \RuntimeException  Parâmetro que não gravou.
+     */
+    public function semear(): void
+    {
+        $motivo    = $this->motivo();
+        $transacao = new TransacaoJoomla(Factory::getContainer()->get(DatabaseInterface::class));
+
+        foreach (self::PARAMETROS as $codigo => $semente) {
+            if (!$this->temVigencia($codigo)) {
+                $transacao->executar(fn () => $this->criar($codigo, $semente, $motivo));
+            }
+        }
+    }
+
+    private function temVigencia(string $codigo): bool
+    {
+        try {
+            return $this->parametros->porCodigo($codigo)->vigencias() !== [];
+        } catch (VigenciaRecusada) {
+            return false;
+        }
+    }
+
+    /**
+     * @param   array{0: string, 1: string, 2: string, 3: string}  $semente  Tipo, valor, regra e chave do nome.
+     *
+     * @throws  \RuntimeException  Parâmetro que não gravou.
+     */
+    private function criar(string $codigo, array $semente, string $motivo): void
+    {
+        [$tipo, $valor, $regra, $nome] = $semente;
+
+        /** @var ParametroTable $tabela */
+        $tabela = $this->fabrica->createTable('Parametro', 'Administrator');
+        $tabela->setCurrentUser(Factory::getApplication()->getIdentity() ?? new User());
+
+        $existe = $tabela->load(['codigo' => $codigo]);
+
+        if (!$existe && !$tabela->save(['codigo' => $codigo, 'nome' => $nome, 'regra' => $regra, 'tipo' => $tipo])) {
+            throw new \RuntimeException($codigo);
+        }
+
+        $this->parametros->gravar(
+            new Parametro($codigo, [new Vigencia($valor, $this->relogio->agora(), null, $motivo)])
+        );
+    }
+
+    /**
+     * O motivo da vigência semeada, gravado em pt-BR (o idioma da documentação): é texto do registro, não da tela.
+     */
+    private function motivo(): string
+    {
+        $idioma = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage('pt-BR');
+        $idioma->load(RegrasComponent::OPCAO, JPATH_ADMINISTRATOR . '/components/' . RegrasComponent::OPCAO);
+
+        return $idioma->_('COM_PROMETHEUS_REGRAS_SEMENTE_MOTIVO');
+    }
+}

@@ -112,11 +112,7 @@ return new class () implements ServiceProviderInterface {
                 'registro' => 'PKG_PROMETHEUS_ERRO_REGISTRO',
             ];
 
-            /**
-             * Extensões do pacote que já existiam antes desta instalação, como "tipo/grupo/elemento".
-             *
-             * @var list<string>
-             */
+            /** @var list<string>  Extensões do pacote que já existiam antes desta instalação, "tipo/grupo/elemento". */
             private array $jaExistiam = [];
 
             private InstallerAdapter $adaptador;
@@ -189,14 +185,16 @@ return new class () implements ServiceProviderInterface {
                 }
 
                 $this->registrarBiblioteca();
-                $passos = new PassosDaInstalacao($this->db(), $this->semente(), new RegistroDaInstalacao(
-                    $this->db(),
-                    'pkg_prometheus'
-                ));
+                $registro = new RegistroDaInstalacao($this->db(), 'pkg_prometheus');
+                $passos   = new PassosDaInstalacao($this->db(), $this->semente(), $registro);
                 $passos->executar($this->extensoesDoPacote(), $this->jaExistiam);
 
                 foreach ($passos->falhas as [$passo, $item]) {
                     $this->avisar('warning', self::ERRO_DO_PASSO[$passo], $item);
+                }
+
+                if ($passos->fusoDoSite !== null) {
+                    $this->avisar('warning', 'PKG_PROMETHEUS_AVISO_FUSO', $passos->fusoDoSite);
                 }
 
                 return true;

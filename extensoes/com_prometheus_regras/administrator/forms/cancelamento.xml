@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cancelar uma vigência agendada antes de ela começar, com motivo. As vigências da lista entram pelo ParametroModel. -->
+<form>
+    <fieldset name="cancelamento">
+        <field
+            name="vigencia"
+            type="list"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_VIGENCIA_A_CANCELAR_LABEL"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_REGRAS_CAMPO_VIGENCIA_ESCOLHA</option>
+        </field>
+        <field
+            name="motivo"
+            type="textarea"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_MOTIVO_DO_CANCELAMENTO_LABEL"
+            required="true"
+            rows="2"
+            filter="string"
+        />
+    </fieldset>
+</form>

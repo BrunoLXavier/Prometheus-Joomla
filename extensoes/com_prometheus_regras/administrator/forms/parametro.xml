@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nova vigência do parâmetro (RD-07, RF-REG-001): valor, início e motivo obrigatórios. O valor se confere pelo tipo do
+     parâmetro no caso de uso; a ajuda do campo diz o formato (ParametroModel). -->
+<form>
+    <fieldset name="vigencia">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="valor"
+            type="text"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_VALOR_LABEL"
+            required="true"
+            maxlength="255"
+            filter="string"
+        />
+        <field
+            name="inicio"
+            type="calendar"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_INICIO_LABEL"
+            description="COM_PROMETHEUS_REGRAS_CAMPO_INICIO_DESC"
+            required="true"
+            format="%Y-%m-%d"
+            translateformat="true"
+            showtime="false"
+            filter="string"
+        />
+        <field
+            name="motivo"
+            type="textarea"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_MOTIVO_LABEL"
+            required="true"
+            rows="3"
+            filter="string"
+        />
+    </fieldset>
+</form>

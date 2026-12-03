@@ -114,6 +114,11 @@ class ConfiguracaoComponent extends MVCComponent implements
         return $moeda->igual($base) ? null : $this->moedas()->cotacao(new ParDeMoedas($moeda, $base), $data);
     }
 
+    public function haCotacaoSalva(): bool
+    {
+        return $this->moedas()->haCotacao();
+    }
+
     /**
      * Quem está no grupo escolhido como Administrador nas Opções ou num grupo abaixo dele (RF-ADM-006). Sem grupo
      * escolhido, ninguém é.

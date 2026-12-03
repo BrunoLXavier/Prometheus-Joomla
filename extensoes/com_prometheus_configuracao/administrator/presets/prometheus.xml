@@ -25,5 +25,19 @@
                 link="index.php?option=com_prometheus_configuracao&amp;view=cotacoes"
             />
         </menuitem>
+        <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_REGRAS" type="heading">
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_PARAMETROS"
+                type="component"
+                element="com_prometheus_regras"
+                link="index.php?option=com_prometheus_regras&amp;view=parametros"
+            />
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_REQUISITOS"
+                type="component"
+                element="com_prometheus_regras"
+                link="index.php?option=com_prometheus_regras&amp;view=requisitos"
+            />
+        </menuitem>
     </menuitem>
 </menu>

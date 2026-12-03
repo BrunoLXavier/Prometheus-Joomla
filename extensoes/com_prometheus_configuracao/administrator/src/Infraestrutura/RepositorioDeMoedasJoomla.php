@@ -125,4 +125,13 @@ final class RepositorioDeMoedasJoomla
                 ->bind(':codigo', $codigo)
         )->loadResult();
     }
+
+    public function haCotacao(): bool
+    {
+        $db = $this->db;
+
+        return (bool) $db->setQuery(
+            $db->createQuery()->select('1')->from($db->quoteName(self::COTACOES))->setLimit(1)
+        )->loadResult();
+    }
 }

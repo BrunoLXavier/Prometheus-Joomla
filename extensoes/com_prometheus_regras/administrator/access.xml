@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Só o Administrador tem as ações das Regras (ACL da Base, semeada pelo pacote). Sem core.delete: ninguém apaga
+     registro de negócio (RD-10); o parâmetro não se cria nem se inativa pela tela (existe porque o código o lê), e
+     mudar o valor é agendar vigência (core.edit). Inativar, reativar e excluir definitivamente valem para o requisito
+     da transição; a exclusão definitiva só para o perfil Administrador (RD-14). -->
+<access component="com_prometheus_regras">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="JACTION_MANAGE" />
+        <action name="core.create" title="JACTION_CREATE" />
+        <action name="core.edit" title="JACTION_EDIT" />
+        <action name="prometheus.inativar" title="COM_PROMETHEUS_REGRAS_ACAO_INATIVAR" />
+        <action name="prometheus.reativar" title="COM_PROMETHEUS_REGRAS_ACAO_REATIVAR" />
+        <action name="prometheus.excluir_definitivo" title="COM_PROMETHEUS_REGRAS_ACAO_EXCLUIR_DEFINITIVO" />
+    </section>
+</access>

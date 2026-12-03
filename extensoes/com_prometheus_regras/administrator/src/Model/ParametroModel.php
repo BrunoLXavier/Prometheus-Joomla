@@ -1,0 +1,119 @@
+<?php
+
+namespace Prometheus\Component\Regras\Administrator\Model;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Field\ListField;
+use Joomla\CMS\Form\Form;
+use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Valor\Situacao;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Ficha do parâmetro (RD-07, RF-REG-001): o formulário da nova vigência, a tabela das vigências e o formulário de
+ * cancelar a agendada. Nada se grava pelo save() do modelo: o controlador chama os casos de uso.
+ */
+class ParametroModel extends FichaDasRegras
+{
+    protected const string FORMULARIO = 'parametro';
+
+    /**
+     * Tipo do parâmetro (TipoDoParametro) => chave do nome do tipo e chave da ajuda, que diz o formato do valor.
+     */
+    public const TIPOS = [
+        'inteiro'  => ['COM_PROMETHEUS_REGRAS_TIPO_INTEIRO', 'COM_PROMETHEUS_REGRAS_TIPO_INTEIRO_DESC'],
+        'decimal'  => ['COM_PROMETHEUS_REGRAS_TIPO_DECIMAL', 'COM_PROMETHEUS_REGRAS_TIPO_DECIMAL_DESC'],
+        'dinheiro' => ['COM_PROMETHEUS_REGRAS_TIPO_DINHEIRO', 'COM_PROMETHEUS_REGRAS_TIPO_DINHEIRO_DESC'],
+        'dias'     => ['COM_PROMETHEUS_REGRAS_TIPO_DIAS', 'COM_PROMETHEUS_REGRAS_TIPO_DIAS_DESC'],
+        'minutos'  => ['COM_PROMETHEUS_REGRAS_TIPO_MINUTOS', 'COM_PROMETHEUS_REGRAS_TIPO_MINUTOS_DESC'],
+        'texto'    => ['COM_PROMETHEUS_REGRAS_TIPO_TEXTO', 'COM_PROMETHEUS_REGRAS_TIPO_TEXTO_DESC'],
+    ];
+
+    /**
+     * @param   array<string, mixed>  $data      Dados.
+     * @param   bool                  $loadData  Carrega os dados no formulário.
+     *
+     * @return  Form|false
+     */
+    public function getForm($data = [], $loadData = true)
+    {
+        $form = parent::getForm($data, $loadData);
+        $tipo = $this->tipo((int) ($data['id'] ?? $form->getValue('id')));
+
+        // A ajuda diz o formato do tipo; número se digita no formato do idioma.
+        $form->setFieldAttribute('valor', 'description', self::TIPOS[$tipo][1] ?? self::TIPOS['texto'][1]);
+        $form->setFieldAttribute('valor', 'inputmode', $tipo === 'texto' ? 'text' : 'decimal');
+
+        return $form;
+    }
+
+    /**
+     * @return  list<object>  Todas as vigências do parâmetro, as canceladas também, pela ordem do início.
+     */
+    public function vigencias(int $id): array
+    {
+        $db = $this->getDatabase();
+
+        return $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['id', 'valor', 'inicio', 'fim', 'motivo', 'situacao', 'motivo_inativacao']))
+                ->from($db->quoteName('#__prometheus_regras_vigencia'))
+                ->where($db->quoteName('parametro_id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->order($db->quoteName('inicio') . ' ASC')
+                ->order($db->quoteName('id') . ' ASC')
+        )->loadObjectList();
+    }
+
+    /**
+     * @param   list<object>  $vigencias  As do parâmetro (vigencias()).
+     * @param   string        $agora      Agora, em UTC, no formato do banco.
+     *
+     * @return  Form|null  O formulário de cancelar, com as vigências que ainda não começaram; null se não há.
+     */
+    public function formularioDoCancelamento(array $vigencias, string $agora): ?Form
+    {
+        $futuras = array_filter(
+            $vigencias,
+            fn (object $v): bool => $v->situacao === Situacao::Ativo->value && (string) $v->inicio > $agora
+        );
+
+        if ($futuras === []) {
+            return null;
+        }
+
+        $form = Factory::getContainer()->get(FormFactoryInterface::class)
+            ->createForm(self::OPCAO . '.cancelamento', ['control' => 'cancelamento']);
+        $form->loadFile(JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/forms/cancelamento.xml');
+        $campo = $form->getField('vigencia');
+
+        foreach ($futuras as $vigencia) {
+            if ($campo instanceof ListField) {
+                $texto = Text::sprintf(
+                    'COM_PROMETHEUS_REGRAS_OPCAO_VIGENCIA',
+                    HTMLHelper::_('date', $vigencia->inicio, Text::_('DATE_FORMAT_LC4')),
+                    $vigencia->valor
+                );
+                $campo->addOption($texto, ['value' => (string) $vigencia->id]);
+            }
+        }
+
+        return $form;
+    }
+
+    /**
+     * @return  string  O tipo do parâmetro (TipoDoParametro), ou texto se ele não existe.
+     */
+    public function tipo(int $id): string
+    {
+        $tabela = $this->getTable();
+
+        return $id > 0 && $tabela->load($id) ? (string) $tabela->tipo : 'texto';
+    }
+}

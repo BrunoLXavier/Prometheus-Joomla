@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields name="filter">
+        <field
+            name="search"
+            type="text"
+            inputmode="search"
+            label="COM_PROMETHEUS_REGRAS_FILTRO_BUSCA_LABEL"
+            hint="COM_PROMETHEUS_REGRAS_FILTRO_BUSCA_PARAMETRO"
+        />
+    </fields>
+    <fields name="list">
+        <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="a.codigo ASC"
+            onchange="this.form.submit();"
+            >
+            <option value="a.codigo ASC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_ASC</option>
+            <option value="a.codigo DESC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_DESC</option>
+            <option value="a.regra ASC">COM_PROMETHEUS_REGRAS_ORDEM_REGRA_ASC</option>
+            <option value="a.regra DESC">COM_PROMETHEUS_REGRAS_ORDEM_REGRA_DESC</option>
+        </field>
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>

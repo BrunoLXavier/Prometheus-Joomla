@@ -2,6 +2,7 @@
 
 namespace Prometheus\Biblioteca\Joomla\Instalacao;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Table\Extension;
 use Joomla\Database\DatabaseInterface;
 
@@ -14,7 +15,7 @@ use Joomla\Database\DatabaseInterface;
  * as extensões, cria uma vez só os grupos dos perfis, a ACL e o módulo do menu, preenche os perfis nas Opções do
  * componente dono do menu e chama a semente de cada componente (idempotente, em toda instalação). Nada lança exceção
  * (o postflight nunca aborta): cada passo que falha fica em $falhas, sem marcar o registro, e a instalação seguinte
- * tenta de novo.
+ * tenta de novo. À parte das falhas, $fusoDoSite guarda o fuso do site quando não é o do Prometheus, para o aviso.
  */
 final class PassosDaInstalacao
 {
@@ -28,8 +29,14 @@ final class PassosDaInstalacao
     public const SEMENTE  = 'semente';
     public const REGISTRO = 'registro';
 
+    /** As datas se exibem no horário de Brasília (AGENTS.md, seção 12); o Joomla as converte pelo fuso do site. */
+    public const FUSO_DO_SITE = 'America/Sao_Paulo';
+
     /** @var list<array{0: string, 1: string}>  Passo e item que falharam. */
     public array $falhas = [];
+
+    /** O fuso do site, quando não é FUSO_DO_SITE; null quando é. */
+    public ?string $fusoDoSite = null;
 
     /** @var list<string>  Componentes cujas Opções continuam vazias porque os padrões não se gravaram. */
     private array $semPadroes = [];
@@ -77,6 +84,17 @@ final class PassosDaInstalacao
         });
         $this->semear($extensoes);
         $this->tentar(self::REGISTRO, '', fn () => $this->registro->gravar());
+        $this->conferirFuso();
+    }
+
+    /**
+     * Só avisa: a Configuração Global é do Administrador do site, e o instalador não a muda.
+     */
+    private function conferirFuso(): void
+    {
+        $fuso = (string) Factory::getApplication()->get('offset', 'UTC');
+
+        $this->fusoDoSite = $fuso === self::FUSO_DO_SITE ? null : $fuso;
     }
 
     private function tirarOQueSaiu(): void
