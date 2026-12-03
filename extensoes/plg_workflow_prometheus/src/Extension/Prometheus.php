@@ -26,7 +26,7 @@ final class Prometheus extends CMSPlugin implements SubscriberInterface
     protected $autoloadLanguage = true;
 
     /**
-     * @return  array
+     * @return  array<string, string>
      */
     public static function getSubscribedEvents(): array
     {

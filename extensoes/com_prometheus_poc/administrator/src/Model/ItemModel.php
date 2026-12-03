@@ -2,6 +2,7 @@
 
 namespace Prometheus\Component\Poc\Administrator\Model;
 
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
@@ -35,7 +36,7 @@ class ItemModel extends AdminModel implements WorkflowModelInterface
     public $typeAlias = PocComponent::CONTEXTO_ITEM;
 
     /**
-     * @param   array                      $config       Configuração.
+     * @param   array<string, mixed>       $config       Configuração.
      * @param   MVCFactoryInterface|null   $factory      Fábrica do MVC.
      * @param   FormFactoryInterface|null  $formFactory  Fábrica de formulários.
      */
@@ -50,8 +51,8 @@ class ItemModel extends AdminModel implements WorkflowModelInterface
     }
 
     /**
-     * @param   array  $data      Dados.
-     * @param   bool   $loadData  Carrega os dados no formulário.
+     * @param   array<string, mixed>  $data      Dados.
+     * @param   bool                  $loadData  Carrega os dados no formulário.
      *
      * @return  Form|false
      */
@@ -61,7 +62,7 @@ class ItemModel extends AdminModel implements WorkflowModelInterface
 
         // Item novo entra no estágio inicial; a transição só aparece depois de salvo. Ao salvar, o id vem em $data;
         // ao exibir, no formulário já preenchido (o preprocessForm recebe dados vazios ao salvar).
-        if ($form && !($data['id'] ?? $form->getValue('id'))) {
+        if (!($data['id'] ?? $form->getValue('id'))) {
             $form->removeField('transition');
         }
 
@@ -69,7 +70,7 @@ class ItemModel extends AdminModel implements WorkflowModelInterface
     }
 
     /**
-     * @param   array  $data  Dados validados.
+     * @param   array<string, mixed>  $data  Dados validados.
      *
      * @return  bool
      */
@@ -95,7 +96,10 @@ class ItemModel extends AdminModel implements WorkflowModelInterface
      */
     protected function loadFormData()
     {
-        $dados = Factory::getApplication()->getUserState($this->option . '.edit.item.data', []);
+        $app   = Factory::getApplication();
+        $dados = $app instanceof CMSWebApplicationInterface
+            ? $app->getUserState($this->option . '.edit.item.data', [])
+            : [];
 
         return $dados ?: $this->getItem();
     }

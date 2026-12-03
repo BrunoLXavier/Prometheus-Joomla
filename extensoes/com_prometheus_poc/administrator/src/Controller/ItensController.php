@@ -63,9 +63,9 @@ class ItensController extends AdminController
     }
 
     /**
-     * @param   string  $name    Modelo.
-     * @param   string  $prefix  Prefixo.
-     * @param   array   $config  Configuração.
+     * @param   string                $name    Modelo.
+     * @param   string                $prefix  Prefixo.
+     * @param   array<string, mixed>  $config  Configuração.
      *
      * @return  BaseDatabaseModel
      */

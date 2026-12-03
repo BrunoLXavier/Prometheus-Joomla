@@ -3,11 +3,13 @@
 namespace Prometheus\Component\Poc\Administrator\View\Item;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
+use Prometheus\Component\Poc\Administrator\Model\ItemModel;
 use Prometheus\Plugin\System\Ficha\Evento\AbaDaFicha;
 use Prometheus\Plugin\System\Ficha\Evento\AbasDaFichaEvent;
 
@@ -44,6 +46,7 @@ class HtmlView extends BaseHtmlView
      */
     public function display($tpl = null): void
     {
+        /** @var ItemModel $model */
         $model = $this->getModel();
         $model->setUseExceptions(true);
 
@@ -88,9 +91,11 @@ class HtmlView extends BaseHtmlView
     {
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
 
-        $novo    = empty($this->item->id);
-        $canDo   = ContentHelper::getActions(PocComponent::OPCAO);
-        $toolbar = $this->getDocument()->getToolbar();
+        /** @var HtmlDocument $documento A visão HTML sempre recebe o documento HTML, o único com barra. */
+        $documento = $this->getDocument();
+        $novo      = empty($this->item->id);
+        $canDo     = ContentHelper::getActions(PocComponent::OPCAO);
+        $toolbar   = $documento->getToolbar();
 
         $titulo = $novo ? 'COM_PROMETHEUS_POC_ITEM_NOVO' : 'COM_PROMETHEUS_POC_ITEM_EDITAR';
         ToolbarHelper::title(Text::_($titulo), 'pencil');

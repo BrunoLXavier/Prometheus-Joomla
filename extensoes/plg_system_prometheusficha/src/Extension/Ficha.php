@@ -23,7 +23,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     private const PREFIXO = 'com_prometheus_';
 
     /**
-     * @return  array
+     * @return  array<string, string>
      */
     public static function getSubscribedEvents(): array
     {

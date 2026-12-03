@@ -1,0 +1,27 @@
+# Tipos e erros (ADR 0007): nível 6 no início; subir o nível é decisão registrada.
+parameters:
+    level: 6
+    paths:
+        - extensoes
+        - ferramentas
+        - deptrac.php
+    # O Joomla 6.2.2 (vendor/joomla/joomla-cms, só no desenvolvimento) entra só para o PHPStan ler os tipos:
+    # não é analisado nem entra no pacote do Prometheus.
+    scanDirectories:
+        - vendor/joomla/joomla-cms/libraries/src
+        - vendor/joomla/joomla-cms/libraries/vendor/joomla
+        - vendor/joomla/joomla-cms/libraries/vendor/psr
+    bootstrapFiles:
+        - ferramentas/phpstan-constantes.php
+    # Valor só conhecido no Joomla em execução: o PHPStan não deve tirar conclusão do valor de constantes.php.
+    dynamicConstantNames:
+        - JPATH_ADMINISTRATOR
+        - JVERSION
+    ignoreErrors:
+        # Exceção: o Joomla inclui o arquivo de tmpl/ dentro de um método da visão (HtmlView::loadTemplate()), então
+        # $this é a visão e o acesso ao que é protegido é legítimo. O PHPStan analisa o arquivo fora da classe.
+        -
+            identifiers:
+                - method.protected
+                - property.protected
+            path: extensoes/*/tmpl/*
