@@ -167,10 +167,11 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 ### Tarefa 1.12: `tpl_prometheus_admin`
 
-**Arquivos:** `extensoes/tpl_prometheus_admin/` (filho do Atum: `templateDetails.xml` com `<parent>atum</parent>`, `media/css/prometheus.css`, `media/fonts/` com a fonte da decisão 1 em `woff2` e a licença OFL, `joomla.asset.json`, `html/` só com os overrides necessários: tela de entrada e menu do usuário com a versão).
+**Arquivos:** `extensoes/tpl_prometheus_admin/` (filho do Atum: `templateDetails.xml` com `<parent>atum</parent>`, `media/css/prometheus.css`, `media/fonts/` com a Figtree em `woff2` e a licença OFL, `joomla.asset.json`, `html/` só com os overrides necessários: tela de entrada e menu do usuário com a versão).
 
 - [ ] Cores em variáveis CSS, claro e escuro, valores da especificação; contraste conferido (≥ 4,5:1 texto, ≥ 3:1 componentes) com script em `_scratch/`, resultado no PR.
 - [ ] Camada responsiva das telas nativas (as cinco regras da prova) e a lista de cartões das listas próprias.
+- [ ] Sem override de lista nativa (decisão 3A): a lista de Usuários fica com a tabela rolando por dentro.
 - [ ] Conferir a 360 px, com Playwright, todas as telas da Base e as 12 telas nativas que rolavam na prova; nenhuma rola na horizontal.
 
 ### Tarefa 1.13: instalação, verificação e testes
@@ -195,7 +196,8 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 ## Andamento
 
-- [ ] Especificação e plano aprovados
+- [x] Questionário respondido (Bruno, 03/12/2026: 1A 2A 3A 4A 5A)
+- [ ] Especificação e plano aprovados (a 1.1 começa antes, pela decisão 5A)
 - [ ] 1.1 CI completo
 - [ ] 1.2 Biblioteca: valores e base do MVC
 - [ ] 1.3 Biblioteca: portas comuns, campos e trait do fluxo

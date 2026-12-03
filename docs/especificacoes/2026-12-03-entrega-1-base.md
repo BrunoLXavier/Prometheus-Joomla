@@ -28,15 +28,15 @@ Base: especificação do plano (`docs/especificacoes/2026-12-02-plano-de-desenvo
 
 ## Decisões desta entrega
 
-Questionário de 03/12/2026, a confirmar pelo Bruno. Enquanto ele não responde, vale a opção recomendada (★), e a resposta é aplicada aqui, no plano e onde mais afetar.
+Questionário de 03/12/2026, respondido pelo Bruno no mesmo dia: **1A 2A 3A 4A 5A**.
 
-| # | Pergunta | ★ Recomendada | Situação |
-| --- | --- | --- | --- |
-| 1 | Fonte do sistema | A: Figtree, servida pelo sistema (SIL OFL) | aguardando |
-| 2 | Manual oficial da marca | B: o Bruno pede o manual à Comunicação e o tema segue com as cores medidas; chegando, um PR ajusta as variáveis | aguardando |
-| 3 | Lista de Usuários no celular | A: sem override; a tabela rola por dentro | aguardando |
-| 4 | Fuso das datas (PEN-200) | A: gravar em UTC (`DATETIME`, `Factory::getDate()->toSql()`) e exibir em America/Sao_Paulo | aguardando |
-| 5 | Quando começar o código | A: a tarefa 1.1 (CI) começa antes da aprovação desta especificação, como exceção | aguardando |
+| # | Pergunta | Decisão |
+| --- | --- | --- |
+| 1 | Fonte do sistema | A: Figtree, servida pelo sistema (SIL OFL) |
+| 2 | Manual oficial da marca | A: o tema segue com as cores medidas no site; quando o manual oficial chegar, um PR ajusta as variáveis |
+| 3 | Lista de Usuários no celular | A: sem override; a tabela rola por dentro |
+| 4 | Fuso das datas (PEN-200) | A: gravar em UTC (`DATETIME`, `Factory::getDate()->toSql()`) e exibir em America/Sao_Paulo; fecha a PEN-200 |
+| 5 | Quando começar o código | A: a tarefa 1.1 (CI) começa antes da aprovação desta especificação, como exceção só para ela |
 
 Escolhas do agente, que o Bruno pode corrigir:
 
@@ -101,11 +101,11 @@ Barra de ferramentas, busca, filtros, ordenação, paginação e cadeado do chec
 ### Pacote e tema
 
 - `pkg_prometheus`: instala e atualiza tudo; o script grava os padrões das Opções, liga os plugins, protege os dois plugins da regra, cria os grupos, a ACL da Base, o menu "Prometheus" (módulo `mod_menu` com o preset) e as sementes, só no que a própria instalação criou; nunca aborta no `postflight`; a atualização respeita o que o Administrador mudou; o build confere os scripts de atualização SQL.
-- `tpl_prometheus_admin` (filho do Atum): cores da Firjan SENAI em variáveis (destaque `#00ABE5` só como fundo, com texto `#212529`; link `#00729A` no claro e `#5CC9F2` no escuro), fonte da decisão 1 servida pelo sistema, tema claro e escuro com contraste AA, cabeçalho com a linha do destaque e a trama de pontos, menu lateral escuro com o item ativo marcado, tela de entrada, versão e data da instalação do pacote no menu do usuário, camada responsiva das telas nativas (as cinco regras medidas na prova).
+- `tpl_prometheus_admin` (filho do Atum): cores da Firjan SENAI em variáveis (destaque `#00ABE5` só como fundo, com texto `#212529`; link `#00729A` no claro e `#5CC9F2` no escuro), fonte Figtree servida pelo sistema, tema claro e escuro com contraste AA, cabeçalho com a linha do destaque e a trama de pontos, menu lateral escuro com o item ativo marcado, tela de entrada, versão e data da instalação do pacote no menu do usuário, camada responsiva das telas nativas (as cinco regras medidas na prova).
 
 ## Regras de negócio
 
-Esta entrega não cria regra de negócio. Implementa RD-05 a RD-08, RD-10, RD-12, RD-14 a RD-19, RF-BAS-001 a 009, RF-ADM-002 a 004, 006, 009, 011, RF-ACL-001, 003, 005, 006, RF-REG-001, 002, 004, 005 e RF-REG-003 (sem a wiki), RF-I18N-001, 003 a 006, RF-TEM-002, RS-02, RS-03, RS-08, RI-31 e RI-32. A PEN-200 fecha com a resposta 4 do questionário. A integração da PTAX fica fora até o Bruno pedir.
+Esta entrega não cria regra de negócio. Implementa RD-05 a RD-08, RD-10, RD-12, RD-14 a RD-19, RF-BAS-001 a 009, RF-ADM-002 a 004, 006, 009, 011, RF-ACL-001, 003, 005, 006, RF-REG-001, 002, 004, 005 e RF-REG-003 (sem a wiki), RF-I18N-001, 003 a 006, RF-TEM-002, RS-02, RS-03, RS-08, RI-31 e RI-32. A PEN-200 fecha com a resposta 4A do questionário (RD-06 reescrito). A integração da PTAX fica fora até o Bruno pedir.
 
 ## Mockups
 

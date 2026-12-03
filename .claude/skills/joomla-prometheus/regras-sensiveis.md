@@ -58,7 +58,7 @@ Como as regras da seção 12 do `AGENTS.md` se implementam no Joomla. O `AGENTS.
 - **Dinheiro (RD-08, RD-15 a RD-18):** coluna `DECIMAL` (precisão na especificação), sempre com a moeda (ISO 4217); fora da moeda base, também cotação (`DECIMAL`) e data da cotação. Cálculo em decimal (a biblioteca sai do plano), nunca `float`, `DOUBLE` ou `round()`. Somas e regras usam o valor convertido pela cotação gravada.
 - **Listas (RD-19):** todo campo de seleção lê de um domínio com cadastro para o Administrador, por um campo de formulário próprio (`Field/`, estendendo `ListField`); nunca `<option>` fixo no XML para dado de negócio. Valores de que o código depende são protegidos.
 - **Regras (RF-REG-005, RD-07):** número de regra vem de parâmetro com vigência, lido por uma porta; nunca constante, nunca `config.xml` sem vigência.
-- **Datas (RD-06):** o Joomla grava `DATETIME` em UTC (tempo universal coordenado) e converte na exibição pelo fuso do usuário ou do site. Grave com `Factory::getDate()->toSql()` (no domínio, por uma porta de relógio) e exiba com `HTMLHelper::_('date', ...)`; o fuso do site e dos usuários é America/Sao_Paulo. Nunca `date()` do PHP, que usa o fuso do servidor. Leitura de RD-06 registrada na PEN-200.
+- **Datas (RD-06):** o Joomla grava `DATETIME` em UTC (tempo universal coordenado) e converte na exibição pelo fuso do usuário ou do site. Grave com `Factory::getDate()->toSql()` (no domínio, por uma porta de relógio) e exiba com `HTMLHelper::_('date', ...)`; o fuso do site e dos usuários é America/Sao_Paulo. Nunca `date()` do PHP, que usa o fuso do servidor. Leitura de RD-06 decidida pelo Bruno (PEN-200, 4A da entrega 1).
 
 ## IA
 

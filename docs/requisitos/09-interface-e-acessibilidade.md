@@ -62,5 +62,5 @@ Base: ISO 25010:2023 (capacidade de interação); WCAG 2.2 nível AA; heurístic
 | ID | Nome | Enunciado | Prior. |
 | --- | --- | --- | --- |
 | RI-30 | Três idiomas | Interface em PT-BR, EN-US e ES-ES; todo texto por ID no arquivo de termos do componente (capacidade I18N). | Deve |
-| RI-31 | Identidade visual configurável | Identidade da Firjan SENAI nos dois temas (ADR 0010): destaque `#00ABE5` só como fundo ou destaque com texto escuro, texto `#212529`, cinzas `#505153`, `#8C8D91`, `#E2E4E9` e `#F3F4F6`, fonte livre parecida com a Averta servida pelo sistema; tema claro e escuro com contraste AA conferido em cada um. Ajusta-se ao manual oficial quando a Comunicação da Firjan o enviar. | Deveria |
+| RI-31 | Identidade visual configurável | Identidade da Firjan SENAI nos dois temas (ADR 0010): destaque `#00ABE5` só como fundo ou destaque com texto escuro, texto `#212529`, cinzas `#505153`, `#8C8D91`, `#E2E4E9` e `#F3F4F6`, fonte livre Figtree (SIL OFL), servida pelo sistema; tema claro e escuro com contraste AA conferido em cada um. Ajusta-se ao manual oficial quando ele chegar. | Deveria |
 | RI-32 | Recursos sem CDN externa | Fontes e recursos servidos pelo próprio sistema, sem CDN externa em produção. | Deveria |
