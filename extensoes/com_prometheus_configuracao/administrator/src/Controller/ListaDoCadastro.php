@@ -55,11 +55,29 @@ abstract class ListaDoCadastro extends ControladorDeLista
     {
         $this->checkToken();
 
-        if (!$this->app->getIdentity()->authorise('core.edit', $this->option)) {
+        if (!$this->app->getIdentity()->authorise('core.edit', $this->option) && !$this->soOsProprios()) {
             $this->negar();
         }
 
         return parent::checkin();
+    }
+
+    /**
+     * Quem não edita (só prometheus.cotacao_criar) solta só o check-out que é seu.
+     */
+    private function soOsProprios(): bool
+    {
+        $ids     = (array) $this->input->get('cid', [], 'int');
+        $usuario = (int) $this->app->getIdentity()->id;
+        $tabela  = $this->getModel()->getTable();
+
+        foreach ($ids as $id) {
+            if (!$tabela->load((int) $id) || (int) $tabela->checked_out !== $usuario) {
+                return false;
+            }
+        }
+
+        return $ids !== [];
     }
 
     /**

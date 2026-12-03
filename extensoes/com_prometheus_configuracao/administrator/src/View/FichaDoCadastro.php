@@ -138,8 +138,12 @@ abstract class FichaDoCadastro extends HtmlView
 
         ToolbarHelper::title(Text::_($novo ? static::TITULO_NOVO : static::TITULO_EDITAR), 'pencil');
 
-        if ($this->podeGravar($novo)) {
+        // Aplicar volta à ficha já gravada, que se abre com core.edit: quem só cria fica com Salvar e fechar.
+        if ($this->podeGravar($novo) && $this->podeGravar(false)) {
             $toolbar->apply(static::FICHA . '.apply');
+        }
+
+        if ($this->podeGravar($novo)) {
             $toolbar->save(static::FICHA . '.save');
         }
 

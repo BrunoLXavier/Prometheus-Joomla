@@ -51,8 +51,9 @@ class DisplayController extends BaseController
      */
     public function display($cachable = false, $urlparams = [])
     {
-        $view = (string) $this->input->get('view', $this->default_view);
+        $view = strtolower((string) $this->input->get('view', $this->default_view));
         $id   = $this->input->getInt('id');
+        $this->input->set('view', $view);
 
         if (
             !\in_array($view, self::DAS_COTACOES, true)
