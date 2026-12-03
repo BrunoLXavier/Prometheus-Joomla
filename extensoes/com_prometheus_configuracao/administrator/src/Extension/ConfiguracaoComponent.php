@@ -21,6 +21,7 @@ use Prometheus\Biblioteca\Valor\ParDeMoedas;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\MoedaBaseJoomla;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeDominiosJoomla;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeMoedasJoomla;
+use Prometheus\Component\Configuracao\Administrator\Infraestrutura\TextosDosCadastros;
 use Psr\Container\ContainerInterface;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -124,6 +125,11 @@ class ConfiguracaoComponent extends MVCComponent implements
     public function haCotacaoSalva(): bool
     {
         return $this->moedas()->haCotacao();
+    }
+
+    public function textosNosIdiomas(): array
+    {
+        return $this->container->get(TextosDosCadastros::class)->todos();
     }
 
     /**
