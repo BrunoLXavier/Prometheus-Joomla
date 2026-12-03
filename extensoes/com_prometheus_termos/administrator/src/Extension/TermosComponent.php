@@ -14,6 +14,7 @@ use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Termos\Administrator\Aplicacao\ConferirTermo;
 use Prometheus\Component\Termos\Administrator\Aplicacao\GravarSinonimos;
 use Prometheus\Component\Termos\Administrator\Aplicacao\ImportarDicionario;
+use Prometheus\Component\Termos\Administrator\Aplicacao\SemearDicionario;
 use Prometheus\Component\Termos\Administrator\Aplicacao\TermosAfetados;
 use Prometheus\Component\Termos\Administrator\Dominio\ArquivoDoDicionario;
 use Prometheus\Component\Termos\Administrator\Dominio\ArquivoRecusado;
@@ -70,7 +71,7 @@ class TermosComponent extends MVCComponent implements
 
     public function semear(): void
     {
-        $semente = new SementeDoDicionario($this->container->get(DicionarioJoomla::class));
+        $semente = new SementeDoDicionario($this->container->get(SemearDicionario::class));
         $semente->semear(JPATH_ADMINISTRATOR . self::SEMENTE);
     }
 

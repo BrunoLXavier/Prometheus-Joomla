@@ -22,8 +22,10 @@ use Prometheus\Biblioteca\Joomla\Adaptador\RepositorioInativavelJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\RelogioDoSistema;
 use Prometheus\Component\Termos\Administrator\Aplicacao\ConferirTermo;
+use Prometheus\Component\Termos\Administrator\Aplicacao\CriacaoDoArquivo;
 use Prometheus\Component\Termos\Administrator\Aplicacao\GravarSinonimos;
 use Prometheus\Component\Termos\Administrator\Aplicacao\ImportarDicionario;
+use Prometheus\Component\Termos\Administrator\Aplicacao\SemearDicionario;
 use Prometheus\Component\Termos\Administrator\Aplicacao\TermosAfetados;
 use Prometheus\Component\Termos\Administrator\Extension\TermosComponent;
 use Prometheus\Component\Termos\Administrator\Infraestrutura\ArquivosDeIdioma;
@@ -80,17 +82,20 @@ return new class () implements ServiceProviderInterface {
         $container->share(ConferirTermo::class, fn (Container $c) => new ConferirTermo($dicionario($c)));
         $container->share(TermosAfetados::class, fn (Container $c) => new TermosAfetados($dicionario($c)));
         $container->share(
-            GravarSinonimos::class,
-            fn (Container $c) => new GravarSinonimos(
+            ImportarDicionario::class,
+            fn (Container $c) => new ImportarDicionario($dicionario($c), $this->portas($c))
+        );
+        $container->share(
+            SemearDicionario::class,
+            fn (Container $c) => new SemearDicionario(
                 $dicionario($c),
-                new AuditoriaJoomla($c->get(DatabaseInterface::class), new RelogioDoSistema()),
-                new TransacaoJoomla($c->get(DatabaseInterface::class)),
-                TermosComponent::CONTEXTO_TERMO
+                new CriacaoDoArquivo($dicionario($c), $this->portas($c)),
+                new TransacaoJoomla($c->get(DatabaseInterface::class))
             )
         );
         $container->share(
-            ImportarDicionario::class,
-            fn (Container $c) => new ImportarDicionario(
+            GravarSinonimos::class,
+            fn (Container $c) => new GravarSinonimos(
                 $dicionario($c),
                 new AuditoriaJoomla($c->get(DatabaseInterface::class), new RelogioDoSistema()),
                 new TransacaoJoomla($c->get(DatabaseInterface::class)),
@@ -124,26 +129,35 @@ return new class () implements ServiceProviderInterface {
             $c->get(DatabaseInterface::class),
             DicionarioJoomla::TERMOS
         );
-        $portas      = function (Container $c): PortasComuns {
-            $db = $c->get(DatabaseInterface::class);
 
-            return new PortasComuns(
-                new BloqueioJoomla($db, TermosComponent::TABELAS),
-                new AuditoriaJoomla($db, new RelogioDoSistema()),
-                new TransacaoJoomla($db),
-                TermosComponent::CONTEXTO_TERMO
-            );
-        };
-
-        $container->share(Inativar::class, fn (Container $c) => new Inativar($repositorio($c), $portas($c)));
-        $container->share(Reativar::class, fn (Container $c) => new Reativar($repositorio($c), $portas($c)));
+        $container->share(Inativar::class, fn (Container $c) => new Inativar($repositorio($c), $this->portas($c)));
+        $container->share(Reativar::class, fn (Container $c) => new Reativar($repositorio($c), $this->portas($c)));
         $container->share(
             ExcluirDefinitivamente::class,
             fn (Container $c) => new ExcluirDefinitivamente(
                 $repositorio($c),
                 new VerificadorDeDependenciasDoTermo(),
-                $portas($c)
+                $this->portas($c)
             )
+        );
+    }
+
+    /**
+     * Bloqueio, auditoria, transação e contexto do termo, para os casos de uso que escrevem.
+     *
+     * @param   Container  $c  Contêiner do componente.
+     *
+     * @return  PortasComuns
+     */
+    private function portas(Container $c): PortasComuns
+    {
+        $db = $c->get(DatabaseInterface::class);
+
+        return new PortasComuns(
+            new BloqueioJoomla($db, TermosComponent::TABELAS),
+            new AuditoriaJoomla($db, new RelogioDoSistema()),
+            new TransacaoJoomla($db),
+            TermosComponent::CONTEXTO_TERMO
         );
     }
 };

@@ -10,9 +10,9 @@ namespace Prometheus\Component\Termos\Administrator\Dominio;
 final class PlanoDeImportacao
 {
     /**
-     * @param   list<TermoDoDicionario>   $novos       Termos que entram.
-     * @param   array<string, Sinonimos>  $acrescimos  Código do termo existente => sinônimos que ele ganha.
-     * @param   int                       $mantidos    Termos do cadastro que o arquivo não traz e que ficam.
+     * @param   array<int, TermoDoDicionario>  $novos       Posição no arquivo (a partir de 0) => termo que entra.
+     * @param   array<string, Sinonimos>       $acrescimos  Código do termo existente => sinônimos que ele ganha.
+     * @param   int                            $mantidos    Termos do cadastro que o arquivo não traz e que ficam.
      */
     private function __construct(
         public readonly array $novos,
@@ -31,12 +31,12 @@ final class PlanoDeImportacao
         $acrescimos = [];
         $noArquivo  = [];
 
-        foreach ($arquivo as $termo) {
+        foreach ($arquivo as $posicao => $termo) {
             $noArquivo[$termo->codigo] = true;
             $existente                 = $existentes[$termo->codigo] ?? null;
 
             if ($existente === null) {
-                $novos[] = $termo;
+                $novos[$posicao] = $termo;
                 continue;
             }
 

@@ -22,6 +22,7 @@ final class DicionarioJoomla implements Dicionario
 {
     public const TERMOS    = '#__prometheus_termos_termo';
     public const SINONIMOS = '#__prometheus_termos_sinonimo_proibido';
+    public const SEMEADOS  = '#__prometheus_termos_semeado';
 
     /**
      * Origem do termo: veio do dicionario.json (semente ou importação) ou foi criado na tela.
@@ -108,6 +109,61 @@ final class DicionarioJoomla implements Dicionario
         $this->trocarSinonimos((int) $linha->id, $termo->sinonimos);
 
         return (int) $linha->id;
+    }
+
+    public function semeados(): array
+    {
+        $db = $this->db;
+
+        return array_fill_keys(
+            $db->setQuery($db->createQuery()->select($db->quoteName('codigo'))->from($db->quoteName(self::SEMEADOS)))
+                ->loadColumn(),
+            true
+        );
+    }
+
+    public function marcarSemeados(array $codigos): void
+    {
+        $agora = Factory::getDate()->toSql();
+
+        foreach ($codigos as $codigo) {
+            $linha = (object) ['codigo' => $codigo, 'semeado' => $agora];
+            $this->db->insertObject(self::SEMEADOS, $linha);
+        }
+    }
+
+    public function pegar(int $id, int $usuarioId): bool
+    {
+        $db    = $this->db;
+        $agora = Factory::getDate()->toSql();
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName(self::TERMOS))
+                ->set($db->quoteName('checked_out') . ' = :usuario')
+                ->set($db->quoteName('checked_out_time') . ' = :agora')
+                ->where($db->quoteName('id') . ' = :id')
+                ->where('(' . $db->quoteName('checked_out') . ' IS NULL OR ' . $db->quoteName('checked_out') . ' = 0)')
+                ->bind(':usuario', $usuarioId, ParameterType::INTEGER)
+                ->bind(':agora', $agora)
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->execute();
+
+        return $db->getAffectedRows() === 1;
+    }
+
+    public function devolver(int $id, int $usuarioId): void
+    {
+        $db = $this->db;
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName(self::TERMOS))
+                ->set($db->quoteName('checked_out') . ' = NULL')
+                ->set($db->quoteName('checked_out_time') . ' = NULL')
+                ->where($db->quoteName('id') . ' = :id')
+                ->where($db->quoteName('checked_out') . ' = :usuario')
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->bind(':usuario', $usuarioId, ParameterType::INTEGER)
+        )->execute();
     }
 
     /**

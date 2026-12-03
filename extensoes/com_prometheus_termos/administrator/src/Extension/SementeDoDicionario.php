@@ -2,7 +2,7 @@
 
 namespace Prometheus\Component\Termos\Administrator\Extension;
 
-use Prometheus\Component\Termos\Administrator\Aplicacao\Porta\Dicionario;
+use Prometheus\Component\Termos\Administrator\Aplicacao\SemearDicionario;
 use Prometheus\Component\Termos\Administrator\Dominio\ArquivoDoDicionario;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -10,13 +10,11 @@ use Prometheus\Component\Termos\Administrator\Dominio\ArquivoDoDicionario;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Semente do dicionário (RF-I18N-006): os termos do dicionario.json versionado que o cadastro ainda não tem, pelo
- * código. O termo que já existe fica como o Administrador o deixou, com os sinônimos dele: o que se grava no sistema
- * vence o arquivo. Os que vieram depois pela importação são os mesmos que a semente criaria.
+ * Lê o dicionario.json versionado que o build copia para o pacote e o entrega ao caso de uso SemearDicionario.
  */
 final class SementeDoDicionario
 {
-    public function __construct(private readonly Dicionario $dicionario)
+    public function __construct(private readonly SemearDicionario $semear)
     {
     }
 
@@ -32,12 +30,6 @@ final class SementeDoDicionario
             throw new \RuntimeException('semente: ' . $arquivo);
         }
 
-        $existentes = $this->dicionario->porCodigo();
-
-        foreach (ArquivoDoDicionario::ler(json_decode($conteudo, true, 8, JSON_THROW_ON_ERROR)) as $termo) {
-            if (!isset($existentes[$termo->codigo])) {
-                $this->dicionario->criarDoArquivo($termo);
-            }
-        }
+        $this->semear->executar(ArquivoDoDicionario::ler(json_decode($conteudo, true, 8, JSON_THROW_ON_ERROR)));
     }
 }

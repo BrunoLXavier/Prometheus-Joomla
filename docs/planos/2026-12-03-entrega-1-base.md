@@ -163,7 +163,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 - [x] Acrescentar a entrada ao `pkg_prometheus.xml` (componente); a semente pela `SementeDoComponente` da classe Extension.
 - [x] Telas: Dicionário L/E, Traduções pendentes L (varre os `.ini` das extensões `prometheus`, as sobreposições nativas, os rótulos de domínio e moeda pelo `ConfiguracaoService` e os modelos de e-mail do `com_mails`), Importar e exportar P.
-- [x] Semente a partir de `docs/termos/dicionario.json` copiado para o pacote no build.
+- [x] Semente a partir de `docs/termos/dicionario.json` copiado para o pacote no build. Anota os códigos semeados (`#__prometheus_termos_semeado`): termo excluído definitivamente não volta na atualização (regra de toda `SementeDoComponente`).
 
 ### Tarefa 1.10: `plg_user_prometheusgrupos` e `plg_user_prometheussenha`
 

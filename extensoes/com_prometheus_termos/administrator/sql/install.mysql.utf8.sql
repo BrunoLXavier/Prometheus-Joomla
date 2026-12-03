@@ -34,3 +34,11 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_termos_sinonimo_proibido` (
   CONSTRAINT `fk_prometheus_termos_sinonimo_termo` FOREIGN KEY (`termo_id`)
     REFERENCES `#__prometheus_termos_termo` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Códigos que a semente já tratou (criou ou achou no cadastro): termo excluído definitivamente pelo Administrador não
+-- volta na atualização seguinte.
+CREATE TABLE IF NOT EXISTS `#__prometheus_termos_semeado` (
+  `codigo` VARCHAR(100) NOT NULL,
+  `semeado` DATETIME NOT NULL,
+  PRIMARY KEY (`codigo`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
