@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Requisito da transição (RF-REG-002, RN-71). Transição, código e componente não mudam depois de criados
+     (RequisitoModel::IMUTAVEIS); as transições e os componentes da lista entram pelo RequisitoModel. -->
+<form>
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="transicao_id"
+            type="list"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_TRANSICAO_LABEL"
+            required="true"
+            validate="options"
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_REGRAS_CAMPO_TRANSICAO_ESCOLHA</option>
+        </field>
+        <field
+            name="codigo"
+            type="text"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_CODIGO_DO_REQUISITO_LABEL"
+            description="COM_PROMETHEUS_REGRAS_CAMPO_CODIGO_DO_REQUISITO_DESC"
+            required="true"
+            maxlength="100"
+            filter="string"
+        />
+        <field
+            name="componente"
+            type="list"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_CONFERIDO_POR_LABEL"
+            description="COM_PROMETHEUS_REGRAS_CAMPO_CONFERIDO_POR_DESC"
+            required="true"
+            validate="options"
+            >
+            <option value="">COM_PROMETHEUS_REGRAS_CAMPO_COMPONENTE_ESCOLHA</option>
+        </field>
+        <field
+            name="grupo_dispensa"
+            type="usergrouplist"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_DISPENSAVEL_POR_LABEL"
+            description="COM_PROMETHEUS_REGRAS_CAMPO_DISPENSAVEL_POR_DESC"
+            default="0"
+            filter="integer"
+            >
+            <option value="0">COM_PROMETHEUS_REGRAS_NINGUEM</option>
+        </field>
+    </fieldset>
+</form>

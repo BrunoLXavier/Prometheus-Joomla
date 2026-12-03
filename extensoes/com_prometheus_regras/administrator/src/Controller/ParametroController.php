@@ -1,0 +1,193 @@
+<?php
+
+namespace Prometheus\Component\Regras\Administrator\Controller;
+
+use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
+use Prometheus\Biblioteca\Parametro\Vigencia;
+use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
+use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeCancelamento;
+use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeVigencia;
+use Prometheus\Component\Regras\Administrator\Dominio\TipoDoParametro;
+use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
+use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Ficha do parâmetro (RD-07, RF-REG-001): editar é agendar uma vigência nova ou cancelar a agendada, pelos casos de uso
+ * (o parâmetro em si não se cria nem se altera pela tela: existe porque o código o lê). Exige core.edit, como a
+ * edição; o caso de uso exige o bloqueio de quem age.
+ */
+class ParametroController extends FichaDasRegras
+{
+    protected const string LISTA = 'parametros';
+
+    /**
+     * @param   array<string, mixed>  $data  Dados.
+     *
+     * @return  bool
+     */
+    protected function allowAdd($data = [])
+    {
+        return false;
+    }
+
+    /**
+     * Salvar e Aplicar: agenda a vigência nova. Recusada, volta à ficha com o que foi digitado.
+     *
+     * @param   string|null  $key     Chave primária.
+     * @param   string|null  $urlVar  Nome do id na URL.
+     *
+     * @return  bool
+     */
+    public function save($key = null, $urlVar = null)
+    {
+        $this->checkToken();
+
+        $id     = $this->exigirEdicao();
+        $dados  = (array) $this->input->post->get('jform', [], 'array');
+        $estado = $this->option . '.edit.parametro.data';
+
+        $this->app->setUserState($estado, $dados);
+        $erro = $this->agendar($id, $dados);
+
+        if ($erro !== null) {
+            $this->setMessage($erro, 'error');
+            $this->setRedirect($this->paraAFicha($id));
+
+            return false;
+        }
+
+        $this->app->setUserState($estado, null);
+        $this->setMessage(Text::_('COM_PROMETHEUS_REGRAS_VIGENCIA_AGENDADA'));
+
+        if ($this->getTask() !== 'save') {
+            $this->setRedirect($this->paraAFicha($id));
+
+            return true;
+        }
+
+        /** @var ParametroModel $modelo */
+        $modelo = $this->getModel();
+        $modelo->checkin($id);
+        $this->releaseEditId($this->option . '.edit.parametro', $id);
+        $this->setRedirect(Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list, false));
+
+        return true;
+    }
+
+    /**
+     * Cancela a vigência agendada escolhida no formulário de cancelar da ficha, com o motivo.
+     */
+    public function cancelarVigencia(): bool
+    {
+        $this->checkToken();
+
+        $id    = $this->exigirEdicao();
+        $dados = (array) $this->input->post->get('cancelamento', [], 'array');
+        $this->setRedirect($this->paraAFicha($id));
+
+        try {
+            /** @var RegrasComponent $regras */
+            $regras = $this->app->bootComponent($this->option);
+            $regras->cancelarVigencia()->executar(new PedidoDeCancelamento(
+                $id,
+                (int) ($dados['vigencia'] ?? 0),
+                (int) $this->app->getIdentity()->id,
+                (string) ($dados['motivo'] ?? '')
+            ));
+        } catch (\DomainException $e) {
+            $this->setMessage(MensagemDaRegra::de($e), 'error');
+
+            return false;
+        }
+
+        $this->setMessage(Text::_('COM_PROMETHEUS_REGRAS_VIGENCIA_CANCELADA'));
+
+        return true;
+    }
+
+    /**
+     * @param   array<string, mixed>  $dados  O formulário da vigência nova.
+     *
+     * @return  string|null  A mensagem da recusa; null se agendou.
+     */
+    private function agendar(int $id, array $dados): ?string
+    {
+        /** @var ParametroModel $modelo */
+        $modelo  = $this->getModel();
+        $form    = $modelo->getForm($dados, false);
+        $validos = $form instanceof Form ? $form->process($dados) : false;
+
+        if (!\is_array($validos)) {
+            return $form instanceof Form ? self::errosDoFormulario($form) : Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
+        }
+
+        $tipo  = TipoDoParametro::from($modelo->tipo($id));
+        $valor = (string) $validos['valor'];
+
+        try {
+            $pedido = new PedidoDeVigencia($id, (int) $this->app->getIdentity()->id, new Vigencia(
+                $tipo->numeroNoIdioma() ? NumeroNoIdioma::paraDecimal($valor) : $valor,
+                $this->meiaNoite((string) $validos['inicio']),
+                null,
+                (string) $validos['motivo']
+            ));
+            /** @var RegrasComponent $regras */
+            $regras = $this->app->bootComponent($this->option);
+            $regras->agendarVigencia()->executar($pedido);
+        } catch (\DomainException $e) {
+            return MensagemDaRegra::de($e);
+        }
+
+        return null;
+    }
+
+    /**
+     * O dia escolhido, à meia-noite no fuso de quem agenda (o do perfil ou o do site).
+     *
+     * @throws  VigenciaRecusada  Data fora do formato.
+     */
+    private function meiaNoite(string $dia): \DateTimeImmutable
+    {
+        $site = (string) $this->app->get('offset', 'UTC');
+        $fuso = new \DateTimeZone((string) $this->app->getIdentity()->getParam('timezone', $site));
+        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', substr($dia, 0, 10), $fuso);
+
+        return $data ?: throw new VigenciaRecusada(VigenciaRecusada::INICIO_NO_PASSADO);
+    }
+
+    private static function errosDoFormulario(Form $form): string
+    {
+        $mensagens = array_map(
+            fn (\Throwable $erro): string => htmlspecialchars($erro->getMessage(), ENT_QUOTES, 'UTF-8'),
+            $form->getErrors()
+        );
+
+        return implode('<br>', $mensagens);
+    }
+
+    /**
+     * O parâmetro da ficha, que quem age precisa poder editar (core.edit) e ter aberto pela tarefa edit.
+     */
+    private function exigirEdicao(): int
+    {
+        $id = $this->input->getInt('id');
+
+        if (!$this->allowEdit(['id' => $id]) || !$this->checkEditId($this->option . '.edit.parametro', $id)) {
+            $this->negar();
+        }
+
+        return $id;
+    }
+
+    private function paraAFicha(int $id): string
+    {
+        return Route::_('index.php?option=' . $this->option . '&view=parametro&layout=edit&id=' . $id, false);
+    }
+}

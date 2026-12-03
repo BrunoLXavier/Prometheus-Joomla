@@ -1,0 +1,51 @@
+<?php
+
+namespace Prometheus\Component\Regras\Administrator\Controller;
+
+use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Idioma;
+use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
+use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
+use Prometheus\Component\Regras\Administrator\Dominio\CancelamentoRecusado;
+use Prometheus\Component\Regras\Administrator\Dominio\ValorRecusado;
+use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Traduz a recusa dos casos de uso das vigências para a mensagem da tela; as comuns (bloqueio, motivo, registro) são
+ * da biblioteca (MensagemDaRecusa), que já devolve HTML escapado.
+ */
+final class MensagemDaRegra
+{
+    private const VIGENCIA = [
+        VigenciaRecusada::MOTIVO_VAZIO        => 'COM_PROMETHEUS_REGRAS_ERRO_MOTIVO_VAZIO',
+        VigenciaRecusada::FIM_ANTES_DO_INICIO => 'COM_PROMETHEUS_REGRAS_ERRO_SOBREPOSICAO',
+        VigenciaRecusada::INICIO_NO_PASSADO   => 'COM_PROMETHEUS_REGRAS_ERRO_INICIO_NO_PASSADO',
+        VigenciaRecusada::SOBREPOSICAO        => 'COM_PROMETHEUS_REGRAS_ERRO_SOBREPOSICAO',
+        VigenciaRecusada::AGENDADA_COM_FIM    => 'COM_PROMETHEUS_REGRAS_ERRO_SOBREPOSICAO',
+        VigenciaRecusada::SEM_VIGENCIA        => 'COM_PROMETHEUS_REGRAS_ERRO_SEM_VIGENCIA',
+    ];
+
+    private const CANCELAMENTO = [
+        CancelamentoRecusado::INEXISTENTE => 'COM_PROMETHEUS_REGRAS_ERRO_VIGENCIA_INEXISTENTE',
+        CancelamentoRecusado::JA_COMECOU  => 'COM_PROMETHEUS_REGRAS_ERRO_VIGENCIA_JA_COMECOU',
+    ];
+
+    /**
+     * @throws  \DomainException  Recusa que nenhum dos dois conhece: segue para quem chamou.
+     */
+    public static function de(\DomainException $e): string
+    {
+        Idioma::carregar();
+
+        return match (true) {
+            $e instanceof VigenciaRecusada     => Text::_(self::VIGENCIA[$e->codigo]),
+            $e instanceof CancelamentoRecusado => Text::_(self::CANCELAMENTO[$e->codigo]),
+            $e instanceof ValorRecusado        => Text::_(ParametroModel::TIPOS[$e->tipo->value][1]),
+            default                            => MensagemDaRecusa::de($e),
+        };
+    }
+}
