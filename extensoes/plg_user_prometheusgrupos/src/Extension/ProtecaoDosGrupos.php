@@ -36,7 +36,7 @@ final class ProtecaoDosGrupos
             return Text::_('PLG_USER_PROMETHEUSGRUPOS_PERFIS_INDISPONIVEIS');
         }
 
-        $arvore     = $this->arvore($grupo);
+        $arvore     = array_column($this->arvore($grupo), 'title', 'id');
         $protegidos = array_intersect_key($arvore, array_flip(array_filter($perfis)));
 
         if ($protegidos !== []) {
@@ -58,15 +58,16 @@ final class ProtecaoDosGrupos
     }
 
     /**
-     * @return  array<int, string>  O grupo e os de baixo dele, id => título.
+     * @return  array<int, array{id: int, title: string, parent_id: int}>  O grupo e os de baixo dele, que o núcleo
+     *          exclui junto, pelo id.
      */
-    private function arvore(int $grupo): array
+    public function arvore(int $grupo): array
     {
         $db = $this->db;
 
-        return $db->setQuery(
+        $linhas = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['filho.id', 'filho.title']))
+                ->select($db->quoteName(['filho.id', 'filho.title', 'filho.parent_id']))
                 ->from($db->quoteName('#__usergroups', 'pai'))
                 ->join(
                     'INNER',
@@ -76,7 +77,16 @@ final class ProtecaoDosGrupos
                 )
                 ->where($db->quoteName('pai.id') . ' = :grupo')
                 ->bind(':grupo', $grupo, ParameterType::INTEGER)
-        )->loadAssocList('id', 'title');
+        )->loadAssocList('id');
+
+        return array_map(
+            static fn (array $linha): array => [
+                'id'        => (int) $linha['id'],
+                'title'     => (string) $linha['title'],
+                'parent_id' => (int) $linha['parent_id'],
+            ],
+            $linhas
+        );
     }
 
     /**

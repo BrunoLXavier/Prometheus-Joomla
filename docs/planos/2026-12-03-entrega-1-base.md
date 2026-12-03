@@ -168,7 +168,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 ### Tarefa 1.10: `plg_user_prometheusgrupos` e `plg_user_prometheussenha`
 
 - [x] Acrescentar as duas entradas ao `pkg_prometheus.xml`.
-- [x] Grupos: recusa excluir os três protegidos e grupo com usuário (lista os usuários); recusa gravar regra da ACL que dê `prometheus.excluir_definitivo` a outro grupo que não o Administrador.
+- [x] Grupos: recusa excluir os três protegidos e grupo com usuário (lista os usuários); recusa gravar regra da ACL que dê `prometheus.excluir_definitivo` a outro grupo que não o Administrador; grava na trilha a entrada e a saída de usuário dos grupos (`PERMISSAO`) e a exclusão de cada grupo, com o id, o título e o pai, um registro por grupo da árvore excluída (`EXCLUSAO_DEFINITIVA`, RF-ADM-011).
 - [x] Senha: consulta de senha vazada por prefixo SHA-1 de 5 caracteres (k-anonimato), recusa se a consulta falhar; limite `sessao.horas_maximas` desde a entrada, conferido a cada requisição da administração.
 - [x] Semente nas Opções de Usuários: mínimo de 12 caracteres.
 

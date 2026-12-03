@@ -6,6 +6,7 @@ use Joomla\CMS\Event\Model\AfterCleanCacheEvent;
 use Joomla\CMS\Event\Table\BeforeStoreEvent;
 use Joomla\CMS\Event\User\AfterSaveEvent;
 use Joomla\CMS\Event\User\BeforeSaveEvent;
+use Joomla\CMS\Event\User\UserGroupAfterDeleteEvent;
 use Joomla\CMS\Event\User\UserGroupBeforeDeleteEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -22,6 +23,7 @@ use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoServic
  * Os grupos dos perfis (ADR 0004, RF-ADM-006, 009, 011; RF-ACL-001):
  * - recusa excluir os grupos Administrador, Coordenação e Empresa / Parceiro convidado (os escolhidos nas Opções do
  *   com_prometheus_configuracao) e grupo com usuário, listando os usuários;
+ * - grava na trilha, como exclusão definitiva, cada grupo excluído (o escolhido e os de baixo dele);
  * - recusa gravar regra da ACL que dê prometheus.excluir_definitivo a outro grupo que não o Administrador;
  * - grava na trilha, como mudança de permissão, a entrada e a saída de um usuário dos grupos.
  * O plugin de sistema da ficha o carrega em toda requisição: a gravação da ACL pelo AJAX das permissões e o lote de
@@ -40,6 +42,10 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
 
     private ?GruposDoUsuario $gruposDoUsuario = null;
 
+    private ?ExclusaoDosGrupos $exclusaoDosGrupos = null;
+
+    private ?TrilhaDosGrupos $trilha = null;
+
     /**
      * @return  array<string, string>
      */
@@ -47,6 +53,7 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
     {
         return [
             'onUserBeforeDeleteGroup' => 'antesDeExcluirGrupo',
+            'onUserAfterDeleteGroup'  => 'depoisDeExcluirGrupo',
             'onTableBeforeStore'      => 'antesDeGravarRegras',
             'onUserBeforeSave'        => 'antesDeGravarUsuario',
             'onUserAfterSave'         => 'depoisDeGravarUsuario',
@@ -60,13 +67,26 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
      */
     public function antesDeExcluirGrupo(UserGroupBeforeDeleteEvent $event): void
     {
-        $grupo  = $event->getItem();
-        $recusa = (new ProtecaoDosGrupos($this->getDatabase()))->recusa((int) ($grupo->id ?? 0), $this->perfis());
+        $grupo    = (int) ($event->getItem()->id ?? 0);
+        $protecao = new ProtecaoDosGrupos($this->getDatabase());
+        $recusa   = $protecao->recusa($grupo, $this->perfis());
 
         if ($recusa !== null) {
             $this->getApplication()->enqueueMessage($recusa, 'error');
             $event->addResult(false);
+
+            return;
         }
+
+        $this->exclusaoDosGrupos()->lerAntes($grupo, $protecao->arvore($grupo));
+    }
+
+    /**
+     * O plugin de conteúdo da auditoria grava a criação e a alteração do grupo, não a exclusão: ela fica aqui.
+     */
+    public function depoisDeExcluirGrupo(UserGroupAfterDeleteEvent $event): void
+    {
+        $this->exclusaoDosGrupos()->registrar((int) ($event->getItem()->id ?? 0));
     }
 
     /**
@@ -174,6 +194,16 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
 
     private function gruposDoUsuario(): GruposDoUsuario
     {
-        return $this->gruposDoUsuario ??= new GruposDoUsuario($this->getApplication(), $this->getDatabase());
+        return $this->gruposDoUsuario ??= new GruposDoUsuario($this->trilha(), $this->getDatabase());
+    }
+
+    private function exclusaoDosGrupos(): ExclusaoDosGrupos
+    {
+        return $this->exclusaoDosGrupos ??= new ExclusaoDosGrupos($this->trilha(), $this->getDatabase());
+    }
+
+    private function trilha(): TrilhaDosGrupos
+    {
+        return $this->trilha ??= new TrilhaDosGrupos($this->getApplication());
     }
 }

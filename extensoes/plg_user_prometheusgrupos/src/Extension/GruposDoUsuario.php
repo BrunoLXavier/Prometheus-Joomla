@@ -2,15 +2,10 @@
 
 namespace Prometheus\Plugin\User\Grupos\Extension;
 
-use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\Application\CMSWebApplicationInterface;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
-use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaService;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -19,13 +14,11 @@ use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaService;
 /**
  * A entrada e a saída de um usuário dos grupos (perfis) na trilha, como mudança de permissão (RS-08, RF-ADM-004): o
  * campo "grupos", com os títulos dos grupos do usuário antes e depois. Os grupos são lidos do banco antes e depois da
- * gravação. Se a auditoria não responde, a gravação já aconteceu: a falha vai para o log
- * e quem gravou é avisado.
+ * gravação.
  */
 final class GruposDoUsuario
 {
-    private const CONTEXTO  = 'com_users.user';
-    private const AUDITORIA = 'com_prometheus_auditoria';
+    private const CONTEXTO = 'com_users.user';
 
     /**
      * Grupos de cada usuário lidos antes da gravação, até ela terminar.
@@ -35,7 +28,7 @@ final class GruposDoUsuario
     private array $antes = [];
 
     public function __construct(
-        private readonly CMSApplicationInterface $app,
+        private readonly TrilhaDosGrupos $trilha,
         private readonly DatabaseInterface $db
     ) {
     }
@@ -81,20 +74,11 @@ final class GruposDoUsuario
             return;
         }
 
-        $evento = (new EventoDeAuditoria(self::CONTEXTO, $usuario, AcaoAuditada::PERMISSAO, $this->quemGrava()))
-            ->comValores($antes, $depois);
-
-        try {
-            $auditoria = $this->app->bootComponent(self::AUDITORIA);
-
-            if (!$auditoria instanceof AuditoriaService) {
-                throw new \RuntimeException(self::AUDITORIA);
-            }
-
-            $auditoria->registrarMudanca($evento);
-        } catch (\Throwable $erro) {
-            $this->falhou($usuario, $erro);
-        }
+        $this->trilha->registrar(
+            (new EventoDeAuditoria(self::CONTEXTO, $usuario, AcaoAuditada::PERMISSAO, $this->trilha->quemGrava()))
+                ->comValores($antes, $depois),
+            self::CONTEXTO . ' ' . $usuario
+        );
     }
 
     /**
@@ -118,24 +102,5 @@ final class GruposDoUsuario
         )->loadColumn();
 
         return ['grupos' => implode(', ', $titulos)];
-    }
-
-    private function quemGrava(): int
-    {
-        return (int) $this->app->getIdentity()?->id;
-    }
-
-    private function falhou(int $usuario, \Throwable $erro): void
-    {
-        Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
-        Log::add(
-            'auditoria: ' . self::CONTEXTO . ' ' . $usuario . ': ' . $erro::class . ': ' . $erro->getMessage(),
-            Log::ERROR,
-            'prometheus'
-        );
-
-        if ($this->app instanceof CMSWebApplicationInterface) {
-            $this->app->enqueueMessage(Text::_('PLG_USER_PROMETHEUSGRUPOS_ERRO_AUDITORIA'), 'warning');
-        }
     }
 }
