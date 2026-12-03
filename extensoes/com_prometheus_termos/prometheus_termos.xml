@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+    <name>com_prometheus_termos</name>
+    <author>ISI SVP</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>ISI SVP</copyright>
+    <license>Proprietária</license>
+    <version>1.0.0</version>
+    <description>COM_PROMETHEUS_TERMOS_XML_DESCRIPTION</description>
+    <namespace path="src">Prometheus\Component\Termos</namespace>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+        </schemas>
+    </update>
+
+    <administration>
+        <!-- Sem submenu: o menu "Prometheus" (preset do com_prometheus_configuracao) leva às telas. A pasta semente
+             não está no repositório: o build copia para ela o docs/termos/dicionario.json (ferramentas/montar-pacote.sh),
+             que a semente carrega (RF-I18N-006). -->
+        <menu link="option=com_prometheus_termos&amp;view=termos">COM_PROMETHEUS_TERMOS</menu>
+        <files folder="administrator">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <folder>forms</folder>
+            <folder>language</folder>
+            <folder>layouts</folder>
+            <folder>semente</folder>
+            <folder>services</folder>
+            <folder>sql</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+        </files>
+    </administration>
+</extension>

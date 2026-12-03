@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Termo do dicionário (RF-I18N-006). O código não muda depois de criado (TermoModel). Os sinônimos proibidos não são
+     colunas do termo: a ficha os mostra separados por vírgula, e o controlador os confere e grava (ConferirTermo e
+     GravarSinonimos); os nomes dos campos são os que a auditoria grava. -->
+<form>
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="codigo"
+            type="text"
+            label="COM_PROMETHEUS_TERMOS_CAMPO_CODIGO_LABEL"
+            description="COM_PROMETHEUS_TERMOS_CAMPO_CODIGO_DESC"
+            required="true"
+            maxlength="100"
+            pattern="[a-z][a-z0-9_]*"
+            filter="string"
+        />
+        <field name="termo_pt_br" type="text" label="COM_PROMETHEUS_TERMOS_CAMPO_TERMO_PT_BR_LABEL" required="true" maxlength="255" filter="string" />
+        <field name="termo_en_us" type="text" label="COM_PROMETHEUS_TERMOS_CAMPO_TERMO_EN_US_LABEL" maxlength="255" filter="string" />
+        <field name="termo_es_es" type="text" label="COM_PROMETHEUS_TERMOS_CAMPO_TERMO_ES_ES_LABEL" maxlength="255" filter="string" />
+        <field
+            name="sinonimos_pt_br"
+            type="text"
+            label="COM_PROMETHEUS_TERMOS_CAMPO_SINONIMOS_PT_BR_LABEL"
+            description="COM_PROMETHEUS_TERMOS_CAMPO_SINONIMOS_DESC"
+            filter="string"
+        />
+        <field name="sinonimos_en_us" type="text" label="COM_PROMETHEUS_TERMOS_CAMPO_SINONIMOS_EN_US_LABEL" description="COM_PROMETHEUS_TERMOS_CAMPO_SINONIMOS_DESC" filter="string" />
+        <field name="sinonimos_es_es" type="text" label="COM_PROMETHEUS_TERMOS_CAMPO_SINONIMOS_ES_ES_LABEL" description="COM_PROMETHEUS_TERMOS_CAMPO_SINONIMOS_DESC" filter="string" />
+        <field
+            name="definicao"
+            type="textarea"
+            label="COM_PROMETHEUS_TERMOS_CAMPO_DEFINICAO_LABEL"
+            description="COM_PROMETHEUS_TERMOS_CAMPO_DEFINICAO_DESC"
+            rows="4"
+            maxlength="5000"
+            filter="string"
+        />
+        <field name="nome_no_codigo" type="text" label="COM_PROMETHEUS_TERMOS_CAMPO_NOME_NO_CODIGO_LABEL" maxlength="255" filter="string" />
+        <field name="fonte" type="text" label="COM_PROMETHEUS_TERMOS_CAMPO_FONTE_LABEL" maxlength="255" filter="string" />
+    </fieldset>
+</form>

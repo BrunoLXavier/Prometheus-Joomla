@@ -77,7 +77,15 @@ while IFS= read -r extensao; do
         echo "ERRO: o pacote lista ${extensao}.zip, mas extensoes/${extensao} não existe." >&2
         exit 1
     fi
-    php "$zipar" "${raiz}/extensoes/${extensao}" "${montagem}/packages/${extensao}.zip"
+    origem="${raiz}/extensoes/${extensao}"
+    if [ "$extensao" = "com_prometheus_termos" ]; then
+        # A semente do dicionário é o docs/termos/dicionario.json versionado, copiado no build (RF-I18N-006).
+        origem="${montagem}/com_prometheus_termos"
+        cp -R "${raiz}/extensoes/com_prometheus_termos" "$origem"
+        mkdir -p "${origem}/administrator/semente"
+        cp "${raiz}/docs/termos/dicionario.json" "${origem}/administrator/semente/dicionario.json"
+    fi
+    php "$zipar" "$origem" "${montagem}/packages/${extensao}.zip"
     echo "ok  ${extensao}.zip"
 done <<< "$listados"
 

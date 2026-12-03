@@ -31,6 +31,7 @@ use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDe
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeDominiosJoomla;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeMoedasInativaveis;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeMoedasJoomla;
+use Prometheus\Component\Configuracao\Administrator\Infraestrutura\TextosDosCadastros;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\VerificadorDeDependenciasDaCotacao;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\VerificadorDeDependenciasDaMoeda;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\VerificadorDeDependenciasDoDominio;
@@ -58,6 +59,10 @@ return new class () implements ServiceProviderInterface {
             fn (Container $c) => new RepositorioDeMoedasJoomla($c->get(DatabaseInterface::class))
         );
         $container->share(MoedaBaseJoomla::class, fn () => new MoedaBaseJoomla(new RelogioDoSistema()));
+        $container->share(
+            TextosDosCadastros::class,
+            fn (Container $c) => new TextosDosCadastros($c->get(DatabaseInterface::class))
+        );
 
         foreach (array_keys(ConfiguracaoComponent::TABELAS) as $contexto) {
             $this->registrarCasosComuns($container, $contexto);

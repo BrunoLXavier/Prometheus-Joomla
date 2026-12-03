@@ -3,13 +3,15 @@
 namespace Prometheus\Component\Configuracao\Administrator\Extension;
 
 use Prometheus\Biblioteca\Joomla\Campo\FonteDosCampos;
+use Prometheus\Biblioteca\Traducao\TextoNosIdiomas;
 use Prometheus\Biblioteca\Valor\Cotacao;
 use Prometheus\Biblioteca\Valor\Moeda;
 
 /**
  * Serviço público do com_prometheus_configuracao para os outros componentes, que o alcançam por
  * bootComponent('com_prometheus_configuracao') (ADR 0005): valores dos domínios, rótulos, moedas, a moeda base e a
- * cotação salva de uma data (RD-15 a RD-17, RD-19). A classe Extension do componente o implementa.
+ * cotação salva de uma data (RD-15 a RD-17, RD-19) e os textos gravados nos três idiomas (RF-I18N-004). A classe
+ * Extension do componente o implementa.
  */
 interface ConfiguracaoService extends FonteDosCampos
 {
@@ -28,4 +30,11 @@ interface ConfiguracaoService extends FonteDosCampos
      *                (trava da RD-15).
      */
     public function haCotacaoSalva(): bool;
+
+    /**
+     * @return  list<TextoNosIdiomas>  O rótulo de cada valor ativo de domínio ativo e o nome de cada moeda ativa, nos
+     *                                 três idiomas, com a ficha onde se traduzem (Traduções pendentes do
+     *                                 com_prometheus_termos).
+     */
+    public function textosNosIdiomas(): array;
 }

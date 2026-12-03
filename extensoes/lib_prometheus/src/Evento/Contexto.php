@@ -27,4 +27,9 @@ final class Contexto
      */
     public const REGRAS_PARAMETRO = 'com_prometheus_regras.parametro';
     public const REGRAS_REQUISITO = 'com_prometheus_regras.requisito';
+
+    /**
+     * Termo do dicionário do com_prometheus_termos.
+     */
+    public const TERMOS_TERMO = 'com_prometheus_termos.termo';
 }

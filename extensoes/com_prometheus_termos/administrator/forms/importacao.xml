@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Importar e exportar o dicionário (RF-I18N-005). O arquivo enviado é dado não confiável: ArquivoEnviado confere
+     tamanho, tipo, UTF-8 e JSON, e ArquivoDoDicionario, o formato. -->
+<form>
+    <fieldset name="exportar">
+        <field
+            name="exportar"
+            type="checkboxes"
+            label="COM_PROMETHEUS_TERMOS_CAMPO_EXPORTAR_LABEL"
+            default="dicionario,sobreposicoes"
+            >
+            <option value="dicionario">COM_PROMETHEUS_TERMOS_EXPORTAR_DICIONARIO</option>
+            <option value="sobreposicoes">COM_PROMETHEUS_TERMOS_EXPORTAR_SOBREPOSICOES</option>
+        </field>
+    </fieldset>
+    <fieldset name="importar">
+        <field
+            name="arquivo"
+            type="file"
+            label="COM_PROMETHEUS_TERMOS_CAMPO_ARQUIVO_LABEL"
+            description="COM_PROMETHEUS_TERMOS_CAMPO_ARQUIVO_DESC"
+            accept=".json,application/json"
+        />
+    </fieldset>
+</form>

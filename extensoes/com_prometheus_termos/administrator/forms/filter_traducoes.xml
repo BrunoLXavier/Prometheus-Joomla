@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields name="filter">
+        <field
+            name="search"
+            type="text"
+            inputmode="search"
+            label="COM_PROMETHEUS_TERMOS_FILTRO_BUSCA_TRADUCAO_LABEL"
+            hint="JSEARCH_FILTER"
+        />
+        <field
+            name="idioma"
+            type="list"
+            label="COM_PROMETHEUS_TERMOS_FILTRO_IDIOMA_LABEL"
+            default=""
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_TERMOS_FILTRO_IDIOMA_TODOS</option>
+            <option value="pt-BR">COM_PROMETHEUS_TERMOS_IDIOMA_PT_BR</option>
+            <option value="en-US">COM_PROMETHEUS_TERMOS_IDIOMA_EN_US</option>
+            <option value="es-ES">COM_PROMETHEUS_TERMOS_IDIOMA_ES_ES</option>
+        </field>
+        <field
+            name="origem"
+            type="list"
+            label="COM_PROMETHEUS_TERMOS_FILTRO_ORIGEM_LABEL"
+            default=""
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_TERMOS_FILTRO_ORIGEM_TODAS</option>
+            <option value="arquivo">COM_PROMETHEUS_TERMOS_ORIGEM_ARQUIVO</option>
+            <option value="valor">COM_PROMETHEUS_TERMOS_ORIGEM_VALOR</option>
+            <option value="moeda">COM_PROMETHEUS_TERMOS_ORIGEM_MOEDA</option>
+            <option value="email">COM_PROMETHEUS_TERMOS_ORIGEM_EMAIL</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>

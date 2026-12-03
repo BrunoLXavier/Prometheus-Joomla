@@ -53,5 +53,19 @@
                 link="index.php?option=com_prometheus_auditoria&amp;view=bloqueios"
             />
         </menuitem>
+        <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_TERMOS" type="heading">
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_DICIONARIO"
+                type="component"
+                element="com_prometheus_termos"
+                link="index.php?option=com_prometheus_termos&amp;view=termos"
+            />
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_TRADUCOES"
+                type="component"
+                element="com_prometheus_termos"
+                link="index.php?option=com_prometheus_termos&amp;view=traducoes"
+            />
+        </menuitem>
     </menuitem>
 </menu>
