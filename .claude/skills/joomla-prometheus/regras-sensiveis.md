@@ -37,6 +37,7 @@ Como as regras da seção 12 do `AGENTS.md` se implementam no Joomla. O `AGENTS.
 ## RN-18: o que sai para a empresa
 
 - Um único filtro, em `Dominio` (PHP puro), remove HH (homem-hora), Risco de P&D (pesquisa e desenvolvimento) e custo por natureza de despesa. Tudo que sai para a empresa passa por ele: visões e layouts do site (portal), documentos, modelos de e-mail (`com_mails`) e qualquer exportação.
+- O filtro (`FiltroDaRn18` da biblioteca) compara as chaves sem diferenciar maiúsculas e desce em arrays, `stdClass` e `JsonSerializable`; outro objeto é recusado com exceção. Entregue dados, não entidades com getters: o que o filtro não enxerga não sai.
 - O código do site não lê essas colunas nem por `SELECT *`: a consulta do portal lista as colunas permitidas, e o filtro é a segunda barreira.
 - Override de template, layout e módulo do site também passam pelo filtro: o template filho não pode reabrir campo que a visão removeu.
 - Não exponha componente do Prometheus pelos serviços web (API) nem pela Busca Inteligente (`com_finder`): a API reaproveita os modelos da administração e a busca indexaria campos restritos. Se o plano pedir API, `JsonapiView` lista campo a campo o que sai, e o filtro da RN-18 vale também ali.
