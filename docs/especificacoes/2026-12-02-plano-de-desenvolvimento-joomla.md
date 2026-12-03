@@ -6,7 +6,7 @@ Data: 2026-12-02 · Pedido por: Bruno Xavier · Situação: aprovada (Bruno, 02/
 
 Define como o Prometheus é construído no Joomla 6 e como chega à homologação e à produção: a divisão do pacote `pkg_prometheus` em extensões, a ordem das entregas, a integração contínua (CI), a estratégia de testes, a regra de merge, a instalação na homologação, a produção e os temas. É a base do plano `docs/planos/2026-12-02-plano-de-desenvolvimento-joomla.md` e das especificações de cada entrega.
 
-Decisões do Bruno de 02/12/2026, na entrevista do plano: **1A 2B 3C 4A 5A 6A 7A 8B 9A 10C**; na divisão: **1A (EMBRAPII à parte) 2A 3A**; na identidade: **1A 2A**; regra do núcleo intocado; temas simples, futuristas e tecnológicos, gratuitos, mobile-first, com a identidade da Firjan SENAI. Registradas nos ADRs 0005 a 0010.
+Decisões do Bruno de 02/12/2026, na entrevista do plano: **1A 2B 3C 4A 5A 6A 7A 8B 9A 10C**; na divisão: **1A (EMBRAPII à parte) 2A 3A**; na identidade: **1A 2A**; regra do núcleo intocado; temas simples, futuristas e tecnológicos, gratuitos, mobile-first, com a identidade da Firjan SENAI. Registradas nos ADRs 0005 a 0010. Decisões de 03/12/2026 sobre o relatório da prova de conceito (`docs/migracao/prova-de-conceito.md`): ADR 0011 (um PR por componente) e ADR 0012 (ajustes do desenho).
 
 ## Escopo
 
@@ -19,23 +19,23 @@ Decisões do Bruno de 02/12/2026, na entrevista do plano: **1A 2B 3C 4A 5A 6A 7A
    - no CI, o PR só pode mudar arquivos dentro de `extensoes/`, `ferramentas/`, `testes/`, `docs/`, `.github/`, `.claude/` e os arquivos da raiz já existentes; nada no repositório reproduz pastas do núcleo (`administrator/components/com_*` fora das nossas, `libraries/src`, `media/system`);
    - a cada instalação na AL_XAVIER e na produção, os arquivos do núcleo instalado são comparados com os do pacote oficial da mesma versão; diferença para a instalação e vai ao Bruno.
 2. **Nativo primeiro.** Antes de desenvolver, confere-se se o Joomla ou uma extensão mantida da comunidade já resolve (mapeamento, `docs/migracao/mapeamento.md`).
-3. **Clean Architecture em cada componente** (ADR 0004): `Dominio` e `Aplicacao` em PHP puro, sem classe do Joomla; casos de uso dependem de portas; o MVC do Joomla é a interface; tabelas e banco são adaptadores.
-4. **Pacote único.** Tudo é instalado e atualizado pelo `pkg_prometheus`, com versão semântica e script de instalação que roda a semente (grupos, ACL pela matriz RACI, domínios, parâmetros, workflow, menu da administração).
+3. **Clean Architecture em cada componente** (ADR 0004 e ADR 0012): `Dominio` e `Aplicacao` em PHP puro, sem classe do Joomla; casos de uso dependem de portas; o MVC do Joomla é a interface; tabelas e banco são adaptadores. O CRUD simples (criar, editar e gravar campos sem regra de negócio) segue o ciclo nativo `AdminModel → Table`, com o bloqueio de edição exigido no `allowSave()` do controlador; toda regra de negócio e toda transição de status passam por caso de uso, que o controlador chama. O Deptrac confere que regra de negócio não mora no modelo nem na tabela: `Model/` e `Table/` não dependem de `Dominio/` nem de `Aplicacao/`; a revisão de código confere o resto.
+4. **Pacote único.** Tudo é instalado e atualizado pelo `pkg_prometheus`, com versão semântica e script de instalação que roda a semente (grupos, ACL pela matriz RACI, domínios, parâmetros, workflow, menu da administração). O instalador do Joomla não grava os padrões do `config.xml` e cria plugins desligados: o script grava os padrões das Opções de cada componente novo (leitura do `config.xml` pela `lib_prometheus`), liga os plugins e marca como protegidos `plg_workflow_prometheus` e `plg_system_prometheusficha`, sempre só no que a própria instalação criou; a atualização respeita o que o Administrador mudou. O script nunca aborta no `postflight` (o núcleo deixaria a extensão registrada e impossível de desinstalar): avisa e deixa tentar de novo. A desinstalação não é caminho de produção: deixa tabelas e linhas de fluxo e apaga ativos da ACL.
 
 ## 2. Divisão em extensões (ADR 0005)
 
 26 componentes, um por capacidade, cada um com a própria aba de Permissões, as próprias tabelas, os três idiomas e a própria Clean Architecture; 1 biblioteca; 8 plugins; 5 módulos; 2 templates filhos.
 
-- Nomes: `com_prometheus_<capacidade>`, namespace `Prometheus\Component\<Capacidade>`; plugins `plg_<grupo>_prometheus<função>`, namespace `Prometheus\Plugin\<Grupo>\<Função>`; módulos `mod_prometheus_<função>`, namespace `Prometheus\Module\<Função>`; biblioteca `lib_prometheus`, namespace `Prometheus\Biblioteca`. O sublinhado no nome do componente é aceito pelo filtro `cmd` do instalador; a prova de conceito confirma rota, idioma e ACL com ele (palpite até lá).
-- **Regra de dependência entre extensões:** a dependência só aponta para cima (Base ← Cadastros ← Processo ← Gestão, Portal e Apoio; todos dependem da biblioteca). Um componente usa outro só pelo serviço público dele, obtido com `bootComponent()`, nunca pelas tabelas do outro. Quando quem está abaixo precisa saber de quem está acima, dispara um evento: `onPrometheusRequisitosDaTransicao` (cada componente devolve o que falta para a transição) e `onPrometheusAbasDaFicha` (cada componente devolve a aba dele na ficha). Desligar um componente opcional (RF-TEM-003) tira a aba e os requisitos dele sem quebrar a ficha. A regra é conferida no CI junto com a da Clean Architecture.
+- Nomes: `com_prometheus_<capacidade>`, namespace `Prometheus\Component\<Capacidade>`; plugins `plg_<grupo>_prometheus<função>`, namespace `Prometheus\Plugin\<Grupo>\<Função>`; módulos `mod_prometheus_<função>`, namespace `Prometheus\Module\<Função>`; biblioteca `lib_prometheus`, namespace `Prometheus\Biblioteca`. O sublinhado no nome do componente funciona no instalador, nas rotas, nos idiomas, na ACL e no `com_workflow` (prova de conceito); como o MVC do núcleo deduz a opção do namespace e pluraliza em inglês, todo controlador e modelo herda de uma classe-base da `lib_prometheus` que declara `$option` e `$view_list` (ADR 0012).
+- **Regra de dependência entre extensões:** a dependência só aponta para cima (Base ← Cadastros ← Processo ← Gestão, Portal e Apoio; todos dependem da biblioteca). Um componente usa outro só pelo serviço público dele, obtido com `bootComponent()`, nunca pelas tabelas do outro. Quando quem está abaixo precisa saber de quem está acima, dispara um evento: `onPrometheusRequisitosDaTransicao` (cada componente devolve o que falta para a transição) e `onPrometheusAbasDaFicha` (cada componente devolve a aba dele na ficha). Desligar um componente opcional (RF-TEM-003) tira a aba e os requisitos dele sem quebrar a ficha. A regra é conferida no CI junto com a da Clean Architecture. O Joomla só entrega eventos a plugins: o `plg_system_prometheusficha` repassa os dois eventos aos componentes ligados. As classes dos eventos, as interfaces dos ouvintes e os contextos (`com_prometheus_<capacidade>.<entidade>`) ficam na `lib_prometheus`.
 - Fora do pacote, instaladas à parte depois de lido o código: SimpleLogin (link mágico), Brute Force Stop, Akeeba Backup Core e os pacotes de idioma pt-BR e es-ES do Joomla.
-- Menu da administração próprio, "Prometheus", agrupado em Base, Cadastros, Processo, Gestão, Portal e Apoio, instalado pela semente (palpite: conferir o recurso nativo de menus da administração na prova de conceito).
+- Menu da administração próprio, "Prometheus", por preset de menu (`administrator/presets/prometheus.xml` num componente da Base, ou `html/com_menus/presets/` no `tpl_prometheus_admin`; o plano da entrega 1 escolhe), com um item do tipo `heading` por grupo (Base, Cadastros, Processo, Gestão, Portal, Apoio) e os itens de cada componente abaixo; o script do pacote cria o módulo `mod_menu` na posição `menu` com esse preset e o remove na desinstalação (sem o preset, o módulo cairia no preset padrão e duplicaria o menu). O menu esconde o item de componente sem `core.manage` de quem vê e o grupo vazio; a tela continua conferindo a ACL. As Opções de cada componente ficam no botão da barra de ferramentas do componente, porque o menu só mostra `com_config` ao superusuário. Item que exige permissão própria, se a especificação da entrega pedir, se esconde por `onPreprocessMenuItems` num plugin de sistema já existente.
 
 ### Biblioteca
 
 | Extensão | O que tem | Requisitos |
 | --- | --- | --- |
-| `lib_prometheus` | Valores e portas comuns em PHP puro: `Dinheiro` (decimal, moeda, cotação e data), `Parametro` com vigência, `Dominio` (lista com valores protegidos), `Auditoria` (antes e depois), `Bloqueio` (check-out com expiração e encerramento), `Inativacao` e `ExclusaoDefinitiva` (verificação de referências), `FiltroDaEmpresa` (RN-18), `Relogio`. Adaptadores Joomla de cada porta. Campos de formulário comuns (dinheiro, domínio, relação com busca). | RF-BAS-001 a 009, RD-05 a 08, RD-10, RD-12, RD-14 a 19, RN-18 |
+| `lib_prometheus` | Valores e portas comuns em PHP puro: `Dinheiro` (decimal, moeda, cotação e data), `Parametro` com vigência, `Dominio` (lista com valores protegidos), `Auditoria` (antes e depois), `Bloqueio` (check-out com expiração e encerramento), `Inativacao` e `ExclusaoDefinitiva` (verificação de referências), `FiltroDaEmpresa` (RN-18), `Relogio`. Adaptadores Joomla de cada porta. Campos de formulário comuns (dinheiro, domínio, relação com busca). Base do MVC (ADR 0012): classe-base dos controladores e modelos com `$option` e `$view_list`; trait do fluxo de trabalho sem categoria (estágio inicial pelo fluxo padrão do contexto, `workflowBeforeSave()`/`workflowAfterSave()` no `save()`, rótulos próprios no lugar dos `COM_CONTENT_*`, `workflowstage_id` fora dos comandos de lote); classes dos eventos `onPrometheusAbasDaFicha` e `onPrometheusRequisitosDaTransicao`, resultados, interfaces dos ouvintes e contextos como constantes; leitura dos padrões do `config.xml` para o script do pacote. | RF-BAS-001 a 009, RD-05 a 08, RD-10, RD-12, RD-14 a 19, RN-18 |
 
 ### Componentes
 
@@ -103,10 +103,10 @@ Usuários, grupos (perfis), níveis de acesso, idiomas, sobreposições, modelos
 
 | Plugin | Evento e função | Requisitos |
 | --- | --- | --- |
-| `plg_workflow_prometheus` | `onWorkflowBeforeTransition`: junta os requisitos que os componentes devolvem e recusa a transição que falta algo; grava o histórico de status depois da transição | RN-71 a 73, RF-REG-002 |
+| `plg_workflow_prometheus` | `onWorkflowBeforeTransition`: junta os requisitos que os componentes devolvem e recusa a transição que falta algo; grava o histórico de status depois da transição. Protegido pelo script do pacote; um aviso de saúde no painel acusa se ele ou a ponte estiverem desligados (ADR 0012) | RN-71 a 73, RF-REG-002 |
 | `plg_content_prometheusauditoria` | `onContentBeforeSave` e `onContentAfterSave`: grava antes e depois na auditoria; `onTableAfterCheckin` e `onAfterCheckin`: audita o encerramento de bloqueio | RD-05, RD-12, RF-BAS-006 |
 | `plg_system_prometheusbloqueio` | Sinal de vida da tela em edição, expiração em minutos, aviso a quem editava, recusa de gravação sem o bloqueio | RF-BAS-005, 007 |
-| `plg_system_prometheusficha` | Distribui os eventos próprios (`onPrometheusRequisitosDaTransicao`, `onPrometheusAbasDaFicha`) aos componentes ligados | RF-TEM-003 |
+| `plg_system_prometheusficha` | Distribui os eventos próprios (`onPrometheusRequisitosDaTransicao`, `onPrometheusAbasDaFicha`) aos componentes ligados. Falha ao iniciar um componente: registra no log, omite a aba dele com aviso e recusa a transição, para a regra não se abrir por falha. Carrega o `.sys.ini` do componente dono nas telas do `com_workflow` (`option=com_workflow&extension=com_prometheus_*`). Protegido como o anterior | RF-TEM-003 |
 | `plg_user_prometheusgrupos` | Recusa a exclusão dos grupos Administrador, Coordenação e Empresa / Parceiro convidado e de grupo com usuários | RF-ADM-006, 009, 011 |
 | `plg_task_prometheus` | Rotinas do agendador nativo: vencimento do NDA, falta de retorno, prospecção parada, último contato, fechamento do funil, retenção das capturas, expiração dos bloqueios | RN-23, 45, 50, 59, 74, 75; RF-BUG-004 |
 | `plg_privacy_prometheus` | Exportação e anonimização dos contatos sem quebrar a auditoria | RD-03, RD-04, RS-21 |
@@ -126,8 +126,8 @@ Usuários, grupos (perfis), níveis de acesso, idiomas, sobreposições, modelos
 
 ### Riscos da divisão
 
-- Mais peças: 26 manifestos, 78 arquivos `.sys.ini` e 26 abas de Permissões. Mitigação: a biblioteca concentra o comum, e o molde de componente da skill gera o esqueleto.
-- Ficha montada por eventos é mais indireta; a prova de conceito mede se fica legível.
+- Mais peças: 26 manifestos, 78 arquivos `.sys.ini` e 26 abas de Permissões. Mitigação: a biblioteca concentra o comum (classe-base do MVC, trait do fluxo, eventos), e o molde de componente da skill gera o esqueleto.
+- Ficha montada por eventos é mais indireta; a prova de conceito a mostrou legível. Cada evento inicia todos os componentes ligados: a entrega 1 mede o custo com os 26 e só otimiza (lista de ouvintes gravada na instalação) se pesar.
 - ACL espalhada: a semente pela matriz RACI (RF-ACL-004) configura 26 ativos a partir de uma só tabela, no script do pacote.
 
 ## 3. Estrutura do repositório
@@ -163,7 +163,7 @@ Dentro de cada componente, a pasta `administrator/src/` tem `Dominio/`, `Aplicac
 | 8. Wiki | wiki e carga inicial do manual | O manual descreve as telas prontas |
 | 9. IA e bugs | IA, bugs | Opcionais, por último |
 
-Cada entrega começa com os mockups de alta fidelidade (resposta 2B) e uma especificação e um plano próprios, aprovados pelo Bruno; a entrega 0 é autorizada por esta especificação e pelo plano. Cada tarefa vira um PR de até ~400 linhas.
+Cada entrega começa com os mockups de alta fidelidade (resposta 2B) e uma especificação e um plano próprios, aprovados pelo Bruno; a entrega 0 é autorizada por esta especificação e pelo plano. Cada componente ou tarefa do plano vira um PR, sem teto de linhas, separado em commits legíveis (ADR 0011).
 
 ## 5. Integração contínua (ADR 0007, resposta 5A)
 
@@ -172,9 +172,10 @@ Só nos runners gratuitos hospedados pelo GitHub (RR-07), em todo PR e no `main`
 | Check | Ferramenta (livre) | Falha quando |
 | --- | --- | --- |
 | Núcleo intocado | script próprio em `ferramentas/` | o PR muda arquivo fora das pastas permitidas (seção 1) |
-| Padrão de código | PHP_CodeSniffer com o padrão de código do Joomla | há violação |
+| Sintaxe | `php -l` em todo arquivo PHP de `extensoes/` e `ferramentas/`, antes do build do pacote (ADR 0012) | algum arquivo não compila (erro num plugin de sistema derruba a administração e a linha de comando do Joomla) |
+| Padrão de código | PHP_CodeSniffer com PSR-12, como o `ruleset.xml` do núcleo 6.x (ADR 0012) | há violação |
 | Tipos e erros | PHPStan, nível 6 no início, subindo por decisão registrada | há erro |
-| Regra de dependência | Deptrac | o domínio usa algo de fora dele, um caso de uso usa classe do Joomla, ou um componente usa tabela ou classe interna de outro (RQ-MAN-07) |
+| Regra de dependência | Deptrac | o domínio usa algo de fora dele, um caso de uso usa classe do Joomla, o modelo ou a tabela usa domínio ou caso de uso, ou um componente usa tabela ou classe interna de outro (RQ-MAN-07) |
 | Tamanho e complexidade | PHP Mess Detector e script de linhas | arquivo > 300 linhas, função > 40, complexidade ciclomática > 10 ou mais de 4 parâmetros em código novo (RQ-MAN-02) |
 | Idiomas | script próprio | chave usada sem entrada nos três idiomas, texto de interface escrito no código, ou chave sobrando (RI-30) |
 | Padrão de telas | script próprio | layout que monta cor, classe ou controle fora do padrão do template, salvo exceção registrada; a lista de exceções só diminui (RI-48, RQ-MAN-09) |
@@ -183,7 +184,7 @@ Só nos runners gratuitos hospedados pelo GitHub (RR-07), em todo PR e no `main`
 | Pacote | script de build | o `pkg_prometheus.zip` não se monta |
 | Testes de unidade e de integração | PHPUnit; MariaDB como serviço do runner | algum teste falha (a partir da seção 6) |
 
-O CI nasce na entrega 1, com o esqueleto do pacote; na entrega 0 roda só o check do núcleo intocado e o padrão de código.
+Na entrega 0, o CI rodou o núcleo intocado, o padrão de código e o build do pacote; a sintaxe entrou com as decisões da prova; o resto entra na entrega 1 (tarefa 1.1).
 
 ## 6. Testes (ADR 0007, resposta 6A)
 
@@ -213,13 +214,13 @@ Uma VM no Azure paga pelo crédito pessoal do Bruno, com Docker e o mesmo `compo
 - **Dois temas gratuitos, filhos dos nativos:** `tpl_prometheus_admin` (filho do Atum) e `tpl_prometheus_portal` (filho do Cassiopeia). Simples, futuristas e tecnológicos, sobretudo o portal. Sem template comercial e sem framework externo.
 - **Identidade Firjan SENAI** (medida no site oficial em 02/12/2026, sem manual público): destaque azul claro `#00ABE5`, só como fundo ou destaque com texto escuro (contraste ~2,6:1 sobre branco não serve para texto); texto `#212529`; cinzas `#505153`, `#8C8D91`, `#E2E4E9`, `#F3F4F6`; logo com `#83C7E5` e `#373332`. Tema claro e escuro, com contraste AA conferido em cada um (RI-22, RI-31). O manual oficial é pedido à Comunicação da Firjan antes da alta fidelidade da entrega 1; chegando, as cores se ajustam.
 - **Fonte:** livre (licença SIL OFL), parecida com a Averta da Firjan, servida pelo próprio sistema (RI-32); escolhida na alta fidelidade da entrega 1 entre Figtree, Plus Jakarta Sans e Manrope. A Averta só entra se a Comunicação confirmar a licença.
-- **Mobile-first em todas as telas, inclusive as nativas** (RI-07, RI-10): o template filho do Atum traz uma camada responsiva para toda tela da administração (abaixo de 768 px, listas viram cartões, a barra de ferramentas recolhe num menu, formulários em uma coluna); onde o CSS não basta, override do layout nativo, conferido a cada minor. A prova de conceito mede as telas nativas que os internos usam (usuários, grupos, permissões, idiomas, modelos de e-mail, agendador, workflows, artigos) a 360 px e lista o que precisa de override.
+- **Mobile-first em todas as telas, inclusive as nativas** (RI-07, RI-10; ADR 0012): nenhuma tela rola na horizontal. Nas telas nativas, a camada de CSS do template filho do Atum (medida na prova de conceito, `docs/migracao/prova-de-conceito.md`, tarefa 0.5) faz as tabelas largas rolarem por dentro e põe reticência nos títulos longos; a barra de ferramentas recolhe num menu e os formulários ficam em uma coluna, como o Atum já faz. Cartões com rótulo em cada campo só nas listas próprias do Prometheus (layouts nossos, rótulos nos `.ini`). Override de lista nativa só onde o Bruno pedir (candidata: Usuários, para mostrar grupos e e-mail no celular), conferido a cada minor.
 
 ## 11. Requisitos de interface reescritos para o Atum
 
 | Requisito | Como fica |
 | --- | --- |
-| RI-37, RI-43 | Menu lateral do Atum, com o recolhimento nativo; os grupos e subgrupos são os do menu "Prometheus" da administração; o que o Atum não faz (acordeão, escolha salva por usuário) entra no template filho se a alta fidelidade da entrega 1 pedir |
+| RI-37, RI-43 | Menu lateral do Atum, com o recolhimento nativo; os grupos e subgrupos são os `heading` do preset do menu "Prometheus" da administração (seção 2), e o menu esconde o que a pessoa não pode abrir por componente; o que o Atum não faz (acordeão, escolha salva por usuário) entra no template filho se a alta fidelidade da entrega 1 pedir |
 | RI-40, RI-50 | Fila de mensagens do Joomla (`enqueueMessage`), na área de mensagens do Atum, fixa ao rolar pelo template filho; a dispensa dos avisos de estado fica na especificação da entrega 6 |
 | RI-45, RI-46 | Gráficos em SVG gerados pelo sistema, com `role="img"` e tabela equivalente, num layout compartilhado da biblioteca, sem biblioteca externa de gráficos; as cores seguem a paleta da seção 10 |
 | RI-48, RQ-MAN-09 | Verificado no CI pelo check do padrão de telas (seção 5) |

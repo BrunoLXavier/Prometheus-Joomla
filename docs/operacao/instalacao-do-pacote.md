@@ -86,6 +86,7 @@ docker compose exec -T -u www-data joomla php cli/joomla.php extension:list --ty
 
 - Esperado: `[OK] Extension installed successfully.` e a linha `PKG_PROMETHEUS` (ou `Prometheus`, com o idioma instalado) na lista. Anote o `Extension ID` dela.
 - O script do pacote recusa PHP abaixo de 8.3 e Joomla abaixo de 6.2. Na primeira instalação, liga os plugins do pacote (o núcleo os cria desligados) e grava nos componentes os padrões das Opções (o núcleo os cria com `params` vazios, o que deixa o fluxo de trabalho desligado). Numa atualização, o que já existia fica como o Administrador deixou.
+- O script nunca aborta depois de instalar (`postflight`): se um passo da semente falha, ele desfaz o passo, mostra o aviso em amarelo ou vermelho e deixa o resto instalado; a instalação seguinte do mesmo pacote (atualização) tenta de novo. Abortar ali deixaria a extensão registrada e impossível de desinstalar (ADR 0012).
 - Se a instalação der erro, ou a administração passar a dar erro 500, vá para a seção 7. Erro num plugin de sistema derruba também a CLI do Joomla: aí só a restauração da cópia resolve.
 
 ### Conferir a prova de conceito
@@ -133,6 +134,7 @@ docker compose exec -T -u www-data joomla php cli/joomla.php extension:list --ty
 - O pacote leva junto os dois componentes e os dois plugins. Um deles sozinho não se desinstala (`blockChildUninstall`).
 - Fica no banco, de propósito, a tabela de itens da prova: desinstalar não apaga dado de negócio (`AGENTS.md`, seção 12). O fluxo de trabalho semeado (fluxo, estágios, transições e associações) é configuração da prova e sai com o `uninstall()` do `script.php` do `com_prometheus_poc`.
 - Rode de novo a seção 5: saída 0 e nenhuma pasta de extensão do Prometheus na lista.
+- Desinstalar não é caminho de produção nem da homologação das entregas (ADR 0012): apaga os ativos da ACL do componente e do fluxo e deixa tabelas e, nos componentes que não as removem no próprio script, as linhas de fluxo, estágios, transições e associações; reinstalar cria fluxo novo, e os registros antigos ficam sem associação. A partir da entrega 1, a homologação só instala por cima (atualização); esta seção vale para a prova e para instalações descartáveis.
 
 ## 7. Restaurar se falhar
 

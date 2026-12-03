@@ -1,6 +1,6 @@
 # Registro de decisão de arquitetura (ADR) 0010: telas no padrão do Atum e temas filhos gratuitos com a identidade da Firjan SENAI
 
-Data: 2026-12-02 · Situação: Aceito · Decidido por: Bruno Xavier
+Data: 2026-12-02 · Situação: Aceito; o mobile-first das telas nativas foi detalhado pelo [ADR 0012](0012-decisoes-da-prova-de-conceito.md) · Decidido por: Bruno Xavier
 
 ## Contexto
 

@@ -123,6 +123,8 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
 - Escute só os eventos de que precisa; `onAfterRender` e `onBeforeRender` rodam em toda página.
 - O plugin carrega também na linha de comando (`cli/joomla.php`) e no agendador: lá não há documento, identidade nem `getDocument()`. Confira `$this->getApplication()->isClient('administrator')` ou `'site'` antes de usar algo da web.
 - `Log::add()` numa categoria não registrada é descartado em silêncio: registre a categoria com `Log::addLogger()` antes.
+- `CMSPlugin` com `SubscriberInterface` não recebe o despachante (o `PluginHelper` só o entrega no caminho legado). Para disparar um evento de dentro do plugin, use `$this->getApplication()->getDispatcher()`, como o `Workflow` do núcleo.
+- Erro de compilação num plugin de sistema derruba a administração **e a linha de comando do Joomla** (o `extension:install` também carrega os plugins de sistema); só se conserta trocando o arquivo no disco. O CI roda `php -l` antes do build. Armadilha vista na prova: redeclarar numa classe de evento uma propriedade que o trait já declara (`$preventSetArgumentResult`) é erro de compilação.
 
 ## Plugins previstos no Prometheus
 
@@ -130,10 +132,39 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
 | --- | --- | --- |
 | Auditoria | `onContentBeforeSave`, `onContentAfterSave`, `onTableAfterCheckin`, `onAfterCheckin` e as tarefas próprias | [regras-sensiveis.md](regras-sensiveis.md), auditoria e bloqueio |
 | Proteção dos grupos | `onUserBeforeDeleteGroup` | Administrador, Coordenação e Empresa / Parceiro convidado não se excluem (ADR 0004) |
-| Regras das transições | `onWorkflowBeforeTransition` (recusa com `$event->setStopTransition(true)`) e `onWorkflowAfterTransition` (histórico) | RN-71 a RN-73, depois da prova de conceito |
+| Regras das transições (`plg_workflow_prometheus`) | `onWorkflowBeforeTransition` (recusa com `$event->setStopTransition(true)`) e `onWorkflowAfterTransition` (histórico) | RN-71 a RN-73; protegido (abaixo) |
+| Ponte (`plg_system_prometheusficha`) | `onPrometheusAbasDaFicha`, `onPrometheusRequisitosDaTransicao`, `onAfterRoute` | RF-TEM-003; protegido (abaixo) |
 | Tarefas | grupo `task`, no agendador (`com_scheduler`) | alertas e prazos (RN-23, 45, 50, 59, 70, 75), expiração do bloqueio |
 
-A divisão final em extensões sai do plano da migração; esta tabela é a lista do mapeamento, não uma decisão nova.
+A lista completa dos 8 plugins está na especificação do plano (`docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md`, seção 2).
+
+## Regra das transições e ponte entre componentes (ADR 0005 e ADR 0012)
+
+Molde na prova de conceito: `extensoes/plg_workflow_prometheus/` e `extensoes/plg_system_prometheusficha/`.
+
+- **Evento do núcleo.** `onWorkflowBeforeTransition` chega como `WorkflowTransitionEvent` (argumentos `subject`, `extension` com o contexto, `pks`, `transition` com `id`, `from_stage_id`, `to_stage_id`), depois de `PluginHelper::importPlugin('workflow')` em `Workflow::executeTransition()`. O evento não leva mensagem: quem recusa a enfileira, com o que falta e o link.
+- **Componente não ouve evento.** O Joomla só assina plugins no despachante. A ponte lista os componentes ligados (`ComponentHelper::getComponents()` só traz os ligados), filtra pelo prefixo `com_prometheus_`, inicia cada um com `bootComponent()` e chama quem implementa a interface do ouvinte. Desligar um componente tira a aba e os requisitos dele sem código no satélite.
+- **Classes dos eventos na `lib_prometheus`** (`AbasDaFichaEvent`, `RequisitosDaTransicaoEvent`, os resultados `AbaDaFicha` e `RequisitoDaTransicao`, as interfaces dos ouvintes e os contextos como constantes): em plugin, desinstalá-lo quebraria a ficha. Classe de evento estende `AbstractImmutableEvent` com `ResultAwareInterface` e confere o tipo do resultado; interfaces e resultados não têm guarda `_JEXEC`. O autoload do Joomla vem dos manifestos no disco, não do `enabled`.
+- **Falha de um componente** no `bootComponent()` ou no ouvinte não derruba a ficha nem abre a regra:
+
+```php
+foreach ($this->componentesDoPrometheus() as $opcao) {
+    try {
+        $componente = $this->getApplication()->bootComponent($opcao);
+    } catch (\Throwable $erro) {
+        Log::add($opcao . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus.ficha');   // categoria registrada antes
+        $event->registrarFalha($opcao);   // aba: omitida com aviso; transição: recusada
+        continue;
+    }
+    // ... chama o ouvinte, também dentro do try
+}
+```
+
+  Na ficha, a aba do componente que falhou sai e um aviso diz que ele não respondeu; na transição, a falha vira requisito não cumprido ("não foi possível conferir os requisitos de X"), e o `plg_workflow_prometheus` recusa. O nome do método (`registrarFalha` acima) é da `lib_prometheus`, decidido na tarefa 1.11.
+- **Idioma do fluxo.** As telas do `com_workflow` traduzem os títulos sem carregar o idioma da extensão dona. A ponte, em `onAfterRoute`, só na administração com `option=com_workflow`, confere `extension` por `^com_prometheus_[a-z0-9_]+$` antes de montar o caminho e carrega o `.sys.ini` do componente.
+- **Custo.** Cada evento inicia todos os componentes do Prometheus ligados. A entrega 1 mede com os 26; só se pesar, a lista de ouvintes vai para os parâmetros da ponte, gravada na instalação.
+- **Plugins protegidos.** Desligar `plg_workflow_prometheus` ou a ponte desliga a regra em silêncio. O script do pacote os marca `protected` ([pacote.md](pacote.md)), o que impede desligá-los pelo Gerenciador de Extensões; a tela de Plugins (`com_plugins`) não confere a marca, então um aviso de saúde no painel acusa se algum estiver desligado.
+- O HTML que cada componente devolve na aba é escapado por ele ([template-e-override.md](template-e-override.md), segurança na saída).
 
 ## Tarefa do agendador
 

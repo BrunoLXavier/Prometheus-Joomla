@@ -2,7 +2,7 @@
 
 Data: 2026-12-02 · Especificação: `docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md`
 
-> **Para agentes:** cada tarefa roda em contexto novo (subagente ou conversa nova) e vira um PR pequeno. Use a skill `joomla-prometheus` em todo código Joomla, `superpowers:subagent-driven-development` (ou `executing-plans`, se o Bruno escolher) para executar, e `verification-before-completion` antes de dizer pronto. Os passos usam caixas (`- [ ]`) para o andamento.
+> **Para agentes:** cada tarefa roda em contexto novo (subagente ou conversa nova) e vira um PR por componente ou por tarefa, sem teto de linhas, separado em commits legíveis (ADR 0011). Use a skill `joomla-prometheus` em todo código Joomla, `superpowers:subagent-driven-development` (ou `executing-plans`, se o Bruno escolher) para executar, e `verification-before-completion` antes de dizer pronto. Os passos usam caixas (`- [ ]`) para o andamento.
 
 **Objetivo:** entregar o `pkg_prometheus` em dez entregas (0 a 9), da prova de conceito à IA, instaladas na AL_XAVIER ao fim de cada uma.
 
@@ -33,7 +33,7 @@ Situações que a especificação implica e que nenhuma tarefa cobre sozinha; a 
 2. **Componente desligado:** desligar um componente satélite não pode quebrar a ficha, a transição nem o menu (tarefas 0.3 e 3.2).
 3. **Endereço digitado sem permissão:** abrir pela URL uma tela ou tarefa sem a permissão dá recusa, não a tela (tarefa 1.4, semente da ACL; teste de tela da ACL na entrega 7).
 4. **Bloqueio vencido:** quem perdeu o bloqueio por expiração e tenta gravar recebe a recusa com quem edita agora, sem perder o que digitou na tela (tarefa 1.8).
-5. **Celular nas telas nativas:** cada minor nova do Joomla pode desfazer um override; a conferência a 360 px roda antes de instalar a minor (tarefa 0.5 e seção "Riscos").
+5. **Celular nas telas nativas:** nenhuma tela rola na horizontal; nas nativas, a camada de CSS do `tpl_prometheus_admin` faz as tabelas largas rolarem por dentro e põe reticência nos títulos longos; override de lista nativa só onde o Bruno pedir (ADR 0012). Cada minor nova do Joomla pode desfazer o CSS ou um override: a conferência a 360 px das telas medidas na tarefa 0.5 roda antes de instalar a minor (tarefa 1.12 e seção "Riscos").
 
 ---
 
@@ -58,7 +58,7 @@ Objetivo: provar o desenho antes de escrever o resto. Sai um relatório (`docs/m
 
 **Produz:** o job `ci` com os passos `nucleo-intocado` e `padrao-de-codigo`, que as tarefas seguintes ampliam.
 
-- [x] `composer.json` com `squizlabs/php_codesniffer` e o padrão de código do Joomla (`joomla/coding-standards`) em `require-dev`; nenhuma dependência de produção. Feito com PSR-12 no lugar do `joomla/coding-standards` (relatório da prova, proposta 1).
+- [x] `composer.json` com `squizlabs/php_codesniffer` em `require-dev` e o padrão PSR-12 no `phpcs.xml` (ADR 0012; o `joomla/coding-standards` é o padrão antigo); nenhuma dependência de produção.
 - [x] `ferramentas/verificar-nucleo-intocado.sh <ref-base>`: lista os arquivos do diff (`git diff --name-only <ref-base>...HEAD`) e sai com 1 se algum estiver fora de `extensoes/`, `ferramentas/`, `testes/`, `docs/`, `.github/`, `.claude/` e dos arquivos da raiz já versionados; e se alguma pasta de `extensoes/` não começar por `pkg_`, `lib_`, `com_prometheus_`, `plg_`, `mod_prometheus_` ou `tpl_prometheus_`.
 - [x] `ci.yml`: em `pull_request` e `push` no `main`, PHP 8.4, cache do Composer, os dois passos; `timeout-minutes: 10`.
 - [x] Conferir: um PR de teste que cria `libraries/src/x.php` falha no passo `nucleo-intocado`; o PR real passa.
@@ -72,7 +72,7 @@ Objetivo: provar o desenho antes de escrever o resto. Sai um relatório (`docs/m
 - [x] Manifesto com `<namespace path="src">Prometheus\Component\Poc</namespace>`; nome `com_prometheus_poc`; conferir que o instalador aceita, que rota, menu, idioma (`COM_PROMETHEUS_POC_*`) e a aba de Permissões funcionam com o sublinhado.
 - [x] `PocComponent` implementa `WorkflowServiceInterface` (com `WorkflowServiceTrait`); a lista e a edição usam check-out nativo.
 - [x] `Dominio/Item.php` e `Aplicacao/MudarSituacao.php` sem `use Joomla\…`; `Aplicacao/Porta/RepositorioDeItens.php` (interface); `Infraestrutura/RepositorioDeItensJoomla.php` a implementa; ligação no `provider.php`.
-- [ ] Conferir na AL_XAVIER: criar, editar com bloqueio, mudar status por transição.
+- [ ] Conferir na AL_XAVIER: criar, editar com bloqueio, mudar status por transição. Conferido pela tela na nuvem; na AL_XAVIER fica para a verificação do Bruno, que digita a senha do Administrador (relatório da prova).
 
 #### Tarefa 0.3: eventos entre componentes e regra das transições
 
@@ -122,9 +122,40 @@ Antes: alta fidelidade das telas da Base e do `tpl_prometheus_admin`, com a iden
 | 1.12 | `tpl_prometheus_admin`: paleta, fonte livre servida pelo sistema, tema claro e escuro, camada responsiva das telas nativas, overrides listados na prova, versão do pacote no menu do usuário |
 | 1.13 | Instalação na AL_XAVIER, verificação do Bruno, depois o PR dos testes da entrega |
 
+Passos que as decisões da prova de conceito acrescentam (ADR 0012; relatório em `docs/migracao/prova-de-conceito.md`), além do que o plano da entrega detalhar:
+
+**Tarefa 1.1**
+- [x] Passo `sintaxe` no CI: `php -l` em todo PHP de `extensoes/` e `ferramentas/`, antes do build do pacote.
+- [ ] Deptrac: além das camadas e dos componentes entre si, `Model/` e `Table/` não dependem de `Dominio/` nem de `Aplicacao/`; regra de negócio só se alcança por caso de uso, chamado pelo controlador (CRUD simples no ciclo nativo).
+
+**Tarefa 1.2**
+- [ ] Classe-base dos controladores e modelos com `$option` e `$view_list` declarados a partir do componente, em vez da dedução do núcleo pelo namespace e pelo inflector inglês.
+- [ ] Classes dos eventos `onPrometheusAbasDaFicha` e `onPrometheusRequisitosDaTransicao`, objetos de resultado e interfaces dos ouvintes, trazidos do `plg_system_prometheusficha` da prova; contextos `com_prometheus_<capacidade>.<entidade>` como constantes. Interfaces e resultados sem guarda `_JEXEC`.
+
+**Tarefa 1.3**
+- [ ] Trait do fluxo de trabalho sem categoria: `getStageForNewItem()` pelo fluxo padrão do contexto, `workflowBeforeSave()`/`workflowAfterSave()` no `save()`, rótulos próprios no lugar de `COM_CONTENT_WORKFLOW_STAGE`, `COM_CONTENT_RUN_TRANSITION` e `COM_CONTENT_ERROR_UPDATE_STAGE`, `workflowstage_id` fora dos `$batch_commands`.
+- [ ] Leitura dos padrões do `config.xml` (campos com `default`, fora as permissões) para o script do pacote.
+
+**Tarefa 1.4**
+- [ ] Script do pacote, só no que a instalação criou: grava os padrões das Opções de cada componente, liga os plugins e marca `plg_workflow_prometheus` e `plg_system_prometheusficha` como protegidos; a atualização respeita o que o Administrador mudou. Conferir na prática que `protected` impede desligar pelo Gerenciador de Extensões e não impede desinstalar o pacote (pelo código da 6.2.2, a desinstalação confere `locked`).
+- [ ] O script nunca aborta no `postflight`: avisa com chave de idioma e deixa tentar de novo pela atualização.
+- [ ] Menu "Prometheus": preset com um `heading` por grupo (Base, Cadastros, Processo, Gestão, Portal, Apoio) e os itens das telas da entrega; o script cria o módulo `mod_menu` na posição `menu` com o preset e o remove na desinstalação. Opções na barra de ferramentas de cada componente.
+- [ ] Conferir com usuárias fictícias de permissões diferentes que o menu esconde o que cada uma não pode abrir e que a tela recusa pela URL.
+
+**Tarefa 1.11**
+- [ ] Ponte: falha no `bootComponent()` de um componente é registrada no log, a aba dele sai com aviso e a transição é recusada ("não foi possível conferir os requisitos de X").
+- [ ] Ponte: carrega o `.sys.ini` do componente dono quando `option=com_workflow&extension=com_prometheus_*` (as 12 linhas da prova).
+- [ ] Aviso de saúde no painel quando `plg_workflow_prometheus` ou `plg_system_prometheusficha` estiver desligado.
+- [ ] Todo modelo com fluxo usa o trait da 1.3 (lote sem `workflowstage_id`); o controlador da ficha recusa a tarefa `batch` com 403, não 500.
+- [ ] Medir o custo da ponte com os componentes da entrega e uma simulação de 26; guardar a lista de ouvintes nos parâmetros da ponte só se pesar.
+
+**Tarefa 1.12**
+- [ ] Camada de CSS das telas nativas medida na prova (títulos com reticência, tabelas largas rolando por dentro, `position: relative` na tabela); conferir a 360 px as 12 telas que rolavam e as que não rolavam.
+- [ ] Override de lista nativa só se o Bruno pedir (candidata: Usuários, para grupos e e-mail).
+
 ### Entregas 2 a 9
 
-Mesmo ciclo: alta fidelidade, especificação e plano da entrega, um PR por extensão (ou por parte, se passar de ~400 linhas), instalação na AL_XAVIER, verificação do Bruno, PR dos testes.
+Mesmo ciclo: alta fidelidade, especificação e plano da entrega, um PR por extensão, sem teto de linhas (ADR 0011), instalação na AL_XAVIER, verificação do Bruno, PR dos testes.
 
 | Entrega | Tarefas (um PR cada, no mínimo) |
 | --- | --- |
@@ -157,7 +188,7 @@ Depois da entrega 7 e da liberação do Bruno: homologação externa na VM do Az
 ## Andamento
 
 - [x] Especificação e plano aprovados (Bruno, 02/12/2026)
-- [ ] Entrega 0: prova de conceito e relatório
+- [x] Entrega 0: prova de conceito e relatório (decisões do Bruno sobre o relatório em 03/12/2026: ADRs 0011 e 0012)
 - [ ] Entrega 1: Base
 - [ ] Entrega 2: Cadastros
 - [ ] Entrega 3: Entrada

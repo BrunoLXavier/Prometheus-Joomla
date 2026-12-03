@@ -67,6 +67,24 @@ echo LayoutHelper::render('prometheus.ficha.resumo', ['registro' => $registro]);
 - Atributo e URL também se escapam; URL interna sai de `Route::_()`.
 - Override e layout do site passam pelo filtro da RN-18 como a visão original ([regras-sensiveis.md](regras-sensiveis.md)): o override não pode buscar dado por conta própria.
 - Nada de texto fixo em override: chave de idioma no `.ini` do template filho, com o prefixo `TPL_<NOME>_`.
+- **Layout da aba da ficha** que um componente devolve a outro pelo `onPrometheusAbasDaFicha`: quem recebe insere o HTML como veio, então o layout da extensão dona escapa tudo (`htmlspecialchars`, `Text::_()` de chave fixa, cast para `int`, URL por `Route::_()`) e não confia em dado do registro ([regras-sensiveis.md](regras-sensiveis.md)).
+
+## Celular nas telas nativas (ADR 0010 e ADR 0012)
+
+Regra: **nenhuma tela rola na horizontal** a 360 px. Nas telas nativas, a camada de CSS do `tpl_prometheus_admin` faz as tabelas largas rolarem por dentro e põe reticência nos títulos longos; o Atum já recolhe a barra de ferramentas num botão, abre o menu lateral pelo rodapé e põe formulários e abas em uma coluna. Medida na prova de conceito (`docs/migracao/prova-de-conceito.md`, tarefa 0.5): com estas regras, as 12 telas nativas que rolavam deixaram de rolar.
+
+```css
+.header-title { min-width: 0; }
+.header-title > .d-flex, .header-title .container-title { min-width: 0; overflow: hidden; }
+.header-title .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#content table.table { display: block; position: relative; max-width: 100%; overflow-x: auto; }
+#content table.table td a { overflow-wrap: anywhere; }
+```
+
+- O `position: relative` na tabela é necessário: o texto oculto dos botões de ordenação (`visually-hidden`, posição absoluta) escapa da tabela e alarga a página.
+- **Cartões só nas listas próprias do Prometheus**, em layout nosso, com o rótulo de cada campo vindo do `.ini`. Cartão só com CSS numa lista nativa perde o cabeçalho da coluna, e pôr o rótulo no CSS seria texto de interface fora dos `.ini`.
+- **Override de lista nativa só onde o Bruno pedir** (candidata: Usuários, para mostrar grupos e e-mail, que o Atum esconde abaixo de 768 px). Cada override é uma cópia de layout do núcleo a conferir a cada minor.
+- A cada minor nova, conferir a 360 px as telas medidas na prova (`document.documentElement.scrollWidth > clientWidth` acusa a rolagem). Com `debug` ligado, a barra de depuração cobre o botão do menu no rodapé.
 
 ## Campos personalizados (`com_fields`)
 

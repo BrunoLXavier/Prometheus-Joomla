@@ -35,7 +35,7 @@ Fonte: manual oficial (manual.joomla.org) e o que sei do Joomla 5 e 6. Os itens 
 - Tudo empacotado num pacote (`pkg_prometheus`) que instala componentes, módulos, plugins, template e idiomas de uma vez, com servidor de atualização próprio.
 - Textos em arquivos de idioma `.ini` (pt-BR, en-GB, es-ES), nunca no código.
 - CSS e JavaScript pelo Web Asset Manager (`joomla.asset.json`).
-- Padrão de código do Joomla (PHPCS `joomla/coding-standards`) e análise estática com PHPStan.
+- Padrão de código PSR-12 no PHPCS, como o `ruleset.xml` do núcleo 6.x (o pacote `joomla/coding-standards` é o padrão antigo; ADR 0012), e análise estática com PHPStan.
 
 ### Componentes (o grosso do Prometheus)
 - MVC com namespace, com parte de administração e parte do site.
