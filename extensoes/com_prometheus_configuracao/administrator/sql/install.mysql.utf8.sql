@@ -68,6 +68,14 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_configuracao_moeda` (
   KEY `idx_situacao` (`situacao`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
+-- Códigos de moeda que a semente já tratou (criou ou achou no cadastro): moeda excluída definitivamente pelo
+-- Administrador não volta na atualização seguinte.
+CREATE TABLE IF NOT EXISTS `#__prometheus_configuracao_moeda_semeada` (
+  `codigo` CHAR(3) NOT NULL,
+  `semeado` DATETIME NOT NULL,
+  PRIMARY KEY (`codigo`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `#__prometheus_configuracao_cotacao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `moeda` CHAR(3) NOT NULL,

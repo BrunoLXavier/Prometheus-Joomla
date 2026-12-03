@@ -6,11 +6,13 @@ use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
+use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Dominio\ValorDeDominio;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
+use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\CasosDeUsoComuns;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
@@ -146,7 +148,11 @@ class ConfiguracaoComponent extends MVCComponent implements
 
     public function semear(): void
     {
-        (new SementeDasMoedas($this->getMVCFactory()))->semear();
+        $semeadas = new CodigosSemeadosJoomla(
+            $this->container->get(DatabaseInterface::class),
+            SementeDasMoedas::SEMEADAS
+        );
+        (new SementeDasMoedas($this->getMVCFactory(), $semeadas))->semear();
     }
 
     public function inativar(string $contexto): Inativar
