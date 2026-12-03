@@ -3,7 +3,9 @@
 # Monta build/pkg_prometheus-<versao>.zip com um zip por extensão listada em
 # extensoes/pkg_prometheus/pkg_prometheus.xml. Saída 1 se faltar manifesto, se o
 # pacote listar extensão que não existe ou se uma pasta de extensoes/ ficar fora
-# do pacote, ou se a versão não for a do <version> do pkg_prometheus.xml.
+# do pacote (fora as de FORA_DO_PACOTE), se a versão não for a do <version> do
+# pkg_prometheus.xml ou se faltar o script SQL da versão de um componente
+# (ferramentas/verificar-atualizacoes-sql.sh).
 # Precisa de bash e de PHP com a extensão zip (no Windows, rode num contêiner:
 # docs/operacao/instalacao-do-pacote.md).
 set -euo pipefail
@@ -47,16 +49,22 @@ if [ "$versao" != "$versao_do_manifesto" ]; then
     exit 1
 fi
 
+# A prova de conceito saiu do pacote na tarefa 1.4, mas fica no repositório como molde dos componentes da Base
+# (plano da entrega 1 e skill joomla-prometheus) até que eles existam; o script do pacote a desinstala de quem a tem.
+FORA_DO_PACOTE=(com_prometheus_poc com_prometheus_pocsatelite)
+
 erros=0
 for pasta in "${raiz}"/extensoes/*/; do
     extensao="$(basename "$pasta")"
     [ "$extensao" = "pkg_prometheus" ] && continue
+    printf '%s\n' "${FORA_DO_PACOTE[@]}" | grep -qxF "$extensao" && continue
     if ! grep -qxF "$extensao" <<< "$listados"; then
         echo "ERRO: extensoes/${extensao} não está no manifesto do pacote." >&2
         erros=1
     fi
 done
 [ "$erros" -eq 0 ] || exit 1
+"${raiz}/ferramentas/verificar-atualizacoes-sql.sh"
 
 rm -rf "$montagem"
 trap 'rm -rf "$montagem"' EXIT
