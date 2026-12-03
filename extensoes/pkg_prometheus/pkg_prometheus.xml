@@ -23,6 +23,7 @@
         <file type="component" id="com_prometheus_configuracao">com_prometheus_configuracao.zip</file>
         <file type="component" id="com_prometheus_regras">com_prometheus_regras.zip</file>
         <file type="component" id="com_prometheus_auditoria">com_prometheus_auditoria.zip</file>
+        <file type="component" id="com_prometheus_termos">com_prometheus_termos.zip</file>
         <file type="plugin" id="prometheusficha" group="system">plg_system_prometheusficha.zip</file>
         <file type="plugin" id="prometheus" group="workflow">plg_workflow_prometheus.zip</file>
         <file type="plugin" id="prometheusauditoria" group="content">plg_content_prometheusauditoria.zip</file>
