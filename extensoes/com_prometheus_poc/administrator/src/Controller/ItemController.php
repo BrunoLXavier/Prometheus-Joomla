@@ -3,9 +3,9 @@
 namespace Prometheus\Component\Poc\Administrator\Controller;
 
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\MVC\Model\FormModel;
+use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Component\Poc\Administrator\Aplicacao\ComandoMudarSituacao;
 use Prometheus\Component\Poc\Administrator\Dominio\RegraViolada;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
@@ -17,7 +17,7 @@ use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 /**
  * Ficha do item. O FormController confere core.create e core.edit e faz o check-out em edit().
  */
-class ItemController extends FormController
+class ItemController extends ControladorDeFicha
 {
     /**
      * Código de recusa do domínio → chave de idioma.
@@ -28,19 +28,9 @@ class ItemController extends FormController
         RegraViolada::TRANSICAO_RECUSADA           => 'COM_PROMETHEUS_POC_ERRO_TRANSICAO_RECUSADA',
     ];
 
-    /**
-     * Ver PocComponent::OPCAO.
-     *
-     * @var string
-     */
-    protected $option = PocComponent::OPCAO;
+    protected const string OPCAO = PocComponent::OPCAO;
 
-    /**
-     * O inflector do Joomla é inglês: o plural de "item" não sai "itens" sozinho.
-     *
-     * @var string
-     */
-    protected $view_list = 'itens';
+    protected const string LISTA = 'itens';
 
     /**
      * Transição pedida na ficha, guardada até a gravação dar certo.

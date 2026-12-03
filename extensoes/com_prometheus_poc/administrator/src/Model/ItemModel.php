@@ -7,9 +7,9 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
-use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\MVC\Model\WorkflowBehaviorTrait;
 use Joomla\CMS\MVC\Model\WorkflowModelInterface;
+use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeFicha;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -19,16 +19,11 @@ use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 /**
  * Modelo de um item (a ficha).
  */
-class ItemModel extends AdminModel implements WorkflowModelInterface
+class ItemModel extends ModeloDeFicha implements WorkflowModelInterface
 {
     use WorkflowBehaviorTrait;
 
-    /**
-     * Ver PocComponent::OPCAO.
-     *
-     * @var string
-     */
-    protected $option = PocComponent::OPCAO;
+    protected const string OPCAO = PocComponent::OPCAO;
 
     /**
      * @var string
