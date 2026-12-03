@@ -134,6 +134,9 @@ final class PassosDaInstalacao
         }
     }
 
+    /**
+     * Cada ativo e cada nível de acesso uma vez só: o que o Administrador mudar depois não se reaplica.
+     */
     private function aplicarAcl(): void
     {
         $acl   = new AclDosPerfis($this->db);
@@ -143,6 +146,22 @@ final class PassosDaInstalacao
             $this->tentar(self::ACL, $ativo, function () use ($acl, $ativo, $regras, &$feito): void {
                 if ($acl->aplicar($ativo, $regras, $feito['grupos'])) {
                     $feito['acl'][] = $ativo;
+                }
+            });
+        }
+
+        $niveis = new NiveisDeAcessoDosPerfis($this->db);
+
+        foreach (NiveisDeAcessoDosPerfis::NIVEIS as $nivel => $codigos) {
+            $chave = NiveisDeAcessoDosPerfis::REGISTRO . $nivel;
+
+            if (\in_array($chave, $feito['acl'], true)) {
+                continue;
+            }
+
+            $this->tentar(self::ACL, $chave, function () use ($niveis, $nivel, $codigos, $chave, &$feito): void {
+                if ($niveis->incluir($nivel, $codigos, $feito['grupos'])) {
+                    $feito['acl'][] = $chave;
                 }
             });
         }
