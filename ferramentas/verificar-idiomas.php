@@ -166,7 +166,8 @@ function textosForaDoPhp(string $arquivo): array
         $html .= \is_array($token) && $token[0] === T_INLINE_HTML ? $token[1] : '0';
     }
 
-    $texto = strip_tags($html);
+    // Entidade HTML (&times;, &nbsp;, &#039;) não é texto de interface.
+    $texto = preg_replace('/&(?:[a-z][a-z0-9]*|#[0-9]+|#x[0-9a-f]+);/i', ' ', strip_tags($html));
     preg_match_all('/[^\s]*\p{L}[^\n]*/u', (string) $texto, $achados);
 
     return array_map('trim', $achados[0]);
