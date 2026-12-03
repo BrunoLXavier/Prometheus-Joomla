@@ -33,7 +33,8 @@ use Deptrac\Deptrac\Contract\Config\Ruleset;
 
 /**
  * O que cada camada do componente pode usar, além dela mesma. "proprio:X" é a camada X do mesmo componente;
- * "joomla" é o núcleo do Joomla, o PSR e toda a biblioteca; "servicos" são as camadas Extension dos componentes.
+ * "joomla" é o núcleo do Joomla, o PSR e a biblioteca (menos os eventos); "servicos" são as camadas Extension dos
+ * componentes; "eventos" são as classes dos eventos entre componentes, na biblioteca (Prometheus\Biblioteca\Evento).
  * Dominio → só a biblioteca pura (valores comuns, como Dinheiro); Aplicacao → Dominio e biblioteca pura;
  * Model e Table nunca → Dominio nem Aplicacao; nenhum componente → Table, Model ou Infraestrutura de outro.
  */
@@ -196,17 +197,19 @@ function camadasDosArquivos(array $plugins, array $grupos): array
 }
 
 return static function (DeptracConfig $config): void {
-    $pura      = camada('BibliotecaPura', '#^Prometheus\\\\Biblioteca\\\\(?!Joomla\\\\)#');
+    // Eventos da ponte entre componentes: estendem o evento do Joomla, então ficam fora da biblioteca pura.
+    $pura      = camada('BibliotecaPura', '#^Prometheus\\\\Biblioteca\\\\(?!Joomla\\\\|Evento\\\\)#');
+    $eventos   = camada('BibliotecaEvento', '#^Prometheus\\\\Biblioteca\\\\Evento\\\\#');
     $bibJoomla = camada('BibliotecaJoomla', '#^Prometheus\\\\Biblioteca\\\\Joomla\\\\#');
     $joomla    = [camada('Joomla', '#^Joomla\\\\#'), camada('Psr', '#^Psr\\\\#'), $pura, $bibJoomla];
-    $rulesets  = [Ruleset::forLayer($bibJoomla)->accesses(...array_slice($joomla, 0, 3))];
+    $rulesets  = [
+        Ruleset::forLayer($bibJoomla)->accesses(...array_slice($joomla, 0, 3)),
+        Ruleset::forLayer($eventos)->accesses(...array_slice($joomla, 0, 3)),
+    ];
     $plugins   = [];
-    $eventos   = [];
 
     foreach (namespaces('plg') as $extensao => $namespace) {
-        // Eventos da ponte entre componentes, públicos. Exceção até a tarefa 1.2, que os leva para a biblioteca.
-        $eventos[$extensao] = camada($extensao . '/Evento', regex($namespace, 'Evento\\\\'));
-        $plugins[$extensao] = camada($extensao, regex($namespace, '(?!Evento\\\\)'));
+        $plugins[$extensao] = camada($extensao, regex($namespace, ''));
     }
 
     [$componentes, $foraDasCamadas] = camadasDosComponentes();
@@ -215,16 +218,15 @@ return static function (DeptracConfig $config): void {
         'joomla'         => $joomla,
         'BibliotecaPura' => [$pura],
         'servicos'       => $servicos,
-        'eventos'        => array_values($eventos),
+        'eventos'        => [$eventos],
     ];
 
     foreach ($componentes as $camadas) {
         array_push($rulesets, ...regrasDoComponente($camadas, $grupos));
     }
 
-    foreach ($plugins as $extensao => $camada) {
-        $rulesets[] = Ruleset::forLayer($camada)->accesses(...$joomla, ...$servicos, ...array_values($eventos));
-        $rulesets[] = Ruleset::forLayer($eventos[$extensao])->accesses(...$joomla, ...array_values($eventos));
+    foreach ($plugins as $camada) {
+        $rulesets[] = Ruleset::forLayer($camada)->accesses($eventos, ...$joomla, ...$servicos);
     }
 
     [$arquivos, $regrasDosArquivos] = camadasDosArquivos($plugins, $grupos);
@@ -235,6 +237,6 @@ return static function (DeptracConfig $config): void {
         // FILE_TOKEN: também o código fora de classe (tmpl, layouts, provider, script), que o padrão não analisa.
         ->analysers(EmitterType::CLASS_TOKEN, EmitterType::FUNCTION_TOKEN, EmitterType::FILE_TOKEN)
         ->layers(...$joomla, ...array_merge([], ...array_map('array_values', array_values($componentes))))
-        ->layers(...array_values($plugins), ...array_values($eventos), ...$foraDasCamadas, ...$arquivos)
+        ->layers($eventos, ...array_values($plugins), ...$foraDasCamadas, ...$arquivos)
         ->rulesets(...$rulesets);
 };

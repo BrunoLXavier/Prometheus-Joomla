@@ -8,6 +8,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Workflow\WorkflowServiceInterface;
 use Joomla\CMS\Workflow\WorkflowServiceTrait;
+use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Component\Poc\Administrator\Aplicacao\MudarSituacao;
 use Psr\Container\ContainerInterface;
 
@@ -23,14 +24,15 @@ class PocComponent extends MVCComponent implements BootableExtensionInterface, W
     use WorkflowServiceTrait;
 
     /**
-     * O Joomla deduz a opção do namespace ("Poc" daria com_poc); quem herda do MVC a declara em $option.
+     * O Joomla deduz a opção do namespace ("Poc" daria com_poc); controladores e modelos herdam das bases do MVC da
+     * lib_prometheus (Prometheus\Biblioteca\Joomla\Mvc) e a repassam na constante OPCAO.
      */
     public const OPCAO = 'com_prometheus_poc';
 
     /**
      * Contexto do item no com_workflow (#__workflows.extension).
      */
-    public const CONTEXTO_ITEM = self::OPCAO . '.item';
+    public const CONTEXTO_ITEM = Contexto::POC_ITEM;
 
     /**
      * Nenhuma funcionalidade do núcleo (publicar, destacar) muda junto com o estágio: a situação é só o estágio.

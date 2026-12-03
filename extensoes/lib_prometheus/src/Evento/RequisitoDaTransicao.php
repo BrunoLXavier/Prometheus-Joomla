@@ -1,6 +1,6 @@
 <?php
 
-namespace Prometheus\Plugin\System\Ficha\Evento;
+namespace Prometheus\Biblioteca\Evento;
 
 /**
  * Requisito que uma extensão impõe a uma transição do fluxo de trabalho de um registro de outra.

@@ -1,6 +1,6 @@
 # Entrega 1, a Base: especificação
 
-Data: 2026-12-03 · Pedido por: Bruno Xavier · Situação: rascunho
+Data: 2026-12-03 · Pedido por: Bruno Xavier · Situação: aprovada (Bruno, 03/12/2026)
 
 ## Objetivo
 
@@ -109,7 +109,7 @@ Esta entrega não cria regra de negócio. Implementa RD-05 a RD-08, RD-10, RD-12
 
 ## Mockups
 
-Alta fidelidade, clicável, em computador e celular de 360 px, tema claro e escuro e as três fontes candidatas: <https://claude.ai/artifact/YURHLJXMyKQKJcQ3MjfMSd> (cópia em `/mnt/project-files/entrega-1/prometheus-base.html`). Aguarda a aprovação do Bruno. Baixa fidelidade, aprovada em 02/12/2026: <https://claude.ai/artifact/VRvxpCvz5cBUZtewentFXw>.
+Alta fidelidade, clicável, em computador e celular de 360 px, tema claro e escuro e as três fontes candidatas: <https://claude.ai/artifact/YURHLJXMyKQKJcQ3MjfMSd> (cópia em `/mnt/project-files/entrega-1/prometheus-base.html`). Aprovada pelo Bruno em 03/12/2026. Baixa fidelidade, aprovada em 02/12/2026: <https://claude.ai/artifact/VRvxpCvz5cBUZtewentFXw>.
 
 ## Critérios de aceite
 

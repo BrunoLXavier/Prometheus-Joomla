@@ -7,12 +7,13 @@ use Joomla\CMS\Extension\Component;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
-use Prometheus\Plugin\System\Ficha\Evento\AbaDaFicha;
-use Prometheus\Plugin\System\Ficha\Evento\AbasDaFichaEvent;
-use Prometheus\Plugin\System\Ficha\Evento\OuveAbasDaFicha;
-use Prometheus\Plugin\System\Ficha\Evento\OuveRequisitosDaTransicao;
-use Prometheus\Plugin\System\Ficha\Evento\RequisitoDaTransicao;
-use Prometheus\Plugin\System\Ficha\Evento\RequisitosDaTransicaoEvent;
+use Prometheus\Biblioteca\Evento\AbaDaFicha;
+use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
+use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
+use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
+use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -29,7 +30,7 @@ final class PocsateliteComponent extends Component implements OuveAbasDaFicha, O
     /**
      * Contexto que o satélite atende: o item do com_prometheus_poc, como o com_workflow o nomeia.
      */
-    private const CONTEXTO_ATENDIDO = 'com_prometheus_poc.item';
+    private const CONTEXTO_ATENDIDO = Contexto::POC_ITEM;
 
     /**
      * Onde se cumpre o requisito: as Opções do satélite.

@@ -7,8 +7,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\Event\SubscriberInterface;
-use Prometheus\Plugin\System\Ficha\Evento\RequisitoDaTransicao;
-use Prometheus\Plugin\System\Ficha\Evento\RequisitosDaTransicaoEvent;
+use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
+use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;

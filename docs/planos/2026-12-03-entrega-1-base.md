@@ -1,6 +1,6 @@
 # Entrega 1, a Base: plano
 
-Data: 2026-12-03 · Especificação: `docs/especificacoes/2026-12-03-entrega-1-base.md` · Situação: rascunho
+Data: 2026-12-03 · Especificação: `docs/especificacoes/2026-12-03-entrega-1-base.md` · Situação: aprovado (Bruno, 03/12/2026)
 
 > **Para agentes:** execute com `superpowers:subagent-driven-development`, como o plano de desenvolvimento já prevê (cada tarefa em contexto novo, um PR por componente ou tarefa, sem teto de linhas, commits legíveis; ADR 0011). Use a skill `joomla-prometheus` em todo código Joomla e `verification-before-completion` antes de dizer pronto. **Testes automatizados não entram nos PRs das tarefas 1.1 a 1.12** (AGENTS.md, seção 9): a conferência de cada tarefa é feita pelos checks e num Joomla descartável no contêiner (AGENTS.md, seção 15); os testes vêm no PR da tarefa 1.13, depois da verificação do Bruno. Os passos usam caixas (`- [ ]`).
 
@@ -70,18 +70,18 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 **Arquivos:** `extensoes/lib_prometheus/` (manifesto `lib_prometheus.xml`, `src/Valor/`, `src/Parametro/`, `src/Dominio/`, `src/Relogio/`, `src/Evento/`, `src/Joomla/Mvc/`), `extensoes/plg_system_prometheusficha/src/Evento/` (passa a usar os da biblioteca).
 
 **Produz:**
-- `final class Dinheiro { static fromString(string $valor, Moeda $moeda, ?Cotacao $cotacao = null): self; valor(): string; moeda(): Moeda; cotacao(): ?Cotacao; convertido(Moeda $base): self; somar(self $outro): self }`, com `bcmath`, escala 4; `convertido()` exige cotação quando a moeda difere da base e lança `CotacaoAusente`.
-- `final class Moeda { __construct(string $codigoIso, int $casas) }` (código validado `[A-Z]{3}`); `final class Cotacao { __construct(Moeda $de, string $valor, \DateTimeImmutable $data, string $fonte) }`.
-- `final class Vigencia { __construct(string $valor, \DateTimeImmutable $inicio, ?\DateTimeImmutable $fim, string $motivo) }`; `final class Parametro { valorEm(\DateTimeImmutable $instante): string; proxima(\DateTimeImmutable $hoje): ?Vigencia; agendar(Vigencia $nova, \DateTimeImmutable $hoje): self }` (recusa início no passado e sobreposição; RD-07).
+- `final class Dinheiro { static fromString(string $valor, Moeda $moeda, ?Cotacao $cotacao = null): self; valor(): string; moeda(): Moeda; cotacao(): ?Cotacao; convertido(Moeda $base): self; somar(self $outro): self }`, com `bcmath`, escala 4; `convertido()` exige cotação quando a moeda difere da base e lança `CotacaoAusente`, e lança `CotacaoParaOutraMoeda` quando a cotação gravada é para outra moeda base; `somar()` exige a mesma moeda e, fora da base, a mesma cotação (senão `CotacoesDiferentes`: converte-se antes, RD-18).
+- `final class Moeda { __construct(string $codigoIso, int $casas) }` (código validado `[A-Z]{3}`); `final class ParDeMoedas { __construct(Moeda $de, Moeda $para) }` (a moeda cotada e a base); `final class Cotacao { __construct(ParDeMoedas $par, string $valor, \DateTimeImmutable $data, string $fonte) }` (valor positivo, até 8 casas).
+- `final class Vigencia { __construct(string $valor, \DateTimeImmutable $inicio, ?\DateTimeImmutable $fim, string $motivo) }`; `final class Parametro { valorEm(\DateTimeImmutable $instante): string; proxima(\DateTimeImmutable $hoje): ?Vigencia; agendar(Vigencia $nova, \DateTimeImmutable $hoje): self }` (recusa início antes de hoje, vigência agendada com fim e sobreposição; início hoje antes de agora passa a ser agora; o fim só é posto ao encerrar a anterior; RD-07, RF-REG-001).
 - `interface RepositorioDeParametros { porCodigo(string $codigo): Parametro; gravar(Parametro $p): void }`.
 - `final class ValorDeDominio { codigo(): string; protegido(): bool; ativo(): bool; inativar(Motivo $m): self }` (protegido lança `ValorProtegido`); `interface RepositorioDeDominios { valoresAtivos(string $dominio): array; valor(string $dominio, string $codigo): ValorDeDominio }`.
 - `interface Relogio { agora(): \DateTimeImmutable }` (sempre UTC); `RelogioDoSistema`; exibição em America/Sao_Paulo é do Joomla (`HTMLHelper::date`).
 - `abstract class ControladorDeLista extends AdminController` e `abstract class ControladorDeFicha extends FormController`, `abstract class ModeloDeLista extends ListModel`, `abstract class ModeloDeFicha extends AdminModel`, em `Prometheus\Biblioteca\Joomla\Mvc`, que fixam `$option` e `$view_list` a partir de constantes da subclasse (`OPCAO`, `LISTA`) (ADR 0012).
 - Eventos em `Prometheus\Biblioteca\Evento`: `AbasDaFichaEvent`, `RequisitosDaTransicaoEvent`, `AbaDaFicha`, `RequisitoDaTransicao`, `OuveAbasDaFicha`, `OuveRequisitosDaTransicao`, e `final class Contexto` com constantes `com_prometheus_<capacidade>.<entidade>`. Interfaces e resultados sem guarda `_JEXEC`.
 
-- [ ] Escrever as classes acima; nenhuma de `Valor/`, `Parametro/`, `Dominio/`, `Relogio/` usa `Joomla\`.
-- [ ] Mover os eventos do `plg_system_prometheusficha` para a biblioteca e apontar o plugin e o `com_prometheus_poc` para eles.
-- [ ] Conferir: checks verdes; num script descartável em `_scratch/`, `Dinheiro::fromString('0.1')` somado dez vezes dá `1.0000`; `Parametro` com vigências 5 (até 28/02) e 6 (desde 01/03) responde 6 em 02/12/2026 e 5 em 15/02/2026.
+- [x] Escrever as classes acima; nenhuma de `Valor/`, `Parametro/`, `Dominio/`, `Relogio/` usa `Joomla\`.
+- [x] Mover os eventos do `plg_system_prometheusficha` para a biblioteca e apontar o plugin e o `com_prometheus_poc` para eles.
+- [x] Conferir: checks verdes; num script descartável em `_scratch/`, `Dinheiro::fromString('0.1')` somado dez vezes dá `1.0000`; `Parametro` com vigências 5 (até 28/02) e 6 (desde 01/03) responde 6 em 02/12/2026 e 5 em 15/02/2026.
 
 ### Tarefa 1.3: biblioteca, portas comuns, campos e trait do fluxo
 
@@ -197,9 +197,9 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 ## Andamento
 
 - [x] Questionário respondido (Bruno, 03/12/2026: 1A 2A 3A 4A 5A)
-- [ ] Especificação e plano aprovados (a 1.1 começa antes, pela decisão 5A)
+- [x] Especificação e plano aprovados (Bruno, 03/12/2026; a 1.1 começou antes, pela decisão 5A)
 - [x] 1.1 CI completo
-- [ ] 1.2 Biblioteca: valores e base do MVC
+- [x] 1.2 Biblioteca: valores e base do MVC
 - [ ] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
 - [ ] 1.4 Pacote, semente e menu
 - [ ] 1.5 Configuração

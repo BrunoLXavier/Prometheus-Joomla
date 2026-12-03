@@ -2,8 +2,8 @@
 
 namespace Prometheus\Component\Poc\Administrator\Model;
 
-use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\QueryInterface;
+use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -13,14 +13,9 @@ use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 /**
  * Lista de itens com a situação (estágio do fluxo) e quem os edita.
  */
-class ItensModel extends ListModel
+class ItensModel extends ModeloDeLista
 {
-    /**
-     * Ver PocComponent::OPCAO.
-     *
-     * @var string
-     */
-    protected $option = PocComponent::OPCAO;
+    protected const string OPCAO = PocComponent::OPCAO;
 
     /**
      * @return  QueryInterface

@@ -10,8 +10,8 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 use Prometheus\Component\Poc\Administrator\Model\ItemModel;
-use Prometheus\Plugin\System\Ficha\Evento\AbaDaFicha;
-use Prometheus\Plugin\System\Ficha\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\AbaDaFicha;
+use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;

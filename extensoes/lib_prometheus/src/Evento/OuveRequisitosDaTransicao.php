@@ -1,6 +1,6 @@
 <?php
 
-namespace Prometheus\Plugin\System\Ficha\Evento;
+namespace Prometheus\Biblioteca\Evento;
 
 /**
  * Componente que impõe requisitos às transições de outro. O plugin de sistema o inicia e o chama: componente não

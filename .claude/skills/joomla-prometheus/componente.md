@@ -127,12 +127,22 @@ class ExemploComponent extends MVCComponent implements BootableExtensionInterfac
 
 ### Opção e lista: `$option` e `$view_list`
 
-O MVC do núcleo deduz a opção do namespace (`Prometheus\Component\Exemplo` vira `com_exemplo`, sem o prefixo `prometheus_`) e o plural da lista pelo inflector inglês (`item` não vira `itens`). Sem declarar, o `FormController` redireciona para `option=com_exemplo` (404). Todo controlador e modelo herda da classe-base da `lib_prometheus` (tarefa 1.2 do plano, ADR 0012), que declara as duas. Até ela existir, declare em cada classe:
+O MVC do núcleo deduz a opção do namespace (`Prometheus\Component\Exemplo` vira `com_exemplo`, sem o prefixo `prometheus_`) e o plural da lista pelo inflector inglês (`item` não vira `itens`). Sem declarar, o `FormController` redireciona para `option=com_exemplo` (404). Todo controlador e modelo herda da classe-base da `lib_prometheus` (`Prometheus\Biblioteca\Joomla\Mvc`, ADR 0012), que fixa as duas no construtor a partir de constantes da subclasse; constante faltando lança `LogicException`:
 
 ```php
-protected $option = ExemploComponent::OPCAO;   // controladores e modelos
-protected $view_list = 'registros';            // controlador da ficha: a lista para onde volta
+class RegistroController extends ControladorDeFicha        // ou ControladorDeLista (AdminController)
+{
+    protected const string OPCAO = ExemploComponent::OPCAO;
+    protected const string LISTA = 'registros';           // a lista para onde a ficha volta
+}
+
+class RegistroModel extends ModeloDeFicha                   // ou ModeloDeLista (ListModel): só OPCAO
+{
+    protected const string OPCAO = ExemploComponent::OPCAO;
+}
 ```
+
+O `DisplayController` (`BaseController`) não tem base: declara `protected $option` ele mesmo.
 
 ## Controlador: ACL e token em toda ação
 

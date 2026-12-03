@@ -3,8 +3,8 @@
 namespace Prometheus\Component\Poc\Administrator\Controller;
 
 use Joomla\CMS\Access\Exception\NotAllowed;
-use Joomla\CMS\MVC\Controller\AdminController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeLista;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -14,21 +14,11 @@ use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 /**
  * Tarefas da lista: só o desbloqueio. O AdminController confere o token; a permissão é conferida aqui.
  */
-class ItensController extends AdminController
+class ItensController extends ControladorDeLista
 {
-    /**
-     * Ver PocComponent::OPCAO.
-     *
-     * @var string
-     */
-    protected $option = PocComponent::OPCAO;
+    protected const string OPCAO = PocComponent::OPCAO;
 
-    /**
-     * O inflector do Joomla é inglês: o plural de "item" não sai "itens" sozinho.
-     *
-     * @var string
-     */
-    protected $view_list = 'itens';
+    protected const string LISTA = 'itens';
 
     /**
      * Recusa as tarefas herdadas que não valem para o item (publicar, ordenar, excluir, lote, transição em lote).
