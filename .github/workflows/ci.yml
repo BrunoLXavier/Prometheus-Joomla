@@ -82,6 +82,10 @@ jobs:
           jq -e '[.advisories[]?[]? | select((.severity // "high") | IN("critical", "high"))] | length == 0' \
             "$RUNNER_TEMP/auditoria.json"
 
+      - name: atualizacoes-sql
+        # Cada componente do pacote tem sql/updates/mysql/<versão>.sql da versão do manifesto (o build repete a conferência).
+        run: ferramentas/verificar-atualizacoes-sql.sh
+
       - name: build-do-pacote
         # Falha se faltar manifesto, se houver extensão fora do pacote ou versão diferente da do manifesto.
         run: |

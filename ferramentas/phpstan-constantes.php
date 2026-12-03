@@ -11,4 +11,6 @@
 \define('_JEXEC', 1);
 \define('JPATH_ADMINISTRATOR', '');
 \define('JPATH_LIBRARIES', '');
+\define('JPATH_PLUGINS', '');
+\define('JPATH_SITE', '');
 \define('JVERSION', '6.2.2');

@@ -17,6 +17,8 @@ parameters:
     dynamicConstantNames:
         - JPATH_ADMINISTRATOR
         - JPATH_LIBRARIES
+        - JPATH_PLUGINS
+        - JPATH_SITE
         - JVERSION
     ignoreErrors:
         # Exceção: o Joomla inclui o arquivo de tmpl/ dentro de um método da visão (HtmlView::loadTemplate()), então

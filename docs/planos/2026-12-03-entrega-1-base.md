@@ -47,7 +47,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 | `extensoes/plg_*`, `extensoes/tpl_prometheus_admin/` | plugins e tema |
 | `ferramentas/` | checks do CI |
 
-`com_prometheus_poc` e `com_prometheus_pocsatelite` saem do pacote na tarefa 1.4 (a prova já foi desinstalada da AL_XAVIER).
+`com_prometheus_poc` e `com_prometheus_pocsatelite` saíram do pacote na tarefa 1.4: a atualização para o 1.0.0 os desinstala de quem ainda os tem (a tabela de itens da prova fica). O código fica no repositório, fora do pacote (`FORA_DO_PACOTE` em `ferramentas/montar-pacote.sh`), como molde dos componentes da Base, e sai quando nenhuma tarefa o usar mais.
 
 ## Implementação
 
@@ -105,29 +105,31 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 ### Tarefa 1.4: pacote definitivo, semente e menu
 
-**Arquivos:** `extensoes/pkg_prometheus/` (`pkg_prometheus.xml`, `script.php`, `src/Semente/`), `ferramentas/montar-pacote.sh`, `ferramentas/verificar-atualizacoes-sql.sh`.
+**Arquivos:** `extensoes/pkg_prometheus/` (`pkg_prometheus.xml`, `script.php`), `extensoes/lib_prometheus/src/Joomla/Instalacao/` (os passos do script, no lugar de `pkg_prometheus/src/Semente/`: o Joomla só copia o `script.php` do pacote para a desinstalação, e a biblioteca está carregada nas três fases), `ferramentas/montar-pacote.sh`, `ferramentas/verificar-atualizacoes-sql.sh`.
 
-- [ ] Manifesto lista a biblioteca, os quatro componentes, os seis plugins e o tema; tira as duas extensões da prova.
-- [ ] `script.php`: `preflight` guarda o que já existia; `postflight` (nunca aborta, avisa por chave de idioma) grava padrões das Opções (`PadroesDoConfig`), liga os plugins, marca `protected` em `plg_workflow_prometheus` e `plg_system_prometheusficha`, cria os grupos (especificação, "Escolhas"), a ACL da Base, o módulo `mod_menu` com o preset `prometheus`, e chama a semente de cada componente (interface `SementeDoComponente { semear(): void }` da biblioteca, que cada tarefa de componente implementa). Tudo idempotente pelo código estável.
-- [ ] Desinstalação remove o módulo do menu.
-- [ ] `verificar-atualizacoes-sql.sh` no build: cada componente tem `sql/updates/mysql/<versão>.sql` para a versão do manifesto.
-- [ ] Conferir no Joomla descartável: instalar 1.0.0; usuárias fictícias de três grupos (Administrador, Coordenação, Leitor; e-mails `@exemplo.invalid`) veem só o que podem no menu e recebem 403 pela URL; desligar `plg_workflow_prometheus` pelo Gerenciador de Extensões é recusado; instalar 1.0.1 sobre 1.0.0 com dados não duplica nada.
+- [x] Manifesto lista o que já existe (a biblioteca e os dois plugins) e tira as duas extensões da prova; cada tarefa de componente, plugin ou tema acrescenta a sua entrada ao `pkg_prometheus.xml`. Versão do pacote, da biblioteca e dos plugins: 1.0.0.
+- [x] `script.php`: `preflight` guarda o que já existia; `postflight` (nunca aborta, avisa por chave de idioma) grava padrões das Opções (`PadroesDoConfig`), liga os plugins, marca `protected` em `plg_workflow_prometheus` e `plg_system_prometheusficha`, cria os grupos (especificação, "Escolhas"), a ACL da Base, o módulo `mod_menu` com o preset `prometheus`, e chama a semente de cada componente (interface `SementeDoComponente { semear(): void }` da biblioteca, que cada tarefa de componente implementa). Tudo idempotente pelo código estável. As sementes rodam em toda instalação (idempotentes); o que se faz uma vez só (grupos, ACL, menu) fica anotado nos parâmetros do pacote (`RegistroDaInstalacao`): a atualização não refaz o que o Administrador mudou ou apagou, e o passo que falhou é tentado de novo na instalação seguinte. Também desinstala as extensões que saíram do pacote e apaga os arquivos antigos de `plugins/system/prometheusficha/src/Evento/`.
+- [x] Desinstalação remove o módulo do menu.
+- [x] `verificar-atualizacoes-sql.sh` no build e no CI: cada componente tem `sql/updates/mysql/<versão>.sql` para a versão do manifesto.
+- [x] Conferir no Joomla descartável: instalar 1.0.0; usuárias fictícias de três grupos (Administrador, Coordenação, Leitor; e-mails `@exemplo.invalid`) veem só o que podem no menu e recebem 403 pela URL; desligar `plg_workflow_prometheus` pelo Gerenciador de Extensões é recusado; instalar 1.0.1 sobre 1.0.0 com dados não duplica nada. Conferido com um `com_prometheus_configuracao` provisório, fora do repositório, no pacote 1.0.1 (preset, `access.xml`, `config.xml` e semente); as telas e as URLs dos componentes de verdade se conferem nas tarefas deles.
 
 ### Tarefa 1.5: `com_prometheus_configuracao`
 
 **Arquivos:** `extensoes/com_prometheus_configuracao/` no molde do `com_prometheus_poc`; tabelas `#__prometheus_configuracao_dominio`, `_dominio_valor`, `_moeda`, `_cotacao`; `presets/prometheus.xml`; `Infraestrutura/RepositorioDeDominiosJoomla`, `VerificadorDeDependenciasDoValor` (consulta os componentes pelo evento `onPrometheusUsoDoValor`, definido na biblioteca nesta tarefa, para não ler tabela alheia).
 
 - [ ] Telas do mockup: Domínios L/E, Valores do domínio L/E, Moedas L/E, Cotações L/E; cartões no celular.
-- [ ] Opções: os três grupos de que o código depende; Permissões com `prometheus.inativar`, `prometheus.reativar`, `prometheus.excluir_definitivo`, `prometheus.cotacao_criar`.
+- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (logo depois da biblioteca).
+- [ ] Opções: os três grupos de que o código depende, nos campos `grupo_administrador`, `grupo_coordenacao` e `grupo_empresa` (o script do pacote os preenche com os grupos que criou, só se vazios; cada campo das Opções leva `default`, mesmo vazio, para os padrões se gravarem); Permissões com `prometheus.inativar`, `prometheus.reativar`, `prometheus.excluir_definitivo`, `prometheus.cotacao_criar`.
 - [ ] Serviço público `ConfiguracaoService` (`valoresAtivos()`, `rotulo()`, `moedaBase()`, `cotacao(Moeda, data)`) para os outros componentes.
 - [ ] A classe Extension implementa `FonteDosCampos` da biblioteca (`valoresAtivos()`, `valor()`, `rotulo()`, `moedasAtivas()`, `moeda(codigo)` com ativa ou inativa, `moedaBase()`) e `PerfilAdministrador` (`ehAdministrador()`: o usuário está no grupo Administrador escolhido nas Opções, RF-ADM-006).
-- [ ] Semente: BRL, USD, EUR.
+- [ ] Semente: BRL, USD, EUR, pela `SementeDoComponente` da biblioteca, que a classe Extension implementa (o script do pacote a chama em toda instalação e atualização; idempotente pelo código da moeda: só cria a que falta).
 - [ ] Conferir as telas a 360 px e os pontos de atenção 2 e 4.
 
 ### Tarefa 1.6: `com_prometheus_regras`
 
 **Arquivos:** `extensoes/com_prometheus_regras/`; tabelas `#__prometheus_regras_parametro`, `_vigencia`, `_requisito_transicao`, `_dispensa`; `Infraestrutura/RepositorioDeParametrosJoomla`; caso de uso `AgendarVigencia`, `CancelarVigencia`.
 
+- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (componente, depois do `com_prometheus_configuracao`); a semente pela `SementeDoComponente` da classe Extension.
 - [ ] Telas do mockup: Parâmetros L/E (vigências), Requisitos da transição L/E, Dispensas L.
 - [ ] Serviço público `RegrasService` (`valor(string $codigo): string`, `requisitos(int $transicaoId): array`) que a biblioteca e os plugins usam.
 - [ ] Semente: `bloqueio.expira_minutos` 15, `moeda_base` BRL, `sessao.horas_maximas` (valor do manual ou da versão congelada, conferido antes; sem valor conhecido, perguntar ao Bruno).
@@ -139,6 +141,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJoomla` da 1.3 grava: `contexto`, `registro_id`, `acao`, `usuario_id`, `antes`, `depois`, `motivo`, `criado`.
 
+- [ ] Acrescentar as duas entradas ao `pkg_prometheus.xml` (o componente com os componentes, o plugin com os plugins).
 - [ ] Plugin: `onContentBeforeSave` guarda o antes, `onContentAfterSave` grava o evento com antes e depois, só para contextos `com_prometheus_*`; `onUserAfterSaveGroup` e a gravação de regras da ACL viram evento `PERMISSAO`; máscara da RN-51 pelos campos marcados `sensivel="rn51"` no formulário.
 - [ ] Telas: Trilha L (filtros, Exportar CSV), Detalhe P, Bloqueios ativos L (Encerrar com motivo).
 - [ ] Conferir: o ponto de atenção 5 (motivo com `<script>` aparece como texto).
@@ -147,6 +150,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 **Arquivos:** `extensoes/plg_system_prometheusbloqueio/` (tabela `#__prometheus_bloqueio_sinal`: contexto, registro, usuário, último sinal; script do sinal de vida em `media/`).
 
+- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (o script do pacote liga plugin novo).
 - [ ] Sinal de vida por `fetch` a cada minuto enquanto a tela de edição está aberta (`com_ajax`, com token).
 - [ ] Tarefa agendada (no próprio plugin, pelo evento do agendador nativo) que encerra posse sem sinal além de `bloqueio.expira_minutos`.
 - [ ] `BloqueioJoomla::exigir()` passa a aplicar `bloqueio.expira_minutos`: posse sem sinal além do prazo não vale como bloqueio.
@@ -157,11 +161,13 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 **Arquivos:** `extensoes/com_prometheus_termos/` (tabelas `#__prometheus_termos_termo`, `_sinonimo_proibido`).
 
+- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (componente); a semente pela `SementeDoComponente` da classe Extension.
 - [ ] Telas: Dicionário L/E, Traduções pendentes L (varre os `.ini` das extensões `prometheus`, as sobreposições nativas, os rótulos de domínio e moeda pelo `ConfiguracaoService` e os modelos de e-mail do `com_mails`), Importar e exportar P.
 - [ ] Semente a partir de `docs/termos/dicionario.json` copiado para o pacote no build.
 
 ### Tarefa 1.10: `plg_user_prometheusgrupos` e `plg_user_prometheussenha`
 
+- [ ] Acrescentar as duas entradas ao `pkg_prometheus.xml`.
 - [ ] Grupos: recusa excluir os três protegidos e grupo com usuário (lista os usuários); recusa gravar regra da ACL que dê `prometheus.excluir_definitivo` a outro grupo que não o Administrador.
 - [ ] Senha: consulta de senha vazada por prefixo SHA-1 de 5 caracteres (k-anonimato), recusa se a consulta falhar; limite `sessao.horas_maximas` desde a entrada, conferido a cada requisição da administração.
 - [ ] Semente nas Opções de Usuários: mínimo de 12 caracteres.
@@ -175,6 +181,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 **Arquivos:** `extensoes/tpl_prometheus_admin/` (filho do Atum: `templateDetails.xml` com `<parent>atum</parent>`, `media/css/prometheus.css`, `media/fonts/` com a Figtree em `woff2` e a licença OFL, `joomla.asset.json`, `html/` só com os overrides necessários: tela de entrada e menu do usuário com a versão).
 
+- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (`type="template"`, `client="administrator"`, depois dos plugins).
 - [ ] Cores em variáveis CSS, claro e escuro, valores da especificação; contraste conferido (≥ 4,5:1 texto, ≥ 3:1 componentes) com script em `_scratch/`, resultado no PR.
 - [ ] Camada responsiva das telas nativas (as cinco regras da prova) e a lista de cartões das listas próprias.
 - [ ] Sem override de lista nativa (decisão 3A): a lista de Usuários fica com a tabela rolando por dentro.
@@ -207,7 +214,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 - [x] 1.1 CI completo
 - [x] 1.2 Biblioteca: valores e base do MVC
 - [x] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
-- [ ] 1.4 Pacote, semente e menu
+- [x] 1.4 Pacote, semente e menu
 - [ ] 1.5 Configuração
 - [ ] 1.6 Regras
 - [ ] 1.7 Auditoria
