@@ -96,9 +96,32 @@ final class SinalDeVida
 
         try {
             $db->insertObject(BloqueioJoomla::TABELA_DE_SINAIS, $linha);
-        } catch (ExecutionFailureException) {
-            // A linha já existe com os mesmos valores (dois sinais no mesmo segundo): o sinal já está gravado.
+        } catch (ExecutionFailureException $erro) {
+            // Chave duplicada: o UPDATE não contou a linha porque ela já tinha estes valores (dois sinais no mesmo
+            // segundo). Qualquer outra falha, ou a linha que não está lá, não é sinal gravado.
+            if (!$this->gravado($contexto, $id, $usuario, $agora)) {
+                throw $erro;
+            }
         }
+    }
+
+    private function gravado(string $contexto, int $id, int $usuario, string $agora): bool
+    {
+        $db = $this->db;
+
+        return (int) $db->setQuery(
+            $db->createQuery()
+                ->select('COUNT(*)')
+                ->from($db->quoteName(BloqueioJoomla::TABELA_DE_SINAIS))
+                ->where($db->quoteName('contexto') . ' = :contexto')
+                ->where($db->quoteName('registro_id') . ' = :id')
+                ->where($db->quoteName('usuario_id') . ' = :usuario')
+                ->where($db->quoteName('ultimo_sinal') . ' = :agora')
+                ->bind(':contexto', $contexto)
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->bind(':usuario', $usuario, ParameterType::INTEGER)
+                ->bind(':agora', $agora)
+        )->loadResult() > 0;
     }
 
     /**

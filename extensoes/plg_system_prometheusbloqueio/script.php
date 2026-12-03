@@ -54,14 +54,23 @@ return new class () implements ServiceProviderInterface {
             }
 
             /**
-             * A tarefa sai com o plugin: sem ele, o agendador a mostraria como órfã.
+             * A tarefa sai com o plugin: sem ele, o agendador a mostraria como órfã. Pela tabela, não pelo delete() do
+             * modelo, que confere core.delete de quem está logado e recusa na CLI, onde ninguém está.
              */
             public function uninstall(InstallerAdapter $adapter): bool
             {
                 try {
-                    $ids = $this->tarefas();
-                    $this->modelo()->delete($ids);
+                    $tabela  = $this->modelo()->getTable();
+                    $removeu = true;
+
+                    foreach ($this->tarefas() as $id) {
+                        $removeu = $tabela->delete($id) && $removeu;
+                    }
                 } catch (\Throwable) {
+                    $removeu = false;
+                }
+
+                if (!$removeu) {
                     $this->avisar('PLG_SYSTEM_PROMETHEUSBLOQUEIO_ERRO_TAREFA_REMOVER');
                 }
 
