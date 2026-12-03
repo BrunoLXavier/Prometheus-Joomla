@@ -21,18 +21,24 @@ final class GruposDosPerfis
     }
 
     /**
+     * Códigos dos grupos que não se criaram nesta rodada: o pai não existe (id fixo ausente, código pulado ou grupo
+     * apagado) ou a gravação falhou. A próxima instalação tenta de novo.
+     *
+     * @var list<string>
+     */
+    public array $falhas = [];
+
+    /**
      * Garante os grupos ainda não conhecidos. Código já conhecido não se toca, nem se o grupo foi excluído depois:
      * a atualização não recria o que o Administrador apagou. Sem código conhecido, um grupo de mesmo título sob o
-     * mesmo pai (reinstalação, que não apaga grupos) é adotado em vez de duplicado.
+     * mesmo pai (reinstalação, que não apaga grupos) é adotado em vez de duplicado. Um grupo que falha não perde os
+     * outros: fica em $falhas e os demais seguem.
      *
      * @param   array<string, array{titulo: string, pai: int|string}>  $definicoes  Por código, na ordem de criação;
      *          o pai é o id de um grupo do Joomla ou o código de um grupo definido antes.
      * @param   array<string, int>  $conhecidos  Código => id, das instalações anteriores.
      *
      * @return  array<string, int>  Os conhecidos mais os criados ou adotados agora.
-     *
-     * @throws  \RuntimeException  Com o código do grupo que não gravou; os anteriores ficam (a próxima instalação
-     *                             retoma deste).
      */
     public function garantir(array $definicoes, array $conhecidos): array
     {
@@ -43,11 +49,15 @@ final class GruposDosPerfis
 
             $pai = \is_int($definicao['pai']) ? $definicao['pai'] : ($conhecidos[$definicao['pai']] ?? 0);
 
-            if (!$pai || !$this->existe($pai)) {
-                continue;
-            }
+            try {
+                if (!$pai || !$this->existe($pai)) {
+                    throw new \RuntimeException($codigo);
+                }
 
-            $conhecidos[$codigo] = $this->adotarOuCriar($codigo, $definicao['titulo'], $pai);
+                $conhecidos[$codigo] = $this->adotarOuCriar($codigo, $definicao['titulo'], $pai);
+            } catch (\RuntimeException) {
+                $this->falhas[] = $codigo;
+            }
         }
 
         return $conhecidos;
@@ -68,7 +78,7 @@ final class GruposDosPerfis
         return (int) $grupo->id;
     }
 
-    private function existe(int $id): bool
+    public function existe(int $id): bool
     {
         $consulta = $this->db->createQuery()
             ->select('COUNT(*)')

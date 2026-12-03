@@ -27,7 +27,8 @@ final class AclDosPerfis
      *
      * @return  bool  Se aplicou; false se o ativo ainda não existe (o componente chega numa versão futura).
      *
-     * @throws  \RuntimeException  Grupo sem id (a criação falhou) ou ativo que não gravou.
+     * @throws  \RuntimeException  Grupo sem id (a criação falhou), "todas" as ações de um access.xml ilegível ou sem
+     *                             ações, ou ativo que não gravou.
      */
     public function aplicar(string $ativo, array $regras, array $grupos): bool
     {
@@ -45,6 +46,10 @@ final class AclDosPerfis
                 $codigos
             );
             $acoes = $acao === self::TODAS ? PermissoesDoAtivo::acoesDoComponente($ativo) : [$acao];
+
+            if ($acoes === []) {
+                throw new \RuntimeException($ativo);
+            }
 
             foreach ($acoes as $cada) {
                 $porAcao[$cada] = array_values(array_unique(array_merge($porAcao[$cada] ?? [], $ids)));

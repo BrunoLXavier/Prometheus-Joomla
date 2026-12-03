@@ -10,13 +10,13 @@ use Joomla\Database\DatabaseInterface;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * O que o script do pacote faz uma vez só (grupos, ACL, menu, sementes), anotado nos parâmetros do próprio pacote,
+ * O que o script do pacote faz uma vez só (grupos, ACL e menu), anotado nos parâmetros do próprio pacote,
  * que a atualização preserva: a versão seguinte não refaz o que o Administrador mudou nem o que ele apagou.
  * Reinstalar depois de desinstalar começa de novo (os grupos que ficaram são adotados pelo título).
  */
 final class RegistroDaInstalacao
 {
-    /** @var array{grupos: array<string, int>, acl: list<string>, menu: bool, sementes: list<string>} */
+    /** @var array{grupos: array<string, int>, acl: list<string>, menu: bool} */
     public array $feito;
 
     private readonly Extension $pacote;
@@ -27,8 +27,8 @@ final class RegistroDaInstalacao
         $this->pacote->load(['type' => 'package', 'element' => $pacote]);
 
         $lido        = json_decode((string) $this->pacote->params, true);
-        $vazio       = ['grupos' => [], 'acl' => [], 'menu' => false, 'sementes' => []];
-        $this->feito = (\is_array($lido) ? $lido : []) + $vazio;
+        $vazio       = ['grupos' => [], 'acl' => [], 'menu' => false];
+        $this->feito = array_intersect_key((\is_array($lido) ? $lido : []) + $vazio, $vazio);
     }
 
     public function pacoteId(): int

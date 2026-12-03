@@ -11,13 +11,15 @@ use Joomla\Database\DatabaseInterface;
 
 /**
  * O que o script do pacote faz depois de instalar ou atualizar (ADR 0012), na ordem: tira o que saiu do pacote, prepara
- * as extensões, e, uma vez só, cria os grupos dos perfis, a ACL, os perfis nas Opções do componente dono do menu, o
- * módulo do menu e a semente de cada componente. Nada lança exceção (o postflight nunca aborta): cada passo que falha
- * fica em $falhas, sem marcar o registro, e a instalação seguinte tenta de novo.
+ * as extensões, cria uma vez só os grupos dos perfis, a ACL e o módulo do menu, preenche os perfis nas Opções do
+ * componente dono do menu e chama a semente de cada componente (idempotente, em toda instalação). Nada lança exceção
+ * (o postflight nunca aborta): cada passo que falha fica em $falhas, sem marcar o registro, e a instalação seguinte
+ * tenta de novo.
  */
 final class PassosDaInstalacao
 {
     public const SAIDA    = 'saida';
+    public const ARQUIVOS = 'arquivos';
     public const PREPARO  = 'preparo';
     public const GRUPOS   = 'grupos';
     public const ACL      = 'acl';
@@ -28,6 +30,9 @@ final class PassosDaInstalacao
 
     /** @var list<array{0: string, 1: string}>  Passo e item que falharam. */
     public array $falhas = [];
+
+    /** @var list<string>  Componentes cujas Opções continuam vazias porque os padrões não se gravaram. */
+    private array $semPadroes = [];
 
     /**
      * @param   array{grupos: array<string, array{titulo: string, pai: int|string}>,
@@ -53,10 +58,16 @@ final class PassosDaInstalacao
         $this->tirarOQueSaiu();
         $this->prepararExtensoes($extensoes, $jaExistiam);
 
-        $feito = &$this->registro->feito;
-        $this->tentar(self::GRUPOS, '', function () use (&$feito): void {
-            $feito['grupos'] = (new GruposDosPerfis($this->db))->garantir($this->semente['grupos'], $feito['grupos']);
+        $feito  = &$this->registro->feito;
+        $grupos = new GruposDosPerfis($this->db);
+        $this->tentar(self::GRUPOS, '', function () use ($grupos, &$feito): void {
+            $feito['grupos'] = $grupos->garantir($this->semente['grupos'], $feito['grupos']);
         });
+
+        foreach ($grupos->falhas as $codigo) {
+            $this->falhas[] = [self::GRUPOS, $codigo];
+        }
+
         $this->aplicarAcl();
         $this->perfisNasOpcoes();
         $menu = $this->semente['menu'];
@@ -78,15 +89,16 @@ final class PassosDaInstalacao
         }
 
         foreach ($this->semente['arquivos'] as $pasta => $arquivos) {
-            $this->tentar(self::SAIDA, $pasta, fn () => ExtensoesQueSairam::apagarArquivos($pasta, $arquivos));
+            $this->tentar(self::ARQUIVOS, $pasta, fn () => ExtensoesQueSairam::apagarArquivos($pasta, $arquivos));
         }
     }
 
     /**
-     * Liga os plugins e grava os padrões das Opções só no que esta instalação criou: o núcleo cria plugin desligado,
-     * e desligado ele tira as regras do Prometheus em silêncio, e componente sem os padrões do config.xml, com o fluxo
-     * de trabalho desligado (ADR 0012). Protege os plugins da regra das transições: o Gerenciador de Extensões recusa
-     * desligá-los; a desinstalação do pacote, que confere a coluna locked, continua possível.
+     * Liga os plugins que esta instalação criou e grava os padrões das Opções nos componentes de Opções ainda vazias
+     * (nunca gravadas, nem pelo Administrador; a falha se tenta de novo na instalação seguinte): o núcleo cria plugin
+     * desligado, e desligado ele tira as regras do Prometheus em silêncio, e componente sem os padrões do config.xml,
+     * com o fluxo de trabalho desligado (ADR 0012). Protege os plugins da regra das transições: o Gerenciador de
+     * Extensões recusa desligá-los; a desinstalação do pacote, que confere a coluna locked, continua possível.
      *
      * @param   array<string, Extension>  $extensoes
      * @param   list<string>              $jaExistiam
@@ -112,8 +124,12 @@ final class PassosDaInstalacao
 
             $this->tentar(self::PREPARO, $chave, fn () => $extensao->store() ?: throw new \RuntimeException($chave));
 
-            if ($nova && $extensao->type === 'component') {
+            if ($extensao->type === 'component') {
                 $this->tentar(self::PREPARO, $chave, fn () => $opcoes->gravarPadroes($extensao));
+            }
+
+            if ($extensao->type === 'component' && OpcoesDoComponente::vazias($extensao)) {
+                $this->semPadroes[] = (string) $extensao->element;
             }
         }
     }
@@ -133,40 +149,42 @@ final class PassosDaInstalacao
     }
 
     /**
-     * Os perfis de que o código depende, nas Opções do componente dono do menu, onde ainda não foram escolhidos
-     * (RF-ADM-006).
+     * Os perfis de que o código depende, nas Opções do componente dono do menu, nos campos ainda vazios e só com
+     * grupo que existe (RF-ADM-006): não sobrescreve a escolha do Administrador nem ressuscita grupo apagado. Sem os
+     * padrões gravados, espera a instalação seguinte (o aviso dos padrões já saiu).
      */
     private function perfisNasOpcoes(): void
     {
-        $grupos     = $this->registro->feito['grupos'];
         $componente = $this->semente['menu']['componente'];
-        $ids        = array_map(
-            static fn (string $codigo): string => (string) ($grupos[$codigo] ?? ''),
-            $this->semente['perfis']
-        );
+
+        if (\in_array($componente, $this->semPadroes, true)) {
+            return;
+        }
+
+        $grupos  = new GruposDosPerfis($this->db);
+        $ids     = array_intersect_key($this->registro->feito['grupos'], array_flip($this->semente['perfis']));
+        $valores = [];
+
+        foreach ($this->semente['perfis'] as $campo => $codigo) {
+            if (isset($ids[$codigo]) && $grupos->existe($ids[$codigo])) {
+                $valores[$campo] = (string) $ids[$codigo];
+            }
+        }
+
         $this->tentar(self::PERFIS, $componente, fn () => (new OpcoesDoComponente($this->db))
-            ->preencherVazios($componente, array_filter($ids)));
+            ->preencherVazios($componente, $valores));
     }
 
     /**
+     * Em toda instalação: a semente de cada componente só cria o que falta (SementeDoComponente).
+     *
      * @param   array<string, Extension>  $extensoes
      */
     private function semear(array $extensoes): void
     {
-        $feito = &$this->registro->feito;
-
         foreach ($extensoes as $extensao) {
-            $elemento = (string) $extensao->element;
-
-            if (\in_array($elemento, $feito['sementes'], true)) {
-                continue;
-            }
-
-            $this->tentar(self::SEMENTE, $elemento, function () use ($extensao, $elemento, &$feito): void {
-                if (SementesDosComponentes::semear($extensao)) {
-                    $feito['sementes'][] = $elemento;
-                }
-            });
+            $semear = fn () => SementesDosComponentes::semear($extensao);
+            $this->tentar(self::SEMENTE, (string) $extensao->element, $semear);
         }
     }
 

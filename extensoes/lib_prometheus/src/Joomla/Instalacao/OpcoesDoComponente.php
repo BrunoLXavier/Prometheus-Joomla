@@ -21,24 +21,26 @@ final class OpcoesDoComponente
     }
 
     /**
+     * As Opções ainda vazias: o Administrador nunca as gravou, nem a instalação gravou os padrões.
+     */
+    public static function vazias(Extension $componente): bool
+    {
+        return \in_array((string) $componente->params, ['', '{}'], true);
+    }
+
+    /**
      * Os padrões do config.xml, que o instalador do Joomla não grava (ADR 0012), em componente de Opções vazias.
      *
-     * @throws  \RuntimeException  Se não gravou.
+     * @throws  \RuntimeException  config.xml ausente ou ilegível, ou Opções que não gravaram.
      */
     public function gravarPadroes(Extension $componente): void
     {
-        if (!\in_array($componente->params, ['', '{}'], true)) {
+        if (!self::vazias($componente)) {
             return;
         }
 
-        try {
-            $config  = JPATH_ADMINISTRATOR . '/components/' . $componente->element . '/config.xml';
-            $padroes = PadroesDoConfig::ler($config);
-        } catch (\RuntimeException) {
-            return;
-        }
-
-        $componente->params = (string) json_encode((object) $padroes);
+        $config              = JPATH_ADMINISTRATOR . '/components/' . $componente->element . '/config.xml';
+        $componente->params = (string) json_encode((object) PadroesDoConfig::ler($config));
 
         if (!$componente->store()) {
             throw new \RuntimeException((string) $componente->element);
@@ -46,9 +48,12 @@ final class OpcoesDoComponente
     }
 
     /**
+     * Só depois dos padrões: com as Opções ainda vazias, gravar estes campos tiraria do componente a marca de
+     * "Opções nunca gravadas" e os padrões não se gravariam mais.
+     *
      * @param   array<string, string>  $valores  Campo => valor, gravados só nos campos vazios.
      *
-     * @throws  \RuntimeException  Se não gravou.
+     * @throws  \RuntimeException  Opções ainda vazias (os padrões faltam) ou que não gravaram.
      */
     public function preencherVazios(string $componente, array $valores): void
     {
@@ -56,6 +61,10 @@ final class OpcoesDoComponente
 
         if (!$extensao->load(['type' => 'component', 'element' => $componente])) {
             return;
+        }
+
+        if (self::vazias($extensao)) {
+            throw new \RuntimeException($componente);
         }
 
         $opcoes = json_decode((string) $extensao->params, true) ?: [];
