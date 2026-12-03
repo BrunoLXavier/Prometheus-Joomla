@@ -8,13 +8,13 @@ O `AGENTS.md` (seção 3) pedia entrevistas numeradas com opções A, B e C, uma
 
 ## Decisão
 
-Cada pergunta da entrevista numerada traz:
+A entrevista numerada é um questionário clicável: as opções se marcam na tela e a resposta sai pronta para copiar. Cada pergunta traz:
 
 1. o texto que explica o problema, com o que está em jogo;
 2. no mínimo quatro opções (A, B, C, D…), cada uma com seus prós e contras;
 3. a recomendação e o motivo em uma linha.
 
-A resposta continua no formato "1A 2B 3C".
+A resposta continua no formato "1A 2B 3C". Onde a interface não mostra questionário clicável, as mesmas perguntas vão em texto.
 
 ## Alternativas descartadas
 
