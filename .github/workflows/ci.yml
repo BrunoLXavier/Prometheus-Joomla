@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --no-interaction --prefer-dist
+
+      - name: nucleo-intocado
+        # No push no main o diff é o do último commit (merge por squash).
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ferramentas/verificar-nucleo-intocado.sh "origin/${{ github.base_ref }}"
+          else
+            ferramentas/verificar-nucleo-intocado.sh HEAD~1
+          fi
+
+      - name: padrao-de-codigo
+        run: vendor/bin/phpcs
