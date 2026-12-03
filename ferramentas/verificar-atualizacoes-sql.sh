@@ -11,14 +11,20 @@ raiz="$(cd "$(dirname "$0")/.." && pwd)"
 if [ $# -gt 0 ]; then
     pastas=("$@")
 else
+    # O PHP roda antes do mapfile: numa substituição de processo, a falha dele passaria em silêncio.
     # shellcheck disable=SC2016  # o trecho entre aspas simples é PHP, não shell
-    mapfile -t pastas < <(php -r '
+    listados=$(php -r '
         $xml = simplexml_load_file($argv[1]);
         if ($xml === false) { exit(1); }
         foreach ($xml->files->file as $f) {
             if ((string) $f["type"] === "component") { echo $argv[2], "/", basename(trim((string) $f), ".zip"), PHP_EOL; }
         }
-    ' "${raiz}/extensoes/pkg_prometheus/pkg_prometheus.xml" "${raiz}/extensoes")
+    ' "${raiz}/extensoes/pkg_prometheus/pkg_prometheus.xml" "${raiz}/extensoes") || {
+        echo "ERRO: não foi possível ler extensoes/pkg_prometheus/pkg_prometheus.xml." >&2
+        exit 1
+    }
+    pastas=()
+    [ -z "$listados" ] || mapfile -t pastas <<< "$listados"
 fi
 
 erros=0
