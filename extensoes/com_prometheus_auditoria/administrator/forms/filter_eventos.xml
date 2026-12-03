@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Filtros da trilha: período de/até (dias no fuso de quem consulta), pessoa, ação e componente. As ações são os códigos da
+     AcaoAuditada da biblioteca; pessoas e componentes são os que aparecem na trilha. -->
+<form>
+    <fields name="filter">
+        <field
+            name="search"
+            type="text"
+            inputmode="search"
+            label="COM_PROMETHEUS_AUDITORIA_FILTRO_BUSCA_LABEL"
+            hint="COM_PROMETHEUS_AUDITORIA_FILTRO_BUSCA_DICA"
+        />
+        <field
+            name="de"
+            type="calendar"
+            label="COM_PROMETHEUS_AUDITORIA_FILTRO_DE"
+            hint="COM_PROMETHEUS_AUDITORIA_FILTRO_DE"
+            format="%Y-%m-%d"
+            filter="string"
+            onchange="this.form.submit();"
+        />
+        <field
+            name="ate"
+            type="calendar"
+            label="COM_PROMETHEUS_AUDITORIA_FILTRO_ATE"
+            hint="COM_PROMETHEUS_AUDITORIA_FILTRO_ATE"
+            format="%Y-%m-%d"
+            filter="string"
+            onchange="this.form.submit();"
+        />
+        <field
+            name="usuario_id"
+            type="sql"
+            label="COM_PROMETHEUS_AUDITORIA_FILTRO_PESSOA"
+            query="SELECT DISTINCT u.id AS value, u.name AS text FROM #__prometheus_auditoria_evento AS e INNER JOIN #__users AS u ON u.id = e.usuario_id ORDER BY u.name"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_AUDITORIA_FILTRO_PESSOA_TODAS</option>
+            <option value="0">COM_PROMETHEUS_AUDITORIA_SISTEMA</option>
+        </field>
+        <field name="acao" type="list" label="COM_PROMETHEUS_AUDITORIA_FILTRO_ACAO" onchange="this.form.submit();">
+            <option value="">COM_PROMETHEUS_AUDITORIA_FILTRO_ACAO_TODAS</option>
+            <option value="criacao">COM_PROMETHEUS_AUDITORIA_ACAO_CRIACAO</option>
+            <option value="alteracao">COM_PROMETHEUS_AUDITORIA_ACAO_ALTERACAO</option>
+            <option value="inativacao">COM_PROMETHEUS_AUDITORIA_ACAO_INATIVACAO</option>
+            <option value="reativacao">COM_PROMETHEUS_AUDITORIA_ACAO_REATIVACAO</option>
+            <option value="exclusao_definitiva">COM_PROMETHEUS_AUDITORIA_ACAO_EXCLUSAO_DEFINITIVA</option>
+            <option value="encerramento_de_bloqueio">COM_PROMETHEUS_AUDITORIA_ACAO_ENCERRAMENTO_DE_BLOQUEIO</option>
+            <option value="mudanca_de_status">COM_PROMETHEUS_AUDITORIA_ACAO_MUDANCA_DE_STATUS</option>
+            <option value="permissao">COM_PROMETHEUS_AUDITORIA_ACAO_PERMISSAO</option>
+            <option value="vigencia">COM_PROMETHEUS_AUDITORIA_ACAO_VIGENCIA</option>
+        </field>
+        <field
+            name="componente"
+            type="sql"
+            label="COM_PROMETHEUS_AUDITORIA_FILTRO_COMPONENTE"
+            query="SELECT DISTINCT SUBSTRING_INDEX(contexto, '.', 1) AS value, UPPER(SUBSTRING_INDEX(contexto, '.', 1)) AS text FROM #__prometheus_auditoria_evento ORDER BY value"
+            translate="true"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_AUDITORIA_FILTRO_COMPONENTE_TODOS</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="a.criado DESC"
+            onchange="this.form.submit();"
+            >
+            <option value="a.criado DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_MAIS_NOVOS</option>
+            <option value="a.criado ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_MAIS_ANTIGOS</option>
+        </field>
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>

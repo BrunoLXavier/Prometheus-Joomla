@@ -141,10 +141,10 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJoomla` da 1.3 grava: `contexto`, `registro_id`, `acao`, `usuario_id`, `antes`, `depois`, `motivo`, `criado`.
 
-- [ ] Acrescentar as duas entradas ao `pkg_prometheus.xml` (o componente com os componentes, o plugin com os plugins).
-- [ ] Plugin: `onContentBeforeSave` guarda o antes, `onContentAfterSave` grava o evento com antes e depois, só para contextos `com_prometheus_*`; `onUserAfterSaveGroup` e a gravação de regras da ACL viram evento `PERMISSAO`; máscara da RN-51 pelos campos marcados `sensivel="rn51"` no formulário.
-- [ ] Telas: Trilha L (filtros, Exportar CSV), Detalhe P, Bloqueios ativos L (Encerrar com motivo).
-- [ ] Conferir: o ponto de atenção 5 (motivo com `<script>` aparece como texto).
+- [x] Acrescentar as duas entradas ao `pkg_prometheus.xml` (o componente com os componentes, o plugin com os plugins).
+- [x] Plugin: `onContentBeforeSave` guarda o antes, `onContentAfterSave` grava o evento com antes e depois, só para contextos `com_prometheus_*`; `onUserAfterSaveGroup` e a gravação de regras da ACL viram evento `PERMISSAO`; máscara da RN-51 pelos campos marcados `sensivel="rn51"` no formulário.
+- [x] Telas: Trilha L (filtros, Exportar CSV), Detalhe P, Bloqueios ativos L (Encerrar com motivo).
+- [x] Conferir: o ponto de atenção 5 (motivo com `<script>` aparece como texto).
 
 ### Tarefa 1.8: `plg_system_prometheusbloqueio`
 
@@ -217,7 +217,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 - [x] 1.4 Pacote, semente e menu
 - [x] 1.5 Configuração
 - [x] 1.6 Regras
-- [ ] 1.7 Auditoria
+- [x] 1.7 Auditoria
 - [ ] 1.8 Bloqueio
 - [ ] 1.9 Termos
 - [ ] 1.10 Grupos e senha

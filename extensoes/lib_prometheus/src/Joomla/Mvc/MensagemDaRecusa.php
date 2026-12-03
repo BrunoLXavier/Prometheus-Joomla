@@ -52,6 +52,10 @@ final class MensagemDaRecusa
         }
 
         $nome  = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($posse->usuarioId)->name;
+        if ($posse->desde === null) {
+            return Text::sprintf('LIB_PROMETHEUS_ERRO_EM_EDICAO_POR_SEM_HORA', self::escapar((string) $nome));
+        }
+
         $desde = HTMLHelper::_('date', $posse->desde->format('Y-m-d H:i:s'), Text::_('DATE_FORMAT_LC2'));
 
         return Text::sprintf('LIB_PROMETHEUS_ERRO_EM_EDICAO_POR', self::escapar((string) $nome), $desde);

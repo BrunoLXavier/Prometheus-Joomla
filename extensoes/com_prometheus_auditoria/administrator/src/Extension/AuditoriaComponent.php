@@ -1,0 +1,115 @@
+<?php
+
+namespace Prometheus\Component\Auditoria\Administrator\Extension;
+
+use Joomla\CMS\Extension\BootableExtensionInterface;
+use Joomla\CMS\Extension\MVCComponent;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Biblioteca\Evento\AbaDaFicha;
+use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
+use Prometheus\Component\Auditoria\Administrator\Aplicacao\EncerrarBloqueio;
+use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudanca;
+use Prometheus\Component\Auditoria\Administrator\Infraestrutura\MapaDosBloqueios;
+use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
+use Psr\Container\ContainerInterface;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Componente da Auditoria: a trilha (RD-05, RD-12, RS-08), o histórico de status (RN-73) e os bloqueios ativos
+ * (RF-BAS-006). Serviço público (AuditoriaService) do plugin da auditoria e a aba Histórico das fichas dos outros
+ * componentes, para quem pode consultar a trilha.
+ */
+class AuditoriaComponent extends MVCComponent implements
+    BootableExtensionInterface,
+    AuditoriaService,
+    OuveAbasDaFicha
+{
+    /**
+     * O Joomla deduziria com_auditoria do namespace; controladores e modelos a repassam na constante OPCAO.
+     */
+    public const OPCAO = 'com_prometheus_auditoria';
+
+    /**
+     * Nome de cada contexto conhecido na trilha (chave de idioma); o desconhecido aparece como está gravado.
+     */
+    public const REGISTROS = [
+        Contexto::CONFIGURACAO_DOMINIO => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_DOMINIO',
+        Contexto::CONFIGURACAO_VALOR   => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_VALOR',
+        Contexto::CONFIGURACAO_MOEDA   => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_MOEDA',
+        Contexto::CONFIGURACAO_COTACAO => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_COTACAO',
+        Contexto::REGRAS_PARAMETRO     => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_PARAMETRO',
+        Contexto::REGRAS_REQUISITO     => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_REQUISITO',
+        'com_users.group'              => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_GRUPO',
+    ];
+
+    /**
+     * Quantos eventos a aba Histórico mostra; os outros estão na trilha.
+     */
+    private const EVENTOS_NA_ABA = 50;
+
+    /**
+     * Contêiner filho onde o provider.php registrou os casos de uso.
+     */
+    private ContainerInterface $container;
+
+    public function boot(ContainerInterface $container): void
+    {
+        $this->container = $container;
+    }
+
+    public function registrarMudanca(EventoDeAuditoria $completo): void
+    {
+        $this->container->get(RegistrarMudanca::class)->executar($completo);
+    }
+
+    public function contextoDaTabela(string $tabela): ?string
+    {
+        return $this->container->get(MapaDosBloqueios::class)->contextoDa($tabela);
+    }
+
+    public function tabelasBloqueaveis(): array
+    {
+        return $this->container->get(MapaDosBloqueios::class)->tabelas();
+    }
+
+    public function encerrarBloqueio(): EncerrarBloqueio
+    {
+        return $this->container->get(EncerrarBloqueio::class);
+    }
+
+    /**
+     * A aba Histórico, com os eventos do registro (RD-12), só para quem pode consultar a trilha.
+     */
+    public function abasDaFicha(AbasDaFichaEvent $event): void
+    {
+        $app = Factory::getApplication();
+
+        if (!$app->getIdentity()?->authorise('core.manage', self::OPCAO)) {
+            return;
+        }
+
+        $app->getLanguage()->load(self::OPCAO, JPATH_ADMINISTRATOR . '/components/' . self::OPCAO);
+
+        /** @var EventosModel $modelo */
+        $modelo = $this->getMVCFactory()->createModel('Eventos', 'Administrator', ['ignore_request' => true]);
+        $modelo->setState('filter.contexto', $event->getContexto());
+        $modelo->setState('filter.registro_id', $event->getIdDoRegistro());
+        $modelo->setState('list.start', 0);
+        $modelo->setState('list.limit', self::EVENTOS_NA_ABA);
+
+        $html = LayoutHelper::render(
+            'historico',
+            ['itens' => $modelo->getItems(), 'total' => $modelo->getTotal()],
+            JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts'
+        );
+
+        $event->addResult(new AbaDaFicha('historico', 'COM_PROMETHEUS_AUDITORIA_ABA_HISTORICO', 90, $html));
+    }
+}

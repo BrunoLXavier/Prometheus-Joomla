@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A trilha só se consulta (core.manage: Administrador e Coordenação, pela semente do pacote); consultar inclui o
+     detalhe, a exportação e a lista dos bloqueios ativos. Sem core.create, core.edit nem core.delete: a trilha não se
+     edita nem se apaga (RD-05, RS-08). Encerrar bloqueio é ação própria, só do Administrador (RF-BAS-006). -->
+<access component="com_prometheus_auditoria">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="COM_PROMETHEUS_AUDITORIA_ACAO_CONSULTAR" />
+        <action name="prometheus.encerrar_bloqueio" title="COM_PROMETHEUS_AUDITORIA_ACAO_ENCERRAR_BLOQUEIO" />
+    </section>
+</access>

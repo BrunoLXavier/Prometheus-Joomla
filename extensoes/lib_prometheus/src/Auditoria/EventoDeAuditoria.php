@@ -9,6 +9,12 @@ namespace Prometheus\Biblioteca\Auditoria;
 final class EventoDeAuditoria
 {
     /**
+     * O que fica no lugar do valor de um campo da RN-51 (documento societário, CPF, signatário), que nunca entra na
+     * trilha.
+     */
+    public const MASCARA = '[RN-51]';
+
+    /**
      * @var array<string, mixed>
      */
     private array $antes = [];
@@ -55,6 +61,20 @@ final class EventoDeAuditoria
         return $copia;
     }
 
+    /**
+     * @param   list<string>  $campos  Campos marcados sensivel="rn51" no formulário do contexto.
+     *
+     * @return  self  Cópia com o valor desses campos trocado pela máscara, antes e depois; vazio continua vazio.
+     */
+    public function mascarado(array $campos): self
+    {
+        $copia         = clone $this;
+        $copia->antes  = self::mascarar($this->antes, $campos);
+        $copia->depois = self::mascarar($this->depois, $campos);
+
+        return $copia;
+    }
+
     public function comMotivo(string $motivo): self
     {
         $copia         = clone $this;
@@ -82,5 +102,22 @@ final class EventoDeAuditoria
     public function motivo(): ?string
     {
         return $this->motivo;
+    }
+
+    /**
+     * @param   array<string, mixed>  $valores  Antes ou depois.
+     * @param   list<string>          $campos   Campos da RN-51.
+     *
+     * @return  array<string, mixed>
+     */
+    private static function mascarar(array $valores, array $campos): array
+    {
+        foreach (array_intersect($campos, array_keys($valores)) as $campo) {
+            if ($valores[$campo] !== null && $valores[$campo] !== '') {
+                $valores[$campo] = self::MASCARA;
+            }
+        }
+
+        return $valores;
     }
 }

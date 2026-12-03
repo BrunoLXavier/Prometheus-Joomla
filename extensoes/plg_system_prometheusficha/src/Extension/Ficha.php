@@ -4,6 +4,7 @@ namespace Prometheus\Plugin\System\Ficha\Extension;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Event\SubscriberInterface;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\DinheiroEmOutraMoedaEvent;
@@ -32,12 +33,24 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
+            'onAfterInitialise'              => 'carregarAuditoria',
             'onAfterRoute'                   => 'carregarIdiomaDoFluxo',
             AbasDaFichaEvent::NOME           => 'abasDaFicha',
             RequisitosDaTransicaoEvent::NOME => 'requisitosDaTransicao',
             UsoDoValorEvent::NOME            => 'usoDoValor',
             DinheiroEmOutraMoedaEvent::NOME  => 'dinheiroEmOutraMoeda',
         ];
+    }
+
+    /**
+     * Carrega o plugin da auditoria em toda requisição: a gravação da ACL pelo AJAX das permissões (com_config) só
+     * carrega os plugins de sistema, e sem isto a mudança de permissão ficaria fora da trilha.
+     *
+     * @return  void
+     */
+    public function carregarAuditoria(): void
+    {
+        PluginHelper::importPlugin('content', 'prometheusauditoria', true, $this->getApplication()->getDispatcher());
     }
 
     /**
