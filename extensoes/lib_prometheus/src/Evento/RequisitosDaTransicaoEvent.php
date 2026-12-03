@@ -1,6 +1,6 @@
 <?php
 
-namespace Prometheus\Plugin\System\Ficha\Evento;
+namespace Prometheus\Biblioteca\Evento;
 
 use Joomla\CMS\Event\AbstractImmutableEvent;
 use Joomla\CMS\Event\Result\ResultAware;

@@ -5,10 +5,10 @@ namespace Prometheus\Plugin\System\Ficha\Extension;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
-use Prometheus\Plugin\System\Ficha\Evento\AbasDaFichaEvent;
-use Prometheus\Plugin\System\Ficha\Evento\OuveAbasDaFicha;
-use Prometheus\Plugin\System\Ficha\Evento\OuveRequisitosDaTransicao;
-use Prometheus\Plugin\System\Ficha\Evento\RequisitosDaTransicaoEvent;
+use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
+use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
+use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;

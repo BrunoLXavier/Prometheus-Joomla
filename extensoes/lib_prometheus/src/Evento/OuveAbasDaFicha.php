@@ -1,6 +1,6 @@
 <?php
 
-namespace Prometheus\Plugin\System\Ficha\Evento;
+namespace Prometheus\Biblioteca\Evento;
 
 /**
  * Componente que acrescenta abas à ficha de outro. O plugin de sistema o inicia e o chama: componente não assina

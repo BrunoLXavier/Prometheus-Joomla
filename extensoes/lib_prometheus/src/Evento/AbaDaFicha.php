@@ -1,6 +1,6 @@
 <?php
 
-namespace Prometheus\Plugin\System\Ficha\Evento;
+namespace Prometheus\Biblioteca\Evento;
 
 /**
  * Aba que uma extensão acrescenta à ficha de um registro de outra.
