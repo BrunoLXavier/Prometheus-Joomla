@@ -70,7 +70,7 @@ jobs:
       - name: manifestos
         # O runner do GitHub não traz o xmllint.
         run: |
-          sudo apt-get install -y --no-install-recommends libxml2-utils
+          sudo apt-get update -q && sudo apt-get install -y --no-install-recommends libxml2-utils
           ferramentas/verificar-manifestos.sh
 
       - name: composer-audit
