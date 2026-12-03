@@ -11,10 +11,13 @@ use Joomla\CMS\MVC\Controller\AdminController;
 /**
  * Base dos controladores de lista dos componentes do Prometheus.
  * Fixa $option e $view_list pelas constantes da subclasse (ADR 0012): o MVC do Joomla deduziria a opção do
- * namespace (com_<capacidade>, sem o prefixo prometheus_).
+ * namespace (com_<capacidade>, sem o prefixo prometheus_). Traz as tarefas inativar, reativar e
+ * excluirDefinitivamente (TarefasComMotivo), que valem para o contexto da constante CONTEXTO.
  */
 abstract class ControladorDeLista extends AdminController
 {
+    use TarefasComMotivo;
+
     /**
      * Opção do componente (com_prometheus_<capacidade>); a subclasse a declara.
      */
@@ -24,6 +27,11 @@ abstract class ControladorDeLista extends AdminController
      * Visão da lista (o inflector do Joomla é inglês: "item" não vira "itens"); a subclasse a declara.
      */
     protected const string LISTA = '';
+
+    /**
+     * Contexto dos registros da lista (com_prometheus_<capacidade>.<entidade>); vazio, as tarefas com motivo recusam.
+     */
+    protected const string CONTEXTO = '';
 
     /**
      * @param   mixed  ...$argumentos  Os do construtor do AdminController, repassados sem mudança.

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "lib_prometheus",
+  "version": "0.0.2",
+  "license": "Proprietária",
+  "assets": [
+    {
+      "name": "lib_prometheus.motivo",
+      "type": "script",
+      "uri": "lib_prometheus/motivo.js",
+      "dependencies": ["core", "bootstrap.modal"],
+      "attributes": {"defer": true}
+    },
+    {
+      "name": "lib_prometheus.dinheiro",
+      "type": "script",
+      "uri": "lib_prometheus/dinheiro.js",
+      "attributes": {"defer": true}
+    }
+  ]
+}

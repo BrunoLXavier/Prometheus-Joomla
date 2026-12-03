@@ -6,13 +6,20 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>0.0.1</version>
+    <version>0.0.2</version>
     <description>LIB_PROMETHEUS_XML_DESCRIPTION</description>
     <namespace path="src">Prometheus\Biblioteca</namespace>
     <!-- O idioma fica na pasta da biblioteca, como nos plugins e componentes: o Gerenciador de Extensões o lê de
          libraries/prometheus/language, e <languages> só instalaria os idiomas já instalados no site. -->
     <files>
+        <folder>forms</folder>
         <folder>language</folder>
+        <folder>layouts</folder>
         <folder>src</folder>
     </files>
+    <!-- Scripts do diálogo do motivo e do campo de dinheiro, pelo Web Asset Manager (media/lib_prometheus). -->
+    <media destination="lib_prometheus" folder="media">
+        <filename>joomla.asset.json</filename>
+        <folder>js</folder>
+    </media>
 </extension>
