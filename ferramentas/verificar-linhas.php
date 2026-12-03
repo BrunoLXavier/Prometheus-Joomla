@@ -6,21 +6,22 @@
 /**
  * Uso: php ferramentas/verificar-linhas.php
  *
- * Falha (saída 1) se algum arquivo PHP de extensoes/ ou ferramentas/ passar de 300 linhas (AGENTS.md, seção 7;
- * RQ-MAN-02). Função, complexidade e parâmetros ficam com o PHPMD (phpmd.xml).
+ * Falha (saída 1) se algum arquivo PHP de extensoes/, de ferramentas/ ou o deptrac.php passar de 300 linhas
+ * (AGENTS.md, seção 7; RQ-MAN-02). Função, complexidade e parâmetros ficam com o PHPMD (phpmd.xml).
  */
 
 declare(strict_types=1);
 
 const LIMITE_DE_LINHAS = 300;
 const PASTAS           = ['extensoes', 'ferramentas'];
+const ARQUIVOS_DA_RAIZ = ['deptrac.php'];
 
 /**
  * @return  list<string>  Arquivos PHP das pastas verificadas, em ordem.
  */
 function arquivosPhp(string $raiz): array
 {
-    $arquivos = [];
+    $arquivos = array_map(fn ($nome) => $raiz . '/' . $nome, ARQUIVOS_DA_RAIZ);
 
     foreach (PASTAS as $pasta) {
         $iterador = new RecursiveIteratorIterator(
