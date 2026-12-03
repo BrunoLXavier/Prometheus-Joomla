@@ -34,6 +34,12 @@ final class BloqueioJoomla implements Bloqueio
 
     private ?bool $temSinais = null;
 
+    /**
+     * Se o erro ao ler o prazo já foi para o log nesta requisição: a faixa, o sinal e cada registro da tarefa
+     * agendada leem o prazo, e um erro só basta.
+     */
+    private static bool $erroDoPrazoRegistrado = false;
+
     private readonly Relogio $relogio;
 
     /**
@@ -102,8 +108,11 @@ final class BloqueioJoomla implements Bloqueio
                 ? (int) $regras->porCodigo(self::PARAMETRO_DO_PRAZO)->valorEm($agora)
                 : 0;
         } catch (\Throwable $erro) {
-            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
-            Log::add(self::PARAMETRO_DO_PRAZO . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus');
+            if (!self::$erroDoPrazoRegistrado) {
+                self::$erroDoPrazoRegistrado = true;
+                Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+                Log::add(self::PARAMETRO_DO_PRAZO . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus');
+            }
 
             return null;
         }

@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Auditoria\Administrator\Infraestrutura;
 
 use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Bloqueio\Posse;
 use Prometheus\Biblioteca\Joomla\Adaptador\LiberacaoDoBloqueioJoomla;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\Porta\Desbloqueio;
 
@@ -22,8 +23,8 @@ final class DesbloqueioJoomla implements Desbloqueio
     ) {
     }
 
-    public function liberar(string $contexto, int $id, int $deQuem): bool
+    public function liberar(string $contexto, int $id, Posse $comoLida): bool
     {
-        return (new LiberacaoDoBloqueioJoomla($this->db, $this->mapa->tabelas()))->liberar($contexto, $id, $deQuem);
+        return (new LiberacaoDoBloqueioJoomla($this->db, $this->mapa->tabelas()))->liberar($contexto, $id, $comoLida);
     }
 }

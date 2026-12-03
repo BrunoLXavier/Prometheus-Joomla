@@ -10,7 +10,8 @@ use Prometheus\Biblioteca\Inativacao\Transacao;
 /**
  * Encerra a posse que ficou sem sinal de vida além do prazo (RF-BAS-005): tira o check-out e grava na trilha, como
  * ação do sistema, quem editava, desde quando e o último sinal, tudo numa transação. Posse viva, ou que já passou a
- * outra pessoa, fica como está.
+ * outra pessoa, fica como está; a liberação só vale se a posse não mudou desde a leitura (um sinal de vida que
+ * chegue no meio-tempo a mantém).
  */
 final class EncerrarBloqueioVencido
 {
@@ -51,7 +52,7 @@ final class EncerrarBloqueioVencido
         $encerrou = false;
 
         $this->transacao->executar(function () use ($contexto, $id, $posse, $evento, &$encerrou): void {
-            $encerrou = $this->liberacao->liberar($contexto, $id, $posse->usuarioId);
+            $encerrou = $this->liberacao->liberar($contexto, $id, $posse);
 
             if ($encerrou) {
                 $this->auditoria->registrar($evento);

@@ -10,9 +10,10 @@ interface LiberacaoDoBloqueio
     /**
      * @param   string  $contexto  com_prometheus_<capacidade>.<entidade>.
      * @param   int     $id        Registro.
-     * @param   int     $deQuem    Quem tinha a posse: se ela já passou a outra pessoa, nada muda.
+     * @param   Posse   $comoLida  A posse como quem decide a leu: se ela mudou desde então (passou a outra pessoa, foi
+     *                             pega de novo ou recebeu sinal de vida), nada muda.
      *
      * @return  bool  Se tirou a posse.
      */
-    public function liberar(string $contexto, int $id, int $deQuem): bool;
+    public function liberar(string $contexto, int $id, Posse $comoLida): bool;
 }
