@@ -1,0 +1,50 @@
+<?php
+
+namespace Prometheus\Biblioteca\Joomla\Instalacao;
+
+use Joomla\CMS\Table\Extension;
+use Joomla\Database\DatabaseInterface;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * O que o script do pacote faz uma vez só (grupos, ACL, menu, sementes), anotado nos parâmetros do próprio pacote,
+ * que a atualização preserva: a versão seguinte não refaz o que o Administrador mudou nem o que ele apagou.
+ * Reinstalar depois de desinstalar começa de novo (os grupos que ficaram são adotados pelo título).
+ */
+final class RegistroDaInstalacao
+{
+    /** @var array{grupos: array<string, int>, acl: list<string>, menu: bool, sementes: list<string>} */
+    public array $feito;
+
+    private readonly Extension $pacote;
+
+    public function __construct(DatabaseInterface $db, string $pacote)
+    {
+        $this->pacote = new Extension($db);
+        $this->pacote->load(['type' => 'package', 'element' => $pacote]);
+
+        $lido        = json_decode((string) $this->pacote->params, true);
+        $vazio       = ['grupos' => [], 'acl' => [], 'menu' => false, 'sementes' => []];
+        $this->feito = (\is_array($lido) ? $lido : []) + $vazio;
+    }
+
+    public function pacoteId(): int
+    {
+        return (int) $this->pacote->extension_id;
+    }
+
+    /**
+     * @throws  \RuntimeException  Se não gravou.
+     */
+    public function gravar(): void
+    {
+        $this->pacote->params = (string) json_encode($this->feito);
+
+        if (!$this->pacote->store()) {
+            throw new \RuntimeException((string) $this->pacote->element);
+        }
+    }
+}

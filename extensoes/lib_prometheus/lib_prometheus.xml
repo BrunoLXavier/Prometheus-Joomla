@@ -6,7 +6,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>0.0.2</version>
+    <version>1.0.0</version>
     <description>LIB_PROMETHEUS_XML_DESCRIPTION</description>
     <namespace path="src">Prometheus\Biblioteca</namespace>
     <!-- O idioma fica na pasta da biblioteca, como nos plugins e componentes: o Gerenciador de Extensões o lê de
