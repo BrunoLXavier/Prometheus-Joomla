@@ -34,13 +34,11 @@ final class Dinheiro
      */
     public static function fromString(string $valor, Moeda $moeda, ?Cotacao $cotacao = null): self
     {
-        $casas = strlen(substr(strrchr($valor, '.') ?: '.', 1));
-
-        if (!self::decimalValido($valor) || $casas > self::ESCALA) {
+        if (!self::decimalValido($valor) || self::casas($valor) > self::ESCALA) {
             throw new \InvalidArgumentException('valor');
         }
 
-        if ($cotacao !== null && !$cotacao->de->igual($moeda)) {
+        if ($cotacao !== null && !$cotacao->par->de->igual($moeda)) {
             throw new \InvalidArgumentException('cotacao');
         }
 
@@ -55,6 +53,18 @@ final class Dinheiro
     public static function decimalValido(string $valor): bool
     {
         return (bool) preg_match('/^-?\d+(?:\.\d+)?$/', $valor);
+    }
+
+    /**
+     * @param   string  $valor  Decimal válido (decimalValido()).
+     *
+     * @return  int  Quantas casas decimais o texto tem.
+     */
+    public static function casas(string $valor): int
+    {
+        $ponto = strpos($valor, '.');
+
+        return $ponto === false ? 0 : \strlen($valor) - $ponto - 1;
     }
 
     /**
@@ -82,7 +92,8 @@ final class Dinheiro
      *
      * @return  self
      *
-     * @throws  CotacaoAusente  Moeda diferente da base sem cotação.
+     * @throws  CotacaoAusente         Moeda diferente da base sem cotação.
+     * @throws  CotacaoParaOutraMoeda  A cotação gravada é para outra moeda base.
      */
     public function convertido(Moeda $base): self
     {
@@ -94,18 +105,24 @@ final class Dinheiro
             throw new CotacaoAusente();
         }
 
+        if (!$this->cotacao->par->para->igual($base)) {
+            throw new CotacaoParaOutraMoeda();
+        }
+
         $produto = bcmul($this->valor, $this->cotacao->valor, self::ESCALA_DO_CALCULO);
 
         return new self(self::arredondar($produto), $base, null);
     }
 
     /**
-     * Soma na mesma moeda; valores em moedas diferentes se somam convertidos (convertido()). A cotação fica só quando
-     * as duas parcelas têm a mesma.
+     * Soma na mesma moeda e, fora da base, com a mesma cotação, que o resultado mantém. Valores em moedas ou com
+     * cotações diferentes se somam convertidos (convertido(), RD-18).
      *
      * @param   self  $outro  Parcela.
      *
      * @return  self
+     *
+     * @throws  CotacoesDiferentes
      */
     public function somar(self $outro): self
     {
@@ -113,9 +130,20 @@ final class Dinheiro
             throw new \InvalidArgumentException('moeda');
         }
 
-        $cotacao = $this->cotacao == $outro->cotacao ? $this->cotacao : null;
+        if (!self::mesmaCotacao($this->cotacao, $outro->cotacao)) {
+            throw new CotacoesDiferentes();
+        }
 
-        return new self(bcadd($this->valor, $outro->valor, self::ESCALA), $this->moeda, $cotacao);
+        return new self(bcadd($this->valor, $outro->valor, self::ESCALA), $this->moeda, $this->cotacao);
+    }
+
+    private static function mesmaCotacao(?Cotacao $uma, ?Cotacao $outra): bool
+    {
+        if ($uma === null || $outra === null) {
+            return $uma === $outra;
+        }
+
+        return $uma->igual($outra);
     }
 
     /**
