@@ -191,7 +191,7 @@ class DinheiroField extends FormField
             $xml->addChild('option', $codigo)->addAttribute('value', $codigo);
         }
 
-        if (!\in_array($atual, $codigos, true)) {
+        if ($atual !== '' && !\in_array($atual, $codigos, true)) {
             $rotulo = Text::sprintf('LIB_PROMETHEUS_CAMPO_VALOR_INATIVO', $atual);
             $xml->addChild('option', htmlspecialchars($rotulo, ENT_QUOTES, 'UTF-8'))->addAttribute('value', $atual);
         }
