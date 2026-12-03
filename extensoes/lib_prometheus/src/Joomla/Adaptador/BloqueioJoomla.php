@@ -2,11 +2,17 @@
 
 namespace Prometheus\Biblioteca\Joomla\Adaptador;
 
+use Joomla\CMS\Factory;
+use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Bloqueio\Bloqueio;
 use Prometheus\Biblioteca\Bloqueio\Posse;
+use Prometheus\Biblioteca\Bloqueio\PrazoDoBloqueio;
 use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
+use Prometheus\Biblioteca\Parametro\RepositorioDeParametros;
+use Prometheus\Biblioteca\Relogio\Relogio;
+use Prometheus\Biblioteca\Relogio\RelogioDoSistema;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -16,23 +22,31 @@ use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
  * Bloqueio sobre o check-out nativo (checked_out e checked_out_time da tabela do registro) e o último sinal de vida em
  * #__prometheus_bloqueio_sinal, que o plg_system_prometheusbloqueio cria (tarefa 1.8) com as colunas contexto,
  * registro_id, usuario_id e ultimo_sinal (DATETIME em UTC). Enquanto essa tabela não existe, a posse vem sem sinal.
- * A expiração por bloqueio.expira_minutos é do plugin: aqui vale o check-out como está no banco. O critério é o da
- * tela Bloqueios ativos: checked_out > 0 é posse, mesmo sem checked_out_time (então "desde" fica desconhecido).
+ * O critério é o da tela Bloqueios ativos: checked_out > 0 é posse, mesmo sem checked_out_time (então "desde" fica
+ * desconhecido). de() mostra a posse como está no banco; exigir() não aceita a posse vencida pelo parâmetro
+ * bloqueio.expira_minutos (RF-BAS-005), que o plg_system_prometheusbloqueio encerra na tarefa agendada.
  */
 final class BloqueioJoomla implements Bloqueio
 {
     public const TABELA_DE_SINAIS = '#__prometheus_bloqueio_sinal';
 
+    public const PARAMETRO_DO_PRAZO = 'bloqueio.expira_minutos';
+
     private ?bool $temSinais = null;
+
+    private readonly Relogio $relogio;
 
     /**
      * @param   DatabaseInterface      $db       Banco do Joomla.
      * @param   array<string, string>  $tabelas  Tabela de cada contexto (com_prometheus_x.entidade => #__tabela).
+     * @param   Relogio|null           $relogio  Hora de agora; o do sistema se não vier.
      */
     public function __construct(
         private readonly DatabaseInterface $db,
-        private readonly array $tabelas
+        private readonly array $tabelas,
+        ?Relogio $relogio = null
     ) {
+        $this->relogio = $relogio ?? new RelogioDoSistema();
     }
 
     public function de(string $contexto, int $id): ?Posse
@@ -66,6 +80,35 @@ final class BloqueioJoomla implements Bloqueio
         if ($posse === null || $posse->usuarioId !== $usuarioId) {
             throw new SemBloqueio($posse);
         }
+
+        if ($this->prazo()?->venceu($posse)) {
+            throw new SemBloqueio(null);
+        }
+    }
+
+    /**
+     * O prazo de agora, pelo parâmetro bloqueio.expira_minutos do com_prometheus_regras (alcançado pela porta
+     * RepositorioDeParametros da biblioteca, que a classe Extension dele implementa).
+     *
+     * @return  PrazoDoBloqueio|null  null sem o componente ou sem vigência do parâmetro: então nenhuma posse vence.
+     */
+    public function prazo(): ?PrazoDoBloqueio
+    {
+        $agora = $this->relogio->agora();
+
+        try {
+            $regras  = Factory::getApplication()->bootComponent('com_prometheus_regras');
+            $minutos = $regras instanceof RepositorioDeParametros
+                ? (int) $regras->porCodigo(self::PARAMETRO_DO_PRAZO)->valorEm($agora)
+                : 0;
+        } catch (\Throwable $erro) {
+            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+            Log::add(self::PARAMETRO_DO_PRAZO . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus');
+
+            return null;
+        }
+
+        return $minutos > 0 ? new PrazoDoBloqueio($minutos, $agora) : null;
     }
 
     private function ultimoSinal(string $contexto, int $id, int $usuario): ?\DateTimeImmutable

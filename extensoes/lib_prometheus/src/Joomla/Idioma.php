@@ -9,12 +9,19 @@ use Joomla\CMS\Factory;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Textos da biblioteca (lib_prometheus.ini): o Joomla só carrega sozinho o idioma do componente da tela.
+ * Textos da biblioteca (lib_prometheus.ini): o Joomla só carrega sozinho o idioma do componente da tela. Sem o idioma
+ * atual (a CLI e o agendador falam o padrão do site, en-GB), o pt-BR, idioma de queda do Prometheus (RF-I18N-003):
+ * o texto pode ficar gravado, como o motivo de uma auditoria.
  */
 final class Idioma
 {
     public static function carregar(): void
     {
-        Factory::getApplication()->getLanguage()->load('lib_prometheus', JPATH_LIBRARIES . '/prometheus');
+        $idioma = Factory::getApplication()->getLanguage();
+        $pasta  = JPATH_LIBRARIES . '/prometheus';
+
+        if (!$idioma->load('lib_prometheus', $pasta)) {
+            $idioma->load('lib_prometheus', $pasta, 'pt-BR');
+        }
     }
 }
