@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="user" method="upgrade">
+    <name>PLG_USER_PROMETHEUSGRUPOS</name>
+    <author>ISI SVP</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>ISI SVP</copyright>
+    <license>Proprietária</license>
+    <version>1.0.0</version>
+    <description>PLG_USER_PROMETHEUSGRUPOS_XML_DESCRIPTION</description>
+    <namespace path="src">Prometheus\Plugin\User\Grupos</namespace>
+    <files>
+        <folder plugin="prometheusgrupos">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+    </files>
+</extension>

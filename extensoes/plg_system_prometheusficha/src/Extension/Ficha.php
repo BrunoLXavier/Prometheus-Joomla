@@ -27,13 +27,19 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 {
     private const PREFIXO = 'com_prometheus_';
 
+    /** Grupo e elemento dos plugins carregados em toda requisição (carregarPlugins). */
+    private const CARREGADOS = [
+        ['content', 'prometheusauditoria'],
+        ['user', 'prometheusgrupos'],
+    ];
+
     /**
      * @return  array<string, string>
      */
     public static function getSubscribedEvents(): array
     {
         return [
-            'onAfterInitialise'              => 'carregarAuditoria',
+            'onAfterInitialise'              => 'carregarPlugins',
             'onAfterRoute'                   => 'carregarIdiomaDoFluxo',
             AbasDaFichaEvent::NOME           => 'abasDaFicha',
             RequisitosDaTransicaoEvent::NOME => 'requisitosDaTransicao',
@@ -43,14 +49,20 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * Carrega o plugin da auditoria em toda requisição: a gravação da ACL pelo AJAX das permissões (com_config) só
-     * carrega os plugins de sistema, e sem isto a mudança de permissão ficaria fora da trilha.
+     * Carrega em toda requisição os plugins do Prometheus que ouvem fora do próprio grupo: a gravação da ACL pelo AJAX
+     * das permissões (com_config) e o lote de usuários só carregam os plugins de sistema, e sem isto a mudança de
+     * permissão ficaria fora da trilha e sem a recusa da exclusão definitiva; a sessão da administração é conferida
+     * a cada requisição (plg_user_prometheussenha).
      *
      * @return  void
      */
-    public function carregarAuditoria(): void
+    public function carregarPlugins(): void
     {
-        PluginHelper::importPlugin('content', 'prometheusauditoria', true, $this->getApplication()->getDispatcher());
+        $despachante = $this->getApplication()->getDispatcher();
+
+        foreach (self::CARREGADOS as [$grupo, $plugin]) {
+            PluginHelper::importPlugin($grupo, $plugin, true, $despachante);
+        }
     }
 
     /**

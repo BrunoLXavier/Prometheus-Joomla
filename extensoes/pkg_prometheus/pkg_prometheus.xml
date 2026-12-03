@@ -28,5 +28,6 @@
         <file type="plugin" id="prometheus" group="workflow">plg_workflow_prometheus.zip</file>
         <file type="plugin" id="prometheusauditoria" group="content">plg_content_prometheusauditoria.zip</file>
         <file type="plugin" id="prometheusbloqueio" group="system">plg_system_prometheusbloqueio.zip</file>
+        <file type="plugin" id="prometheusgrupos" group="user">plg_user_prometheusgrupos.zip</file>
     </files>
 </extension>
