@@ -7,6 +7,7 @@ use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 use Prometheus\Component\Poc\Administrator\Model\ItensModel;
 
@@ -30,6 +31,13 @@ class HtmlView extends BaseHtmlView
     protected $pagination;
 
     /**
+     * Filtro da situação (ativos ou inativos).
+     *
+     * @var \Joomla\CMS\Form\Form|null
+     */
+    public $filterForm;
+
+    /**
      * @param   string|null  $tpl  Sublayout.
      *
      * @return  void
@@ -42,6 +50,7 @@ class HtmlView extends BaseHtmlView
 
         $this->items      = $model->getItems();
         $this->pagination = $model->getPagination();
+        $this->filterForm = $model->getFilterForm();
 
         $this->addToolbar();
 
@@ -65,6 +74,8 @@ class HtmlView extends BaseHtmlView
         if ($canDo->get('core.create')) {
             $toolbar->addNew('item.add');
         }
+
+        DialogoDeMotivo::botoes($toolbar, PocComponent::OPCAO, 'itens');
 
         if ($canDo->get('core.admin') || $canDo->get('core.options')) {
             $toolbar->preferences(PocComponent::OPCAO);

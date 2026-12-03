@@ -9,6 +9,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Workflow\WorkflowServiceInterface;
 use Joomla\CMS\Workflow\WorkflowServiceTrait;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
+use Prometheus\Biblioteca\Inativacao\Inativar;
+use Prometheus\Biblioteca\Inativacao\Reativar;
+use Prometheus\Biblioteca\Joomla\Mvc\CasosDeUsoComuns;
 use Prometheus\Component\Poc\Administrator\Aplicacao\MudarSituacao;
 use Psr\Container\ContainerInterface;
 
@@ -19,7 +23,10 @@ use Psr\Container\ContainerInterface;
 /**
  * Componente da prova de conceito: expõe os casos de uso ao MVC e liga o item ao com_workflow.
  */
-class PocComponent extends MVCComponent implements BootableExtensionInterface, WorkflowServiceInterface
+class PocComponent extends MVCComponent implements
+    BootableExtensionInterface,
+    WorkflowServiceInterface,
+    CasosDeUsoComuns
 {
     use WorkflowServiceTrait;
 
@@ -69,6 +76,43 @@ class PocComponent extends MVCComponent implements BootableExtensionInterface, W
     public function mudarSituacao(): MudarSituacao
     {
         return $this->container->get(MudarSituacao::class);
+    }
+
+    /**
+     * O item é o único contexto do componente; o provider.php monta os casos de uso comuns para ele.
+     *
+     * @param   string  $contexto  Contexto pedido.
+     */
+    public function inativar(string $contexto): Inativar
+    {
+        return $this->casoComum(Inativar::class, $contexto);
+    }
+
+    public function reativar(string $contexto): Reativar
+    {
+        return $this->casoComum(Reativar::class, $contexto);
+    }
+
+    public function excluirDefinitivamente(string $contexto): ExcluirDefinitivamente
+    {
+        return $this->casoComum(ExcluirDefinitivamente::class, $contexto);
+    }
+
+    /**
+     * @template  T of object
+     *
+     * @param   class-string<T>  $classe    Caso de uso.
+     * @param   string           $contexto  Contexto pedido.
+     *
+     * @return  T
+     */
+    private function casoComum(string $classe, string $contexto): object
+    {
+        if ($contexto !== self::CONTEXTO_ITEM) {
+            throw new \InvalidArgumentException('contexto: ' . $contexto);
+        }
+
+        return $this->container->get($classe);
     }
 
     /**
