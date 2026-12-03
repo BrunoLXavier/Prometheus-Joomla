@@ -131,7 +131,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 - [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (componente, depois do `com_prometheus_configuracao`); a semente pela `SementeDoComponente` da classe Extension.
 - [ ] Telas do mockup: Parâmetros L/E (vigências), Requisitos da transição L/E, Dispensas L.
-- [ ] Serviço público `RegrasService` (`valor(string $codigo): string`, `requisitos(int $transicaoId): array`) que a biblioteca e os plugins usam.
+- [ ] Serviço público `RegrasService` (`valor(string $codigo): string`, `requisitos(int $transicaoId): array`) que a biblioteca e os plugins usam; a classe Extension implementa também a porta `RepositorioDeParametros` da biblioteca, que o `MoedaBaseJoomla` do `com_prometheus_configuracao` usa para ler `moeda_base`.
 - [ ] Semente: `bloqueio.expira_minutos` 15, `moeda_base` BRL, `sessao.horas_maximas` (valor do manual ou da versão congelada, conferido antes; sem valor conhecido, perguntar ao Bruno).
 - [ ] Conferir: agendar vigência não muda o valor de hoje; cancelar a futura funciona; a passada não se cancela.
 
