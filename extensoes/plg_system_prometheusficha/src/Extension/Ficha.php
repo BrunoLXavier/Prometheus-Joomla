@@ -31,6 +31,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     private const CARREGADOS = [
         ['content', 'prometheusauditoria'],
         ['user', 'prometheusgrupos'],
+        ['user', 'prometheussenha'],
     ];
 
     /**

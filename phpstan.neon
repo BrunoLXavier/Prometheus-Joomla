@@ -12,6 +12,8 @@ parameters:
         # A tarefa agendada do plg_system_prometheusbloqueio usa o TaskPluginTrait e os eventos do com_scheduler.
         - vendor/joomla/joomla-cms/administrator/components/com_scheduler/src
         - vendor/joomla/joomla-cms/libraries/vendor/joomla
+        # A resposta do cliente HTTP do Joomla (Joomla\Http\Response) estende a do Laminas (senhas vazadas).
+        - vendor/joomla/joomla-cms/libraries/vendor/laminas/laminas-diactoros/src
         - vendor/joomla/joomla-cms/libraries/vendor/psr
     bootstrapFiles:
         - ferramentas/phpstan-constantes.php

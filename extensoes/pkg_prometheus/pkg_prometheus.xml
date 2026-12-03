@@ -29,5 +29,6 @@
         <file type="plugin" id="prometheusauditoria" group="content">plg_content_prometheusauditoria.zip</file>
         <file type="plugin" id="prometheusbloqueio" group="system">plg_system_prometheusbloqueio.zip</file>
         <file type="plugin" id="prometheusgrupos" group="user">plg_user_prometheusgrupos.zip</file>
+        <file type="plugin" id="prometheussenha" group="user">plg_user_prometheussenha.zip</file>
     </files>
 </extension>
