@@ -123,7 +123,7 @@ $LASTEXITCODE
 
 ## 6. Desinstalar a prova ao fim
 
-A prova de conceito sai da AL_XAVIER ao fim da entrega 0. Com o `Extension ID` do `PKG_PROMETHEUS` anotado na seção 4:
+A prova de conceito sai da AL_XAVIER ao fim da entrega 0. A partir do pacote 1.0.0 (tarefa 1.4 da entrega 1), a atualização desinstala os dois componentes da prova de quem ainda os tem, sem esta seção; a tabela de itens da prova fica. Com o `Extension ID` do `PKG_PROMETHEUS` anotado na seção 4:
 
 ```powershell
 docker compose exec -T -u www-data joomla php cli/joomla.php extension:remove -n <id-do-pacote>
