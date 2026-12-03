@@ -58,10 +58,10 @@ Objetivo: provar o desenho antes de escrever o resto. Sai um relatório (`docs/m
 
 **Produz:** o job `ci` com os passos `nucleo-intocado` e `padrao-de-codigo`, que as tarefas seguintes ampliam.
 
-- [ ] `composer.json` com `squizlabs/php_codesniffer` e o padrão de código do Joomla (`joomla/coding-standards`) em `require-dev`; nenhuma dependência de produção.
-- [ ] `ferramentas/verificar-nucleo-intocado.sh <ref-base>`: lista os arquivos do diff (`git diff --name-only <ref-base>...HEAD`) e sai com 1 se algum estiver fora de `extensoes/`, `ferramentas/`, `testes/`, `docs/`, `.github/`, `.claude/` e dos arquivos da raiz já versionados; e se alguma pasta de `extensoes/` não começar por `pkg_`, `lib_`, `com_prometheus_`, `plg_`, `mod_prometheus_` ou `tpl_prometheus_`.
-- [ ] `ci.yml`: em `pull_request` e `push` no `main`, PHP 8.4, cache do Composer, os dois passos; `timeout-minutes: 10`.
-- [ ] Conferir: um PR de teste que cria `libraries/src/x.php` falha no passo `nucleo-intocado`; o PR real passa.
+- [x] `composer.json` com `squizlabs/php_codesniffer` e o padrão de código do Joomla (`joomla/coding-standards`) em `require-dev`; nenhuma dependência de produção. Feito com PSR-12 no lugar do `joomla/coding-standards` (relatório da prova, proposta 1).
+- [x] `ferramentas/verificar-nucleo-intocado.sh <ref-base>`: lista os arquivos do diff (`git diff --name-only <ref-base>...HEAD`) e sai com 1 se algum estiver fora de `extensoes/`, `ferramentas/`, `testes/`, `docs/`, `.github/`, `.claude/` e dos arquivos da raiz já versionados; e se alguma pasta de `extensoes/` não começar por `pkg_`, `lib_`, `com_prometheus_`, `plg_`, `mod_prometheus_` ou `tpl_prometheus_`.
+- [x] `ci.yml`: em `pull_request` e `push` no `main`, PHP 8.4, cache do Composer, os dois passos; `timeout-minutes: 10`.
+- [x] Conferir: um PR de teste que cria `libraries/src/x.php` falha no passo `nucleo-intocado`; o PR real passa.
 
 #### Tarefa 0.2: componente mínimo com Clean Architecture e workflow
 
@@ -69,9 +69,9 @@ Objetivo: provar o desenho antes de escrever o resto. Sai um relatório (`docs/m
 
 **Produz:** o molde de componente que a skill passa a ensinar; o caso de uso `MudarSituacao` chamado pelo controlador; a entidade `Item` com `situacao` ligada ao `com_workflow`.
 
-- [ ] Manifesto com `<namespace path="src">Prometheus\Component\Poc</namespace>`; nome `com_prometheus_poc`; conferir que o instalador aceita, que rota, menu, idioma (`COM_PROMETHEUS_POC_*`) e a aba de Permissões funcionam com o sublinhado.
-- [ ] `PocComponent` implementa `WorkflowServiceInterface` (com `WorkflowServiceTrait`); a lista e a edição usam check-out nativo.
-- [ ] `Dominio/Item.php` e `Aplicacao/MudarSituacao.php` sem `use Joomla\…`; `Aplicacao/Porta/RepositorioDeItens.php` (interface); `Infraestrutura/RepositorioDeItensJoomla.php` a implementa; ligação no `provider.php`.
+- [x] Manifesto com `<namespace path="src">Prometheus\Component\Poc</namespace>`; nome `com_prometheus_poc`; conferir que o instalador aceita, que rota, menu, idioma (`COM_PROMETHEUS_POC_*`) e a aba de Permissões funcionam com o sublinhado.
+- [x] `PocComponent` implementa `WorkflowServiceInterface` (com `WorkflowServiceTrait`); a lista e a edição usam check-out nativo.
+- [x] `Dominio/Item.php` e `Aplicacao/MudarSituacao.php` sem `use Joomla\…`; `Aplicacao/Porta/RepositorioDeItens.php` (interface); `Infraestrutura/RepositorioDeItensJoomla.php` a implementa; ligação no `provider.php`.
 - [ ] Conferir na AL_XAVIER: criar, editar com bloqueio, mudar status por transição.
 
 #### Tarefa 0.3: eventos entre componentes e regra das transições
@@ -82,25 +82,25 @@ Objetivo: provar o desenho antes de escrever o resto. Sai um relatório (`docs/m
 - Evento `onPrometheusRequisitosDaTransicao`, argumentos `contexto` (string), `idDoRegistro` (int), `transicao` (int); cada ouvinte acrescenta ao resultado itens `{origem, descricao, cumprido: bool, link}`.
 - Evento `onPrometheusAbasDaFicha`, argumentos `contexto`, `idDoRegistro`; cada ouvinte devolve `{chave, titulo (chave de idioma), ordem, html}`.
 
-- [ ] `plg_workflow_prometheus` ouve `onWorkflowBeforeTransition`, dispara `onPrometheusRequisitosDaTransicao` e recusa a transição (`$event->setStopTransition()` ou o equivalente da etiqueta 6.2, conferido no código do `joomla-cms`) quando algum item não está cumprido, com a mensagem do que falta.
-- [ ] A ficha do `com_prometheus_poc` monta as abas pelo evento; o satélite devolve uma aba e um requisito.
-- [ ] Conferir: com o satélite ligado, a transição é recusada enquanto o requisito não se cumpre; com ele desligado, a ficha abre sem a aba e a transição passa.
+- [x] `plg_workflow_prometheus` ouve `onWorkflowBeforeTransition`, dispara `onPrometheusRequisitosDaTransicao` e recusa a transição (`$event->setStopTransition()` ou o equivalente da etiqueta 6.2, conferido no código do `joomla-cms`) quando algum item não está cumprido, com a mensagem do que falta.
+- [x] A ficha do `com_prometheus_poc` monta as abas pelo evento; o satélite devolve uma aba e um requisito.
+- [x] Conferir: com o satélite ligado, a transição é recusada enquanto o requisito não se cumpre; com ele desligado, a ficha abre sem a aba e a transição passa.
 
 #### Tarefa 0.4: pacote, instalação e comparação do núcleo
 
 **Arquivos:** criar `extensoes/pkg_prometheus/pkg_prometheus.xml`, `extensoes/pkg_prometheus/script.php`, `ferramentas/montar-pacote.sh`, `ferramentas/comparar-nucleo.sh`, `docs/operacao/instalacao-do-pacote.md`.
 
-- [ ] `montar-pacote.sh <versao>`: compacta cada extensão e monta `build/pkg_prometheus-<versao>.zip`; sai com 1 se algum manifesto faltar.
-- [ ] `comparar-nucleo.sh <versao-do-joomla> <pasta-instalada>`: baixa o pacote completo oficial da versão (página de lançamentos do `joomla/joomla-cms`), confere a soma SHA-256 publicada, compara arquivo a arquivo, ignora `configuration.php`, `images/`, `tmp/`, `administrator/logs/`, `cache/` e as pastas das extensões instaladas que não são do núcleo, e lista as diferenças; sai com 1 se houver.
+- [x] `montar-pacote.sh <versao>`: compacta cada extensão e monta `build/pkg_prometheus-<versao>.zip`; sai com 1 se algum manifesto faltar.
+- [x] `comparar-nucleo.sh <versao-do-joomla> <pasta-instalada>`: baixa o pacote completo oficial da versão (página de lançamentos do `joomla/joomla-cms`), confere a soma SHA-256 publicada, compara arquivo a arquivo, ignora `configuration.php`, `images/`, `tmp/`, `administrator/logs/`, `cache/` e as pastas das extensões instaladas que não são do núcleo, e lista as diferenças; sai com 1 se houver.
 - [ ] Instalação na AL_XAVIER pelo Remote Control: cópia antes (guia de `docs/operacao/`), instalação do zip, comparação do núcleo, desinstalação da prova ao fim. Guia em `docs/operacao/instalacao-do-pacote.md`.
 
 #### Tarefa 0.5: telas nativas no celular e menu da administração
 
 **Arquivos:** criar `docs/migracao/prova-de-conceito.md`.
 
-- [ ] Abrir a 360 px, no Atum da 6.2, as telas nativas que os internos usam: usuários, grupos, níveis de acesso, permissões globais, idiomas e sobreposições, modelos de e-mail, agendador, workflows, artigos e categorias, check-in global, privacidade. Registrar, por tela, o que rola na horizontal ou some, e se CSS basta ou precisa de override.
-- [ ] Conferir se o menu da administração próprio ("Prometheus", em grupos) é instalável pelo pacote e se esconde o que a pessoa não pode usar.
-- [ ] Relatório com o resultado das tarefas 0.1 a 0.5 e as mudanças propostas à especificação; o Bruno decide se segue para a entrega 1.
+- [x] Abrir a 360 px, no Atum da 6.2, as telas nativas que os internos usam: usuários, grupos, níveis de acesso, permissões globais, idiomas e sobreposições, modelos de e-mail, agendador, workflows, artigos e categorias, check-in global, privacidade. Registrar, por tela, o que rola na horizontal ou some, e se CSS basta ou precisa de override.
+- [x] Conferir se o menu da administração próprio ("Prometheus", em grupos) é instalável pelo pacote e se esconde o que a pessoa não pode usar.
+- [x] Relatório com o resultado das tarefas 0.1 a 0.5 e as mudanças propostas à especificação; o Bruno decide se segue para a entrega 1.
 
 ### Entrega 1: Base
 

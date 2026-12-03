@@ -215,6 +215,8 @@ Ao fim de cada mudança, registre aqui uma linha com o aprendizado durável (com
 - A imagem oficial do Joomla só instala na primeira subida, com volume vazio; depois, `JOOMLA_ADMIN_*` não têm efeito e o Joomla se atualiza pela administração, não pela troca da imagem (`docs/operacao/instalacao-al-xavier.md`).
 - No PowerShell 5.1, aspas duplas dentro de `sh -c '...'` somem ao passar para o `docker`. Senha do banco vai por `MYSQL_PWD=$MARIADB_ROOT_PASSWORD`, sem aspas, lida dentro do contêiner. O `mariadb-dump` leva `--add-drop-database`, senão a restauração deixa tabelas que não estavam na cópia.
 - Instalação pela CLI do Joomla no contêiner: `-u www-data` e `umask 022` (no contêiner da nuvem o `docker exec` rodou com `umask 0000` e os arquivos saíram graváveis por todos). Montagem, instalação e comparação do núcleo: `docs/operacao/instalacao-do-pacote.md`.
+- Componente `com_prometheus_<x>`: o MVC do Joomla deduz a opção do namespace (dá `com_<x>`, sem o prefixo) e pluraliza em inglês; todo controlador e modelo declara `protected $option` e a lista declara `$view_list` (relatório em `docs/migracao/prova-de-conceito.md`).
+- Para conferir no Joomla de verdade, o contêiner da nuvem tem Docker (`dockerd`): um `compose.yaml` descartável com `joomla:6.2-php8.4-apache` e `mariadb:11.8`, fora do repositório, e Playwright para as telas (360 × 800 px no celular). Com `debug` ligado, a barra de depuração cobre o botão do menu no rodapé a 360 px.
 - Soma do pacote oficial do Joomla: campo `digest` do arquivo na API de lançamentos do GitHub; a imagem Docker oficial guarda o SHA-512 do `.tar.zst` em `JOOMLA_SHA512`, útil para conferência cruzada.
 
 ## 16. Nunca
