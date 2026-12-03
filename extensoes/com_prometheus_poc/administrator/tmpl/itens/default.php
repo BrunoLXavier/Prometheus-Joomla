@@ -7,6 +7,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /** @var \Prometheus\Component\Poc\Administrator\View\Itens\HtmlView $this */
 
@@ -16,6 +17,11 @@ $ficha   = 'index.php?option=com_prometheus_poc&task=item.edit&id=';
 <form action="<?php echo Route::_('index.php?option=com_prometheus_poc&view=itens'); ?>"
     method="post" name="adminForm" id="adminForm">
     <div class="main-card">
+        <?php if ($this->filterForm) : ?>
+            <div class="p-3">
+                <?php echo $this->filterForm->renderField('situacao', 'filter'); ?>
+            </div>
+        <?php endif; ?>
         <?php if (empty($this->items)) : ?>
             <div class="alert alert-info">
                 <?php echo Text::_('COM_PROMETHEUS_POC_SEM_ITENS'); ?>
@@ -29,7 +35,7 @@ $ficha   = 'index.php?option=com_prometheus_poc&task=item.edit&id=';
                     <tr>
                         <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
                         <th scope="col"><?php echo Text::_('COM_PROMETHEUS_POC_CAMPO_TITULO_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_POC_CAMPO_SITUACAO_LABEL'); ?></th>
+                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_POC_CAMPO_STATUS_LABEL'); ?></th>
                         <th scope="col" class="w-5 d-none d-md-table-cell">
                             <?php echo Text::_('JGRID_HEADING_ID'); ?>
                         </th>
@@ -40,7 +46,7 @@ $ficha   = 'index.php?option=com_prometheus_poc&task=item.edit&id=';
                     $bloqueadoPorOutro = $item->checked_out && (int) $item->checked_out !== (int) $usuario->id;
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
                     ?>
-                    <tr>
+                    <tr data-prometheus-nome="<?php echo $this->escape($item->titulo); ?>">
                         <td class="text-center">
                             <?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $item->titulo); ?>
                         </td>
@@ -63,7 +69,7 @@ $ficha   = 'index.php?option=com_prometheus_poc&task=item.edit&id=';
                                 </a>
                             <?php endif; ?>
                         </th>
-                        <td><?php echo $this->escape(Text::_((string) $item->situacao)); ?></td>
+                        <td><?php echo $this->escape(Text::_((string) $item->estagio)); ?></td>
                         <td class="d-none d-md-table-cell"><?php echo (int) $item->id; ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -72,6 +78,7 @@ $ficha   = 'index.php?option=com_prometheus_poc&task=item.edit&id=';
             <?php echo $this->pagination->getListFooter(); ?>
         <?php endif; ?>
     </div>
+    <?php echo DialogoDeMotivo::html(); ?>
     <input type="hidden" name="task" value="">
     <input type="hidden" name="boxchecked" value="0">
     <?php echo HTMLHelper::_('form.token'); ?>

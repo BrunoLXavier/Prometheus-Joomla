@@ -1,0 +1,80 @@
+/**
+ * Diálogo do motivo das tarefas inativar, reativar e excluirDefinitivamente (lib_prometheus, DialogoDeMotivo).
+ * O botão da barra chama Joomla.submitbutton('<lista>.<tarefa>'); aqui ele abre o diálogo, e só o "confirmar", com o
+ * motivo preenchido, envia a tarefa. O servidor confere o motivo de novo.
+ */
+((Joomla, document) => {
+  const CHAVES = {
+    inativar: 'LIB_PROMETHEUS_INATIVAR',
+    reativar: 'LIB_PROMETHEUS_REATIVAR',
+    excluirDefinitivamente: 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE',
+  };
+  const enviarDoNucleo = Joomla.submitbutton;
+
+  const nomeDoMarcado = (formulario) => {
+    const marcados = formulario.querySelectorAll('input[name="cid[]"]:checked');
+    const linha = marcados.length === 1 ? marcados[0].closest('[data-prometheus-nome]') : null;
+
+    return linha ? linha.dataset.prometheusNome : '';
+  };
+
+  const abrir = (dialogo, tarefaCompleta, chave) => {
+    const nome = nomeDoMarcado(document.adminForm);
+    const confirmar = dialogo.querySelector('[data-prometheus-confirmar]');
+    const motivo = dialogo.querySelector('textarea[name="motivo"]');
+
+    dialogo.querySelector('.modal-title').textContent = nome
+      ? Joomla.Text._(`${chave}_TITULO`).replace('%s', nome)
+      : Joomla.Text._(`${chave}_TITULO_VARIOS`);
+    dialogo.querySelector('[data-prometheus-explicacao]').textContent = Joomla.Text._(`${chave}_EXPLICACAO`);
+    confirmar.textContent = Joomla.Text._(chave);
+    confirmar.dataset.tarefa = tarefaCompleta;
+    motivo.value = '';
+    motivo.setCustomValidity('');
+
+    // Dentro do cartão da lista, o diálogo fica sob o fundo escuro do Bootstrap: ele vai para o body, e o motivo
+    // continua sendo enviado com o adminForm pelo atributo form.
+    if (dialogo.parentElement !== document.body) {
+      motivo.setAttribute('form', document.adminForm.id);
+      document.body.appendChild(dialogo);
+    }
+
+    window.bootstrap.Modal.getOrCreateInstance(dialogo).show();
+    dialogo.addEventListener('shown.bs.modal', () => motivo.focus(), { once: true });
+  };
+
+  Joomla.submitbutton = (tarefaCompleta, ...resto) => {
+    const chave = CHAVES[String(tarefaCompleta).split('.').pop()];
+    const dialogo = document.getElementById('prometheus-motivo');
+
+    if (chave && dialogo) {
+      abrir(dialogo, tarefaCompleta, chave);
+
+      return;
+    }
+
+    enviarDoNucleo(tarefaCompleta, ...resto);
+  };
+
+  document.addEventListener('click', (evento) => {
+    const confirmar = evento.target.closest('[data-prometheus-confirmar]');
+
+    if (!confirmar) {
+      return;
+    }
+
+    const motivo = document.querySelector('#prometheus-motivo textarea[name="motivo"]');
+
+    motivo.setCustomValidity(motivo.value.trim() ? '' : Joomla.Text._('LIB_PROMETHEUS_ERRO_MOTIVO_VAZIO'));
+
+    if (motivo.reportValidity()) {
+      Joomla.submitform(confirmar.dataset.tarefa, document.adminForm);
+    }
+  });
+
+  document.addEventListener('input', (evento) => {
+    if (evento.target.matches('#prometheus-motivo textarea[name="motivo"]')) {
+      evento.target.setCustomValidity('');
+    }
+  });
+})(Joomla, document);

@@ -150,7 +150,8 @@ O despachante da administração já nega quem não tem `core.manage` no compone
 
 - `FormController` (um registro) já confere `core.create` em `allowAdd()` e `core.edit` em `allowEdit()`. Sobrescreva `allowEdit()` quando houver `core.edit.own` ou regra por registro.
 - `AdminController` (lista) confere o token nas tarefas padrão e delega a permissão ao `AdminModel` (`canEditState()`, `canDelete()`). Sobrescreva `canDelete()` para negar ([regras-sensiveis.md](regras-sensiveis.md), inativação).
-- Tarefa nova escrita por nós segue este molde:
+- Inativar, reativar e excluir definitivamente já vêm do `ControladorDeLista` (trait `TarefasComMotivo`): a subclasse declara `CONTEXTO`, a classe `Extension` implementa `CasosDeUsoComuns` (o `provider.php` monta `Inativar`, `Reativar` e `ExcluirDefinitivamente` com `RepositorioInativavelJoomla`, `BloqueioJoomla`, `AuditoriaJoomla`, `TransacaoJoomla` e o `VerificadorDeDependencias` do componente), a visão da lista chama `DialogoDeMotivo::botoes($barra, OPCAO, lista, $situacaoDoFiltro)` (Inativar na lista de ativos, Reativar na de inativos; Excluir definitivamente só para quem a `PermissaoComMotivo` libera: ação concedida e perfil Administrador pela `PerfilAdministrador` do `com_prometheus_configuracao`) e a tela imprime `DialogoDeMotivo::html()` dentro do `adminForm`, com `data-prometheus-nome` em cada linha. Molde em `extensoes/com_prometheus_poc/`.
+- Outra tarefa nova escrita por nós segue este molde:
 
 ```php
 public function inativar(): void
@@ -235,14 +236,15 @@ O status só muda por transição; nunca grave a coluna de estágio direto. As r
 
 **Extensão.** Implementa `WorkflowServiceInterface` com `WorkflowServiceTrait` (cobre `supportFunctionality`, `getModelName`, `isWorkflowActive` e `getConditions`) e escreve os outros quatro: `getWorkflowContexts()` (contexto → rótulo), `getCategoryWorkflowContext()` (o contexto, já que não há categoria), `getWorkflowTableBySection()` (a tabela da entidade) e `filterTransitions()` (só as que saem do estágio atual ou de qualquer um, `from_stage_id` -1). `protected $supportedFunctionality = []` deixa de fora os plugins de publicação e destaque: o status é só o estágio. O `boot()` carrega o `.sys.ini` do componente, onde ficam os títulos do fluxo, dos estágios e das transições. O fluxo só fica ativo com o parâmetro `workflow_enabled` ligado, que o script do pacote grava ([pacote.md](pacote.md)).
 
-**Modelo: fluxo sem categoria.** O fluxo do núcleo supõe `catid` e o `com_content`. O trait da `lib_prometheus` (tarefa 1.3, ADR 0012) junta o que segue; até ele existir, escreva no modelo:
+**Modelo: fluxo sem categoria.** O fluxo do núcleo supõe `catid` e o `com_content`. O modelo da ficha `implements WorkflowModelInterface`, usa o trait `Prometheus\Biblioteca\Joomla\Fluxo\FluxoSemCategoria` (ADR 0012) e chama `$this->setUpWorkflow(<contexto>)` no construtor; o trait faz o que segue (não reescreva no modelo):
 
-- `implements WorkflowModelInterface`, `use WorkflowBehaviorTrait` e `$this->setUpWorkflow(<contexto>)` no construtor.
+- usa o `WorkflowBehaviorTrait` do núcleo.
 - `getStageForNewItem()` devolve `$this->workflow->getDefaultStageByCategory(0)` (fluxo padrão do contexto); a do núcleo exige `catid` e, sem ele, a associação nasce quebrada.
 - `save()` tira `transition` dos dados, chama `$this->workflowBeforeSave()`, depois `parent::save()` e, se deu certo, `$this->workflowAfterSave($data)`: o `AdminModel::save()` não chama o fluxo sozinho.
-- `preprocessForm()` chama `$this->workflowPreprocessForm($form, $data)` e troca o rótulo do campo `transition` (`COM_CONTENT_WORKFLOW_STAGE`) por chave própria; o grupo `COM_CONTENT_RUN_TRANSITION` e a mensagem `COM_CONTENT_ERROR_UPDATE_STAGE` também são do `com_content` e ganham chave própria.
-- Item novo não mostra o campo `transition` (decidido no `getForm()`, acima): entra no estágio inicial.
-- **Lote fechado:** depois do `setUpWorkflow()`, `unset($this->batch_commands['workflowstage_id'])`. O `batchWorkflowStage()` do núcleo muda o estágio sem disparar `onWorkflowBeforeTransition` e furaria as regras.
+- `preprocessForm()` chama `$this->workflowPreprocessForm($form, $data)`; o campo `transition` vira o `TransicaoField` da biblioteca, com o rótulo `LIB_PROMETHEUS_FLUXO_STATUS` e o grupo `LIB_PROMETHEUS_FLUXO_EXECUTAR_TRANSICAO` no lugar das chaves do `com_content`; `executeTransition()` avisa com `LIB_PROMETHEUS_FLUXO_ERRO_TRANSICAO`.
+- **Lote fechado:** `enableWorkflowBatch()` vazio deixa `workflowstage_id` fora dos `$batch_commands`. O `batchWorkflowStage()` do núcleo muda o estágio sem disparar `onWorkflowBeforeTransition` e furaria as regras.
+
+Fica no modelo: item novo não mostra o campo `transition` (decidido no `getForm()`, acima) e entra no estágio inicial.
 
 **Controlador da ficha: transição depois de gravar, sob o bloqueio.** O `FormController::save()` faz o check-in logo depois de gravar, e o caso de uso da transição exige o bloqueio de quem age. O ponto certo é a sobrescrita de `attemptCheckin()`:
 

@@ -17,7 +17,8 @@
 declare(strict_types=1);
 
 const IDIOMAS      = ['pt-BR', 'en-US', 'es-ES'];
-const PADRAO_CHAVE = '/^(?:(?:COM|PLG|PKG|LIB|MOD|TPL)_[A-Z0-9_]+|J[A-Z0-9_]+)$/';
+// DATE_FORMAT_* são os formatos de data do idioma do núcleo (DATE_FORMAT_LC2 e afins).
+const PADRAO_CHAVE = '/^(?:(?:COM|PLG|PKG|LIB|MOD|TPL)_[A-Z0-9_]+|J[A-Z0-9_]+|DATE_FORMAT_[A-Z0-9_]+)$/';
 const NUCLEO       = 'vendor/joomla/joomla-cms';
 
 /** Sufixos que o Joomla junta ao prefixo de texto do componente (FormController, AdminController, com_config). */

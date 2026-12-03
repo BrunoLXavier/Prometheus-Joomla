@@ -54,9 +54,6 @@ class HtmlView extends BaseHtmlView
         $this->item = $model->getItem();
         $this->abas = $this->abasDasOutrasExtensoes((int) $this->item->id);
 
-        // O campo de transição do núcleo usa textos do com_content (grupo "Executar transição").
-        Factory::getApplication()->getLanguage()->load('com_content', JPATH_ADMINISTRATOR);
-
         $this->addToolbar();
         $this->form->addControlField('task');
 

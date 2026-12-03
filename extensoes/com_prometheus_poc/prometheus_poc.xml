@@ -5,7 +5,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>0.0.1</version>
+    <version>0.0.2</version>
     <description>COM_PROMETHEUS_POC_XML_DESCRIPTION</description>
     <namespace path="src">Prometheus\Component\Poc</namespace>
     <scriptfile>script.php</scriptfile>

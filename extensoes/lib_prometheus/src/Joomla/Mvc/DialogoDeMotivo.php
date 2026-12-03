@@ -1,0 +1,94 @@
+<?php
+
+namespace Prometheus\Biblioteca\Joomla\Mvc;
+
+use Joomla\CMS\Application\CMSWebApplicationInterface;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\CMS\Toolbar\Toolbar;
+use Prometheus\Biblioteca\Joomla\Idioma;
+use Prometheus\Biblioteca\Valor\Situacao;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Botões Inativar, Reativar e Excluir definitivamente da lista e o diálogo que pede o motivo antes de enviar a tarefa
+ * (RF-BAS-001, 002). Cada botão aparece só para quem pode a tarefa (PermissaoComMotivo, a mesma conferência dela).
+ */
+final class DialogoDeMotivo
+{
+    /**
+     * Tarefa => rótulo, ícone e a situação da lista em que aparece (null: nas duas, como no mockup).
+     */
+    private const BOTOES = [
+        'inativar'               => ['LIB_PROMETHEUS_INATIVAR', 'unpublish', Situacao::Ativo],
+        'reativar'               => ['LIB_PROMETHEUS_REATIVAR', 'publish', Situacao::Inativo],
+        'excluirDefinitivamente' => ['LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE', 'delete', null],
+    ];
+
+    /**
+     * Textos que o diálogo monta no navegador.
+     */
+    private const TEXTOS = [
+        'LIB_PROMETHEUS_INATIVAR', 'LIB_PROMETHEUS_INATIVAR_TITULO', 'LIB_PROMETHEUS_INATIVAR_TITULO_VARIOS',
+        'LIB_PROMETHEUS_INATIVAR_EXPLICACAO', 'LIB_PROMETHEUS_REATIVAR', 'LIB_PROMETHEUS_REATIVAR_TITULO',
+        'LIB_PROMETHEUS_REATIVAR_TITULO_VARIOS', 'LIB_PROMETHEUS_REATIVAR_EXPLICACAO',
+        'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE', 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE_TITULO',
+        'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE_TITULO_VARIOS', 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE_EXPLICACAO',
+        'LIB_PROMETHEUS_ERRO_MOTIVO_VAZIO',
+    ];
+
+    /**
+     * @param   Toolbar    $barra     Barra da lista.
+     * @param   string     $opcao     Componente (com_prometheus_<capacidade>), onde a ação é conferida.
+     * @param   string     $lista     Controlador da lista (a tarefa vai como <lista>.<tarefa>).
+     * @param   Situacao   $situacao  Situação que o filtro da lista mostra: ativos têm Inativar, inativos Reativar.
+     */
+    public static function botoes(Toolbar $barra, string $opcao, string $lista, Situacao $situacao): void
+    {
+        Idioma::carregar();
+
+        $usuario = Factory::getApplication()->getIdentity();
+
+        foreach (self::BOTOES as $tarefa => [$rotulo, $icone, $onde]) {
+            if (($onde === null || $onde === $situacao) && PermissaoComMotivo::pode($tarefa, $usuario, $opcao)) {
+                $barra->standardButton($tarefa, $rotulo, $lista . '.' . $tarefa)
+                    ->icon('icon-' . $icone)
+                    ->listCheck(true);
+            }
+        }
+    }
+
+    /**
+     * O diálogo, para a tela da lista imprimir dentro do formulário adminForm (o motivo vai junto com a tarefa).
+     * A linha da tabela pode levar data-prometheus-nome com o nome do registro, para o título do diálogo.
+     */
+    public static function html(): string
+    {
+        Idioma::carregar();
+
+        $app = Factory::getApplication();
+
+        if (!$app instanceof CMSWebApplicationInterface) {
+            return '';
+        }
+
+        $documento = $app->getDocument();
+        $documento->getWebAssetManager()->getRegistry()->addExtensionRegistryFile('lib_prometheus');
+        $documento->getWebAssetManager()->useScript('lib_prometheus.motivo');
+
+        foreach (self::TEXTOS as $chave) {
+            Text::script($chave);
+        }
+
+        $formulario = Factory::getContainer()->get(FormFactoryInterface::class)
+            ->createForm('lib_prometheus.motivo', ['control' => '']);
+        $formulario->loadFile(JPATH_LIBRARIES . '/prometheus/forms/motivo.xml');
+
+        return LayoutHelper::render('motivo', ['form' => $formulario], JPATH_LIBRARIES . '/prometheus/layouts');
+    }
+}

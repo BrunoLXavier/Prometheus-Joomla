@@ -1,0 +1,58 @@
+<?php
+
+namespace Prometheus\Biblioteca\Joomla\Campo;
+
+use Joomla\CMS\Form\Field\ListField;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Idioma;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Seleção de um valor de domínio (RD-19): só os ativos, na ordem do domínio; o valor inativo já gravado no registro
+ * continua aparecendo, com a marca "inativo", para não se perder ao gravar.
+ *
+ * <field name="porte" type="Dominio" dominio="porte" addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
+ */
+class DominioField extends ListField
+{
+    /**
+     * @var string
+     */
+    protected $type = 'Dominio';
+
+    /**
+     * @return  array<int, object>
+     */
+    protected function getOptions()
+    {
+        Idioma::carregar();
+
+        $opcoes  = parent::getOptions();
+        $dominio = (string) $this->element['dominio'];
+        $fonte   = Fontes::dosCampos();
+
+        if ($fonte === null || $dominio === '') {
+            return $opcoes;
+        }
+
+        $codigos = [];
+
+        foreach ($fonte->valoresAtivos($dominio) as $valor) {
+            $codigos[] = $valor->codigo();
+            $opcoes[]  = HTMLHelper::_('select.option', $valor->codigo(), $fonte->rotulo($dominio, $valor->codigo()));
+        }
+
+        $atual = (string) $this->value;
+
+        if ($atual !== '' && !\in_array($atual, $codigos, true)) {
+            $rotulo   = Text::sprintf('LIB_PROMETHEUS_CAMPO_VALOR_INATIVO', $fonte->rotulo($dominio, $atual));
+            $opcoes[] = HTMLHelper::_('select.option', $atual, $rotulo);
+        }
+
+        return $opcoes;
+    }
+}

@@ -1,0 +1,86 @@
+<?php
+
+namespace Prometheus\Biblioteca\Joomla\Campo;
+
+use Joomla\CMS\Form\Field\ListField;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Relação com um registro de outro componente, escolhido por busca de texto (a seleção do núcleo com busca remota).
+ * O rótulo do registro já escolhido vem do componente dono (FonteDeRelacao); a busca, da tarefa <entidade>.buscar dele.
+ *
+ * <field name="empresa_id" type="Relacao" componente="com_prometheus_empresas" entidade="empresa"
+ *     addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
+ */
+class RelacaoField extends ListField
+{
+    /**
+     * Letras digitadas antes de a busca começar.
+     */
+    private const MINIMO_DA_BUSCA = 2;
+
+    /**
+     * @var string
+     */
+    protected $type = 'Relacao';
+
+    /**
+     * @var string
+     */
+    protected $layout = 'joomla.form.field.list-fancy-select';
+
+    /**
+     * @return  string
+     */
+    protected function getInput()
+    {
+        $url = Route::_(
+            'index.php?option=' . $this->componente() . '&task=' . $this->entidade() . '.buscar&format=json&'
+            . Session::getFormToken() . '=1',
+            false
+        );
+
+        // O layout do núcleo não tem opção para a busca remota: os atributos entram no elemento que ele monta.
+        $busca = ' remote-search url="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" term-key="busca"'
+            . ' min-term-length="' . self::MINIMO_DA_BUSCA . '"';
+
+        return (string) preg_replace('/<joomla-field-fancy-select\b/', '$0' . $busca, parent::getInput(), 1);
+    }
+
+    /**
+     * @return  array<int, object>
+     */
+    protected function getOptions()
+    {
+        $opcoes = parent::getOptions();
+        $id     = (int) $this->value;
+
+        if ($id > 0) {
+            $rotulo   = Fontes::daRelacao($this->componente())?->rotulo($this->entidade(), $id);
+            $opcoes[] = HTMLHelper::_('select.option', $id, $rotulo ?? '#' . $id);
+        }
+
+        return $opcoes;
+    }
+
+    private function componente(): string
+    {
+        $componente = (string) $this->element['componente'];
+
+        return preg_match('/^com_prometheus_[a-z]+$/', $componente) ? $componente
+            : throw new \UnexpectedValueException('componente');
+    }
+
+    private function entidade(): string
+    {
+        $entidade = (string) $this->element['entidade'];
+
+        return preg_match('/^[a-z][a-z_]*$/', $entidade) ? $entidade : throw new \UnexpectedValueException('entidade');
+    }
+}

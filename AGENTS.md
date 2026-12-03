@@ -224,6 +224,8 @@ Ao fim de cada mudança, registre aqui uma linha com o aprendizado durável (com
 - Soma do pacote oficial do Joomla: campo `digest` do arquivo na API de lançamentos do GitHub; a imagem Docker oficial guarda o SHA-512 do `.tar.zst` em `JOOMLA_SHA512`, útil para conferência cruzada.
 - PHPMD com resultado velho (complexidade de uma versão anterior do arquivo, linha deslocada): é o cache do PDepend em `~/.cache/pdepend`; apague a pasta e rode de novo. No CI o runner é limpo.
 - No contêiner da nuvem, `api.github.com` responde 403: o `composer install` cai para `git clone` de cada pacote (uns 10 minutos) e o `phpstan/phpstan`, que no `composer.lock` só tem o zip, falha. Contorno local: clonar a etiqueta e gravar o zip no cache do Composer com o nome do SHA-1 da URL do lock. No CI do GitHub o download funciona.
+- Diálogo do Bootstrap dentro do cartão da lista fica sob o fundo escuro: o `lib_prometheus.motivo` o move para o `body` e liga o motivo ao `adminForm` pelo atributo `form`. Na conferência em Joomla descartável, a administração vem em en-GB e os nossos `.ini` (pt-BR, en-US, es-ES) não carregam: copie `administrator/language/en-GB` para `pt-BR` (tag no `langmetadata.xml`), instale pela descoberta da CLI e ponha pt-BR como idioma da administração.
+- Campo de formulário que monta subcampos (`DinheiroField`): dentro de uma subclasse de `FormField`, `$subcampo->input` lê a propriedade protegida vazia sem passar pelo `__get()`; use `renderField()`. O subcampo criado por `FormHelper::loadFieldType()` não recebe o banco (o calendário exige `setDatabase()`), e `filter()`/`validate()` recebem o grupo do `Registry` como objeto, não como array.
 
 ## 16. Nunca
 

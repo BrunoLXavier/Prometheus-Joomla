@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields name="filter">
+        <field
+            name="situacao"
+            type="list"
+            label="COM_PROMETHEUS_POC_FILTRO_SITUACAO_LABEL"
+            default="ativo"
+            onchange="this.form.submit();"
+            >
+            <option value="ativo">COM_PROMETHEUS_POC_FILTRO_ATIVOS</option>
+            <option value="inativo">COM_PROMETHEUS_POC_FILTRO_INATIVOS</option>
+        </field>
+    </fields>
+</form>

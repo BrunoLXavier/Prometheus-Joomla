@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Motivo do diálogo de inativar, reativar e excluir definitivamente (Joomla/Mvc/DialogoDeMotivo). -->
+<form>
+    <fieldset name="motivo">
+        <field
+            name="motivo"
+            type="textarea"
+            label="LIB_PROMETHEUS_MOTIVO_LABEL"
+            required="true"
+            rows="3"
+            filter="string"
+        />
+    </fieldset>
+</form>

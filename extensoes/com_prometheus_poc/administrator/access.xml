@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Sem core.delete: ninguém apaga registro de negócio (RD-10); a exclusão definitiva é ação própria, fora desta prova. -->
+<!-- Sem core.delete: ninguém apaga registro de negócio (RD-10); a exclusão definitiva é a ação própria
+     prometheus.excluir_definitivo, que só se concede ao Administrador. -->
 <access component="com_prometheus_poc">
     <section name="component">
         <action name="core.admin" title="JACTION_ADMIN" />
@@ -10,6 +11,9 @@
         <action name="core.edit.state" title="JACTION_EDITSTATE" />
         <action name="core.manage.workflow" title="JACTION_MANAGEWORKFLOW" />
         <action name="core.execute.transition" title="JACTION_EXECUTETRANSITION" />
+        <action name="prometheus.inativar" title="COM_PROMETHEUS_POC_ACAO_INATIVAR" />
+        <action name="prometheus.reativar" title="COM_PROMETHEUS_POC_ACAO_REATIVAR" />
+        <action name="prometheus.excluir_definitivo" title="COM_PROMETHEUS_POC_ACAO_EXCLUIR_DEFINITIVO" />
     </section>
     <!-- O core.delete das seções workflow, transition e stage vale para os ativos do fluxo, não para o registro de negócio. -->
     <section name="workflow">

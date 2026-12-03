@@ -91,15 +91,17 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 - `interface Auditoria { registrar(EventoDeAuditoria $e): void }`; `final class EventoDeAuditoria { __construct(string $contexto, int $registroId, string $acao, int $usuarioId, array $antes, array $depois, ?string $motivo) }`; ações em `final class AcaoAuditada` (constantes `CRIACAO`, `ALTERACAO`, `INATIVACAO`, `REATIVACAO`, `EXCLUSAO_DEFINITIVA`, `ENCERRAMENTO_DE_BLOQUEIO`, `MUDANCA_DE_STATUS`, `PERMISSAO`, `VIGENCIA`).
 - `interface Bloqueio { de(string $contexto, int $id): ?Posse; exigir(string $contexto, int $id, int $usuarioId): void }` (lança `SemBloqueio`); `final class Posse { usuarioId, desde, ultimoSinal }`.
 - `final class Inativar` e `final class Reativar` (casos de uso: exigem bloqueio, motivo não vazio, valor não protegido; gravam e auditam); `interface RepositorioInativavel { situacao(int $id): Situacao; mudarSituacao(int $id, Situacao $s, Motivo $m): void }`.
-- `final class ExcluirDefinitivamente` com `interface VerificadorDeDependencias { dependencias(int $id): array }` (lista de `Dependencia { descricao, quantidade, link }`); recusa com a lista ou apaga numa transação e audita.
-- `interface FiltroDaEmpresa { filtrar(array $dados): array }` com a lista de chaves proibidas da RN-18 (`hh`, `risco_pd`, `custo_por_natureza`, e as que cada componente registrar).
+- `final class ExcluirDefinitivamente` com `interface VerificadorDeDependencias { dependencias(int $id): array }` (lista de `Dependencia { descricao, quantidade, link }`); recusa com a lista ou apaga e audita na mesma transação (porta `Transacao`, adaptador `TransacaoJoomla`); a inativação e a reativação também gravam e auditam numa transação só, e falha na auditoria desfaz a mudança.
+- `interface FiltroDaEmpresa { filtrar(array $dados): array }` com a lista de chaves proibidas da RN-18 (`hh`, `risco_pd`, `custo_por_natureza`, e as que cada componente registrar), comparadas sem diferenciar maiúsculas; objeto que não é array, `stdClass` nem `JsonSerializable` é recusado com exceção.
 - Adaptadores Joomla: `AuditoriaJoomla` (grava em `#__prometheus_auditoria_evento`, criada na 1.7; até lá a 1.3 só define a porta e o adaptador), `BloqueioJoomla` (sobre `checked_out` e a tabela de sinais da 1.8), `RepositorioInativavelJoomla` (genérico por tabela).
 - Campos de formulário: `DinheiroField` (moeda + valor, cotação e data quando fora da base), `DominioField` (lista do domínio, só ativos, mostra o inativo já gravado com a marca), `RelacaoField` (busca por texto).
 - `trait FluxoSemCategoria` (ADR 0012): `getStageForNewItem()` pelo fluxo padrão do contexto, `workflowBeforeSave()`/`workflowAfterSave()` no `save()`, rótulos próprios (`LIB_PROMETHEUS_FLUXO_*`), `workflowstage_id` fora de `$batch_commands`.
 - `final class PadroesDoConfig { static ler(string $caminhoConfigXml): array }`: campos com `default`, fora o tipo `rules`.
-- Controlador base ganha as tarefas `inativar`, `reativar` (diálogo com motivo) e `excluirDefinitivamente`, cada uma com `authorise()` da ação `prometheus.*` e o `Bloqueio::exigir()`.
+- Controlador base ganha as tarefas `inativar`, `reativar` (diálogo com motivo) e `excluirDefinitivamente`, cada uma com `authorise()` da ação `prometheus.*` e o `Bloqueio::exigir()`; erro inesperado num item vira mensagem daquele item (e linha no log `prometheus`), sem perder as dos outros. A barra segue o filtro de situação: Inativar na lista de ativos, Reativar na de inativos.
+- Exclusão definitiva só para o perfil Administrador (RD-14): além da ação `prometheus.excluir_definitivo`, o usuário precisa estar no grupo Administrador. Contrato: `interface PerfilAdministrador { ehAdministrador(int $usuarioId): bool }` (`Joomla\Mvc`), implementada pela classe Extension do `com_prometheus_configuracao` (tarefa 1.5); sem o componente ou sem a interface, `PermissaoComMotivo` nega.
+- `DinheiroField`: valor e cotação no formato do idioma (`LIB_PROMETHEUS_SEPARADOR_DECIMAL` e `_DE_MILHAR`), gravados com ponto; moeda inativa já gravada aparece marcada "(inativo)" e é aceita.
 
-- [ ] Escrever; conferir no Joomla descartável com o `com_prometheus_poc` adaptado: inativar sem motivo recusa; inativar com motivo some da lista; o diálogo funciona a 360 px.
+- [x] Escrever; conferir no Joomla descartável com o `com_prometheus_poc` adaptado: inativar sem motivo recusa; inativar com motivo some da lista; o diálogo funciona a 360 px.
 
 ### Tarefa 1.4: pacote definitivo, semente e menu
 
@@ -118,6 +120,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 - [ ] Telas do mockup: Domínios L/E, Valores do domínio L/E, Moedas L/E, Cotações L/E; cartões no celular.
 - [ ] Opções: os três grupos de que o código depende; Permissões com `prometheus.inativar`, `prometheus.reativar`, `prometheus.excluir_definitivo`, `prometheus.cotacao_criar`.
 - [ ] Serviço público `ConfiguracaoService` (`valoresAtivos()`, `rotulo()`, `moedaBase()`, `cotacao(Moeda, data)`) para os outros componentes.
+- [ ] A classe Extension implementa `FonteDosCampos` da biblioteca (`valoresAtivos()`, `valor()`, `rotulo()`, `moedasAtivas()`, `moeda(codigo)` com ativa ou inativa, `moedaBase()`) e `PerfilAdministrador` (`ehAdministrador()`: o usuário está no grupo Administrador escolhido nas Opções, RF-ADM-006).
 - [ ] Semente: BRL, USD, EUR.
 - [ ] Conferir as telas a 360 px e os pontos de atenção 2 e 4.
 
@@ -134,6 +137,8 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 **Arquivos:** `extensoes/com_prometheus_auditoria/` (tabelas `#__prometheus_auditoria_evento`, `_status_historico`, sem tarefa de excluir), `extensoes/plg_content_prometheusauditoria/`.
 
+A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJoomla` da 1.3 grava: `contexto`, `registro_id`, `acao`, `usuario_id`, `antes`, `depois`, `motivo`, `criado`.
+
 - [ ] Plugin: `onContentBeforeSave` guarda o antes, `onContentAfterSave` grava o evento com antes e depois, só para contextos `com_prometheus_*`; `onUserAfterSaveGroup` e a gravação de regras da ACL viram evento `PERMISSAO`; máscara da RN-51 pelos campos marcados `sensivel="rn51"` no formulário.
 - [ ] Telas: Trilha L (filtros, Exportar CSV), Detalhe P, Bloqueios ativos L (Encerrar com motivo).
 - [ ] Conferir: o ponto de atenção 5 (motivo com `<script>` aparece como texto).
@@ -144,6 +149,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 - [ ] Sinal de vida por `fetch` a cada minuto enquanto a tela de edição está aberta (`com_ajax`, com token).
 - [ ] Tarefa agendada (no próprio plugin, pelo evento do agendador nativo) que encerra posse sem sinal além de `bloqueio.expira_minutos`.
+- [ ] `BloqueioJoomla::exigir()` passa a aplicar `bloqueio.expira_minutos`: posse sem sinal além do prazo não vale como bloqueio.
 - [ ] Recusa de gravação sem posse (ponto de atenção 1), com mensagem "Em edição por <nome> desde <hora>" e os valores atuais.
 - [ ] Faixa "Em edição por…" e "Tentar de novo" nas telas de edição dos componentes do Prometheus.
 
@@ -200,7 +206,7 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 - [x] Especificação e plano aprovados (Bruno, 03/12/2026; a 1.1 começou antes, pela decisão 5A)
 - [x] 1.1 CI completo
 - [x] 1.2 Biblioteca: valores e base do MVC
-- [ ] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
+- [x] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
 - [ ] 1.4 Pacote, semente e menu
 - [ ] 1.5 Configuração
 - [ ] 1.6 Regras

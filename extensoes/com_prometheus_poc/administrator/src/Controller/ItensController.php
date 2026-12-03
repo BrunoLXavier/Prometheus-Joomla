@@ -12,13 +12,21 @@ use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Tarefas da lista: só o desbloqueio. O AdminController confere o token; a permissão é conferida aqui.
+ * Tarefas da lista: desbloquear, inativar, reativar e excluir definitivamente (as três últimas vêm da base, com o
+ * motivo). O AdminController confere o token; a permissão é conferida aqui e na base.
  */
 class ItensController extends ControladorDeLista
 {
     protected const string OPCAO = PocComponent::OPCAO;
 
     protected const string LISTA = 'itens';
+
+    protected const string CONTEXTO = PocComponent::CONTEXTO_ITEM;
+
+    /**
+     * Tarefas que a lista aceita, em minúsculas (como o BaseController as registra).
+     */
+    private const TAREFAS = ['checkin', 'inativar', 'reativar', 'excluirdefinitivamente'];
 
     /**
      * Recusa as tarefas herdadas que não valem para o item (publicar, ordenar, excluir, lote, transição em lote).
@@ -29,7 +37,7 @@ class ItensController extends ControladorDeLista
      */
     public function execute($task)
     {
-        if (strtolower((string) $task) !== 'checkin') {
+        if (!\in_array(strtolower((string) $task), self::TAREFAS, true)) {
             $this->negar();
         }
 
