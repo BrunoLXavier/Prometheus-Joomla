@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<ruleset name="Prometheus">
+    <description>Padrão de código do Joomla sobre o código próprio do Prometheus.</description>
+
+    <!-- O pacote não registra o padrão sozinho; sem installed_paths o phpcs não acha as
+         classes-mãe dos sniffs e quebra conforme a ordem de leitura das pastas. -->
+    <config name="installed_paths" value="vendor/joomla/coding-standards"/>
+    <rule ref="Joomla"/>
+
+    <file>extensoes</file>
+    <file>ferramentas</file>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+</ruleset>

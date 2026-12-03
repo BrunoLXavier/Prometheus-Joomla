@@ -3,3 +3,6 @@ _scratch/
 !.env.exemplo
 *.log
 .DS_Store
+vendor/
+build/
+.superpowers/

@@ -1,0 +1,17 @@
+{
+    "name": "brunolxavier/prometheus-joomla",
+    "description": "Prometheus em Joomla 6: ferramentas de desenvolvimento do pacote pkg_prometheus.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.10",
+        "joomla/coding-standards": "^3.0@alpha"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}
