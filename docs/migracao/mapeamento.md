@@ -88,7 +88,7 @@ Outros pontos conferidos: o núcleo não tem proteção contra tentativas repeti
 | SHP Arquivos da prospecção | RF-SHP-001 a 005 | Desenvolver | Armazém fora da área pública, rota com ACL, gravação de áudio | F17 | verificado |
 | POR Portal | RF-POR-001 a 008 | Desenvolver | No site, com template filho do Cassiopeia; convidado é usuário de um grupo sem acesso à administração; link mágico pela extensão SimpleLogin (decisão 6B); marca-d'água, link assinado e auditoria das visualizações são nossos | F01, F24, F25 | verificado |
 | IA Chat | RIA-01 a 11 | Desenvolver | O núcleo 6.1 não tem IA | F22 | verificado |
-| BUG Captura de bugs | RF-BUG-001 a 005 | Componente compartilhado | O núcleo não tem; vem do `com_achados`, construído no projeto do site do Centro de Tecnologia (ADR 0013), com as diferenças na PEN-202 | F22 | decidido (ADR 0013) |
+| BUG Captura de bugs | RF-BUG-001 a 005 | Componente compartilhado | O núcleo não tem; vem do `com_achados`, construído no projeto do site do Centro de Tecnologia (ADR 0014), com as diferenças na PEN-202 | F22 | decidido (ADR 0014) |
 | WIK Wiki | RF-WIK-001 a 007 | Desenvolver sobre artigos e busca | Artigos editáveis no Joomla, com a carga inicial do markdown (decisão 5B); páginas das regras, trilhas e links das telas são nossos | F22 | palpite (PEN-199) |
 | TEM Temas e módulos | RF-TEM-001 a 004 | Nativo | Atum e Cassiopeia; extensões ligáveis; página inicial pelo menu | F16, F20 | verificado; palpite na página inicial por item de menu |
 

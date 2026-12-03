@@ -24,7 +24,7 @@ Decisões do Bruno de 02/12/2026, na entrevista do plano: **1A 2B 3C 4A 5A 6A 7A
 
 ## 2. Divisão em extensões (ADR 0005)
 
-25 componentes, um por capacidade, cada um com a própria aba de Permissões, as próprias tabelas, os três idiomas e a própria Clean Architecture, mais o componente compartilhado `com_achados`, que vem de outro projeto e segue as regras de lá (ADR 0013); 1 biblioteca; 8 plugins; 5 módulos; 2 templates filhos.
+25 componentes, um por capacidade, cada um com a própria aba de Permissões, as próprias tabelas, os três idiomas e a própria Clean Architecture, mais o componente compartilhado `com_achados`, que vem de outro projeto e segue as regras de lá (ADR 0014); 1 biblioteca; 8 plugins; 5 módulos; 2 templates filhos.
 
 - Nomes: `com_prometheus_<capacidade>`, namespace `Prometheus\Component\<Capacidade>`; plugins `plg_<grupo>_prometheus<função>`, namespace `Prometheus\Plugin\<Grupo>\<Função>`; módulos `mod_prometheus_<função>`, namespace `Prometheus\Module\<Função>`; biblioteca `lib_prometheus`, namespace `Prometheus\Biblioteca`. O sublinhado no nome do componente funciona no instalador, nas rotas, nos idiomas, na ACL e no `com_workflow` (prova de conceito); como o MVC do núcleo deduz a opção do namespace e pluraliza em inglês, todo controlador e modelo herda de uma classe-base da `lib_prometheus` que declara `$option` e `$view_list` (ADR 0012).
 - **Regra de dependência entre extensões:** a dependência só aponta para cima (Base ← Cadastros ← Processo ← Gestão, Portal e Apoio; todos dependem da biblioteca). Um componente usa outro só pelo serviço público dele, obtido com `bootComponent()`, nunca pelas tabelas do outro. Quando quem está abaixo precisa saber de quem está acima, dispara um evento: `onPrometheusRequisitosDaTransicao` (cada componente devolve o que falta para a transição) e `onPrometheusAbasDaFicha` (cada componente devolve a aba dele na ficha). Desligar um componente opcional (RF-TEM-003) tira a aba e os requisitos dele sem quebrar a ficha. A regra é conferida no CI junto com a da Clean Architecture. O Joomla só entrega eventos a plugins: o `plg_system_prometheusficha` repassa os dois eventos aos componentes ligados. As classes dos eventos, as interfaces dos ouvintes e os contextos (`com_prometheus_<capacidade>.<entidade>`) ficam na `lib_prometheus`.
@@ -97,7 +97,7 @@ Usuários, grupos (perfis), níveis de acesso, idiomas, sobreposições, modelos
 | --- | --- | --- | --- | --- |
 | `com_prometheus_wiki` | Sobre os artigos nativos: carga inicial do markdown, páginas das regras geradas dos requisitos, trilhas por perfil, links e dicas das telas (RF-WIK-001 a 007, RI-35, 36) | wiki_trilha, wiki_link_tela | Carga inicial P, Trilhas L/E, Links das telas L/E | carregar, publicar regras |
 | `com_prometheus_ia` | Chat com configuração institucional e por usuário, leitura com a ACL de quem pergunta, campos liberados e bloqueados, chave cifrada, sem guardar a conversa (RIA-01 a 11, RS-16, 17) | ia_config, ia_campo_liberado, ia_preferencia | Conversa P (janela flutuante), Configuração da IA E, Campos liberados L | usar, configurar (só Administrador) |
-| `com_achados` (compartilhado, ADR 0013) | Captura de achado com marcação na tela, chamados com estados e conversa, retenção das capturas, limite diário (RF-BUG-001 a 005, RO-07; diferenças na PEN-202). Construído no projeto do site do Centro de Tecnologia; não segue a regra de nomes do Prometheus | do próprio componente | Relatar achado P, Meus achados L, Achados L/E | as do componente |
+| `com_achados` (compartilhado, ADR 0014) | Captura de achado com marcação na tela, chamados com estados e conversa, retenção das capturas, limite diário (RF-BUG-001 a 005, RO-07; diferenças na PEN-202). Construído no projeto do site do Centro de Tecnologia; não segue a regra de nomes do Prometheus | do próprio componente | Relatar achado P, Meus achados L, Achados L/E | as do componente |
 
 ### Plugins
 
@@ -121,7 +121,7 @@ Usuários, grupos (perfis), níveis de acesso, idiomas, sobreposições, modelos
 | `mod_prometheus_funil` (admin) | Funil e metas |
 | `mod_prometheus_indicadores` (admin) | Indicadores nacionais |
 | `mod_prometheus_bloco` (admin) | Bloco montado pelo usuário em Meu painel |
-| `tpl_prometheus_admin` (filho do Atum) | Identidade Firjan SENAI, camada responsiva das telas nativas, logo, cores, ícone da IA no cabeçalho, lugar do botão de achado do `com_achados` (ADR 0013), versão na tela |
+| `tpl_prometheus_admin` (filho do Atum) | Identidade Firjan SENAI, camada responsiva das telas nativas, logo, cores, ícone da IA no cabeçalho, lugar do botão de achado do `com_achados` (ADR 0014), versão na tela |
 | `tpl_prometheus_portal` (filho do Cassiopeia) | Identidade do portal, marca-d'água, nada além do que o filtro da RN-18 deixa passar |
 
 ### Riscos da divisão
