@@ -8,6 +8,7 @@
 
     <file>extensoes</file>
     <file>ferramentas</file>
+    <file>deptrac.php</file>
 
     <arg name="extensions" value="php"/>
     <arg name="colors"/>

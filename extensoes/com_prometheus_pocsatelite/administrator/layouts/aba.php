@@ -8,7 +8,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
 /**
- * @var array $displayData  idDoRegistro (int), cumprido (bool), link (string, vazio sem core.options).
+ * @var array{idDoRegistro: int, cumprido: bool, link: string} $displayData  O link fica vazio sem core.options.
  */
 
 $cumprido = (bool) $displayData['cumprido'];

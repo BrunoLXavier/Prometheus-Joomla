@@ -35,7 +35,7 @@ class PocComponent extends MVCComponent implements BootableExtensionInterface, W
     /**
      * Nenhuma funcionalidade do núcleo (publicar, destacar) muda junto com o estágio: a situação é só o estágio.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     protected $supportedFunctionality = [];
 
@@ -70,7 +70,7 @@ class PocComponent extends MVCComponent implements BootableExtensionInterface, W
     }
 
     /**
-     * @return  array
+     * @return  array<string, string>
      */
     public function getWorkflowContexts(): array
     {
@@ -98,10 +98,12 @@ class PocComponent extends MVCComponent implements BootableExtensionInterface, W
     }
 
     /**
-     * @param   array  $transitions  Transições candidatas.
-     * @param   int    $pk           Estágio atual.
+     * A interface do núcleo declara integer[], mas o núcleo passa as linhas da tabela das transições.
      *
-     * @return  array
+     * @param   array<mixed>  $transitions  Transições candidatas.
+     * @param   int           $pk           Estágio atual.
+     *
+     * @return  list<mixed>
      */
     public function filterTransitions(array $transitions, int $pk): array
     {

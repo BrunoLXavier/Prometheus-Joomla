@@ -31,14 +31,17 @@ jobs:
 
       - run: composer install --no-interaction --prefer-dist
 
-      - name: nucleo-intocado
-        # No push no main o diff é o do último commit (merge por squash).
+      - id: base
+        # No push no main a base é o commit anterior (merge por squash).
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ferramentas/verificar-nucleo-intocado.sh "origin/${{ github.base_ref }}"
+            echo "ref=origin/${{ github.base_ref }}" >> "$GITHUB_OUTPUT"
           else
-            ferramentas/verificar-nucleo-intocado.sh HEAD~1
+            echo "ref=HEAD~1" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: nucleo-intocado
+        run: ferramentas/verificar-nucleo-intocado.sh "${{ steps.base.outputs.ref }}"
 
       - name: sintaxe
         # Erro de compilação num plugin de sistema derruba a administração e a CLI do Joomla (ADR 0012).
@@ -47,8 +50,45 @@ jobs:
       - name: padrao-de-codigo
         run: vendor/bin/phpcs
 
+      - name: phpstan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: deptrac
+        run: vendor/bin/deptrac analyse --config-file=deptrac.php --no-progress --fail-on-uncovered --report-uncovered
+
+      - name: tamanho-e-complexidade
+        run: |
+          vendor/bin/phpmd analyze extensoes ferramentas deptrac.php --format text --ruleset phpmd.xml --no-progress
+          php ferramentas/verificar-linhas.php
+
+      - name: idiomas
+        run: php ferramentas/verificar-idiomas.php
+
+      - name: telas
+        run: php ferramentas/verificar-telas.php "${{ steps.base.outputs.ref }}"
+
+      - name: manifestos
+        # O runner do GitHub não traz o xmllint.
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y --no-install-recommends libxml2-utils
+          ferramentas/verificar-manifestos.sh
+
+      - name: composer-audit
+        # Falha só em vulnerabilidade crítica ou alta (ou sem gravidade informada); exceção registrada vai em
+        # config.audit.ignore do composer.json, com o motivo. As demais aparecem no log.
+        run: |
+          composer audit --no-interaction --abandoned=report || true
+          composer audit --no-interaction --format=json --abandoned=ignore > "$RUNNER_TEMP/auditoria.json" || true
+          jq -e '[.advisories[]?[]? | select((.severity // "high") | IN("critical", "high"))] | length == 0' \
+            "$RUNNER_TEMP/auditoria.json"
+
       - name: build-do-pacote
         # Falha se faltar manifesto, se houver extensão fora do pacote ou versão diferente da do manifesto.
         run: |
           versao=$(php -r 'echo trim((string) simplexml_load_file("extensoes/pkg_prometheus/pkg_prometheus.xml")->version);')
           ferramentas/montar-pacote.sh "$versao"
+
+      - name: phpunit
+        # Os testes só entram depois da verificação humana (AGENTS.md, seção 9).
+        if: hashFiles('testes/**') != ''
+        run: vendor/bin/phpunit

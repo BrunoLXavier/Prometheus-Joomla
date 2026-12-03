@@ -5,6 +5,7 @@ namespace Prometheus\Component\Poc\Administrator\Controller;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+use Joomla\CMS\MVC\Model\FormModel;
 use Prometheus\Component\Poc\Administrator\Aplicacao\ComandoMudarSituacao;
 use Prometheus\Component\Poc\Administrator\Dominio\RegraViolada;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
@@ -54,8 +55,8 @@ class ItemController extends FormController
     /**
      * Só grava quem segura o check-out: o núcleo não confere isso ao salvar.
      *
-     * @param   array   $data  Dados.
-     * @param   string  $key   Chave primária.
+     * @param   array<string, mixed>  $data  Dados.
+     * @param   string                $key   Chave primária.
      *
      * @return  bool
      */
@@ -79,10 +80,10 @@ class ItemController extends FormController
     /**
      * Tira a transição dos dados gravados; ela só roda depois da gravação bem-sucedida.
      *
-     * @param   BaseDatabaseModel  $model      Modelo.
-     * @param   array              $validData  Dados validados.
+     * @param   BaseDatabaseModel     $model      Modelo.
+     * @param   array<string, mixed>  $validData  Dados validados.
      *
-     * @return  array
+     * @return  array<string, mixed>
      */
     protected function preSaveHook(BaseDatabaseModel $model, array $validData = []): array
     {
@@ -115,14 +116,15 @@ class ItemController extends FormController
     /**
      * Gravação mantida e transição recusada: volta à ficha, de novo bloqueada por quem age, com o erro.
      *
-     * @param   BaseDatabaseModel  $model      Modelo.
-     * @param   array              $validData  Dados validados.
+     * @param   BaseDatabaseModel     $model      Modelo.
+     * @param   array<string, mixed>  $validData  Dados validados.
      *
      * @return  void
      */
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
-        if ($this->recusa === null) {
+        // O check-out de volta é do FormModel; o modelo desta ficha é sempre um.
+        if ($this->recusa === null || !$model instanceof FormModel) {
             return;
         }
 
@@ -144,8 +146,11 @@ class ItemController extends FormController
     {
         $comando = new ComandoMudarSituacao($id, $transicao, (int) $this->app->getIdentity()->id);
 
+        /** @var PocComponent $componente */
+        $componente = $this->app->bootComponent($this->option);
+
         try {
-            $this->app->bootComponent($this->option)->mudarSituacao()->executar($comando);
+            $componente->mudarSituacao()->executar($comando);
         } catch (RegraViolada $e) {
             $this->recusa = self::MENSAGENS[$e->codigo];
         }

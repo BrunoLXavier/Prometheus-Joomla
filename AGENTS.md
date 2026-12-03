@@ -110,7 +110,7 @@ No Prometheus:
 - Parar sem perder dados: `docker compose stop`.
 - Cópia, restauração e diagnóstico: comandos no guia; a cópia vai para `C:\Projetos\Prometheus-Joomla-copias`, fora do repositório.
 
-Checks (a partir da entrega 0, com o Composer; nomes finais no `composer.json`): `find extensoes ferramentas -name '*.php' -print0 | xargs -0 -n1 php -l`, `composer install`, depois `vendor/bin/phpcs`, `vendor/bin/phpstan analyse`, `vendor/bin/deptrac analyse`, `vendor/bin/phpmd`, `vendor/bin/phpunit` e os scripts de `ferramentas/` (núcleo intocado, idiomas, padrão de telas, linhas, `montar-pacote.sh`). Instalação do pacote na AL_XAVIER e comparação do núcleo: `docs/operacao/instalacao-do-pacote.md` (entrega 0).
+Checks (a partir da entrega 0, com o Composer; nomes finais no `composer.json`): `find extensoes ferramentas -name '*.php' -print0 | xargs -0 -n1 php -l`, `composer install`, depois `vendor/bin/phpcs`, `vendor/bin/phpstan analyse`, `vendor/bin/deptrac analyse --config-file=deptrac.php --fail-on-uncovered`, `vendor/bin/phpmd analyze extensoes ferramentas deptrac.php --ruleset phpmd.xml`, `vendor/bin/phpunit` e os scripts de `ferramentas/` (núcleo intocado, linhas, idiomas, padrão de telas, manifestos, `montar-pacote.sh`); ordem e opções exatas no `.github/workflows/ci.yml`. Instalação do pacote na AL_XAVIER e comparação do núcleo: `docs/operacao/instalacao-do-pacote.md` (entrega 0).
 
 Antes de dizer "pronto": rode lint, tipos, build, os testes existentes e os checks do projeto, e mostre a evidência. Nunca diga que passou sem ter rodado.
 
@@ -220,6 +220,8 @@ Ao fim de cada mudança, registre aqui uma linha com o aprendizado durável (com
 - Para conferir no Joomla de verdade, o contêiner da nuvem tem Docker (`dockerd`): um `compose.yaml` descartável com `joomla:6.2-php8.4-apache` e `mariadb:11.8`, fora do repositório, e Playwright para as telas (360 × 800 px no celular). Com `debug` ligado, a barra de depuração cobre o botão do menu no rodapé a 360 px.
 - Erro de compilação num plugin de sistema derruba a administração e a CLI do Joomla; só se conserta trocando o arquivo no disco (restaurar a cópia, com o ok do Bruno). Por isso o CI roda `php -l` antes do build.
 - Soma do pacote oficial do Joomla: campo `digest` do arquivo na API de lançamentos do GitHub; a imagem Docker oficial guarda o SHA-512 do `.tar.zst` em `JOOMLA_SHA512`, útil para conferência cruzada.
+- PHPMD com resultado velho (complexidade de uma versão anterior do arquivo, linha deslocada): é o cache do PDepend em `~/.cache/pdepend`; apague a pasta e rode de novo. No CI o runner é limpo.
+- No contêiner da nuvem, `api.github.com` responde 403: o `composer install` cai para `git clone` de cada pacote (uns 10 minutos) e o `phpstan/phpstan`, que no `composer.lock` só tem o zip, falha. Contorno local: clonar a etiqueta e gravar o zip no cache do Composer com o nome do SHA-1 da URL do lock. No CI do GitHub o download funciona.
 
 ## 16. Nunca
 

@@ -1,0 +1,4 @@
+# Exceções ao padrão de telas (ferramentas/verificar-telas.php; RI-48, RQ-MAN-09).
+# Uma entrada por linha: <caminho do arquivo> :: <conteúdo da linha, sem os espaços das pontas>.
+# Cada entrada leva, na linha logo acima, o comentário "# <motivo>; aprovada por <nome>".
+# A lista só diminui: o CI falha se ela ganhar entradas em relação ao main ou se uma entrada não valer mais.

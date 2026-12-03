@@ -29,8 +29,8 @@ class DisplayController extends BaseController
     protected $default_view = 'itens';
 
     /**
-     * @param   bool   $cachable   Pode ir para o cache.
-     * @param   array  $urlparams  Parâmetros seguros da URL.
+     * @param   bool                   $cachable   Pode ir para o cache.
+     * @param   array<string, string>  $urlparams  Parâmetros seguros da URL.
      *
      * @return  static|false
      */

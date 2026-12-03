@@ -4,6 +4,7 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
@@ -101,7 +102,10 @@ return new class () implements ServiceProviderInterface {
 
             private function fabrica(): MVCFactoryInterface
             {
-                return Factory::getApplication()->bootComponent('com_workflow')->getMVCFactory();
+                /** @var MVCComponent $workflow */
+                $workflow = Factory::getApplication()->bootComponent('com_workflow');
+
+                return $workflow->getMVCFactory();
             }
 
             private function semearFluxo(MVCFactoryInterface $fabrica): bool
@@ -124,6 +128,9 @@ return new class () implements ServiceProviderInterface {
                 return $estagios !== null && $this->criarTransicoes($fabrica, (int) $fluxo->id, $estagios);
             }
 
+            /**
+             * @return  array<string, int>|null  Id de cada estágio, pelo código; null se um não gravou.
+             */
             private function criarEstagios(MVCFactoryInterface $fabrica, int $fluxoId): ?array
             {
                 $ids    = [];
@@ -150,6 +157,9 @@ return new class () implements ServiceProviderInterface {
                 return $ids;
             }
 
+            /**
+             * @param  array<string, int>  $estagios  Id de cada estágio, pelo código.
+             */
             private function criarTransicoes(MVCFactoryInterface $fabrica, int $fluxoId, array $estagios): bool
             {
                 foreach (self::TRANSICOES as [$titulo, $de, $para]) {
