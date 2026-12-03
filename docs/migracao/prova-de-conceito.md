@@ -10,7 +10,7 @@ Relatório das tarefas 0.1 a 0.5 do plano (`docs/planos/2026-12-02-plano-de-dese
 - situação controlada só pelo fluxo de trabalho nativo (`com_workflow`), com check-out nativo como bloqueio de edição;
 - um componente acrescenta aba e requisito de transição a outro só por eventos, e desligá-lo tira os dois sem quebrar a ficha;
 - tudo instalado por um pacote (`pkg_prometheus`), com a comparação do núcleo instalado contra o pacote oficial;
-- as telas nativas a 360 px deixam de rolar na horizontal com seis regras de CSS (folhas de estilo em cascata) no template filho;
+- as telas nativas a 360 px deixam de rolar na horizontal com cinco regras de CSS (folhas de estilo em cascata) no template filho;
 - um menu próprio "Prometheus", em grupos, instalado com a extensão, que esconde o que a pessoa não pode abrir.
 
 **Ressalvas**, que pedem decisão antes da entrega 1 (lista completa em [Mudanças propostas](#mudanças-propostas-à-especificação-e-à-skill)):
