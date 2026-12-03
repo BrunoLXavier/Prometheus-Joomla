@@ -129,11 +129,11 @@ Situações que a especificação implica e que podem passar despercebidas; a ta
 
 **Arquivos:** `extensoes/com_prometheus_regras/`; tabelas `#__prometheus_regras_parametro`, `_vigencia`, `_requisito_transicao`, `_dispensa`; `Infraestrutura/RepositorioDeParametrosJoomla`; caso de uso `AgendarVigencia`, `CancelarVigencia`.
 
-- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (componente, depois do `com_prometheus_configuracao`); a semente pela `SementeDoComponente` da classe Extension.
-- [ ] Telas do mockup: Parâmetros L/E (vigências), Requisitos da transição L/E, Dispensas L.
-- [ ] Serviço público `RegrasService` (`valor(string $codigo): string`, `requisitos(int $transicaoId): array`) que a biblioteca e os plugins usam; a classe Extension implementa também a porta `RepositorioDeParametros` da biblioteca, que o `MoedaBaseJoomla` do `com_prometheus_configuracao` usa para ler `moeda_base`.
-- [ ] Semente: `bloqueio.expira_minutos` 15, `moeda_base` BRL, `sessao.horas_maximas` (valor do manual ou da versão congelada, conferido antes; sem valor conhecido, perguntar ao Bruno).
-- [ ] Conferir: agendar vigência não muda o valor de hoje; cancelar a futura funciona; a passada não se cancela.
+- [x] Acrescentar a entrada ao `pkg_prometheus.xml` (componente, depois do `com_prometheus_configuracao`); a semente pela `SementeDoComponente` da classe Extension.
+- [x] Telas do mockup: Parâmetros L/E (vigências), Requisitos da transição L/E, Dispensas L.
+- [x] Serviço público `RegrasService` (`valor(string $codigo): string`, `requisitos(int $transicaoId): array`) que a biblioteca e os plugins usam; a classe Extension implementa também a porta `RepositorioDeParametros` da biblioteca, que o `MoedaBaseJoomla` do `com_prometheus_configuracao` usa para ler `moeda_base`.
+- [x] Semente: `bloqueio.expira_minutos` 15, `moeda_base` BRL, `sessao.horas_maximas` (valor do manual ou da versão congelada, conferido antes; sem valor conhecido, perguntar ao Bruno).
+- [x] Conferir: agendar vigência não muda o valor de hoje; cancelar a futura funciona; a passada não se cancela.
 
 ### Tarefa 1.7: `com_prometheus_auditoria` e `plg_content_prometheusauditoria`
 
@@ -216,7 +216,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 - [x] 1.3 Biblioteca: portas comuns, campos e trait do fluxo
 - [x] 1.4 Pacote, semente e menu
 - [x] 1.5 Configuração
-- [ ] 1.6 Regras
+- [x] 1.6 Regras
 - [ ] 1.7 Auditoria
 - [ ] 1.8 Bloqueio
 - [ ] 1.9 Termos
