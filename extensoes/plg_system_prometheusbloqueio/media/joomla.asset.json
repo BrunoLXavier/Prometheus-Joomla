@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "plg_system_prometheusbloqueio",
+  "version": "1.0.0",
+  "license": "Proprietária",
+  "assets": [
+    {
+      "name": "plg_system_prometheusbloqueio.sinal",
+      "type": "script",
+      "uri": "plg_system_prometheusbloqueio/sinal.js",
+      "dependencies": ["core"],
+      "attributes": {"defer": true}
+    }
+  ]
+}

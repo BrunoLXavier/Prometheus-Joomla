@@ -11,10 +11,12 @@ use Joomla\CMS\MVC\Controller\FormController;
 /**
  * Base dos controladores de ficha dos componentes do Prometheus.
  * Fixa $option e $view_list pelas constantes da subclasse (ADR 0012): o MVC do Joomla deduziria a opção do
- * namespace (com_<capacidade>, sem o prefixo prometheus_).
+ * namespace (com_<capacidade>, sem o prefixo prometheus_). O bloqueio de edição da ficha vem do PosseDaFicha.
  */
 abstract class ControladorDeFicha extends FormController
 {
+    use PosseDaFicha;
+
     /**
      * Opção do componente (com_prometheus_<capacidade>); a subclasse a declara.
      */

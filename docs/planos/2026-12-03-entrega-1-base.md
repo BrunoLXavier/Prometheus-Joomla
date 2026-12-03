@@ -150,12 +150,12 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 **Arquivos:** `extensoes/plg_system_prometheusbloqueio/` (tabela `#__prometheus_bloqueio_sinal`: contexto, registro, usuário, último sinal; script do sinal de vida em `media/`).
 
-- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (o script do pacote liga plugin novo).
-- [ ] Sinal de vida por `fetch` a cada minuto enquanto a tela de edição está aberta (`com_ajax`, com token).
-- [ ] Tarefa agendada (no próprio plugin, pelo evento do agendador nativo) que encerra posse sem sinal além de `bloqueio.expira_minutos`.
-- [ ] `BloqueioJoomla::exigir()` passa a aplicar `bloqueio.expira_minutos`: posse sem sinal além do prazo não vale como bloqueio.
-- [ ] Recusa de gravação sem posse (ponto de atenção 1), com mensagem "Em edição por <nome> desde <hora>" e os valores atuais.
-- [ ] Faixa "Em edição por…" e "Tentar de novo" nas telas de edição dos componentes do Prometheus.
+- [x] Acrescentar a entrada ao `pkg_prometheus.xml` (o script do pacote liga plugin novo).
+- [x] Sinal de vida por `fetch` a cada minuto enquanto a tela de edição está aberta (`com_ajax`, com token).
+- [x] Tarefa agendada (no próprio plugin, pelo evento do agendador nativo) que encerra posse sem sinal além de `bloqueio.expira_minutos`.
+- [x] `BloqueioJoomla::exigir()` passa a aplicar `bloqueio.expira_minutos`: posse sem sinal além do prazo não vale como bloqueio.
+- [x] Recusa de gravação sem posse (ponto de atenção 1), com mensagem "Em edição por <nome> desde <hora>" e os valores atuais.
+- [x] Faixa "Em edição por…" e "Tentar de novo" nas telas de edição dos componentes do Prometheus.
 
 ### Tarefa 1.9: `com_prometheus_termos`
 
@@ -218,7 +218,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 - [x] 1.5 Configuração
 - [x] 1.6 Regras
 - [x] 1.7 Auditoria
-- [ ] 1.8 Bloqueio
+- [x] 1.8 Bloqueio
 - [ ] 1.9 Termos
 - [ ] 1.10 Grupos e senha
 - [ ] 1.11 Ficha e workflow definitivos

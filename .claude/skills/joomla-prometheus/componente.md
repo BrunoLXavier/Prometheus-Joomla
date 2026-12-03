@@ -39,7 +39,7 @@ Os nomes `Dominio`, `Aplicacao`, `Porta` e `Infraestrutura` são os da especific
 | `Model`, `View`, `Table` | `Infraestrutura`, API do Joomla | `Dominio`, `Aplicacao`, regra de negócio própria |
 
 - Regra de negócio (RN), cálculo e validação de transição vivem em `Dominio` ou `Aplicacao`, e o controlador os alcança só pelo caso de uso.
-- **CRUD simples fica no ciclo nativo** (ADR 0012): criar, editar e gravar campos sem regra de negócio segue `AdminModel → Table`, sem caso de uso. O bloqueio de edição é exigido no `allowSave()` do controlador (molde abaixo). Se a gravação tem regra (por exemplo, um campo só muda em certo status), a regra vai para um caso de uso, chamado pelo controlador; não a escreva no `save()` do modelo nem no `check()` da tabela.
+- **CRUD simples fica no ciclo nativo** (ADR 0012): criar, editar e gravar campos sem regra de negócio segue `AdminModel → Table`, sem caso de uso. O bloqueio de edição é exigido pelo `PosseDaFicha` do `ControladorDeFicha` (abaixo). Se a gravação tem regra (por exemplo, um campo só muda em certo status), a regra vai para um caso de uso, chamado pelo controlador; não a escreva no `save()` do modelo nem no `check()` da tabela.
 - `Model/` e `Table/` não dependem de `Dominio/` nem de `Aplicacao/`: o Deptrac recusa.
 - O caso de uso recebe um objeto de comando com os dados já filtrados e o identificador de quem age (inteiro), nunca o objeto `User` do Joomla.
 - Mensagens de erro do domínio são códigos (por exemplo `PROSPECCAO_SEM_RESPONSAVEL`); a camada MVC os traduz em chave de idioma.
@@ -201,26 +201,13 @@ Sem `core.delete` na lista para registro de negócio: a exclusão definitiva é 
 
 ### Exigir o bloqueio ao gravar
 
-O núcleo não confere, ao salvar, se o `checked_out` é de quem grava. Sem isto, outra pessoa grava com token válido:
+O núcleo não confere, ao salvar, se o `checked_out` é de quem grava. No Prometheus isso já vem do `ControladorDeFicha` (trait `PosseDaFicha` da `lib_prometheus`, tarefa 1.8); não reescreva no controlador:
 
-```php
-protected function allowSave($data, $key = 'id')
-{
-    if (!parent::allowSave($data, $key)) {
-        return false;
-    }
-
-    $id = (int) ($data[$key] ?? 0);
-
-    if ($id === 0) {
-        return true;
-    }
-
-    $tabela = $this->getModel()->getTable();
-
-    return $tabela->load($id) && (int) $tabela->checked_out === (int) $this->app->getIdentity()->id;
-}
-```
+- **Abrir** (`attemptCheckout`): se outra pessoa tem a posse, a ficha abre só para leitura (o `plg_system_prometheusbloqueio` põe a faixa "Em edição por…", "Tentar de novo" e os campos `readonly`), sem a recusa do núcleo, e sem o `.data` digitado antes noutra ficha do mesmo contexto. Posse vencida de outra pessoa é encerrada e auditada no check-out (`ModeloDeFicha::checkout()`).
+- **Fechar** (`attemptCheckin`): não devolve a posse de outra pessoa.
+- **Gravar** (`save()` → `retomarPosse($id)`): só segue com a posse viva de quem grava, o mesmo critério do `BloqueioJoomla::exigir()` dos casos de uso (posse dele e não vencida por `bloqueio.expira_minutos`). Sem ela, refaz o check-out se a coluna `modified` ainda é a que a sessão guardou quando a ficha abriu; senão recusa com "Em edição por <nome> desde <hora>" ou "Outra pessoa alterou…", os valores atuais (`RecusaSemPosse`) e o digitado de volta na ficha. Tabela sem `modified` só grava com a posse viva.
+- **Ação própria do controlador que grava** (por exemplo, `cancelarVigencia()` das Regras): chame `if (!$this->retomarPosse($id)) { return false; }` antes do caso de uso, para os dois caminhos (CRUD nativo e caso de uso) concordarem. O `allowSave()` das fichas (Configuração, Regras) continua conferindo `checked_out` de quem grava, como última barreira depois do `retomarPosse()`.
+- **Contrato do bloqueio:** `BloqueioJoomla::de()` mostra a posse como está no banco; `exigir()` recusa a de outra pessoa e a própria vencida; `prazo()` lê o parâmetro (sem as Regras, nada vence). A liberação (`LiberacaoDoBloqueioJoomla`) recebe a posse lida e só solta se ela não mudou (mesma pessoa, mesmo `checked_out_time`, nenhum sinal mais novo).
 
 ## Modelo e tabela
 

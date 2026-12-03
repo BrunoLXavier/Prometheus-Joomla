@@ -47,7 +47,7 @@ final class EncerrarBloqueio
             ->comMotivo($motivo->texto);
 
         $this->transacao->executar(function () use ($pedido, $posse, $evento): void {
-            if (!$this->desbloqueio->liberar($pedido->contexto, $pedido->id, $posse->usuarioId)) {
+            if (!$this->desbloqueio->liberar($pedido->contexto, $pedido->id, $posse)) {
                 throw new BloqueioJaEncerrado();
             }
 
