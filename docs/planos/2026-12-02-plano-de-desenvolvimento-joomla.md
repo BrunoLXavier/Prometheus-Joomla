@@ -104,7 +104,7 @@ Objetivo: provar o desenho antes de escrever o resto. Sai um relatório (`docs/m
 
 ### Entrega 1: Base
 
-Antes: alta fidelidade das telas da Base e do `tpl_prometheus_admin`, com a identidade da Firjan SENAI e a versão de 360 px; especificação e plano da entrega aprovados. As tarefas abaixo são a divisão em PRs; o plano da entrega detalha interfaces e passos.
+Antes: alta fidelidade das telas da Base e do `tpl_prometheus_admin`, com a identidade da Firjan SENAI e a versão de 360 px; especificação e plano da entrega aprovados. Especificação: `docs/especificacoes/2026-12-03-entrega-1-base.md`; plano: `docs/planos/2026-12-03-entrega-1-base.md`. As tarefas abaixo são a divisão em PRs; o plano da entrega detalha interfaces e passos.
 
 | Tarefa | Conteúdo |
 | --- | --- |
