@@ -134,7 +134,8 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
 | Proteção dos grupos | `onUserBeforeDeleteGroup` | Administrador, Coordenação e Empresa / Parceiro convidado não se excluem (ADR 0004) |
 | Regras das transições (`plg_workflow_prometheus`) | `onWorkflowBeforeTransition` (recusa com `$event->setStopTransition(true)`) e `onWorkflowAfterTransition` (histórico) | RN-71 a RN-73; protegido (abaixo) |
 | Ponte (`plg_system_prometheusficha`) | `onPrometheusAbasDaFicha`, `onPrometheusRequisitosDaTransicao`, `onAfterRoute` | RF-TEM-003; protegido (abaixo) |
-| Tarefas | grupo `task`, no agendador (`com_scheduler`) | alertas e prazos (RN-23, 45, 50, 59, 70, 75), expiração do bloqueio |
+| Bloqueio (`plg_system_prometheusbloqueio`) | `onAjaxPrometheusbloqueio` (sinal de vida, com token, só de quem tem a posse), `onContentPrepareForm` (ficha só leitura), `onAfterDispatch` (faixa e barra), `onTaskOptionsList` e `onExecuteTask` (rotina `prometheus.bloqueio.expirar`, com `TaskPluginTrait`) | RF-BAS-003 a 005; a tarefa é criada pelo script do plugin na instalação e removida na desinstalação ([componente.md](componente.md), bloqueio) |
+| Tarefas | grupo `task`, no agendador (`com_scheduler`) | alertas e prazos (RN-23, 45, 50, 59, 70, 75) |
 
 A lista completa dos 8 plugins está na especificação do plano (`docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md`, seção 2).
 
