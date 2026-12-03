@@ -1,5 +1,5 @@
 /**
- * Diálogo do motivo das tarefas inativar, reativar e excluirDefinitivamente (lib_prometheus, DialogoDeMotivo).
+ * Diálogo do motivo das tarefas inativar, reativar, excluirDefinitivamente e encerrar (lib_prometheus, DialogoDeMotivo).
  * O botão da barra chama Joomla.submitbutton('<lista>.<tarefa>'); aqui ele abre o diálogo, e só o "confirmar", com o
  * motivo preenchido, envia a tarefa. O servidor confere o motivo de novo.
  */
@@ -8,6 +8,7 @@
     inativar: 'LIB_PROMETHEUS_INATIVAR',
     reativar: 'LIB_PROMETHEUS_REATIVAR',
     excluirDefinitivamente: 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE',
+    encerrar: 'LIB_PROMETHEUS_ENCERRAR',
   };
   const enviarDoNucleo = Joomla.submitbutton;
 

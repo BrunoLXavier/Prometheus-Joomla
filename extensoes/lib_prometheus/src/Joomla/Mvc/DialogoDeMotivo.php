@@ -17,7 +17,8 @@ use Prometheus\Biblioteca\Valor\Situacao;
 
 /**
  * Botões Inativar, Reativar e Excluir definitivamente da lista e o diálogo que pede o motivo antes de enviar a tarefa
- * (RF-BAS-001, 002). Cada botão aparece só para quem pode a tarefa (PermissaoComMotivo, a mesma conferência dela).
+ * (RF-BAS-001, 002); o mesmo diálogo serve à tarefa encerrar dos Bloqueios ativos (RF-BAS-006). Cada botão aparece só
+ * para quem pode a tarefa (PermissaoComMotivo, a mesma conferência dela).
  */
 final class DialogoDeMotivo
 {
@@ -39,7 +40,8 @@ final class DialogoDeMotivo
         'LIB_PROMETHEUS_REATIVAR_TITULO_VARIOS', 'LIB_PROMETHEUS_REATIVAR_EXPLICACAO',
         'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE', 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE_TITULO',
         'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE_TITULO_VARIOS', 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE_EXPLICACAO',
-        'LIB_PROMETHEUS_ERRO_MOTIVO_VAZIO',
+        'LIB_PROMETHEUS_ENCERRAR', 'LIB_PROMETHEUS_ENCERRAR_TITULO', 'LIB_PROMETHEUS_ENCERRAR_TITULO_VARIOS',
+        'LIB_PROMETHEUS_ENCERRAR_EXPLICACAO', 'LIB_PROMETHEUS_ERRO_MOTIVO_VAZIO',
     ];
 
     /**

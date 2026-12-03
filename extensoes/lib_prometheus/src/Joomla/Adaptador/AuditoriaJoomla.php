@@ -6,6 +6,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Auditoria\Auditoria;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Biblioteca\Joomla\Config\CamposDoFormulario;
 use Prometheus\Biblioteca\Relogio\Relogio;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -15,7 +16,8 @@ use Prometheus\Biblioteca\Relogio\Relogio;
 /**
  * Grava o evento em #__prometheus_auditoria_evento, que o com_prometheus_auditoria cria (tarefa 1.7) com estas colunas:
  * contexto, registro_id, acao, usuario_id, antes e depois (JSON), motivo e criado (DATETIME em UTC). Só insere: a
- * trilha não se edita nem se apaga (RD-05).
+ * trilha não se edita nem se apaga (RD-05). Os campos marcados sensivel="rn51" no formulário do contexto entram
+ * mascarados, venha o evento de onde vier (RN-51).
  */
 final class AuditoriaJoomla implements Auditoria
 {
@@ -31,6 +33,7 @@ final class AuditoriaJoomla implements Auditoria
 
     public function registrar(EventoDeAuditoria $e): void
     {
+        $e        = $e->mascarado(CamposDoFormulario::sensiveis($e->contexto));
         $db       = $this->db;
         $contexto = $e->contexto;
         $registro = $e->registroId;
