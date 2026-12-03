@@ -92,6 +92,23 @@ final class RepositorioDeDominiosJoomla implements RepositorioDeDominios
         return $linha ? [(string) $linha->dominio, (string) $linha->valor] : null;
     }
 
+    /**
+     * Se o domínio tem valor protegido (RD-19): inativá-lo tiraria o valor das listas.
+     */
+    public function temValorProtegido(int $dominioId): bool
+    {
+        $db = $this->db;
+
+        return (int) $db->setQuery(
+            $db->createQuery()
+                ->select('COUNT(*)')
+                ->from($db->quoteName(self::VALORES))
+                ->where($db->quoteName('dominio_id') . ' = :id')
+                ->where($db->quoteName('protegido') . ' = 1')
+                ->bind(':id', $dominioId, ParameterType::INTEGER)
+        )->loadResult() > 0;
+    }
+
     private function consulta(string $dominio): QueryInterface
     {
         $db = $this->db;

@@ -27,6 +27,7 @@ use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\RelogioDoSistema;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoComponent;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\MoedaBaseJoomla;
+use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeDominiosInativaveis;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeDominiosJoomla;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeMoedasInativaveis;
 use Prometheus\Component\Configuracao\Administrator\Infraestrutura\RepositorioDeMoedasJoomla;
@@ -127,15 +128,18 @@ return new class () implements ServiceProviderInterface {
             ConfiguracaoComponent::TABELAS[$contexto]
         );
 
-        if ($contexto !== Contexto::CONFIGURACAO_MOEDA) {
-            return $tabela;
-        }
-
-        return new RepositorioDeMoedasInativaveis(
-            $tabela,
-            $c->get(RepositorioDeMoedasJoomla::class),
-            $c->get(MoedaBaseJoomla::class)
-        );
+        return match ($contexto) {
+            Contexto::CONFIGURACAO_DOMINIO => new RepositorioDeDominiosInativaveis(
+                $tabela,
+                $c->get(RepositorioDeDominiosJoomla::class)
+            ),
+            Contexto::CONFIGURACAO_MOEDA   => new RepositorioDeMoedasInativaveis(
+                $tabela,
+                $c->get(RepositorioDeMoedasJoomla::class),
+                $c->get(MoedaBaseJoomla::class)
+            ),
+            default                        => $tabela,
+        };
     }
 
     /**
