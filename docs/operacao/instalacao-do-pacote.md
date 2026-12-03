@@ -10,6 +10,13 @@ Regras:
 - A restauração da cópia substitui banco e arquivos: só com o ok escrito do Bruno na conversa.
 - Nenhuma senha nos comandos: a do banco é lida dentro do contêiner.
 - Ferramentas no Windows: só o Docker Desktop e o Git. Montagem e comparação rodam num contêiner descartável da mesma imagem do Joomla (`--rm`), que já tem bash, PHP com zip, curl e tar.
+- Esses `docker run --rm` não pertencem a nenhum projeto do Compose: não tocam no `prometheus-v2`, montam só a pasta do repositório e, na comparação, o volume `prometheus-joomla_site` só para leitura (`:ro`).
+- Comando do Joomla sempre como `-u www-data`, o usuário do Apache, para nenhum arquivo ou cache ficar com dono `root`.
+- Depois de cada comando crítico, a linha `Conferir` para tudo se ele falhou. Defina-a uma vez na sessão do PowerShell:
+
+  ```powershell
+  function Conferir($passo) { if ($LASTEXITCODE -ne 0) { throw "Falhou: $passo (saída $LASTEXITCODE). Pare aqui e não siga para o próximo passo." } }
+  ```
 
 ## 1. Preparar
 
@@ -32,11 +39,12 @@ git ls-files --eol ferramentas
 ```powershell
 $versao = "0.0.1"
 docker run --rm --entrypoint bash -v "${PWD}:/repo" -w /repo joomla:6.2-php8.4-apache ferramentas/montar-pacote.sh $versao
+Conferir "montagem do pacote"
 Get-FileHash "build\pkg_prometheus-$versao.zip"
 ```
 
-- Sai `build\pkg_prometheus-<versao>.zip`, com um zip por extensão dentro de `packages/`. A versão só nomeia o arquivo; o Joomla lê a dos manifestos.
-- O script sai com 1 se faltar manifesto, se o pacote listar extensão que não existe ou se uma pasta de `extensoes/` ficar fora do pacote. Corrija antes de seguir.
+- Sai `build\pkg_prometheus-<versao>.zip`, com um zip por extensão dentro de `packages/`. A versão tem de ser a do `<version>` do `extensoes/pkg_prometheus/pkg_prometheus.xml`.
+- O script sai com 1 se a versão não for a do manifesto, se faltar manifesto, se o pacote listar extensão que não existe ou se uma pasta de `extensoes/` ficar fora do pacote. Corrija antes de seguir.
 - O zip é determinístico: o mesmo código dá a mesma soma de verificação (hash) SHA-256 (Secure Hash Algorithm de 256 bits) na AL_XAVIER, no CI (integração contínua) e na nuvem. Anote a soma no relatório da entrega.
 - Em Linux, no WSL ou no Git Bash com PHP instalado, `ferramentas/montar-pacote.sh 0.0.1` faz o mesmo sem contêiner.
 
@@ -47,16 +55,21 @@ Mesmos comandos de [instalacao-al-xavier.md](instalacao-al-xavier.md#fazer-cópi
 ```powershell
 $destino = "C:\Projetos\Prometheus-Joomla-copias\$(Get-Date -Format yyyy-MM-dd_HHmm)"
 New-Item -ItemType Directory -Force $destino | Out-Null
-docker compose exec -T bd sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD mariadb-dump -uroot --single-transaction --routines --triggers --add-drop-database --databases $MARIADB_DATABASE > /tmp/bd.sql'
+docker compose exec -T bd sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD mariadb-dump -uroot --single-transaction --routines --triggers --add-drop-database --databases $MARIADB_DATABASE > /tmp/bd.sql && tail -n 1 /tmp/bd.sql | grep -q Dump.completed'
+Conferir "cópia do banco (o dump não terminou com -- Dump completed)"
 docker compose cp bd:/tmp/bd.sql "$destino\bd.sql"
+Conferir "cópia do bd.sql para o Windows"
 docker compose exec -T bd rm /tmp/bd.sql
-docker compose exec -T joomla tar czf /tmp/site.tgz -C /var/www/html .
+docker compose exec -T joomla sh -c 'tar czf /tmp/site.tgz -C /var/www/html . && tar -tzf /tmp/site.tgz > /dev/null'
+Conferir "cópia dos arquivos (o site.tgz não se lê de volta)"
 docker compose cp joomla:/tmp/site.tgz "$destino\site.tgz"
+Conferir "cópia do site.tgz para o Windows"
 docker compose exec -T joomla rm /tmp/site.tgz
 Get-ChildItem $destino
 ```
 
-Confira que `bd.sql` e `site.tgz` existem e não estão vazios. Sem cópia, não instale.
+- O dump só vale se a última linha for `-- Dump completed`, e o `site.tgz` só vale se o `tar` o lê de volta sem erro; os dois são conferidos dentro do contêiner, antes da cópia para o Windows.
+- Confira que `bd.sql` e `site.tgz` existem e não estão vazios. Sem cópia completa, não instale.
 
 ## 4. Instalar
 
@@ -64,9 +77,11 @@ Pela interface de linha de comando (CLI) do Joomla, dentro do contêiner, como o
 
 ```powershell
 docker compose cp "build\pkg_prometheus-$versao.zip" joomla:/tmp/pkg_prometheus.zip
+Conferir "cópia do pacote para o contêiner"
 docker compose exec -T -u www-data joomla sh -c 'umask 022 && php cli/joomla.php extension:install --path=/tmp/pkg_prometheus.zip'
+Conferir "instalação do pacote"
 docker compose exec -T joomla rm /tmp/pkg_prometheus.zip
-docker compose exec -T joomla php cli/joomla.php extension:list --type=package
+docker compose exec -T -u www-data joomla php cli/joomla.php extension:list --type=package
 ```
 
 - Esperado: `[OK] Extension installed successfully.` e a linha `PKG_PROMETHEUS` (ou `Prometheus`, com o idioma instalado) na lista. Anote o `Extension ID` dela.
@@ -88,16 +103,22 @@ Na administração (<http://localhost:8080/administrator/>):
 O script baixa o pacote completo oficial da versão instalada (`Joomla_<versao>-Stable-Full_Package.tar.gz`, dos lançamentos do `joomla/joomla-cms` no GitHub), confere a soma SHA-256 e compara arquivo a arquivo com o volume `prometheus-joomla_site`, montado só para leitura:
 
 ```powershell
-$joomla = ((docker compose exec -T joomla php cli/joomla.php --version) -split ' ')[1]
+$joomla = ((docker compose exec -T -u www-data joomla php cli/joomla.php --version) -split ' ')[1]
 docker run --rm --entrypoint bash -v prometheus-joomla_site:/instalado:ro -v "${PWD}:/repo:ro" joomla:6.2-php8.4-apache /repo/ferramentas/comparar-nucleo.sh $joomla /instalado
 $LASTEXITCODE
 ```
 
-- `0`: núcleo intocado. `1`: há diferenças, listadas como Alterados, Faltando e Sobrando em pastas do núcleo. `2`: não deu para comparar (sem rede, soma que não confere, pasta errada).
+- `0`: núcleo intocado. `1`: há diferenças, listadas como Alterados, Faltando e Sobrando em pastas do núcleo. `2`: não deu para comparar (sem rede, soma que não confere, arquivo que não se lê, pasta errada ou com menos de 5.000 arquivos).
 - A soma esperada vem do campo `digest` do arquivo na interface de programação (API) de lançamentos do GitHub. Sem acesso à API (limite de 60 consultas por hora sem token, ou rede bloqueada), passe a soma por outra fonte oficial, por exemplo a página de downloads do Joomla: acrescente `-e SHA256_OFICIAL=<soma>` ao `docker run`.
 - Ficam fora da comparação: `configuration.php`, `robots.txt` (a instalação o cria do `robots.txt.dist`), `.htaccess` (a imagem Docker o cria do `htaccess.txt`), `images/`, `tmp/`, `cache/`, `administrator/cache/`, `administrator/logs/` e `installation/` (apagada depois da instalação).
 - As pastas das extensões que não são do núcleo (componentes, módulos, plugins, templates, bibliotecas, mídia e pacotes de idioma que o pacote oficial não tem) são ignoradas e listadas pelo nome, para conferência. Arquivo a mais dentro de uma pasta do núcleo conta como diferença.
 - Saída 1 depois da instalação: o pacote ou outra coisa mexeu no núcleo. Pare, guarde a saída e fale com o Bruno; restaurar é a seção 7.
+
+### Limites da comparação
+
+- O que é extensão sai da convenção de pastas do Joomla, não do banco. Uma pasta nova em `libraries/`, `media/`, `plugins/<grupo>/`, `components/`, `modules/` ou `templates/` (também sob `administrator/` e `api/`) conta como extensão: não vira diferença e só aparece na lista de pastas ignoradas. Quem homologa confere que ali só há pastas do Prometheus e pacotes de idioma.
+- Um `.ini` a mais em `language/<tag>/` (também sob `administrator/` e `api/`) conta como idioma de extensão e é ignorado; só o total aparece.
+- Arquivos e pastas ignorados (lista acima) não são comparados, nem `configuration.php` nem `.htaccess`.
 
 ## 6. Desinstalar a prova ao fim
 
@@ -105,7 +126,8 @@ A prova de conceito sai da AL_XAVIER ao fim da entrega 0. Com o `Extension ID` d
 
 ```powershell
 docker compose exec -T -u www-data joomla php cli/joomla.php extension:remove -n <id-do-pacote>
-docker compose exec -T joomla php cli/joomla.php extension:list --type=package
+Conferir "desinstalação do pacote"
+docker compose exec -T -u www-data joomla php cli/joomla.php extension:list --type=package
 ```
 
 - O pacote leva junto os dois componentes e os dois plugins. Um deles sozinho não se desinstala (`blockChildUninstall`).

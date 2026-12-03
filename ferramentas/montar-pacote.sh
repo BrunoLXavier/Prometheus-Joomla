@@ -3,7 +3,7 @@
 # Monta build/pkg_prometheus-<versao>.zip com um zip por extensão listada em
 # extensoes/pkg_prometheus/pkg_prometheus.xml. Saída 1 se faltar manifesto, se o
 # pacote listar extensão que não existe ou se uma pasta de extensoes/ ficar fora
-# do pacote. A versão só nomeia o arquivo: o Joomla lê a dos manifestos.
+# do pacote, ou se a versão não for a do <version> do pkg_prometheus.xml.
 # Precisa de bash e de PHP com a extensão zip (no Windows, rode num contêiner:
 # docs/operacao/instalacao-do-pacote.md).
 set -euo pipefail
@@ -30,14 +30,22 @@ if [ ! -f "$manifesto" ]; then
 fi
 
 # shellcheck disable=SC2016  # o trecho entre aspas simples é PHP, não shell
-listados=$(php -r '
+lido=$(php -r '
     $xml = simplexml_load_file($argv[1]);
     if ($xml === false) { exit(1); }
+    echo trim((string) $xml->version), PHP_EOL;
     foreach ($xml->files->file as $f) { echo basename(trim((string) $f), ".zip"), PHP_EOL; }
 ' "$manifesto") || {
     echo "ERRO: não foi possível ler ${manifesto#"${raiz}/"}." >&2
     exit 1
 }
+versao_do_manifesto="$(head -n 1 <<< "$lido")"
+listados="$(tail -n +2 <<< "$lido")"
+
+if [ "$versao" != "$versao_do_manifesto" ]; then
+    echo "ERRO: a versão pedida (${versao}) não é a do pkg_prometheus.xml (${versao_do_manifesto})." >&2
+    exit 1
+fi
 
 erros=0
 for pasta in "${raiz}"/extensoes/*/; do

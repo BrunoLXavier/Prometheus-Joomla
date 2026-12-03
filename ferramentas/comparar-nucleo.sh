@@ -58,10 +58,26 @@ soma_publicada() {
         parar "o lançamento ${versao} não publica a soma SHA-256 de ${arquivo}."
 }
 
-# Lista "soma<TAB>caminho" dos arquivos de uma pasta, sem os ignorados.
+# O pacote completo do Joomla 6.2 tem cerca de 9.800 arquivos (uns 9.500 fora dos ignorados). Menos de 5.000 de
+# um dos lados é extração incompleta, volume errado ou montagem vazia, não um núcleo para comparar.
+minimo_de_arquivos=5000
+
+# Lista "soma<TAB>caminho" dos arquivos de uma pasta, sem os ignorados. Falha de leitura para o script; só o
+# grep sem nenhuma linha (saída 1) é tolerado.
 listar() {
-    (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum) |
-        sed -e 's|^\([0-9a-f]*\)  \./|\1\t|' | grep -Ev $'\t'"${ignorados#^}" || true
+    local somas
+    somas="$(cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)" ||
+        parar "não foi possível ler e somar os arquivos de '$1'."
+    # shellcheck disable=SC2001  # troca por linha numa lista de milhares de linhas: sed, não expansão do bash
+    sed -e 's|^\([0-9a-f]*\)  \./|\1\t|' <<< "$somas" | { grep -Ev $'\t'"${ignorados#^}" || [ $? -eq 1 ]; }
+}
+
+conferir_tamanho() {
+    local quantos
+    quantos=$(wc -l < "$1")
+    if [ "$quantos" -lt "$minimo_de_arquivos" ]; then
+        parar "a lista $2 tem só ${quantos} arquivos (mínimo ${minimo_de_arquivos}); confira a pasta e o download."
+    fi
 }
 
 if [ -n "${SHA256_OFICIAL:-}" ]; then
@@ -84,6 +100,8 @@ mkdir "${temporaria}/oficial"
 tar -xzf "${temporaria}/${arquivo}" -C "${temporaria}/oficial"
 listar "${temporaria}/oficial" > "${temporaria}/oficial.lst"
 listar "$instalado" > "${temporaria}/instalado.lst"
+conferir_tamanho "${temporaria}/oficial.lst" "do pacote oficial"
+conferir_tamanho "${temporaria}/instalado.lst" "da instalação"
 
 awk -F '\t' -f "$(dirname "$0")/comparar-nucleo.awk" \
     "${temporaria}/oficial.lst" "${temporaria}/instalado.lst"

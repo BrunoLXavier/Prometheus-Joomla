@@ -44,5 +44,7 @@ jobs:
         run: vendor/bin/phpcs
 
       - name: build-do-pacote
-        # Versão de teste: só nomeia o zip; falha se faltar manifesto ou extensão fora do pacote.
-        run: ferramentas/montar-pacote.sh 0.0.0-ci
+        # Falha se faltar manifesto, se houver extensão fora do pacote ou versão diferente da do manifesto.
+        run: |
+          versao=$(php -r 'echo trim((string) simplexml_load_file("extensoes/pkg_prometheus/pkg_prometheus.xml")->version);')
+          ferramentas/montar-pacote.sh "$versao"
