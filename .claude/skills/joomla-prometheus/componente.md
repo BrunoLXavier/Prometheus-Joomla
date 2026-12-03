@@ -150,7 +150,7 @@ O despachante da administração já nega quem não tem `core.manage` no compone
 
 - `FormController` (um registro) já confere `core.create` em `allowAdd()` e `core.edit` em `allowEdit()`. Sobrescreva `allowEdit()` quando houver `core.edit.own` ou regra por registro.
 - `AdminController` (lista) confere o token nas tarefas padrão e delega a permissão ao `AdminModel` (`canEditState()`, `canDelete()`). Sobrescreva `canDelete()` para negar ([regras-sensiveis.md](regras-sensiveis.md), inativação).
-- Inativar, reativar e excluir definitivamente já vêm do `ControladorDeLista` (trait `TarefasComMotivo`): a subclasse declara `CONTEXTO`, a classe `Extension` implementa `CasosDeUsoComuns` (o `provider.php` monta `Inativar`, `Reativar` e `ExcluirDefinitivamente` com `RepositorioInativavelJoomla`, `BloqueioJoomla`, `AuditoriaJoomla` e o `VerificadorDeDependencias` do componente), a visão da lista chama `DialogoDeMotivo::botoes()` e a tela imprime `DialogoDeMotivo::html()` dentro do `adminForm`, com `data-prometheus-nome` em cada linha. Molde em `extensoes/com_prometheus_poc/`.
+- Inativar, reativar e excluir definitivamente já vêm do `ControladorDeLista` (trait `TarefasComMotivo`): a subclasse declara `CONTEXTO`, a classe `Extension` implementa `CasosDeUsoComuns` (o `provider.php` monta `Inativar`, `Reativar` e `ExcluirDefinitivamente` com `RepositorioInativavelJoomla`, `BloqueioJoomla`, `AuditoriaJoomla`, `TransacaoJoomla` e o `VerificadorDeDependencias` do componente), a visão da lista chama `DialogoDeMotivo::botoes($barra, OPCAO, lista, $situacaoDoFiltro)` (Inativar na lista de ativos, Reativar na de inativos; Excluir definitivamente só para quem a `PermissaoComMotivo` libera: ação concedida e perfil Administrador pela `PerfilAdministrador` do `com_prometheus_configuracao`) e a tela imprime `DialogoDeMotivo::html()` dentro do `adminForm`, com `data-prometheus-nome` em cada linha. Molde em `extensoes/com_prometheus_poc/`.
 - Outra tarefa nova escrita por nós segue este molde:
 
 ```php
@@ -241,7 +241,7 @@ O status só muda por transição; nunca grave a coluna de estágio direto. As r
 - usa o `WorkflowBehaviorTrait` do núcleo.
 - `getStageForNewItem()` devolve `$this->workflow->getDefaultStageByCategory(0)` (fluxo padrão do contexto); a do núcleo exige `catid` e, sem ele, a associação nasce quebrada.
 - `save()` tira `transition` dos dados, chama `$this->workflowBeforeSave()`, depois `parent::save()` e, se deu certo, `$this->workflowAfterSave($data)`: o `AdminModel::save()` não chama o fluxo sozinho.
-- `preprocessForm()` chama `$this->workflowPreprocessForm($form, $data)`; o campo `transition` vira o `TransicaoField` da biblioteca, com o rótulo `LIB_PROMETHEUS_FLUXO_SITUACAO` e o grupo `LIB_PROMETHEUS_FLUXO_EXECUTAR_TRANSICAO` no lugar das chaves do `com_content`; `executeTransition()` avisa com `LIB_PROMETHEUS_FLUXO_ERRO_TRANSICAO`.
+- `preprocessForm()` chama `$this->workflowPreprocessForm($form, $data)`; o campo `transition` vira o `TransicaoField` da biblioteca, com o rótulo `LIB_PROMETHEUS_FLUXO_STATUS` e o grupo `LIB_PROMETHEUS_FLUXO_EXECUTAR_TRANSICAO` no lugar das chaves do `com_content`; `executeTransition()` avisa com `LIB_PROMETHEUS_FLUXO_ERRO_TRANSICAO`.
 - **Lote fechado:** `enableWorkflowBatch()` vazio deixa `workflowstage_id` fora dos `$batch_commands`. O `batchWorkflowStage()` do núcleo muda o estágio sem disparar `onWorkflowBeforeTransition` e furaria as regras.
 
 Fica no modelo: item novo não mostra o campo `transition` (decidido no `getForm()`, acima) e entra no estágio inicial.

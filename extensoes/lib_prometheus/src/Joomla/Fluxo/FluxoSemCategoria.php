@@ -101,7 +101,7 @@ trait FluxoSemCategoria
         Idioma::carregar();
         FormHelper::addFieldPrefix(__NAMESPACE__);
         $form->setFieldAttribute('transition', 'type', 'transicao');
-        $form->setFieldAttribute('transition', 'label', 'LIB_PROMETHEUS_FLUXO_SITUACAO');
+        $form->setFieldAttribute('transition', 'label', 'LIB_PROMETHEUS_FLUXO_STATUS');
     }
 
     /**

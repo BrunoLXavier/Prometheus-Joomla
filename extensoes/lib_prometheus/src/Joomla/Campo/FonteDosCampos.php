@@ -25,6 +25,13 @@ interface FonteDosCampos extends RepositorioDeDominios
     public function moedasAtivas(): array;
 
     /**
+     * @param   string  $codigo  Código ISO 4217, de moeda ativa ou inativa.
+     *
+     * @throws  \DomainException  Moeda fora do cadastro.
+     */
+    public function moeda(string $codigo): Moeda;
+
+    /**
      * Moeda base de hoje (parâmetro moeda_base, RD-15).
      */
     public function moedaBase(): Moeda;
