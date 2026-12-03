@@ -16,7 +16,8 @@ use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
  * Bloqueio sobre o check-out nativo (checked_out e checked_out_time da tabela do registro) e o último sinal de vida em
  * #__prometheus_bloqueio_sinal, que o plg_system_prometheusbloqueio cria (tarefa 1.8) com as colunas contexto,
  * registro_id, usuario_id e ultimo_sinal (DATETIME em UTC). Enquanto essa tabela não existe, a posse vem sem sinal.
- * A expiração por bloqueio.expira_minutos é do plugin: aqui vale o check-out como está no banco.
+ * A expiração por bloqueio.expira_minutos é do plugin: aqui vale o check-out como está no banco. O critério é o da
+ * tela Bloqueios ativos: checked_out > 0 é posse, mesmo sem checked_out_time (então "desde" fica desconhecido).
  */
 final class BloqueioJoomla implements Bloqueio
 {
@@ -47,13 +48,15 @@ final class BloqueioJoomla implements Bloqueio
                 ->bind(':id', $id, ParameterType::INTEGER)
         )->loadObject();
 
-        if (!$linha || !(int) $linha->checked_out || !$linha->checked_out_time) {
+        if (!$linha || (int) $linha->checked_out <= 0) {
             return null;
         }
 
         $usuario = (int) $linha->checked_out;
 
-        return new Posse($usuario, $this->utc($linha->checked_out_time), $this->ultimoSinal($contexto, $id, $usuario));
+        $desde   = $linha->checked_out_time ? $this->utc((string) $linha->checked_out_time) : null;
+
+        return new Posse($usuario, $desde, $this->ultimoSinal($contexto, $id, $usuario));
     }
 
     public function exigir(string $contexto, int $id, int $usuarioId): void

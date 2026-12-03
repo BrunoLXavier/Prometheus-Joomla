@@ -69,7 +69,9 @@ $formato = Text::_('DATE_FORMAT_LC5');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_DESDE'); ?>
                             </span>
-                            <?php echo HTMLHelper::_('date', $item->desde, $formato); ?>
+                            <?php echo $item->desde !== null
+                                ? HTMLHelper::_('date', $item->desde, $formato)
+                                : Text::_('COM_PROMETHEUS_AUDITORIA_DESDE_DESCONHECIDO'); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">

@@ -32,7 +32,7 @@ class BloqueiosModel extends BaseDatabaseModel
      * @param   AuditoriaComponent  $auditoria  Serviço que diz as tabelas com check-out.
      *
      * @return  list<\stdClass>  contexto, id, nome, chave ("contexto:id"), quem, usuario_id, desde, ultimo_sinal
-     *                           (UTC), dos mais antigos para os mais novos.
+     *                           (UTC; desde nulo se o check-out não tem hora), dos mais antigos para os mais novos.
      */
     public function itens(AuditoriaComponent $auditoria): array
     {
@@ -49,7 +49,8 @@ class BloqueiosModel extends BaseDatabaseModel
             }
         }
 
-        usort($itens, static fn (\stdClass $a, \stdClass $b): int => strcmp($a->desde, $b->desde));
+        // Sem a hora do check-out (desde nulo) vem primeiro: é o caso mais antigo que se pode supor.
+        usort($itens, static fn (\stdClass $a, \stdClass $b): int => strcmp((string) $a->desde, (string) $b->desde));
 
         return $itens;
     }

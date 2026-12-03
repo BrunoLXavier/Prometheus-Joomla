@@ -35,7 +35,7 @@ final class EncerrarBloqueio
         $posse  = $this->bloqueio->de($pedido->contexto, $pedido->id) ?? throw new BloqueioJaEncerrado();
         $antes  = [
             'em_edicao_por' => $posse->usuarioId,
-            'desde'         => $posse->desde->format('Y-m-d H:i:s'),
+            'desde'         => $posse->desde?->format('Y-m-d H:i:s'),
             'ultimo_sinal'  => $posse->ultimoSinal?->format('Y-m-d H:i:s'),
         ];
         $evento = (new EventoDeAuditoria(
