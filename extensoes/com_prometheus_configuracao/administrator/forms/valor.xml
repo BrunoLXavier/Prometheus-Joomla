@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Valor de um domínio (RD-19). Código e domínio não mudam depois de criados (ValorModel::IMUTAVEIS); sem rótulo em
+     en-US ou es-ES, a tela cai para o pt-BR e o valor entra em Traduções pendentes (RF-I18N-003, 004). -->
+<form>
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field name="dominio_id" type="hidden" default="0" filter="integer" />
+        <field
+            name="codigo"
+            type="text"
+            label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_CODIGO_LABEL"
+            description="COM_PROMETHEUS_CONFIGURACAO_CAMPO_CODIGO_DESC"
+            required="true"
+            maxlength="100"
+            pattern="[a-z][a-z0-9_]*"
+            filter="string"
+        />
+        <field name="rotulo_pt_br" type="text" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_ROTULO_PT_BR_LABEL" required="true" maxlength="255" filter="string" />
+        <field name="rotulo_en_us" type="text" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_ROTULO_EN_US_LABEL" maxlength="255" filter="string" />
+        <field name="rotulo_es_es" type="text" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_ROTULO_ES_ES_LABEL" maxlength="255" filter="string" />
+        <field
+            name="descricao"
+            type="textarea"
+            label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_DESCRICAO_LABEL"
+            description="COM_PROMETHEUS_CONFIGURACAO_CAMPO_DESCRICAO_DESC"
+            rows="3"
+            filter="string"
+        />
+        <field name="ordem" type="number" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_ORDEM_LABEL" default="0" min="0" filter="integer" />
+    </fieldset>
+</form>

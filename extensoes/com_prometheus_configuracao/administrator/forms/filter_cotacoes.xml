@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields name="filter">
+        <field
+            name="search"
+            type="text"
+            inputmode="search"
+            label="COM_PROMETHEUS_CONFIGURACAO_FILTRO_BUSCA_LABEL"
+            hint="JSEARCH_FILTER"
+        />
+        <field
+            name="situacao"
+            type="list"
+            label="COM_PROMETHEUS_CONFIGURACAO_FILTRO_SITUACAO_LABEL"
+            default="ativo"
+            onchange="this.form.submit();"
+            >
+            <option value="ativo">COM_PROMETHEUS_CONFIGURACAO_FILTRO_ATIVOS</option>
+            <option value="inativo">COM_PROMETHEUS_CONFIGURACAO_FILTRO_INATIVOS</option>
+        </field>
+        <field
+            name="moeda"
+            type="text"
+            label="COM_PROMETHEUS_CONFIGURACAO_FILTRO_MOEDA_LABEL"
+            hint="COM_PROMETHEUS_CONFIGURACAO_FILTRO_MOEDA_LABEL"
+            maxlength="3"
+            onchange="this.form.submit();"
+        />
+    </fields>
+    <fields name="list">
+        <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="a.data DESC"
+            onchange="this.form.submit();"
+            >
+            <option value="a.data ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_DATA_ASC</option>
+            <option value="a.data DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_DATA_DESC</option>
+            <option value="a.moeda ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_MOEDA_ASC</option>
+            <option value="a.moeda DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_MOEDA_DESC</option>
+        </field>
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>
