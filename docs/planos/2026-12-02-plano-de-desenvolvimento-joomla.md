@@ -6,7 +6,7 @@ Data: 2026-12-02 · Especificação: `docs/especificacoes/2026-12-02-plano-de-de
 
 **Objetivo:** entregar o `pkg_prometheus` em dez entregas (0 a 9), da prova de conceito à IA, instaladas na AL_XAVIER ao fim de cada uma.
 
-**Arquitetura:** pacote de extensões no padrão oficial do Joomla 6, sem tocar no núcleo; 25 componentes com Clean Architecture, mais o `com_achados` compartilhado (ADR 0013), ligados por serviços públicos e eventos próprios; biblioteca comum; plugins para o que o Joomla resolve por evento; templates filhos do Atum e do Cassiopeia.
+**Arquitetura:** pacote de extensões no padrão oficial do Joomla 6, sem tocar no núcleo; 25 componentes com Clean Architecture, ligados por serviços públicos e eventos próprios, mais o `com_achados` compartilhado (ADR 0013); biblioteca comum; plugins para o que o Joomla resolve por evento; templates filhos do Atum e do Cassiopeia.
 
 **Pilha:** Joomla 6.2 (minor atual), PHP 8.4 e MariaDB 11.8 (os do `compose.yaml`), Docker na AL_XAVIER; Composer só para ferramentas de desenvolvimento (PHP_CodeSniffer, PHPStan, Deptrac, PHP Mess Detector, PHPUnit); Cypress com `joomla-cypress` na AL_XAVIER; GitHub Actions nos runners gratuitos.
 
