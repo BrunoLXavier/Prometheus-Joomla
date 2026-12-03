@@ -5,6 +5,7 @@ namespace Prometheus\Component\Termos\Administrator\Infraestrutura;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Termos\Administrator\Aplicacao\Porta\Dicionario;
 use Prometheus\Component\Termos\Administrator\Dominio\Idioma;
@@ -113,23 +114,12 @@ final class DicionarioJoomla implements Dicionario
 
     public function semeados(): array
     {
-        $db = $this->db;
-
-        return array_fill_keys(
-            $db->setQuery($db->createQuery()->select($db->quoteName('codigo'))->from($db->quoteName(self::SEMEADOS)))
-                ->loadColumn(),
-            true
-        );
+        return (new CodigosSemeadosJoomla($this->db, self::SEMEADOS))->todos();
     }
 
     public function marcarSemeados(array $codigos): void
     {
-        $agora = Factory::getDate()->toSql();
-
-        foreach ($codigos as $codigo) {
-            $linha = (object) ['codigo' => $codigo, 'semeado' => $agora];
-            $this->db->insertObject(self::SEMEADOS, $linha);
-        }
+        (new CodigosSemeadosJoomla($this->db, self::SEMEADOS))->marcar($codigos);
     }
 
     public function pegar(int $id, int $usuarioId): bool
