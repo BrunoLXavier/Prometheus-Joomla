@@ -6,9 +6,12 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\User\User;
+use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Parametro\Parametro;
 use Prometheus\Biblioteca\Parametro\RepositorioDeParametros;
 use Prometheus\Biblioteca\Parametro\Vigencia;
+use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Regras\Administrator\Table\ParametroTable;
 
@@ -18,8 +21,9 @@ use Prometheus\Component\Regras\Administrator\Table\ParametroTable;
 
 /**
  * Semente dos parâmetros que a Base usa (especificação da entrega 1, Regras), com vigência desde a instalação.
- * Idempotente pelo código: só cria o parâmetro que falta; o que existe fica como o Administrador o deixou. O nome é
- * uma chave de idioma do componente, traduzida na tela.
+ * Idempotente pela vigência: cria o parâmetro que falta e dá a primeira vigência ao que não tem nenhuma (a instalação
+ * interrompida se repara na seguinte); o que tem vigência fica como o Administrador o deixou. Parâmetro e primeira
+ * vigência gravam numa transação só. O nome é uma chave de idioma do componente, traduzida na tela.
  */
 final class SementeDosParametros
 {
@@ -45,25 +49,47 @@ final class SementeDosParametros
      */
     public function semear(): void
     {
-        $motivo = $this->motivo();
+        $motivo    = $this->motivo();
+        $transacao = new TransacaoJoomla(Factory::getContainer()->get(DatabaseInterface::class));
 
-        foreach (self::PARAMETROS as $codigo => [$tipo, $valor, $regra, $nome]) {
-            /** @var ParametroTable $tabela */
-            $tabela = $this->fabrica->createTable('Parametro', 'Administrator');
-            $tabela->setCurrentUser(Factory::getApplication()->getIdentity() ?? new User());
-
-            if ($tabela->load(['codigo' => $codigo])) {
-                continue;
+        foreach (self::PARAMETROS as $codigo => $semente) {
+            if (!$this->temVigencia($codigo)) {
+                $transacao->executar(fn () => $this->criar($codigo, $semente, $motivo));
             }
-
-            if (!$tabela->save(['codigo' => $codigo, 'nome' => $nome, 'regra' => $regra, 'tipo' => $tipo])) {
-                throw new \RuntimeException($codigo);
-            }
-
-            $this->parametros->gravar(
-                new Parametro($codigo, [new Vigencia($valor, $this->relogio->agora(), null, $motivo)])
-            );
         }
+    }
+
+    private function temVigencia(string $codigo): bool
+    {
+        try {
+            return $this->parametros->porCodigo($codigo)->vigencias() !== [];
+        } catch (VigenciaRecusada) {
+            return false;
+        }
+    }
+
+    /**
+     * @param   array{0: string, 1: string, 2: string, 3: string}  $semente  Tipo, valor, regra e chave do nome.
+     *
+     * @throws  \RuntimeException  Parâmetro que não gravou.
+     */
+    private function criar(string $codigo, array $semente, string $motivo): void
+    {
+        [$tipo, $valor, $regra, $nome] = $semente;
+
+        /** @var ParametroTable $tabela */
+        $tabela = $this->fabrica->createTable('Parametro', 'Administrator');
+        $tabela->setCurrentUser(Factory::getApplication()->getIdentity() ?? new User());
+
+        $existe = $tabela->load(['codigo' => $codigo]);
+
+        if (!$existe && !$tabela->save(['codigo' => $codigo, 'nome' => $nome, 'regra' => $regra, 'tipo' => $tipo])) {
+            throw new \RuntimeException($codigo);
+        }
+
+        $this->parametros->gravar(
+            new Parametro($codigo, [new Vigencia($valor, $this->relogio->agora(), null, $motivo)])
+        );
     }
 
     /**
