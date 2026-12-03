@@ -2,10 +2,6 @@
 
 namespace Prometheus\Component\Poc\Administrator\Dominio;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
-
 /**
  * Recusa de uma regra. Leva um código, que a camada MVC traduz numa chave de idioma.
  */

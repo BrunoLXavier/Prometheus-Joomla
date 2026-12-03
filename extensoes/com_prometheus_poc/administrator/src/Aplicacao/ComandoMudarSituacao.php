@@ -2,10 +2,6 @@
 
 namespace Prometheus\Component\Poc\Administrator\Aplicacao;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
-
 /**
  * Dados já filtrados para mudar a situação de um item.
  */

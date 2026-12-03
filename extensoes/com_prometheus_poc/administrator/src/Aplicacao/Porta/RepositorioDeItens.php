@@ -4,10 +4,6 @@ namespace Prometheus\Component\Poc\Administrator\Aplicacao\Porta;
 
 use Prometheus\Component\Poc\Administrator\Dominio\Item;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
-
 /**
  * Porta de acesso aos itens e ao fluxo de trabalho deles.
  */

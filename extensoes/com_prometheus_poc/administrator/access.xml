@@ -11,6 +11,7 @@
         <action name="core.manage.workflow" title="JACTION_MANAGEWORKFLOW" />
         <action name="core.execute.transition" title="JACTION_EXECUTETRANSITION" />
     </section>
+    <!-- O core.delete das seções workflow, transition e stage vale para os ativos do fluxo, não para o registro de negócio. -->
     <section name="workflow">
         <action name="core.create" title="JACTION_CREATE" />
         <action name="core.delete" title="JACTION_DELETE" />

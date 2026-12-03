@@ -5,10 +5,6 @@ namespace Prometheus\Component\Poc\Administrator\Aplicacao;
 use Prometheus\Component\Poc\Administrator\Aplicacao\Porta\RepositorioDeItens;
 use Prometheus\Component\Poc\Administrator\Dominio\RegraViolada;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
-
 /**
  * Caso de uso: muda a situação de um item por uma transição do fluxo de trabalho.
  */

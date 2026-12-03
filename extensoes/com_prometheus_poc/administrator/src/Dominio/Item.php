@@ -2,10 +2,6 @@
 
 namespace Prometheus\Component\Poc\Administrator\Dominio;
 
-// phpcs:disable PSR1.Files.SideEffects
-\defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
-
 /**
  * Item da prova de conceito: um título e a situação, que é o estágio do fluxo de trabalho.
  */

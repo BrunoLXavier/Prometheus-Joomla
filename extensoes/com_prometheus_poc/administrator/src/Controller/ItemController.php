@@ -19,6 +19,15 @@ use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
 class ItemController extends FormController
 {
     /**
+     * Código de recusa do domínio → chave de idioma.
+     */
+    private const MENSAGENS = [
+        RegraViolada::ITEM_NAO_ENCONTRADO          => 'COM_PROMETHEUS_POC_ERRO_ITEM_NAO_ENCONTRADO',
+        RegraViolada::ITEM_SEM_BLOQUEIO_DO_USUARIO => 'COM_PROMETHEUS_POC_ERRO_ITEM_SEM_BLOQUEIO_DO_USUARIO',
+        RegraViolada::TRANSICAO_RECUSADA           => 'COM_PROMETHEUS_POC_ERRO_TRANSICAO_RECUSADA',
+    ];
+
+    /**
      * Ver PocComponent::OPCAO.
      *
      * @var string
@@ -31,6 +40,16 @@ class ItemController extends FormController
      * @var string
      */
     protected $view_list = 'itens';
+
+    /**
+     * Transição pedida na ficha, guardada até a gravação dar certo.
+     */
+    private int $transicaoPendente = 0;
+
+    /**
+     * Chave de idioma da recusa da transição, se houve.
+     */
+    private ?string $recusa = null;
 
     /**
      * Só grava quem segura o check-out: o núcleo não confere isso ao salvar.
@@ -58,7 +77,7 @@ class ItemController extends FormController
     }
 
     /**
-     * A transição escolhida na ficha vai para o caso de uso, enquanto o item ainda está bloqueado por quem age.
+     * Tira a transição dos dados gravados; ela só roda depois da gravação bem-sucedida.
      *
      * @param   BaseDatabaseModel  $model      Modelo.
      * @param   array              $validData  Dados validados.
@@ -67,21 +86,68 @@ class ItemController extends FormController
      */
     protected function preSaveHook(BaseDatabaseModel $model, array $validData = []): array
     {
-        $transicao = (int) ($validData['transition'] ?? 0);
-        $id        = (int) ($validData['id'] ?? 0);
+        $this->transicaoPendente = (int) ($validData['transition'] ?? 0);
+        unset($validData['transition']);
 
-        if ($transicao === 0 || $id === 0) {
-            return $validData;
+        return $validData;
+    }
+
+    /**
+     * O FormController::save() faz o check-in logo depois de gravar. A transição roda aqui: com a gravação
+     * já feita e o bloqueio ainda de quem age, que o caso de uso exige.
+     *
+     * @param   BaseDatabaseModel  $model     Modelo.
+     * @param   int                $recordId  Item.
+     * @param   string             $urlVar    Variável do id na URL.
+     *
+     * @return  bool
+     */
+    protected function attemptCheckin(BaseDatabaseModel $model, $recordId, $urlVar): bool
+    {
+        if ($this->transicaoPendente !== 0) {
+            $this->mudarSituacao((int) $recordId, $this->transicaoPendente);
+            $this->transicaoPendente = 0;
         }
 
+        return parent::attemptCheckin($model, $recordId, $urlVar);
+    }
+
+    /**
+     * Gravação mantida e transição recusada: volta à ficha, de novo bloqueada por quem age, com o erro.
+     *
+     * @param   BaseDatabaseModel  $model      Modelo.
+     * @param   array              $validData  Dados validados.
+     *
+     * @return  void
+     */
+    protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
+    {
+        if ($this->recusa === null) {
+            return;
+        }
+
+        $id = (int) $validData['id'];
+
+        $this->app->enqueueMessage(Text::_($this->recusa), 'error');
+        $this->holdEditId($this->option . '.edit.' . $this->context, $id);
+        $model->checkout($id);
+        $this->setRedirect($this->getRedirectUrlToItem($id, 'id'));
+    }
+
+    /**
+     * @param   int  $id         Item.
+     * @param   int  $transicao  Transição pedida.
+     *
+     * @return  void
+     */
+    private function mudarSituacao(int $id, int $transicao): void
+    {
         $comando = new ComandoMudarSituacao($id, $transicao, (int) $this->app->getIdentity()->id);
 
         try {
             $this->app->bootComponent($this->option)->mudarSituacao()->executar($comando);
         } catch (RegraViolada $e) {
-            $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_POC_ERRO_' . $e->codigo), 'warning');
+            $this->recusa = self::MENSAGENS[$e->codigo];
         }
-
-        return $validData;
     }
 }

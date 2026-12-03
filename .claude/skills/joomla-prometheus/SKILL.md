@@ -46,7 +46,7 @@ Skill própria do repositório (ADR 0003). Junta o que presta das skills da comu
 | Saída | Escape em toda saída: `$this->escape()` na visão, `htmlspecialchars($v, ENT_QUOTES, 'UTF-8')` fora dela. URL interna com `Route::_()`. |
 | CSS e JavaScript | Só pelo Web Asset Manager (`joomla.asset.json` em `media/<extensão>/`); nada de `<script>` ou `<link>` à mão. |
 | Limites de código (`AGENTS.md`, seção 7) | Arquivo até 300 linhas, função até 40, complexidade até 10, até 4 parâmetros. |
-| Padrão de código | PSR-12 com o conjunto `joomla/coding-standards` (PHPCS) e análise estática (PHPStan); Deptrac para a regra de dependência e PHP Mess Detector para os limites; comandos na seção 8 do `AGENTS.md`. |
+| Padrão de código | PSR-12 no PHPCS, como o `ruleset.xml` do núcleo (não o pacote `joomla/coding-standards`, que é o padrão antigo) e análise estática (PHPStan); Deptrac para a regra de dependência e PHP Mess Detector para os limites; comandos na seção 8 do `AGENTS.md`. |
 
 ## Mudanças da 6.1 para a 6.2 que afetam o Prometheus
 
