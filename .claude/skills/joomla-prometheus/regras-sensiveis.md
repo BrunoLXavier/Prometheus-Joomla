@@ -4,7 +4,7 @@ Como as regras da seção 12 do `AGENTS.md` se implementam no Joomla. O `AGENTS.
 
 ## Permissão (ACL, lista de controle de acesso)
 
-- Perfis são grupos de usuários nativos (ADR 0004, decisão 4). Um plugin do grupo `user` protege da exclusão os grupos Administrador, Coordenação e Empresa / Parceiro convidado, escutando `onUserBeforeDeleteGroup` (e `onUserBeforeSaveGroup` para a troca de nome ou de grupo pai, se a especificação pedir).
+- Perfis são grupos de usuários nativos (ADR 0004, decisão 4). O `plg_user_prometheusgrupos` protege da exclusão os grupos Administrador, Coordenação e Empresa / Parceiro convidado e grupo com usuário (com a árvore abaixo dele), escutando `onUserBeforeDeleteGroup`; recusa a regra da ACL que dê `prometheus.excluir_definitivo` a outro grupo; e grava na trilha a entrada e a saída de usuário dos grupos, também pelo lote da lista de Usuários, que grava direto no banco sem evento de usuário ([plugin.md](plugin.md)). A troca de nome ou de grupo pai (`onUserBeforeSaveGroup`) não se recusa, porque a especificação não pede.
 - Toda ação do servidor confere `authorise()` com a ação específica e o ativo (asset) mais preciso: `com_<nome>.<entidade>.<id>` quando a permissão pode variar por registro, senão `com_<nome>`. Detalhe e molde em [componente.md](componente.md).
 - Ação sem permissão concedida é negada: o Joomla já nega por padrão (sem regra = negado). Não conceda nada a Público nem a Registrado na semente.
 - Gestão da ACL (`core.admin`), manutenção de usuários (`com_users`), configuração da IA (inteligência artificial) e exclusão definitiva só se concedem ao Administrador. A semente de permissões e a revisão do pacote conferem isso.

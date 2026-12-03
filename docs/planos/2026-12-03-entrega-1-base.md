@@ -167,10 +167,10 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 ### Tarefa 1.10: `plg_user_prometheusgrupos` e `plg_user_prometheussenha`
 
-- [ ] Acrescentar as duas entradas ao `pkg_prometheus.xml`.
-- [ ] Grupos: recusa excluir os três protegidos e grupo com usuário (lista os usuários); recusa gravar regra da ACL que dê `prometheus.excluir_definitivo` a outro grupo que não o Administrador.
-- [ ] Senha: consulta de senha vazada por prefixo SHA-1 de 5 caracteres (k-anonimato), recusa se a consulta falhar; limite `sessao.horas_maximas` desde a entrada, conferido a cada requisição da administração.
-- [ ] Semente nas Opções de Usuários: mínimo de 12 caracteres.
+- [x] Acrescentar as duas entradas ao `pkg_prometheus.xml`.
+- [x] Grupos: recusa excluir os três protegidos e grupo com usuário (lista os usuários); recusa gravar regra da ACL que dê `prometheus.excluir_definitivo` a outro grupo que não o Administrador.
+- [x] Senha: consulta de senha vazada por prefixo SHA-1 de 5 caracteres (k-anonimato), recusa se a consulta falhar; limite `sessao.horas_maximas` desde a entrada, conferido a cada requisição da administração.
+- [x] Semente nas Opções de Usuários: mínimo de 12 caracteres.
 
 ### Tarefa 1.11: `plg_system_prometheusficha` e `plg_workflow_prometheus` definitivos
 
@@ -220,7 +220,7 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 - [x] 1.7 Auditoria
 - [x] 1.8 Bloqueio
 - [x] 1.9 Termos
-- [ ] 1.10 Grupos e senha
+- [x] 1.10 Grupos e senha
 - [ ] 1.11 Ficha e workflow definitivos
 - [ ] 1.12 Tema da administração
 - [ ] 1.13 Instalação, verificação e testes
