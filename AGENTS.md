@@ -38,7 +38,7 @@ No Prometheus:
 > Mesmo texto em `instrucao-padrao.md`; mude os dois juntos.
 
 - Planejamento e decisões usam a skill de brainstorming.
-- Decisões do Bruno vêm de uma entrevista numerada: cada pergunta com opções A, B, C, uma recomendação e o motivo em uma linha. Ele responde no formato "1A 2B 3C".
+- Decisões do Bruno vêm de uma entrevista numerada. Cada pergunta traz: um texto que explica o problema; no mínimo quatro opções (A, B, C, D…), cada uma com seus prós e contras; a recomendação e o motivo em uma linha. Ele responde no formato "1A 2B 3C" (ADR 0013).
 - Pergunte só o que muda o resultado. O que dá para desfazer (instalar ferramenta de desenvolvimento, criar ramo, mudar arquivo versionado no Git), faça e conte.
 - Decisão nova é aplicada na hora em todos os arquivos que ela afeta (requisitos, especificação, plano, este arquivo). Sem diário de decisões: o Git guarda o histórico.
 - Decisão de arquitetura ou de processo vira registro de decisão de arquitetura (ADR) em `docs/decisoes/NNNN-<titulo>.md`, no modelo `docs/decisoes/_modelo.md`. A numeração continua a da versão congelada.
