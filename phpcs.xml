@@ -2,8 +2,10 @@
 <ruleset name="Prometheus">
     <description>Padrão de código do Joomla sobre o código próprio do Prometheus.</description>
 
-    <!-- Referência por caminho: o pacote não registra o padrão no phpcs sozinho. -->
-    <rule ref="vendor/joomla/coding-standards/Joomla"/>
+    <!-- O pacote não registra o padrão sozinho; sem installed_paths o phpcs não acha as
+         classes-mãe dos sniffs e quebra conforme a ordem de leitura das pastas. -->
+    <config name="installed_paths" value="vendor/joomla/coding-standards"/>
+    <rule ref="Joomla"/>
 
     <file>extensoes</file>
     <file>ferramentas</file>
