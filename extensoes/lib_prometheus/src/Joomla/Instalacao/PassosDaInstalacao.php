@@ -13,10 +13,9 @@ use Joomla\Database\DatabaseInterface;
 /**
  * O que o script do pacote faz depois de instalar ou atualizar (ADR 0012), na ordem: tira o que saiu do pacote, prepara
  * as extensões, cria uma vez só os grupos dos perfis, a ACL e o módulo do menu, preenche os perfis nas Opções do
- * componente dono do menu, chama a semente de cada componente (idempotente, em toda instalação) e avisa quando o fuso
- * do site não é o do Prometheus. Nada lança exceção
+ * componente dono do menu e chama a semente de cada componente (idempotente, em toda instalação). Nada lança exceção
  * (o postflight nunca aborta): cada passo que falha fica em $falhas, sem marcar o registro, e a instalação seguinte
- * tenta de novo.
+ * tenta de novo. À parte das falhas, $fusoDoSite guarda o fuso do site quando não é o do Prometheus, para o aviso.
  */
 final class PassosDaInstalacao
 {
@@ -29,13 +28,15 @@ final class PassosDaInstalacao
     public const MENU     = 'menu';
     public const SEMENTE  = 'semente';
     public const REGISTRO = 'registro';
-    public const FUSO     = 'fuso';
 
     /** As datas se exibem no horário de Brasília (AGENTS.md, seção 12); o Joomla as converte pelo fuso do site. */
     public const FUSO_DO_SITE = 'America/Sao_Paulo';
 
     /** @var list<array{0: string, 1: string}>  Passo e item que falharam. */
     public array $falhas = [];
+
+    /** O fuso do site, quando não é FUSO_DO_SITE; null quando é. */
+    public ?string $fusoDoSite = null;
 
     /** @var list<string>  Componentes cujas Opções continuam vazias porque os padrões não se gravaram. */
     private array $semPadroes = [];
@@ -93,9 +94,7 @@ final class PassosDaInstalacao
     {
         $fuso = (string) Factory::getApplication()->get('offset', 'UTC');
 
-        if ($fuso !== self::FUSO_DO_SITE) {
-            $this->falhas[] = [self::FUSO, $fuso];
-        }
+        $this->fusoDoSite = $fuso === self::FUSO_DO_SITE ? null : $fuso;
     }
 
     private function tirarOQueSaiu(): void

@@ -110,14 +110,9 @@ return new class () implements ServiceProviderInterface {
                 'menu'     => 'PKG_PROMETHEUS_ERRO_MENU',
                 'semente'  => 'PKG_PROMETHEUS_ERRO_SEMENTE',
                 'registro' => 'PKG_PROMETHEUS_ERRO_REGISTRO',
-                'fuso'     => 'PKG_PROMETHEUS_AVISO_FUSO',
             ];
 
-            /**
-             * Extensões do pacote que já existiam antes desta instalação, como "tipo/grupo/elemento".
-             *
-             * @var list<string>
-             */
+            /** @var list<string>  Extensões do pacote que já existiam antes desta instalação, "tipo/grupo/elemento". */
             private array $jaExistiam = [];
 
             private InstallerAdapter $adaptador;
@@ -196,6 +191,10 @@ return new class () implements ServiceProviderInterface {
 
                 foreach ($passos->falhas as [$passo, $item]) {
                     $this->avisar('warning', self::ERRO_DO_PASSO[$passo], $item);
+                }
+
+                if ($passos->fusoDoSite !== null) {
+                    $this->avisar('warning', 'PKG_PROMETHEUS_AVISO_FUSO', $passos->fusoDoSite);
                 }
 
                 return true;
