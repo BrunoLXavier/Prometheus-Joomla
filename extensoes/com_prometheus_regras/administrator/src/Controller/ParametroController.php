@@ -4,10 +4,10 @@ namespace Prometheus\Component\Regras\Administrator\Controller;
 
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Biblioteca\Parametro\Vigencia;
-use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeCancelamento;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeVigencia;
 use Prometheus\Component\Regras\Administrator\Dominio\TipoDoParametro;
@@ -121,20 +121,24 @@ class ParametroController extends FichaDasRegras
     {
         /** @var ParametroModel $modelo */
         $modelo  = $this->getModel();
-        $form    = $modelo->getForm($dados, false);
-        $validos = $form instanceof Form ? $form->process($dados) : false;
+        $validos = $this->validar($modelo, $dados);
 
-        if (!\is_array($validos)) {
-            return $form instanceof Form ? self::errosDoFormulario($form) : Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
+        if (\is_string($validos)) {
+            return $validos;
         }
 
-        $tipo  = TipoDoParametro::from($modelo->tipo($id));
-        $valor = (string) $validos['valor'];
+        $inicio = $this->meiaNoite((string) $validos['inicio']);
+
+        if ($inicio === null) {
+            return Text::_('COM_PROMETHEUS_REGRAS_ERRO_DATA_FORMATO');
+        }
 
         try {
+            $tipo   = TipoDoParametro::from($modelo->tipo($id));
+            $valor  = (string) $validos['valor'];
             $pedido = new PedidoDeVigencia($id, (int) $this->app->getIdentity()->id, new Vigencia(
                 $tipo->numeroNoIdioma() ? NumeroNoIdioma::paraDecimal($valor) : $valor,
-                $this->meiaNoite((string) $validos['inicio']),
+                $inicio,
                 null,
                 (string) $validos['motivo']
             ));
@@ -143,23 +147,69 @@ class ParametroController extends FichaDasRegras
             $regras->agendarVigencia()->executar($pedido);
         } catch (\DomainException $e) {
             return MensagemDaRegra::de($e);
+        } catch (\ValueError | \Exception $e) {
+            Log::add($e->getMessage(), Log::ERROR, RegrasComponent::OPCAO);
+
+            return Text::_('COM_PROMETHEUS_REGRAS_ERRO_INESPERADO');
         }
 
         return null;
     }
 
     /**
-     * O dia escolhido, à meia-noite no fuso de quem agenda (o do perfil ou o do site).
+     * @param   array<string, mixed>  $dados  O formulário da vigência nova.
      *
-     * @throws  VigenciaRecusada  Data fora do formato.
+     * @return  array<string, mixed>|string  Os dados filtrados e válidos, ou a mensagem da recusa.
      */
-    private function meiaNoite(string $dia): \DateTimeImmutable
+    private function validar(ParametroModel $modelo, array $dados): array|string
+    {
+        $form = $modelo->getForm($dados, false);
+
+        if (!$form instanceof Form) {
+            return Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
+        }
+
+        try {
+            $validos = $form->process($dados);
+        } catch (\Exception) {
+            // O filtro do calendário lança exceção com a data num formato que ele não lê.
+            return Text::_('COM_PROMETHEUS_REGRAS_ERRO_DATA_FORMATO');
+        }
+
+        return \is_array($validos) ? $validos : self::errosDoFormulario($form);
+    }
+
+    /**
+     * O dia escolhido (AAAA-MM-DD, data que existe), à meia-noite no fuso de quem agenda: o do perfil, ou o do site se
+     * o do perfil não vale.
+     *
+     * @return  \DateTimeImmutable|null  null se o dia não vale.
+     */
+    private function meiaNoite(string $dia): ?\DateTimeImmutable
+    {
+        // O filtro do CalendarField devolve 'Y-m-d H:i:s', com a hora do momento do envio: a hora se descarta.
+        if (!preg_match('/^(\d{4}-\d{2}-\d{2})(?: \d{2}:\d{2}:\d{2})?$/', trim($dia), $partes)) {
+            return null;
+        }
+
+        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $partes[1], $this->fusoDeQuemAgenda());
+
+        return $data !== false && $data->format('Y-m-d') === $partes[1] ? $data : null;
+    }
+
+    private function fusoDeQuemAgenda(): \DateTimeZone
     {
         $site = (string) $this->app->get('offset', 'UTC');
-        $fuso = new \DateTimeZone((string) $this->app->getIdentity()->getParam('timezone', $site));
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', substr($dia, 0, 10), $fuso);
 
-        return $data ?: throw new VigenciaRecusada(VigenciaRecusada::INICIO_NO_PASSADO);
+        foreach ([(string) $this->app->getIdentity()->getParam('timezone', ''), $site] as $nome) {
+            try {
+                return new \DateTimeZone($nome);
+            } catch (\Exception) {
+                continue;
+            }
+        }
+
+        return new \DateTimeZone('UTC');
     }
 
     private static function errosDoFormulario(Form $form): string
