@@ -26,21 +26,24 @@ com_<nome>/
 └── media/                         joomla.asset.json, css/, js/
 ```
 
-Os nomes `Dominio`, `Aplicacao`, `Porta` e `Infraestrutura` são a proposta desta skill; o plano da migração confirma ou troca, e esta tabela muda junto.
+Os nomes `Dominio`, `Aplicacao`, `Porta` e `Infraestrutura` são os da especificação do plano (seção 3), usados na prova de conceito. Classes de `Dominio/`, `Aplicacao/` e `Porta/` não levam a guarda `_JEXEC`: são PHP puro, carregadas por autoload, e o PHPUnit sem Joomla (ADR 0007) as carrega sem definir a constante.
 
-## Clean Architecture dentro do componente (ADR 0004, decisão 7)
+## Clean Architecture dentro do componente (ADR 0004, decisão 7, e ADR 0012)
 
 | Camada | Pode usar | Não pode usar |
 | --- | --- | --- |
 | `Dominio` | PHP puro, outras classes do domínio | qualquer `Joomla\...`, `Factory`, banco, sessão, `Text` |
 | `Aplicacao` (casos de uso e portas) | `Dominio`, as próprias portas | qualquer `Joomla\...` |
 | `Infraestrutura` (adaptadores) | portas, `Dominio`, API do Joomla (`DatabaseInterface`, `Table`, `MailTemplate`) | `Controller`, `View` |
-| MVC do Joomla (`Controller`, `Model`, `View`, `Table`) | casos de uso, `Infraestrutura`, API do Joomla | regra de negócio própria |
+| `Controller` | casos de uso, `Infraestrutura`, API do Joomla | regra de negócio própria |
+| `Model`, `View`, `Table` | `Infraestrutura`, API do Joomla | `Dominio`, `Aplicacao`, regra de negócio própria |
 
-- Regra de negócio (RN), cálculo e validação de transição vivem em `Dominio` ou `Aplicacao`. O controlador e o modelo só traduzem a requisição, chamam o caso de uso e devolvem a resposta.
+- Regra de negócio (RN), cálculo e validação de transição vivem em `Dominio` ou `Aplicacao`, e o controlador os alcança só pelo caso de uso.
+- **CRUD simples fica no ciclo nativo** (ADR 0012): criar, editar e gravar campos sem regra de negócio segue `AdminModel → Table`, sem caso de uso. O bloqueio de edição é exigido no `allowSave()` do controlador (molde abaixo). Se a gravação tem regra (por exemplo, um campo só muda em certo status), a regra vai para um caso de uso, chamado pelo controlador; não a escreva no `save()` do modelo nem no `check()` da tabela.
+- `Model/` e `Table/` não dependem de `Dominio/` nem de `Aplicacao/`: o Deptrac recusa.
 - O caso de uso recebe um objeto de comando com os dados já filtrados e o identificador de quem age (inteiro), nunca o objeto `User` do Joomla.
 - Mensagens de erro do domínio são códigos (por exemplo `PROSPECCAO_SEM_RESPONSAVEL`); a camada MVC os traduz em chave de idioma.
-- Verificação provisória da regra de dependência, até o plano escolher a ferramenta do CI:
+- Verificação rápida da regra de dependência, até o Deptrac entrar no CI (tarefa 1.1):
 
 ```bash
 grep -rnE 'Joomla\\|Factory::' administrator/src/Dominio administrator/src/Aplicacao && echo "VIOLAÇÃO" || echo "ok"
@@ -48,7 +51,7 @@ grep -rnE 'Joomla\\|Factory::' administrator/src/Dominio administrator/src/Aplic
 
 ### Como o MVC chega ao caso de uso
 
-O `provider.php` registra portas, adaptadores e casos de uso no contêiner de injeção de dependência (DI) do componente. A classe `Extension` recebe esse contêiner em `boot()` (o Joomla a chama logo depois de criar a extensão, com o contêiner filho onde o provider registrou os serviços) e expõe só o que o MVC precisa. Padrão proposto; a prova de conceito do plano confirma ou troca pela extensão da `MVCFactory` (6.2).
+O `provider.php` registra portas, adaptadores e casos de uso no contêiner de injeção de dependência (DI) do componente. A classe `Extension` recebe esse contêiner em `boot()` (o Joomla a chama logo depois de criar a extensão, com o contêiner filho onde o provider registrou os serviços) e expõe só o que o MVC precisa. Conferido na prova de conceito; a extensão da `MVCFactory` (6.2) não foi necessária. Todo componente registra o `MVCFactory`, mesmo sem telas: o despachante do núcleo o pede, e sem ele o `bootComponent()` falha.
 
 ```php
 <?php
@@ -58,7 +61,6 @@ use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
 use Joomla\CMS\Extension\ComponentInterface;
 use Joomla\CMS\Extension\Service\Provider\ComponentDispatcherFactory;
 use Joomla\CMS\Extension\Service\Provider\MVCFactory;
-use Joomla\CMS\HTML\Registry;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
@@ -82,7 +84,6 @@ return new class () implements ServiceProviderInterface {
             ComponentInterface::class,
             function (Container $c) {
                 $component = new ExemploComponent($c->get(ComponentDispatcherFactoryInterface::class));
-                $component->setRegistry($c->get(Registry::class));
                 $component->setMVCFactory($c->get(MVCFactoryInterface::class));
 
                 return $component;
@@ -105,6 +106,8 @@ use Psr\Container\ContainerInterface;
 
 class ExemploComponent extends MVCComponent implements BootableExtensionInterface
 {
+    public const OPCAO = 'com_prometheus_exemplo';
+
     private ContainerInterface $container;
 
     public function boot(ContainerInterface $container): void
@@ -119,7 +122,17 @@ class ExemploComponent extends MVCComponent implements BootableExtensionInterfac
 }
 ```
 
-No controlador: `$this->app->bootComponent('com_exemplo')->inativarRegistro()->executar($comando)`.
+- `MVCComponent` não tem `setRegistry()` (vem do `HTMLRegistryAwareTrait`, que ele não usa): chamá-lo é erro fatal.
+- No controlador: `$this->app->bootComponent($this->option)->inativarRegistro()->executar($comando)`.
+
+### Opção e lista: `$option` e `$view_list`
+
+O MVC do núcleo deduz a opção do namespace (`Prometheus\Component\Exemplo` vira `com_exemplo`, sem o prefixo `prometheus_`) e o plural da lista pelo inflector inglês (`item` não vira `itens`). Sem declarar, o `FormController` redireciona para `option=com_exemplo` (404). Todo controlador e modelo herda da classe-base da `lib_prometheus` (tarefa 1.2 do plano, ADR 0012), que declara as duas. Até ela existir, declare em cada classe:
+
+```php
+protected $option = ExemploComponent::OPCAO;   // controladores e modelos
+protected $view_list = 'registros';            // controlador da ficha: a lista para onde volta
+```
 
 ## Controlador: ACL e token em toda ação
 
@@ -152,7 +165,7 @@ public function inativar(): void
 - Ações próprias (`prometheus.inativar` acima é exemplo) são declaradas no `access.xml`, com rótulo em chave de idioma. A lista real de ações sai da especificação de cada capacidade; não invente ação.
 
 ```xml
-<access component="com_exemplo">
+<access component="com_prometheus_exemplo">
     <section name="component">
         <action name="core.admin" title="JACTION_ADMIN" />
         <action name="core.manage" title="JACTION_MANAGE" />
@@ -160,7 +173,7 @@ public function inativar(): void
         <action name="core.edit" title="JACTION_EDIT" />
         <action name="core.edit.own" title="JACTION_EDITOWN" />
         <action name="core.edit.state" title="JACTION_EDITSTATE" />
-        <action name="prometheus.inativar" title="COM_EXEMPLO_ACAO_INATIVAR" />
+        <action name="prometheus.inativar" title="COM_PROMETHEUS_EXEMPLO_ACAO_INATIVAR" />
     </section>
 </access>
 ```
@@ -175,17 +188,78 @@ Sem `core.delete` na lista para registro de negócio: a exclusão definitiva é 
 - Formulário de edição carrega o ativo `form.validate` e grava com o token (`HTMLHelper::_('form.token')`).
 - Barra de ferramentas pela API do documento (`$this->getDocument()->getToolbar()`), cada botão condicionado à mesma permissão que o controlador confere.
 
+### Exigir o bloqueio ao gravar
+
+O núcleo não confere, ao salvar, se o `checked_out` é de quem grava. Sem isto, outra pessoa grava com token válido:
+
+```php
+protected function allowSave($data, $key = 'id')
+{
+    if (!parent::allowSave($data, $key)) {
+        return false;
+    }
+
+    $id = (int) ($data[$key] ?? 0);
+
+    if ($id === 0) {
+        return true;
+    }
+
+    $tabela = $this->getModel()->getTable();
+
+    return $tabela->load($id) && (int) $tabela->checked_out === (int) $this->app->getIdentity()->id;
+}
+```
+
 ## Modelo e tabela
 
-- `AdminModel` para um registro, `ListModel` para lista. Ciclo de gravação: `save()` → `prepareTable()` → `Table::bind()` → `check()` → `store()`. Regra de negócio não fica em `check()`: fica no caso de uso; `check()` só garante integridade técnica.
+- `AdminModel` para um registro, `ListModel` para lista. Ciclo de gravação: `save()` → `prepareTable()` → `Table::bind()` → `check()` → `store()`. Regra de negócio não fica em `check()` nem no `save()`: fica no caso de uso; `check()` só garante integridade técnica.
+- Campo que aparece ou some conforme o registro se decide no `getForm()`, não no `preprocessForm()`: ao gravar, o `FormController` chama `getForm($data, false)` e o `preprocessForm()` recebe dados vazios, e o campo some da validação sem erro. No `getForm()`, o id vem em `$data` ao gravar e no formulário preenchido ao exibir: `$data['id'] ?? $form->getValue('id')`.
+- `Table` que usa `$this->getCurrentUser()` (por exemplo, para `created_by` e `modified_by` no `store()`) implementa `Joomla\CMS\User\CurrentUserInterface` e usa `CurrentUserTrait`; sem a interface, a fábrica não injeta o usuário. Tabela com `checked_out` aceitando `NULL` liga `$this->_supportNullValue = true` no construtor, antes do `parent::__construct()`.
 - `getItem()` devolve `stdClass` no Joomla 6: acesse propriedade direto (`$item->titulo`), sem `->get()`.
 - O modelo dispara `onContentBeforeSave` e `onContentAfterSave` com o contexto `com_<nome>.<entidade>`; a auditoria com antes e depois é um plugin que escuta esses eventos ([plugin.md](plugin.md)).
 
-## Status pelo workflow nativo (ADR 0004, decisão 3)
+## Status pelo workflow nativo (ADR 0004, decisão 3; ADR 0012)
 
-- O componente implementa `WorkflowServiceInterface` na classe `Extension` para usar o `com_workflow`. O status só muda por transição; nunca grave a coluna de estágio direto.
-- As regras das transições (RN-71 a RN-73) ficam num plugin do grupo `workflow` que escuta `onWorkflowBeforeTransition` e recusa com `$event->setStopTransition(true)`; o histórico das transições é tabela nossa ([plugin.md](plugin.md)).
-- O workflow nativo é ligado por categoria e tem manual incompleto: nada disso se implementa antes da prova de conceito prevista no plano.
+O status só muda por transição; nunca grave a coluna de estágio direto. As regras das transições (RN-71 a RN-73) ficam no `plg_workflow_prometheus`, que escuta `onWorkflowBeforeTransition` e recusa com `$event->setStopTransition(true)`; o histórico é tabela nossa ([plugin.md](plugin.md)). Molde conferido na prova de conceito (`extensoes/com_prometheus_poc/`):
+
+**Extensão.** Implementa `WorkflowServiceInterface` com `WorkflowServiceTrait` (cobre `supportFunctionality`, `getModelName`, `isWorkflowActive` e `getConditions`) e escreve os outros quatro: `getWorkflowContexts()` (contexto → rótulo), `getCategoryWorkflowContext()` (o contexto, já que não há categoria), `getWorkflowTableBySection()` (a tabela da entidade) e `filterTransitions()` (só as que saem do estágio atual ou de qualquer um, `from_stage_id` -1). `protected $supportedFunctionality = []` deixa de fora os plugins de publicação e destaque: o status é só o estágio. O `boot()` carrega o `.sys.ini` do componente, onde ficam os títulos do fluxo, dos estágios e das transições. O fluxo só fica ativo com o parâmetro `workflow_enabled` ligado, que o script do pacote grava ([pacote.md](pacote.md)).
+
+**Modelo: fluxo sem categoria.** O fluxo do núcleo supõe `catid` e o `com_content`. O trait da `lib_prometheus` (tarefa 1.3, ADR 0012) junta o que segue; até ele existir, escreva no modelo:
+
+- `implements WorkflowModelInterface`, `use WorkflowBehaviorTrait` e `$this->setUpWorkflow(<contexto>)` no construtor.
+- `getStageForNewItem()` devolve `$this->workflow->getDefaultStageByCategory(0)` (fluxo padrão do contexto); a do núcleo exige `catid` e, sem ele, a associação nasce quebrada.
+- `save()` tira `transition` dos dados, chama `$this->workflowBeforeSave()`, depois `parent::save()` e, se deu certo, `$this->workflowAfterSave($data)`: o `AdminModel::save()` não chama o fluxo sozinho.
+- `preprocessForm()` chama `$this->workflowPreprocessForm($form, $data)` e troca o rótulo do campo `transition` (`COM_CONTENT_WORKFLOW_STAGE`) por chave própria; o grupo `COM_CONTENT_RUN_TRANSITION` e a mensagem `COM_CONTENT_ERROR_UPDATE_STAGE` também são do `com_content` e ganham chave própria.
+- Item novo não mostra o campo `transition` (decidido no `getForm()`, acima): entra no estágio inicial.
+- **Lote fechado:** depois do `setUpWorkflow()`, `unset($this->batch_commands['workflowstage_id'])`. O `batchWorkflowStage()` do núcleo muda o estágio sem disparar `onWorkflowBeforeTransition` e furaria as regras.
+
+**Controlador da ficha: transição depois de gravar, sob o bloqueio.** O `FormController::save()` faz o check-in logo depois de gravar, e o caso de uso da transição exige o bloqueio de quem age. O ponto certo é a sobrescrita de `attemptCheckin()`:
+
+```php
+protected function preSaveHook(BaseDatabaseModel $model, array $validData = []): array
+{
+    $this->transicaoPendente = (int) ($validData['transition'] ?? 0);
+    unset($validData['transition']);
+
+    return $validData;
+}
+
+protected function attemptCheckin(BaseDatabaseModel $model, $recordId, $urlVar): bool
+{
+    // Roda só se a gravação deu certo (senão o núcleo não chama attemptCheckin) e antes do check-in.
+    if ($this->transicaoPendente !== 0) {
+        $this->mudarSituacao((int) $recordId, $this->transicaoPendente);   // chama o caso de uso; guarda a recusa
+        $this->transicaoPendente = 0;
+    }
+
+    return parent::attemptCheckin($model, $recordId, $urlVar);
+}
+```
+
+- Se o caso de uso recusa, o `postSaveHook()` mostra a recusa (`enqueueMessage(..., 'error')`), bloqueia de novo o registro para quem age (`holdEditId()` e `$model->checkout($id)`) e volta à ficha. A gravação fica: não há transação comum entre gravar e transitar.
+- O controlador traduz o código de recusa do domínio por um mapa explícito para a chave de idioma (`private const MENSAGENS`), sem concatenar.
+- A tarefa `batch` da ficha é recusada com 403 limpo (o núcleo dá 500): sobrescreva `batch()` lançando `NotAllowed` com `JERROR_ALERTNOAUTHOR`. O controlador da lista recusa toda tarefa que o componente não usa (na prova, o `execute()` só aceita `checkin`).
 
 ## Site (portal)
 

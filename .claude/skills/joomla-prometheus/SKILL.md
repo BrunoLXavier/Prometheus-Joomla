@@ -54,7 +54,7 @@ Conferidas nas notas de atualização do manual (`updates/61-62`) e no código d
 
 - **6.2.1, serviços web:** a interface REST (API) passou a exigir a permissão `core.api` do componente, distinta de `core.manage`; rota pública só com `'public' => true`; `ApiController::delete()` confere cada registro e sobrescritas de `allowDelete()` devem aceitar `($data = [], $key = 'id')`. O Prometheus não expõe API hoje; se um dia expuser, declare `core.api` no `access.xml` e leia [regras-sensiveis.md](regras-sensiveis.md) (RN-18).
 - **6.2.0, idiomas:** cadeia de queda de idioma configurável nas opções do `com_languages` (ou no `<fallback>` do `langmetadata.xml`). É o que atende a RF-I18N-003 (sem tradução, cair para PT-BR); detalhe em [idiomas.md](idiomas.md).
-- **6.2.0, fábrica do MVC:** o provedor `MVCFactory` ganhou os métodos protegidos `getNamespace()`, `createMVCFactory()` e `injectServicesIntoFactory()`, que permitem estender a fábrica para injetar serviços. Útil para a Clean Architecture ([componente.md](componente.md)); avaliar na prova de conceito.
+- **6.2.0, fábrica do MVC:** o provedor `MVCFactory` ganhou os métodos protegidos `getNamespace()`, `createMVCFactory()` e `injectServicesIntoFactory()`, que permitem estender a fábrica para injetar serviços. Na prova de conceito não foi necessária: o `boot()` da extensão recebe o contêiner com os casos de uso ([componente.md](componente.md)).
 - **6.2.0, sem efeito para nós:** nova montagem dos ativos do próprio núcleo (`media_source/`) e seletor de mídia e de links no TinyMCE.
 - **Desde a 6.1:** plugins podem ser carregados sob demanda com `$container->lazy()` (efetivo no PHP 8.4; no 8.3 vira a fábrica comum, sem erro).
 
@@ -82,5 +82,8 @@ O código da etiqueta vence o manual quando os dois divergem (há exemplos do ma
 - Visão, layout, e-mail ou documento do portal que lê HH (homem-hora), Risco de P&D (pesquisa e desenvolvimento) ou custo por natureza sem passar pelo filtro da RN-18.
 - Número de regra, lista de opções ou texto escrito no código.
 - `float`, `DOUBLE` ou `round()` em dinheiro.
-- Classe de `Dominio/` ou `Aplicacao/` com `use Joomla\...` ou `Factory::`.
+- Classe de `Dominio/` ou `Aplicacao/` com `use Joomla\...` ou `Factory::`; regra de negócio no `save()` do modelo ou no `check()` da tabela.
+- Controlador ou modelo de componente `com_prometheus_*` sem `$option` (e o da ficha sem `$view_list`), fora da classe-base da `lib_prometheus`.
+- Modelo com fluxo de trabalho que deixa `workflowstage_id` nos `$batch_commands`.
+- Script de instalação que lança exceção ou aborta no `postflight`.
 - Teste novo no Git antes da verificação humana (`AGENTS.md`, seção 9).

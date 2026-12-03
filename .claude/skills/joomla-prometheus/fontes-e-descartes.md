@@ -12,6 +12,7 @@ Como esta skill foi montada (01/12/2026) e o que ficou de fora. Serve para não 
 | `joomla` (Joomla-Bible-Study/joomla-skills, `skills/joomla/SKILL.md`, 452 linhas) | commit de 04/09/2026 | lida inteira; base de componente, provider, nomes e roteamento da administração |
 | `joomla-conventions` (zb-ss/opencode-workflows, 255 linhas) | commit de 29/11/2026 | lida inteira |
 | `joomla-module-development`, `joomla-plugin-development`, `joomla-template-overrides`, `joomla-database-queries`, `joomla-custom-fields` (nicolasflores9/skills, 334 + 773 + 519 + 753 + 325 linhas) | commit de 06/03/2026 | lidas inteiras |
+| Prova de conceito do Prometheus (`docs/migracao/prova-de-conceito.md` e o código da entrega 0 em `extensoes/`), no Joomla 6.2.2 | 03/12/2026 | moldes conferidos na prática: `$option` e `$view_list`, fluxo sem categoria, transição em `attemptCheckin()`, lote fechado, `Table` com `CurrentUserInterface`, ponte de eventos, script do pacote, preset do menu, CSS das telas nativas a 360 px (ADR 0012) |
 
 Das referências da Joomla-Bible-Study (`references/*.md`, cerca de 7.900 linhas), li só `admin-routing.md` e os títulos de `gotchas.md`; o que entrou delas está marcado abaixo.
 
@@ -57,6 +58,8 @@ Das referências da Joomla-Bible-Study (`references/*.md`, cerca de 7.900 linhas
 | `$_GET['id']`, `InputFilter::getInstance()->clean($_GET[...])` | database-queries, plugin-development | Entrada só por `$this->input` |
 | `where('id = ' . (int) $id)` e `$db->quote()` concatenado; alias `vf` trocado por `fv` | custom-fields | Concatenação na SQL e consulta quebrada |
 | `INSERT` direto em `#__content` e em `#__fields_values` | database-queries, custom-fields | Pula `Table`, ativos e eventos; quebra auditoria e ACL |
+| `$component->setRegistry(...)` no provider do componente | versão de 01/12/2026 desta skill | `MVCComponent` não tem o método (vem do `HTMLRegistryAwareTrait`): erro fatal, visto na prova de conceito |
+| `joomla/coding-standards` como padrão de código | levantamento `docs/migracao/skills-e-boas-praticas.md` | Só existe em alfa de 2020, é o padrão antigo e recusa nomes que o núcleo obriga; o núcleo 6.x segue PSR-12 (ADR 0012) |
 | "DELETE em cascata" e exclusão por categoria | database-queries | Contraria "ninguém apaga, só inativa" (RD-10) |
 | `date('Y-m-d H:i:s')` em gravação | database-queries | Fuso do servidor; o Joomla grava em UTC (`Factory::getDate()->toSql()`) |
 | `echo $field->rawvalue`, `$item->text` e `$field->name` sem escape | template-overrides, custom-fields | Saída sem escape abre XSS (injeção de script) |

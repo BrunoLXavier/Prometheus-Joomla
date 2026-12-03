@@ -40,6 +40,10 @@ jobs:
             ferramentas/verificar-nucleo-intocado.sh HEAD~1
           fi
 
+      - name: sintaxe
+        # Erro de compilação num plugin de sistema derruba a administração e a CLI do Joomla (ADR 0012).
+        run: find extensoes ferramentas -name '*.php' -print0 | xargs -0 -n1 php -l
+
       - name: padrao-de-codigo
         run: vendor/bin/phpcs
 

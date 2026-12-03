@@ -90,9 +90,39 @@ return new class () implements InstallerScriptInterface {
 };
 ```
 
-- O mínimo do Joomla acompanha a minor em uso (ADR 0004); o mínimo do PHP, o requisito técnico do Joomla 6.
+- O mínimo do Joomla acompanha a minor em uso (ADR 0004); o mínimo do PHP, o requisito técnico do Joomla 6. Recusar no `preflight` é seguro: nada foi instalado ainda.
 - A semente roda em `postflight` e é idempotente: instalar de novo ou atualizar não duplica nem sobrescreve o que o Administrador mudou.
-- Mensagem ao usuário em chave de idioma do `.sys.ini`.
+- Mensagem ao usuário em chave de idioma do `.sys.ini`. Durante a instalação, o idioma do pacote só está no zip: carregue-o de `$adapter->getParent()->getPath('source')` antes de traduzir. O instalador só copia os `.ini` dos idiomas instalados no site; sem nenhum dos três, aparecem chaves cruas.
+
+### O `postflight` nunca aborta (ADR 0012)
+
+Se o script de uma extensão aborta no `postflight` (exceção ou `abort()`), o núcleo apaga os arquivos mas deixa a linha em `#__extensions`, os itens de menu e o ativo: a extensão fica impossível de desinstalar. Por isso:
+
+- Cada passo da semente confere o próprio `store()`/`save()`; se falha, desfaz o que criou, avisa com `enqueueMessage(..., 'warning')` ou `'error'` em chave de idioma e devolve `true`. A instalação seguinte (atualização) tenta de novo.
+- Nada da semente roda no `install()`: o ativo do componente só existe depois do `finaliseInstall`, e o que se criasse antes ficaria sob a raiz da ACL.
+
+### O que o script do pacote faz depois de instalar (ADR 0012)
+
+Só no que **esta** instalação criou (guarde no `preflight` as extensões que já existiam); na atualização, o que o Administrador mudou fica:
+
+- **Padrões das Opções.** O instalador não grava os padrões do `config.xml` (`params` fica `{}`; o fluxo de trabalho nasce desligado). Para componente novo com `params` vazio, grava os campos com `default` do `config.xml`, fora o tipo `rules`, pela tabela `Extension` do núcleo (nunca por SQL direto). A leitura do `config.xml` fica na `lib_prometheus` (tarefa 1.3); o `Installer::getParams()` do núcleo lê `<config>` do manifesto, não o `config.xml`. Campos dentro de `<fields name>` aninhados ainda não são tratados.
+- **Plugins ligados.** Plugin nasce desligado; o script liga os do pacote.
+- **Plugins protegidos.** Marca `protected = 1` em `plg_workflow_prometheus` e `plg_system_prometheusficha`: desligados, a regra das transições cai em silêncio ([plugin.md](plugin.md)). Pelo código da 6.2.2, `protected` impede desligar pelo Gerenciador de Extensões (`ManageModel::publish()`), mas não pela tela de Plugins; quem barra a desinstalação é a coluna `locked`, que não se marca (o `blockChildUninstall` já impede desinstalar a peça sozinha, e o pacote precisa sair inteiro). Conferir na prática na tarefa 1.4.
+- **Menu "Prometheus".** Cria, se não existe, um módulo `mod_menu` da administração (tabela `Module` do núcleo, `client_id` 1, posição `menu`, publicado, acesso e ordem definidos, parâmetro `preset` com o preset do Prometheus) e o liga às páginas (`#__modules_menu` com `menuid` 0). A desinstalação o remove: um módulo cujo preset sumiu cai no preset `default` e duplica o menu inteiro.
+- Molde: `extensoes/pkg_prometheus/script.php` da prova (padrões e plugins); o resto entra na tarefa 1.4.
+
+### O preset do menu
+
+O `com_menus` registra sozinho todo `administrator/components/<com_x>/presets/<nome>.xml` de componente ligado, com o título `<COM_X>_MENUS_PRESET_<NOME>`; o template da administração também pode trazer presets em `html/com_menus/presets/`. O do Prometheus tem um item do tipo `heading` por grupo (Base, Cadastros, Processo, Gestão, Portal, Apoio) e as telas de cada componente abaixo, com rótulos em chave de idioma nos três `.sys.ini`.
+
+- Grupo é `heading`, não separador com título: quando o grupo fica vazio, o núcleo apaga o segundo de dois separadores seguidos e deixa o rótulo errado.
+- O menu esconde item de componente sem `core.manage` de quem vê (ou `core.create`, no item de criação), item do `com_workflow` sem o fluxo ligado e sem `core.manage.workflow` do dono, e grupo vazio. Os atributos `access` e `permission` do preset não valem no menu lateral.
+- Link para `com_config` só aparece ao superusuário: as Opções de cada componente ficam no botão da barra de ferramentas do componente, não no menu.
+- Item que exige permissão própria (não só `core.manage`) se esconde por `onPreprocessMenuItems` num plugin de sistema que já existe, se a especificação pedir. O menu só esconde: a tela confere a ACL.
+
+### Desinstalação não é caminho de produção
+
+Desinstalar apaga os ativos da ACL do componente e dos filhos (fluxo, estágios, transições), mas deixa as linhas de `#__workflows`, estágios, transições e associações, além das tabelas. Reinstalar cria fluxo novo e os registros antigos ficam sem associação. Em produção e na homologação, só atualização (`method="upgrade"`); a desinstalação serve à prova e a instalações descartáveis.
 
 ## Atualização
 
@@ -102,4 +132,4 @@ return new class () implements InstallerScriptInterface {
 
 ## Montagem
 
-O comando que monta os zips e o pacote sai do plano e entra na seção 8 do `AGENTS.md`. Até lá: cada zip contém só o que o manifesto lista (sem `tests/`, `node_modules/`, `.git/`, `_scratch/`, arquivos de ambiente ou `docs/`).
+`ferramentas/montar-pacote.sh <versão>` monta os zips e o pacote em `build/`, de forma determinística, e falha se faltar manifesto, se uma pasta de `extensoes/` ficar fora do pacote ou se a versão não for a do manifesto. Cada zip contém só o que o manifesto lista (sem `tests/`, `node_modules/`, `.git/`, `_scratch/`, arquivos de ambiente ou `docs/`). Instalação e comparação do núcleo: `docs/operacao/instalacao-do-pacote.md`.

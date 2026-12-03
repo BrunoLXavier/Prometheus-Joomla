@@ -1,6 +1,6 @@
 # Registro de decisão de arquitetura (ADR) 0007: CI nos runners do GitHub e testes em três camadas depois da verificação humana
 
-Data: 2026-12-02 · Situação: Aceito · Decidido por: Bruno Xavier
+Data: 2026-12-02 · Situação: Aceito; o padrão de código passou a PSR-12 e o CI ganhou o `php -l` pelo [ADR 0012](0012-decisoes-da-prova-de-conceito.md) · Decidido por: Bruno Xavier
 
 ## Contexto
 

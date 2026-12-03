@@ -1,6 +1,6 @@
 # Registro de decisão de arquitetura (ADR) 0004: decisões do mapeamento para o Joomla (versão, telas, workflow, perfis, wiki, login e arquitetura)
 
-Data: 2026-12-01 · Situação: Aceito · Decidido por: Bruno
+Data: 2026-12-01 · Situação: Aceito; a decisão 7 foi refinada pelo [ADR 0012](0012-decisoes-da-prova-de-conceito.md): o CRUD simples fica no ciclo nativo do Joomla · Decidido por: Bruno
 
 ## Contexto
 
