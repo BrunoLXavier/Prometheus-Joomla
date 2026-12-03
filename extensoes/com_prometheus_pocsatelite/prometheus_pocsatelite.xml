@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+    <name>com_prometheus_pocsatelite</name>
+    <author>ISI SVP</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>ISI SVP</copyright>
+    <license>Proprietária</license>
+    <version>0.0.1</version>
+    <description>COM_PROMETHEUS_POCSATELITE_XML_DESCRIPTION</description>
+    <namespace path="src">Prometheus\Component\Pocsatelite</namespace>
+
+    <!-- Sem menu nem telas: o satélite só responde aos eventos da ficha e das transições; a opção dele fica nas
+         Opções do componente (Configuração Global). -->
+    <administration>
+        <files folder="administrator">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <folder>language</folder>
+            <folder>layouts</folder>
+            <folder>services</folder>
+            <folder>src</folder>
+        </files>
+    </administration>
+</extension>

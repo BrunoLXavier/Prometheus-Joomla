@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="workflow" method="upgrade">
+    <name>PLG_WORKFLOW_PROMETHEUS</name>
+    <author>ISI SVP</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>ISI SVP</copyright>
+    <license>Proprietária</license>
+    <version>0.0.1</version>
+    <description>PLG_WORKFLOW_PROMETHEUS_XML_DESCRIPTION</description>
+    <namespace path="src">Prometheus\Plugin\Workflow\Prometheus</namespace>
+    <files>
+        <folder plugin="prometheus">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+    </files>
+</extension>

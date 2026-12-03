@@ -1,0 +1,110 @@
+<?php
+
+namespace Prometheus\Component\Pocsatelite\Administrator\Extension;
+
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Extension\Component;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Plugin\System\Ficha\Evento\AbaDaFicha;
+use Prometheus\Plugin\System\Ficha\Evento\AbasDaFichaEvent;
+use Prometheus\Plugin\System\Ficha\Evento\OuveAbasDaFicha;
+use Prometheus\Plugin\System\Ficha\Evento\OuveRequisitosDaTransicao;
+use Prometheus\Plugin\System\Ficha\Evento\RequisitoDaTransicao;
+use Prometheus\Plugin\System\Ficha\Evento\RequisitosDaTransicaoEvent;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Satélite da prova de conceito: acrescenta uma aba à ficha do item e impõe um requisito às transições dele, sem ler
+ * as tabelas do com_prometheus_poc (recebe só o contexto e o id).
+ */
+final class PocsateliteComponent extends Component implements OuveAbasDaFicha, OuveRequisitosDaTransicao
+{
+    public const OPCAO = 'com_prometheus_pocsatelite';
+
+    /**
+     * Contexto que o satélite atende: o item do com_prometheus_poc, como o com_workflow o nomeia.
+     */
+    private const CONTEXTO_ATENDIDO = 'com_prometheus_poc.item';
+
+    /**
+     * Onde se cumpre o requisito: as Opções do satélite.
+     */
+    private const LINK_DO_REQUISITO = 'index.php?option=com_config&view=component&component=' . self::OPCAO;
+
+    /**
+     * @param   AbasDaFichaEvent  $event  Pedido das abas.
+     *
+     * @return  void
+     */
+    public function abasDaFicha(AbasDaFichaEvent $event): void
+    {
+        $usuario = Factory::getApplication()->getIdentity();
+
+        if ($event->getContexto() !== self::CONTEXTO_ATENDIDO || !$usuario->authorise('core.manage', self::OPCAO)) {
+            return;
+        }
+
+        $this->carregarIdioma();
+
+        $html = LayoutHelper::render(
+            'aba',
+            [
+                'idDoRegistro' => $event->getIdDoRegistro(),
+                'cumprido'     => $this->requisitoCumprido(),
+                'link'         => $usuario->authorise('core.options', self::OPCAO) ? self::LINK_DO_REQUISITO : '',
+            ],
+            JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts'
+        );
+
+        $event->addResult(new AbaDaFicha('pocsatelite', 'COM_PROMETHEUS_POCSATELITE_ABA_TITULO', 100, $html));
+    }
+
+    /**
+     * O requisito vale para todo usuário: a regra não depende de quem pede a transição.
+     *
+     * @param   RequisitosDaTransicaoEvent  $event  Pedido dos requisitos.
+     *
+     * @return  void
+     */
+    public function requisitosDaTransicao(RequisitosDaTransicaoEvent $event): void
+    {
+        if ($event->getContexto() !== self::CONTEXTO_ATENDIDO) {
+            return;
+        }
+
+        $this->carregarIdioma();
+
+        $event->addResult(
+            new RequisitoDaTransicao(
+                self::OPCAO,
+                Text::_('COM_PROMETHEUS_POCSATELITE_REQUISITO_DESCRICAO'),
+                $this->requisitoCumprido(),
+                self::LINK_DO_REQUISITO
+            )
+        );
+    }
+
+    /**
+     * Critério da prova: uma opção do satélite. O instalador não grava o padrão (params vazio), então vale 0.
+     *
+     * @return  bool
+     */
+    private function requisitoCumprido(): bool
+    {
+        return (bool) ComponentHelper::getParams(self::OPCAO)->get('requisito_cumprido', 0);
+    }
+
+    /**
+     * @return  void
+     */
+    private function carregarIdioma(): void
+    {
+        Factory::getApplication()->getLanguage()
+            ->load(self::OPCAO, JPATH_ADMINISTRATOR . '/components/' . self::OPCAO);
+    }
+}

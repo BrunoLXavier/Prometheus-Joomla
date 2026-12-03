@@ -8,6 +8,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
+use Prometheus\Plugin\System\Ficha\Evento\AbaDaFicha;
+use Prometheus\Plugin\System\Ficha\Evento\AbasDaFichaEvent;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -29,6 +31,13 @@ class HtmlView extends BaseHtmlView
     protected $item;
 
     /**
+     * Abas que as outras extensões acrescentam à ficha (onPrometheusAbasDaFicha).
+     *
+     * @var AbaDaFicha[]
+     */
+    protected array $abas = [];
+
+    /**
      * @param   string|null  $tpl  Sublayout.
      *
      * @return  void
@@ -40,6 +49,7 @@ class HtmlView extends BaseHtmlView
 
         $this->form = $model->getForm();
         $this->item = $model->getItem();
+        $this->abas = $this->abasDasOutrasExtensoes((int) $this->item->id);
 
         // O campo de transição do núcleo usa textos do com_content (grupo "Executar transição").
         Factory::getApplication()->getLanguage()->load('com_content', JPATH_ADMINISTRATOR);
@@ -48,6 +58,25 @@ class HtmlView extends BaseHtmlView
         $this->form->addControlField('task');
 
         parent::display($tpl);
+    }
+
+    /**
+     * Item novo não tem abas de outras extensões: elas dependem do id.
+     *
+     * @param   int  $id  Item.
+     *
+     * @return  AbaDaFicha[]
+     */
+    private function abasDasOutrasExtensoes(int $id): array
+    {
+        if ($id === 0) {
+            return [];
+        }
+
+        $evento = new AbasDaFichaEvent(PocComponent::CONTEXTO_ITEM, $id);
+        $this->getDispatcher()->dispatch($evento->getName(), $evento);
+
+        return $evento->abas();
     }
 
     /**
