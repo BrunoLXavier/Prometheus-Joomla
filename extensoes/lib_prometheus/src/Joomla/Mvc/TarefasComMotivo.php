@@ -3,9 +3,14 @@
 namespace Prometheus\Biblioteca\Joomla\Mvc;
 
 use Joomla\CMS\Access\Exception\NotAllowed;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Table\Table;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Inativacao\CasoComMotivo;
 use Prometheus\Biblioteca\Inativacao\ComandoComMotivo;
 use Prometheus\Biblioteca\Joomla\Idioma;
@@ -17,20 +22,12 @@ use Prometheus\Biblioteca\Valor\MotivoVazio;
 
 /**
  * Tarefas inativar, reativar e excluirDefinitivamente do controlador de lista (RD-10, RD-14, RF-BAS-001, 002): token,
- * ação prometheus.* da ACL no componente, motivo do diálogo (DialogoDeMotivo) e bloqueio de quem age, que a tarefa
- * pega no registro livre e devolve no fim; registro aberto por outra pessoa é recusado com quem o edita.
+ * permissão (PermissaoComMotivo: ação prometheus.* e, na exclusão, o perfil Administrador), motivo do diálogo
+ * (DialogoDeMotivo) e bloqueio de quem age, que a tarefa pega no registro livre e devolve no fim; registro aberto por
+ * outra pessoa é recusado com quem o edita. Cada registro do lote é um caso à parte: erro num não perde os outros.
  */
 trait TarefasComMotivo
 {
-    /**
-     * Ação da ACL de cada tarefa; a exclusão definitiva só se concede ao Administrador (RF-ACL-001).
-     */
-    private const ACOES_COM_MOTIVO = [
-        'inativar'               => 'prometheus.inativar',
-        'reativar'               => 'prometheus.reativar',
-        'excluirDefinitivamente' => 'prometheus.excluir_definitivo',
-    ];
-
     private const FEITOS_COM_MOTIVO = [
         'inativar'               => 'LIB_PROMETHEUS_N_ITEMS_INATIVADOS',
         'reativar'               => 'LIB_PROMETHEUS_N_ITEMS_REATIVADOS',
@@ -59,7 +56,7 @@ trait TarefasComMotivo
 
         $usuario = $this->app->getIdentity();
 
-        if (static::CONTEXTO === '' || !$usuario?->authorise(self::ACOES_COM_MOTIVO[$tarefa], $this->option)) {
+        if (static::CONTEXTO === '' || !PermissaoComMotivo::pode($tarefa, $usuario, $this->option)) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -98,16 +95,34 @@ trait TarefasComMotivo
                 $this->comPosse($id, $usuario, fn () => $caso->executar(new ComandoComMotivo($id, $usuario, $motivo)));
                 $feitos++;
             } catch (\DomainException $e) {
-                $mensagem = Text::sprintf('LIB_PROMETHEUS_ERRO_NO_REGISTRO', $id, MensagemDaRecusa::de($e));
-                $this->app->enqueueMessage($mensagem, 'error');
+                $this->app->enqueueMessage(
+                    Text::sprintf('LIB_PROMETHEUS_ERRO_NO_REGISTRO', $id, MensagemDaRecusa::de($e)),
+                    'error'
+                );
 
                 if ($e instanceof MotivoVazio) {
                     break;
                 }
+            } catch (\Exception $e) {
+                // Falha técnica (banco, auditoria): a transação do caso de uso já desfez este registro.
+                $this->registrarNoLog($e);
+                $this->app->enqueueMessage(
+                    Text::sprintf('LIB_PROMETHEUS_ERRO_NO_REGISTRO', $id, Text::_('LIB_PROMETHEUS_ERRO_INESPERADO')),
+                    'error'
+                );
             }
         }
 
         return $feitos;
+    }
+
+    /**
+     * Em administrator/logs/prometheus.php. A consulta usa parâmetros ligados: a mensagem do banco não traz o motivo.
+     */
+    private function registrarNoLog(\Exception $e): void
+    {
+        Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+        Log::add($e::class . ': ' . $e->getMessage(), Log::ERROR, 'prometheus');
     }
 
     private function casoComMotivo(string $tarefa): CasoComMotivo
@@ -143,9 +158,30 @@ trait TarefasComMotivo
         try {
             $acao();
         } finally {
-            if ($pegou && $modelo->getTable()->load($id)) {
-                $modelo->checkin($id);
+            if ($pegou) {
+                $this->devolverPosse($tabela, $id, $usuario);
             }
         }
+    }
+
+    /**
+     * Desfaz o check-out só se ainda é de quem agiu: nunca solta a posse que outra pessoa pegou nesse meio-tempo.
+     */
+    private function devolverPosse(Table $tabela, int $id, int $usuario): void
+    {
+        $db         = Factory::getContainer()->get(DatabaseInterface::class);
+        $checkedOut = $tabela->getColumnAlias('checked_out');
+        $hora       = $tabela->getColumnAlias('checked_out_time');
+
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName($tabela->getTableName()))
+                ->set($db->quoteName($checkedOut) . ' = NULL')
+                ->set($db->quoteName($hora) . ' = NULL')
+                ->where($db->quoteName($tabela->getKeyName()) . ' = :id')
+                ->where($db->quoteName($checkedOut) . ' = :usuario')
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->bind(':usuario', $usuario, ParameterType::INTEGER)
+        )->execute();
     }
 }

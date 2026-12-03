@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Toolbar\Toolbar;
 use Prometheus\Biblioteca\Joomla\Idioma;
+use Prometheus\Biblioteca\Valor\Situacao;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -16,19 +17,17 @@ use Prometheus\Biblioteca\Joomla\Idioma;
 
 /**
  * Botões Inativar, Reativar e Excluir definitivamente da lista e o diálogo que pede o motivo antes de enviar a tarefa
- * (RF-BAS-001, 002). Cada botão aparece só para quem tem a ação, a mesma que a tarefa confere.
+ * (RF-BAS-001, 002). Cada botão aparece só para quem pode a tarefa (PermissaoComMotivo, a mesma conferência dela).
  */
 final class DialogoDeMotivo
 {
     /**
-     * Tarefa => ação da ACL, rótulo e ícone.
+     * Tarefa => rótulo, ícone e a situação da lista em que aparece (null: nas duas, como no mockup).
      */
     private const BOTOES = [
-        'inativar'               => ['prometheus.inativar', 'LIB_PROMETHEUS_INATIVAR', 'unpublish'],
-        'reativar'               => ['prometheus.reativar', 'LIB_PROMETHEUS_REATIVAR', 'publish'],
-        'excluirDefinitivamente' => [
-            'prometheus.excluir_definitivo', 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE', 'delete',
-        ],
+        'inativar'               => ['LIB_PROMETHEUS_INATIVAR', 'unpublish', Situacao::Ativo],
+        'reativar'               => ['LIB_PROMETHEUS_REATIVAR', 'publish', Situacao::Inativo],
+        'excluirDefinitivamente' => ['LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE', 'delete', null],
     ];
 
     /**
@@ -44,18 +43,19 @@ final class DialogoDeMotivo
     ];
 
     /**
-     * @param   Toolbar  $barra  Barra da lista.
-     * @param   string   $opcao  Componente (com_prometheus_<capacidade>), onde a ação é conferida.
-     * @param   string   $lista  Controlador da lista (a tarefa vai como <lista>.<tarefa>).
+     * @param   Toolbar    $barra     Barra da lista.
+     * @param   string     $opcao     Componente (com_prometheus_<capacidade>), onde a ação é conferida.
+     * @param   string     $lista     Controlador da lista (a tarefa vai como <lista>.<tarefa>).
+     * @param   Situacao   $situacao  Situação que o filtro da lista mostra: ativos têm Inativar, inativos Reativar.
      */
-    public static function botoes(Toolbar $barra, string $opcao, string $lista): void
+    public static function botoes(Toolbar $barra, string $opcao, string $lista, Situacao $situacao): void
     {
         Idioma::carregar();
 
         $usuario = Factory::getApplication()->getIdentity();
 
-        foreach (self::BOTOES as $tarefa => [$acao, $rotulo, $icone]) {
-            if ($usuario?->authorise($acao, $opcao)) {
+        foreach (self::BOTOES as $tarefa => [$rotulo, $icone, $onde]) {
+            if (($onde === null || $onde === $situacao) && PermissaoComMotivo::pode($tarefa, $usuario, $opcao)) {
                 $barra->standardButton($tarefa, $rotulo, $lista . '.' . $tarefa)
                     ->icon('icon-' . $icone)
                     ->listCheck(true);
