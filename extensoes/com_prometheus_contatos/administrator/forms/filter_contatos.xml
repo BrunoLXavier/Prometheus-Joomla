@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <fields name="filter">
+        <field
+            name="search"
+            type="text"
+            inputmode="search"
+            label="COM_PROMETHEUS_CONTATOS_FILTRO_BUSCA"
+            hint="COM_PROMETHEUS_CONTATOS_FILTRO_BUSCA"
+        />
+        <field
+            name="situacao"
+            type="list"
+            label="COM_PROMETHEUS_CONTATOS_FILTRO_SITUACAO_LABEL"
+            default="ativo"
+            onchange="this.form.submit();"
+            >
+            <option value="ativo">COM_PROMETHEUS_CONTATOS_FILTRO_ATIVOS</option>
+            <option value="inativo">COM_PROMETHEUS_CONTATOS_FILTRO_INATIVOS</option>
+            <option value="anonimizado">COM_PROMETHEUS_CONTATOS_FILTRO_ANONIMIZADOS</option>
+            <option value="todos">COM_PROMETHEUS_CONTATOS_FILTRO_TODOS</option>
+        </field>
+        <field
+            name="finalidade"
+            type="Dominio"
+            dominio="finalidade_tratamento"
+            label="COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_LABEL"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_CONTATOS_FILTRO_FINALIDADE</option>
+        </field>
+        <field
+            name="empresa_id"
+            type="Relacao"
+            componente="com_prometheus_empresas"
+            entidade="empresa"
+            label="COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESA_LABEL"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_CONTATOS_FILTRO_EMPRESA</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="a.nome ASC"
+            onchange="this.form.submit();"
+            >
+            <option value="a.nome ASC">COM_PROMETHEUS_CONTATOS_ORDEM_NOME_ASC</option>
+            <option value="a.nome DESC">COM_PROMETHEUS_CONTATOS_ORDEM_NOME_DESC</option>
+            <option value="a.created DESC">COM_PROMETHEUS_CONTATOS_ORDEM_RECENTES</option>
+        </field>
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>

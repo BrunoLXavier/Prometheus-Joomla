@@ -55,7 +55,7 @@ As do plano da entrega 1 (`docs/planos/2026-12-03-entrega-1-base.md`, "Restriç�
 - [ ] Tabelas: `contato` (situação `ativo`, `inativo` ou `anonimizado`), `contato_empresa` (contato, empresa, cargo).
 - [ ] Formulário com nome, e-mail, telefone e observações `sensivel="pessoal"` (ponto de atenção 4).
 - [ ] Telas do mockup: Contatos L, Contato E (empresas e cargos, aviso da RN-51), Contato anonimizado (só leitura), diálogo de anonimizar; aba Contatos na ficha da empresa pelo evento `onPrometheusAbasDaFicha` (Vincular contato existente).
-- [ ] Ação `contato.anonimizar` só do Administrador (o `plg_user_prometheusgrupos` recusa concedê-la a outro grupo, como a exclusão definitiva).
+- [ ] Ação `prometheus.anonimizar` só do Administrador (o `plg_user_prometheusgrupos` recusa concedê-la a outro grupo, como a exclusão definitiva).
 - [ ] Serviço público `ContatosService` (`porEmail(email)`, `exportar(ids)`, `anonimizar(ids, motivo)`, `ligadosAEmpresa(id)`).
 - [ ] Semente: domínio finalidade do tratamento; ACL; entrada no pacote e itens do menu.
 - [ ] Conferir: ponto de atenção 4 (consulta direta na tabela da auditoria), critérios de RD-04; telas a 360 px.

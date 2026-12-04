@@ -1,5 +1,6 @@
 /**
- * Diálogo do motivo das tarefas inativar, reativar, excluirDefinitivamente e encerrar (lib_prometheus, DialogoDeMotivo).
+ * Diálogo do motivo das tarefas inativar, reativar, excluirDefinitivamente e encerrar e das próprias de cada tela
+ * (lib_prometheus, DialogoDeMotivo).
  * O botão da barra chama Joomla.submitbutton('<lista>.<tarefa>'); aqui ele abre o diálogo, e só o "confirmar", com o
  * motivo preenchido, envia a tarefa. O servidor confere o motivo de novo.
  */
@@ -10,6 +11,8 @@
     excluirDefinitivamente: 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE',
     encerrar: 'LIB_PROMETHEUS_ENCERRAR',
   };
+  // Tarefas com motivo próprias da tela (DialogoDeMotivo::html()), como o anonimizar dos Contatos.
+  const PROPRIAS = (Joomla.getOptions('prometheus.motivo') || {}).tarefas || {};
   const enviarDoNucleo = Joomla.submitbutton;
 
   const nomeDoMarcado = (formulario) => {
@@ -20,6 +23,11 @@
     return linha ? linha.dataset.prometheusNome : '';
   };
 
+  // O número de cada registro marcado, para o texto que o cita (%d), como o nome do contato anonimizado.
+  const numerosDosMarcados = (formulario) => [...formulario.querySelectorAll(
+    'input[name="cid[]"]:checked, input[type="hidden"][name="cid[]"]'
+  )].map((marcado) => marcado.value).join(', ');
+
   const abrir = (dialogo, tarefaCompleta, chave) => {
     const nome = nomeDoMarcado(document.adminForm);
     const confirmar = dialogo.querySelector('[data-prometheus-confirmar]');
@@ -28,7 +36,11 @@
     dialogo.querySelector('.modal-title').textContent = nome
       ? Joomla.Text._(`${chave}_TITULO`).replace('%s', nome)
       : Joomla.Text._(`${chave}_TITULO_VARIOS`);
-    dialogo.querySelector('[data-prometheus-explicacao]').textContent = Joomla.Text._(`${chave}_EXPLICACAO`);
+    dialogo.querySelector('[data-prometheus-explicacao]').textContent = Joomla.Text._(`${chave}_EXPLICACAO`)
+      .replace('%d', numerosDosMarcados(document.adminForm));
+    const alerta = dialogo.querySelector('[data-prometheus-alerta]');
+    alerta.textContent = Joomla.Text._(`${chave}_ALERTA`, '');
+    alerta.hidden = alerta.textContent === '';
     confirmar.textContent = Joomla.Text._(chave);
     confirmar.dataset.tarefa = tarefaCompleta;
     motivo.value = '';
@@ -49,7 +61,8 @@
   };
 
   Joomla.submitbutton = (tarefaCompleta, ...resto) => {
-    const chave = CHAVES[String(tarefaCompleta).split('.').pop()];
+    const tarefa = String(tarefaCompleta).split('.').pop();
+    const chave = CHAVES[tarefa] || PROPRIAS[tarefa];
     const dialogo = document.getElementById('prometheus-motivo');
 
     if (chave && dialogo) {

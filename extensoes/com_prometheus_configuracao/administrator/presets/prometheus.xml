@@ -23,6 +23,12 @@
                 element="com_prometheus_empresas"
                 link="index.php?option=com_prometheus_empresas&amp;view=contratos"
             />
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_CONTATOS"
+                type="component"
+                element="com_prometheus_contatos"
+                link="index.php?option=com_prometheus_contatos&amp;view=contatos"
+            />
         </menuitem>
         <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_BASE" type="heading">
             <menuitem

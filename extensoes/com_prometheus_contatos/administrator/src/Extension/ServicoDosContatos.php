@@ -1,0 +1,136 @@
+<?php
+
+namespace Prometheus\Component\Contatos\Administrator\Extension;
+
+use Joomla\CMS\Access\Exception\NotAllowed;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Inativacao\ComandoComMotivo;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
+use Prometheus\Biblioteca\Joomla\Mvc\PermissaoComMotivo;
+use Prometheus\Component\Contatos\Administrator\Infraestrutura\ConsultaDosContatos;
+use Prometheus\Component\Contatos\Administrator\Infraestrutura\PosseTemporaria;
+use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * O que o ContatosService responde, montado aqui para a classe Extension ficar curta.
+ */
+final class ServicoDosContatos
+{
+    public function __construct(
+        private readonly ConsultaDosContatos $consulta,
+        private readonly CasosDoComponente $casos,
+        private readonly PosseTemporaria $posse
+    ) {
+    }
+
+    /**
+     * @param   list<int>  $ids  Contatos.
+     *
+     * @return  list<array{id: int, nome: string, email: string, telefone: string, finalidade: string,
+     *                     empresas: list<array{empresa: string, cargo: string}>}>
+     */
+    public function exportar(array $ids): array
+    {
+        $dados = [];
+
+        foreach (array_unique(array_map('intval', $ids)) as $id) {
+            $contato = $this->consulta->contato($id);
+
+            if ($contato === null) {
+                continue;
+            }
+
+            $dados[] = [
+                'id'         => $id,
+                'nome'       => self::nome($contato),
+                'email'      => (string) $contato['email'],
+                'telefone'   => (string) $contato['telefone'],
+                'finalidade' => self::finalidade($contato['finalidade']),
+                'empresas'   => array_map(
+                    fn (array $l) => ['empresa' => self::empresa($l['empresa_id']), 'cargo' => (string) $l['cargo']],
+                    $this->consulta->empresasDe($id)
+                ),
+            ];
+        }
+
+        return $dados;
+    }
+
+    /**
+     * @param   list<int>  $ids  Contatos.
+     */
+    public function anonimizar(array $ids, string $motivo): int
+    {
+        $usuario = Factory::getApplication()->getIdentity();
+        $acoes   = ContatosComponent::ACOES_COM_MOTIVO;
+
+        if (!PermissaoComMotivo::pode('anonimizar', $usuario, ContatosComponent::OPCAO, $acoes)) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $caso   = $this->casos->anonimizar();
+        $quem   = (int) $usuario->id;
+        $feitos = 0;
+
+        foreach (array_unique(array_map('intval', $ids)) as $id) {
+            if (($this->consulta->contato($id)['situacao'] ?? '') === 'anonimizado') {
+                continue;
+            }
+
+            $this->posse->executar($id, $quem, fn () => $caso->executar(new ComandoComMotivo($id, $quem, $motivo)));
+            $feitos++;
+        }
+
+        return $feitos;
+    }
+
+    /**
+     * @return  list<array{id: int, nome: string, cargo: string, email: string, situacao: string}>
+     */
+    public function ligadosAEmpresa(int $empresaId): array
+    {
+        return array_map(
+            fn (array $c) => ['nome' => self::nome($c)] + $c,
+            $this->consulta->ligadosAEmpresa($empresaId)
+        );
+    }
+
+    /**
+     * O nome para a tela: o anonimizado não tem nome gravado e aparece como "Contato anonimizado nº <id>" (RD-04).
+     *
+     * @param   array{id: int, nome: string, situacao: string}  $contato  Contato.
+     */
+    public static function nome(array $contato): string
+    {
+        return $contato['situacao'] === 'anonimizado'
+            ? Text::sprintf('COM_PROMETHEUS_CONTATOS_NOME_ANONIMIZADO', $contato['id'])
+            : (string) $contato['nome'];
+    }
+
+    /**
+     * @return  string  A razão social e a sigla da empresa, pelo serviço público das Empresas; "#id" sem ele.
+     */
+    public static function empresa(int $empresaId): string
+    {
+        $empresas = Factory::getApplication()->bootComponent('com_prometheus_empresas');
+        $empresa  = $empresas instanceof EmpresasService ? $empresas->empresa($empresaId) : null;
+
+        if ($empresa === null) {
+            return '#' . $empresaId;
+        }
+
+        return $empresa['sigla'] === '' ? $empresa['razaoSocial'] : $empresa['sigla'] . ' · ' . $empresa['razaoSocial'];
+    }
+
+    private static function finalidade(?string $codigo): string
+    {
+        $fonte = Fontes::dosCampos();
+
+        return $codigo === null || $codigo === '' ? '' : ($fonte?->rotulo('finalidade_tratamento', $codigo) ?? $codigo);
+    }
+}

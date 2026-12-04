@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "Vincular contato existente" da aba Contatos da ficha da empresa. Sem required: os campos ficam dentro do
+     formulário da ficha da empresa, e o Salvar dela não pode exigi-los; o servidor confere ao vincular. -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <field
+        name="contato_id"
+        type="Relacao"
+        componente="com_prometheus_contatos"
+        entidade="contato"
+        label="COM_PROMETHEUS_CONTATOS_CAMPO_CONTATO_LABEL"
+        filter="integer"
+        >
+        <option value="">COM_PROMETHEUS_CONTATOS_SELECIONE</option>
+    </field>
+    <field
+        name="cargo"
+        type="text"
+        label="COM_PROMETHEUS_CONTATOS_CAMPO_CARGO_LABEL"
+        maxlength="200"
+        filter="string"
+    />
+</form>

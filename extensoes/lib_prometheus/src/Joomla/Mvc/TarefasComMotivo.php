@@ -58,7 +58,11 @@ trait TarefasComMotivo
         return PermissaoComMotivo::ACOES;
     }
 
-    private function executarComMotivo(string $tarefa): void
+    /**
+     * A tarefa com motivo pedida: as três comuns e as que o controlador acrescenta (acoesComMotivo(), casoComMotivo()
+     * e feitoComMotivo()), como o anonimizar dos Contatos.
+     */
+    protected function executarComMotivo(string $tarefa): void
     {
         $this->checkToken();
         Idioma::carregar();
@@ -84,7 +88,7 @@ trait TarefasComMotivo
         $feitos = $this->aplicarComMotivo($this->casoComMotivo($tarefa), $ids, (int) $usuario->id);
 
         if ($feitos > 0) {
-            $this->setMessage(Text::plural(self::FEITOS_COM_MOTIVO[$tarefa], $feitos));
+            $this->setMessage(Text::plural($this->feitoComMotivo($tarefa), $feitos));
         }
     }
 
@@ -112,7 +116,7 @@ trait TarefasComMotivo
                 $feitos++;
             } catch (\DomainException $e) {
                 $this->app->enqueueMessage(
-                    Text::sprintf('LIB_PROMETHEUS_ERRO_NO_REGISTRO', $id, MensagemDaRecusa::de($e)),
+                    Text::sprintf('LIB_PROMETHEUS_ERRO_NO_REGISTRO', $id, $this->mensagemDaRecusa($e)),
                     'error'
                 );
 
@@ -141,7 +145,25 @@ trait TarefasComMotivo
         Log::add($e::class . ': ' . $e->getMessage(), Log::ERROR, 'prometheus');
     }
 
-    private function casoComMotivo(string $tarefa): CasoComMotivo
+    /**
+     * @return  string  Chave de idioma (plural) do aviso de quantos registros a tarefa tratou.
+     */
+    protected function feitoComMotivo(string $tarefa): string
+    {
+        return self::FEITOS_COM_MOTIVO[$tarefa];
+    }
+
+    /**
+     * A recusa traduzida para a tela; o controlador que acrescenta tarefa traduz também as recusas do caso dela.
+     *
+     * @throws  \DomainException  Recusa que ninguém traduz.
+     */
+    protected function mensagemDaRecusa(\DomainException $e): string
+    {
+        return MensagemDaRecusa::de($e);
+    }
+
+    protected function casoComMotivo(string $tarefa): CasoComMotivo
     {
         $componente = $this->app->bootComponent($this->option);
 

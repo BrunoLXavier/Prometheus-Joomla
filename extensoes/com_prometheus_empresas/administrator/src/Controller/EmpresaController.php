@@ -2,6 +2,7 @@
 
 namespace Prometheus\Component\Empresas\Administrator\Controller;
 
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Router\Route;
@@ -25,6 +26,13 @@ class EmpresaController extends FichaDoCadastro
     use PedidosDaFicha;
 
     protected const string LISTA = 'empresas';
+
+    /**
+     * Para onde a aba de outra extensão (onPrometheusAbasDaFicha) pode sair: a ficha nova ou existente de um registro
+     * de um componente do Prometheus, com no máximo um número na URL (o id ou o registro que a ficha nova recebe).
+     */
+    private const DESTINO_DE_SAIDA = '#^index\.php\?option=com_prometheus_[a-z]+&task=[a-z]+\.(?:add|edit)'
+        . '(?:&[a-z_]+=\d+)?$#';
 
     /** Os campos da matriz que a unidade nova recebe (RF-ORG-002); faltam as 6 posições finais do CNPJ e a UF. */
     private const DA_MATRIZ = ['razao_social', 'tipo', 'porte', 'fonte_porte', 'cnae'];
@@ -185,11 +193,28 @@ class EmpresaController extends FichaDoCadastro
     }
 
     /**
+     * Link de uma aba de outra extensão (a dos Contatos): devolve esta ficha e abre a ficha do outro componente
+     * (link com o token na URL). Só destino interno do Prometheus, conferido pelo formato.
+     */
+    public function sair(): bool
+    {
+        $this->checkToken('get');
+
+        $destino = $this->input->getString('destino', '');
+
+        if (!preg_match(self::DESTINO_DE_SAIDA, $destino)) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        return $this->sairPara($destino, 'get', '');
+    }
+
+    /**
      * Devolve a ficha aberta (check-in) antes de ir a outra tela, para ela não ficar bloqueada até expirar.
      *
-     * @param   string  $destino  URL que termina no id de quem se abre.
+     * @param   string  $destino  URL que termina no id de quem se abre (ou completa, sem $alvo).
      * @param   string  $metodo   Onde vem o token: post (botão da barra) ou get (link).
-     * @param   string  $alvo     Variável da requisição com o id de quem se abre.
+     * @param   string  $alvo     Variável da requisição com o id de quem se abre; vazia, o destino já vem completo.
      */
     private function sairPara(string $destino, string $metodo = 'post', string $alvo = 'id'): bool
     {
@@ -198,7 +223,7 @@ class EmpresaController extends FichaDoCadastro
         $id = (int) $this->input->getInt('id');
         $this->attemptCheckin($this->getModel(), $id, 'id');
         $this->releaseEditId($this->option . '.edit.' . $this->context, $id);
-        $this->setRedirect(Route::_($destino . (int) $this->input->getInt($alvo), false));
+        $this->setRedirect(Route::_($destino . ($alvo === '' ? '' : (int) $this->input->getInt($alvo)), false));
 
         return true;
     }
