@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Testes de integração do Prometheus (ADR 0007; AGENTS.md, seção 9): adaptadores, sementes e instalação do
+    pkg_prometheus num Joomla 6.2 limpo, com MariaDB. Rodam dentro do contêiner joomla:6.2-php8.4-apache, depois do
+    ferramentas/preparar-integracao.sh, da raiz do repositório:
+    vendor/bin/phpunit -c testes/phpunit-integracao.xml.dist
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="Integracao/bootstrap.php"
+         cacheDirectory="../_scratch/phpunit-cache-integracao"
+         colors="true"
+         failOnEmptyTestSuite="true"
+         failOnIncomplete="true"
+         failOnRisky="true"
+         failOnSkipped="true"
+         failOnWarning="true"
+         failOnNotice="true"
+         beStrictAboutOutputDuringTests="true"
+         displayDetailsOnTestsThatTriggerWarnings="true">
+    <testsuites>
+        <testsuite name="integracao">
+            <directory>Integracao</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

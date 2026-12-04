@@ -100,3 +100,58 @@ jobs:
         run: |
           vendor/bin/phpunit -c testes/phpunit.xml.dist --coverage-clover "$RUNNER_TEMP/cobertura.xml"
           php ferramentas/verificar-cobertura.php "$RUNNER_TEMP/cobertura.xml" 80
+
+  integracao:
+    # Testes de integração (ADR 0007), em paralelo com o job ci: Joomla 6.2 limpo, pkg_prometheus instalado pela CLI e
+    # PHPUnit contra o MariaDB do serviço. O Joomla roda na rede do runner para alcançar o banco em 127.0.0.1.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: raiz-de-teste
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip
+          tools: composer:v2
+          coverage: none
+
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --no-interaction --prefer-dist
+
+      - name: joomla
+        run: |
+          docker run -d --name joomla --network host -v "$PWD:/repo" -w /repo --entrypoint tail \
+            joomla:6.2-php8.4-apache -f /dev/null
+          docker exec -e BD_HOST=127.0.0.1 -e BD_SENHA=raiz-de-teste joomla ferramentas/preparar-integracao.sh
+
+      - name: phpunit-integracao
+        run: docker exec joomla vendor/bin/phpunit -c testes/phpunit-integracao.xml.dist
+
+      - name: comparar-nucleo
+        # Núcleo intocado depois da instalação e dos testes (ADR 0006); a soma oficial vem da API do GitHub.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          versao=$(docker exec joomla php -r 'define("_JEXEC", 1); require "/var/www/html/libraries/src/Version.php";
+            echo Joomla\CMS\Version::MAJOR_VERSION, ".", Joomla\CMS\Version::MINOR_VERSION, ".",
+            Joomla\CMS\Version::PATCH_VERSION;')
+          docker exec -e GITHUB_TOKEN joomla ferramentas/comparar-nucleo.sh "$versao" /var/www/html

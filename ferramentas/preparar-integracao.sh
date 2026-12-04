@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Uso: ferramentas/preparar-integracao.sh   (dentro do contêiner joomla:6.2-php8.4-apache, na raiz do repositório)
+# Prepara o Joomla limpo dos testes de integração (ADR 0007): instala o Joomla da imagem pela CLI no banco
+# BD_HOST (usuário root, senha BD_SENHA, banco BD_NOME), cria os usuários de teste antes do pacote (o
+# plg_user_prometheussenha recusa senha sem a consulta de senhas vazadas; AGENTS.md, seção 15), monta o
+# pkg_prometheus da versão do manifesto e o instala pela CLI. Só para o Joomla descartável do CI ou do contêiner
+# da nuvem: apaga o que houver em JOOMLA_RAIZ (padrão /var/www/html).
+set -euo pipefail
+
+: "${BD_HOST:?defina BD_HOST}" "${BD_SENHA:?defina BD_SENHA}"
+bd_nome="${BD_NOME:-joomla}"
+raiz="${JOOMLA_RAIZ:-/var/www/html}"
+repositorio="$(cd "$(dirname "$0")/.." && pwd)"
+# Senha descartável, só deste Joomla de teste; ninguém entra nele.
+senha="$(head -c 24 /dev/urandom | base64 | tr -d '/+=')"
+
+# Banco vazio: o instalador do Joomla não sobrescreve tabelas de outra instalação.
+php -r '$c = new mysqli($argv[1], "root", $argv[2]); $c->query("DROP DATABASE IF EXISTS `" . $argv[3] . "`");
+    $c->query("CREATE DATABASE `" . $argv[3] . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");' \
+    "$BD_HOST" "$BD_SENHA" "$bd_nome"
+
+find "$raiz" -mindepth 1 -delete
+cp -a /usr/src/joomla/. "$raiz/"
+cd "$raiz"
+
+php installation/joomla.php install -n --site-name=Prometheus --admin-user='Administrador de teste' \
+    --admin-username=admin --admin-password="$senha" --admin-email=admin@exemplo.invalid \
+    --db-type=mysqli --db-host="$BD_HOST" --db-user=root --db-pass="$BD_SENHA" --db-name="$bd_nome" \
+    --db-prefix=jos_
+# A CLI do instalador sai com 0 mesmo quando falha.
+[ -s configuration.php ] || { echo "ERRO: o Joomla não foi instalado." >&2; exit 1; }
+
+php cli/joomla.php user:add -n --username=editora --name='Editora de teste' --password="${senha}x" \
+    --email=editora@exemplo.invalid --usergroup=Manager
+
+versao=$(php -r 'echo trim((string) simplexml_load_file($argv[1])->version);' \
+    "$repositorio/extensoes/pkg_prometheus/pkg_prometheus.xml")
+(cd "$repositorio" && ferramentas/montar-pacote.sh "$versao" > /dev/null)
+
+php cli/joomla.php extension:install --path="$repositorio/build/pkg_prometheus-${versao}.zip" | tee /tmp/instalacao.txt
+if grep -q '\[ERROR\]' /tmp/instalacao.txt; then
+    echo "ERRO: a instalação do pkg_prometheus ${versao} falhou." >&2
+    exit 1
+fi
+php cli/joomla.php extension:list --type=package | grep -q "PKG_PROMETHEUS .* ${versao} " ||
+    { echo "ERRO: o pkg_prometheus ${versao} não aparece instalado." >&2; exit 1; }
+echo "Integração: Joomla $(php cli/joomla.php --version | cut -d' ' -f2) com o pkg_prometheus ${versao} em ${raiz}."
