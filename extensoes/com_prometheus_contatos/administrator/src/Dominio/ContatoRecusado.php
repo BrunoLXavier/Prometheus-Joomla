@@ -14,7 +14,7 @@ final class ContatoRecusado extends \DomainException
     public const EMPRESA_INATIVA        = 'EMPRESA_INATIVA';
     public const EMPRESA_REPETIDA       = 'EMPRESA_REPETIDA';
     public const SO_EMPRESAS_INATIVAS   = 'SO_EMPRESAS_INATIVAS';
-    public const JA_LIGADO              = 'LIGADO_A_EMPRESA';
+    public const LIGADO_A_EMPRESA       = 'LIGADO_A_EMPRESA';
     public const INATIVO                = 'INATIVO';
     public const ANONIMIZADO            = 'ANONIMIZADO';
 

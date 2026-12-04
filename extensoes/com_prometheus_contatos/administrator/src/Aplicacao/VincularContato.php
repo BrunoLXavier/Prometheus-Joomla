@@ -29,7 +29,7 @@ final class VincularContato
 
     /**
      * @throws  \DomainException  RegistroInexistente, SemBloqueio ou ContatoRecusado (ANONIMIZADO, INATIVO,
-     *                            EMPRESA_INATIVA, JA_LIGADO).
+     *                            EMPRESA_INATIVA, LIGADO_A_EMPRESA).
      */
     public function executar(PedidoDeVinculo $pedido): void
     {
@@ -49,7 +49,7 @@ final class VincularContato
         $antes = $this->ligacoes->empresasDe($pedido->contatoId);
 
         if (isset($antes->cargos[$pedido->empresaId])) {
-            throw new ContatoRecusado(ContatoRecusado::JA_LIGADO);
+            throw new ContatoRecusado(ContatoRecusado::LIGADO_A_EMPRESA);
         }
 
         $this->portas->bloqueio->exigir($this->portas->contexto, $pedido->contatoId, $pedido->usuarioId);

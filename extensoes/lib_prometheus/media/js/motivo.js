@@ -23,6 +23,11 @@
     return linha ? linha.dataset.prometheusNome : '';
   };
 
+  // O número de cada registro marcado, para o texto que o cita (%d), como o nome do contato anonimizado.
+  const numerosDosMarcados = (formulario) => [...formulario.querySelectorAll(
+    'input[name="cid[]"]:checked, input[type="hidden"][name="cid[]"]'
+  )].map((marcado) => marcado.value).join(', ');
+
   const abrir = (dialogo, tarefaCompleta, chave) => {
     const nome = nomeDoMarcado(document.adminForm);
     const confirmar = dialogo.querySelector('[data-prometheus-confirmar]');
@@ -31,7 +36,8 @@
     dialogo.querySelector('.modal-title').textContent = nome
       ? Joomla.Text._(`${chave}_TITULO`).replace('%s', nome)
       : Joomla.Text._(`${chave}_TITULO_VARIOS`);
-    dialogo.querySelector('[data-prometheus-explicacao]').textContent = Joomla.Text._(`${chave}_EXPLICACAO`);
+    dialogo.querySelector('[data-prometheus-explicacao]').textContent = Joomla.Text._(`${chave}_EXPLICACAO`)
+      .replace('%d', numerosDosMarcados(document.adminForm));
     const alerta = dialogo.querySelector('[data-prometheus-alerta]');
     alerta.textContent = Joomla.Text._(`${chave}_ALERTA`, '');
     alerta.hidden = alerta.textContent === '';

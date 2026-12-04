@@ -93,7 +93,7 @@ class HtmlView extends BaseHtmlView
         DialogoDeMotivo::botoes($toolbar, 'contatos', $situacao, $acoes);
 
         if (
-            $situacao === Situacao::Ativo && PermissaoComMotivo::pode(
+            $filtro !== 'anonimizado' && PermissaoComMotivo::pode(
                 'anonimizar',
                 $this->getCurrentUser(),
                 ContatosComponent::OPCAO,
