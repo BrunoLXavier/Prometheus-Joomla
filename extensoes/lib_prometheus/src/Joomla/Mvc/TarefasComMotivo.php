@@ -103,7 +103,12 @@ trait TarefasComMotivo
 
         foreach ($ids as $id) {
             try {
-                $this->comPosse($id, $usuario, fn () => $caso->executar(new ComandoComMotivo($id, $usuario, $motivo)));
+                $this->comPosse(
+                    $id,
+                    $usuario,
+                    fn () => $caso->executar(new ComandoComMotivo($id, $usuario, $motivo)),
+                    true
+                );
                 $feitos++;
             } catch (\DomainException $e) {
                 $this->app->enqueueMessage(
@@ -153,10 +158,11 @@ trait TarefasComMotivo
 
     /**
      * Pega o registro livre para quem age (check-out nativo), executa e o devolve. Registro aberto por outra pessoa
-     * fica com ela: o caso de uso recusa (SemBloqueio). Registro já aberto por quem age (o Inativar da ficha) também é
-     * devolvido: inativado ou excluído, ele não se edita mais.
+     * fica com ela: o caso de uso recusa (SemBloqueio). Registro já aberto por quem age continua com ele (a ficha
+     * aberta em outra aba segue bloqueada para os outros, RF-BAS-003), salvo com $soltarAPropria: nas tarefas com
+     * motivo (o Inativar da ficha), o registro inativado ou excluído não se edita mais.
      */
-    protected function comPosse(int $id, int $usuario, \Closure $acao): void
+    protected function comPosse(int $id, int $usuario, \Closure $acao, bool $soltarAPropria = false): void
     {
         $modelo = $this->getModel();
 
@@ -167,12 +173,13 @@ trait TarefasComMotivo
         $tabela   = $modelo->getTable();
         $carregou = $tabela->load($id);
         $jaEra    = $carregou && (int) $tabela->checked_out === $usuario;
+        $soltar   = $jaEra && $soltarAPropria;
         $pegou    = $carregou && !$jaEra && $modelo->checkout($id);
 
         try {
             $acao();
         } finally {
-            if ($pegou || $jaEra) {
+            if ($pegou || $soltar) {
                 $this->devolverPosse($tabela, $id, $usuario);
             }
         }
