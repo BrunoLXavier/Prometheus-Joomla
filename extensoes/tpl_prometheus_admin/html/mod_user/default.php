@@ -15,7 +15,6 @@ use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
-use Prometheus\Biblioteca\Joomla\Instalacao\RegistroDaInstalacao;
 
 /** @var \Joomla\CMS\Application\AdministratorApplication $app */
 /** @var \Joomla\CMS\User\User $user */
@@ -30,12 +29,16 @@ $tParams           = $app->getTemplate(true)->params;
 // Not all templates support a colorScheme
 $colorSchemeSwitch = !!$tParams->get('colorScheme');
 
-// Sem a biblioteca (template instalado fora do pacote), o menu fica como o original.
-$registro = class_exists(RegistroDaInstalacao::class)
-    ? new RegistroDaInstalacao(Factory::getContainer()->get(DatabaseInterface::class), 'pkg_prometheus')
-    : null;
-$versao   = $registro?->versao() ?? '';
-$data     = $registro?->feito['instalado_em'] ?? '';
+// Só as duas colunas do pacote, numa consulta leve a cada página; sem o pacote, o menu fica como o original.
+$db      = Factory::getContainer()->get(DatabaseInterface::class);
+$query   = $db->createQuery()
+    ->select($db->quoteName(['manifest_cache', 'params']))
+    ->from($db->quoteName('#__extensions'))
+    ->where($db->quoteName('type') . ' = ' . $db->quote('package'))
+    ->where($db->quoteName('element') . ' = ' . $db->quote('pkg_prometheus'));
+$pacote  = $db->setQuery($query)->loadObject();
+$versao  = (string) (json_decode((string) ($pacote->manifest_cache ?? ''), true)['version'] ?? '');
+$data    = (string) (json_decode((string) ($pacote->params ?? ''), true)['instalado_em'] ?? '');
 
 // Load the Bootstrap Dropdown
 HTMLHelper::_('bootstrap.dropdown', '.dropdown-toggle');

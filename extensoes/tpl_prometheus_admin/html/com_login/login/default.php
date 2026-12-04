@@ -9,10 +9,9 @@
 
 use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\Component\Login\Administrator\Model\LoginModel;
 
-// O original pede ao LoginModel do com_login, fora do alcance do PHPStan; o ModuleHelper acha o mesmo módulo e, sem
-// ele, também monta um vazio.
-$loginmodule = ModuleHelper::getModule('mod_login');
+$loginmodule = LoginModel::getLoginModule('mod_login');
 ?>
 <h2 class="h3 mb-1"><?php echo Text::_('TPL_PROMETHEUS_ADMIN_ENTRAR'); ?></h2>
 <p class="text-body-secondary mb-4"><?php echo Text::_('TPL_PROMETHEUS_ADMIN_INSTITUICAO'); ?></p>

@@ -71,8 +71,8 @@ html:root {
     --heading-color: var(--prometheus-tinta);
     --secondary-color: var(--prometheus-tinta-2);
     --border-color: var(--prometheus-linha);
-    --focus: var(--prometheus-destaque);
-    --focus-ring-color: rgb(0 171 229 / 45%);
+    --focus: var(--prometheus-foco);
+    --focus-ring-color: color-mix(in srgb, var(--prometheus-foco) 45%, transparent);
     --header-bg: var(--prometheus-cabecalho);
     --header-logo-bg: transparent;
     --header-item-content-bg: transparent;

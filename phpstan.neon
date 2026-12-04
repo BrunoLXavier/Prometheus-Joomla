@@ -15,6 +15,9 @@ parameters:
         # A resposta do cliente HTTP do Joomla (Joomla\Http\Response) estende a do Laminas (senhas vazadas).
         - vendor/joomla/joomla-cms/libraries/vendor/laminas/laminas-diactoros/src
         - vendor/joomla/joomla-cms/libraries/vendor/psr
+    # A tela de entrada do tpl_prometheus_admin pede o mod_login ao LoginModel, como o original.
+    scanFiles:
+        - vendor/joomla/joomla-cms/administrator/components/com_login/src/Model/LoginModel.php
     bootstrapFiles:
         - ferramentas/phpstan-constantes.php
     # Valor só conhecido no Joomla em execução: o PHPStan não deve tirar conclusão do valor de constantes.php.
