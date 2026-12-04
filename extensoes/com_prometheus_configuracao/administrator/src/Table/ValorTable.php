@@ -27,8 +27,8 @@ class ValorTable extends CadastroTable
             return 'COM_PROMETHEUS_CONFIGURACAO_ERRO_SEM_DOMINIO';
         }
 
-        return CodigoEstavel::valido((string) $this->codigo) && trim((string) $this->rotulo_pt_br) !== ''
+        return CodigoEstavel::validoParaValor((string) $this->codigo) && trim((string) $this->rotulo_pt_br) !== ''
             ? null
-            : 'COM_PROMETHEUS_CONFIGURACAO_ERRO_CODIGO';
+            : 'COM_PROMETHEUS_CONFIGURACAO_ERRO_CODIGO_DO_VALOR';
     }
 }

@@ -2,6 +2,8 @@
 
 namespace Prometheus\Component\Regras\Administrator\View\Parametros;
 
+use Prometheus\Component\Regras\Administrator\Model\ListaDasRegras as ModeloDaLista;
+use Prometheus\Component\Regras\Administrator\View\IdiomaDoNome;
 use Prometheus\Component\Regras\Administrator\View\ListaDasRegras;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -15,4 +17,21 @@ use Prometheus\Component\Regras\Administrator\View\ListaDasRegras;
 class HtmlView extends ListaDasRegras
 {
     protected const string TITULO = 'COM_PROMETHEUS_REGRAS_PARAMETROS_TITULO';
+
+    /**
+     * @param   string|null  $tpl  Sublayout.
+     *
+     * @return  void
+     */
+    public function display($tpl = null): void
+    {
+        /** @var ModeloDaLista $model */
+        $model = $this->getModel();
+
+        foreach ($model->getItems() ?: [] as $item) {
+            IdiomaDoNome::carregar((string) $item->nome);
+        }
+
+        parent::display($tpl);
+    }
 }

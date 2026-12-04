@@ -74,6 +74,34 @@ final class RepositorioDeDominiosJoomla implements RepositorioDeDominios
     }
 
     /**
+     * Busca nos valores ativos de um domínio ativo: pelo começo do código, com ou sem a máscara (o texto sem pontos,
+     * traços, barras e espaços), ou por parte do rótulo no idioma de quem vê.
+     *
+     * @return  array<string, string>  Código => rótulo, na ordem do domínio, até o limite.
+     */
+    public function buscarValores(string $dominio, string $texto, int $limite): array
+    {
+        $db       = $this->db;
+        $ativo    = Situacao::Ativo->value;
+        $rotulo   = ColunaDoIdioma::expressao('rotulo', 'v');
+        $noRotulo = '%' . $db->escape(trim($texto), true) . '%';
+        $noCodigo = $db->escape((string) preg_replace('/[\s.\/-]+/', '', $texto), true) . '%';
+        $consulta = $this->consulta($dominio)
+            ->clear('select')
+            ->select($db->quoteName('v.codigo'))
+            ->select($rotulo . ' AS ' . $db->quoteName('rotulo'))
+            ->where($db->quoteName('v.situacao') . ' = :ativo')
+            ->where($db->quoteName('d.situacao') . ' = :ativo')
+            ->where('(' . $db->quoteName('v.codigo') . ' LIKE :codigo OR ' . $rotulo . ' LIKE :rotulo)')
+            ->bind(':ativo', $ativo)
+            ->bind(':codigo', $noCodigo)
+            ->bind(':rotulo', $noRotulo)
+            ->order($db->quoteName(['v.ordem', 'v.codigo']));
+
+        return $db->setQuery($consulta, 0, max(1, $limite))->loadAssocList('codigo', 'rotulo');
+    }
+
+    /**
      * @return  array{0: string, 1: string}|null  Os códigos do domínio e do valor; null se o valor não existe.
      */
     public function codigosDoValor(int $id): ?array

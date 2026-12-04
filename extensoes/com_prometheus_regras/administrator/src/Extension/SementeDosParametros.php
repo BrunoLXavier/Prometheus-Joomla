@@ -49,14 +49,28 @@ final class SementeDosParametros
      */
     public function semear(): void
     {
+        foreach (self::PARAMETROS as $codigo => $semente) {
+            $this->garantir($codigo, $semente);
+        }
+    }
+
+    /**
+     * Um parâmetro, desta semente ou da de outro componente (RegrasService::semearParametro()): cria o que falta e dá
+     * a primeira vigência ao que não tem nenhuma, numa transação só.
+     *
+     * @param   array{0: string, 1: string, 2: string, 3: string}  $semente  Tipo, valor, regra e chave do nome.
+     *
+     * @throws  \RuntimeException  Parâmetro que não gravou.
+     */
+    public function garantir(string $codigo, array $semente): void
+    {
+        if ($this->temVigencia($codigo)) {
+            return;
+        }
+
         $motivo    = $this->motivo();
         $transacao = new TransacaoJoomla(Factory::getContainer()->get(DatabaseInterface::class));
-
-        foreach (self::PARAMETROS as $codigo => $semente) {
-            if (!$this->temVigencia($codigo)) {
-                $transacao->executar(fn () => $this->criar($codigo, $semente, $motivo));
-            }
-        }
+        $transacao->executar(fn () => $this->criar($codigo, $semente, $motivo));
     }
 
     private function temVigencia(string $codigo): bool

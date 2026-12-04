@@ -9,6 +9,7 @@ use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
 use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
 use Prometheus\Component\Regras\Administrator\View\FichaDasRegras;
+use Prometheus\Component\Regras\Administrator\View\IdiomaDoNome;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -64,6 +65,8 @@ class HtmlView extends FichaDasRegras
 
     protected function titulo(bool $novo): string
     {
+        IdiomaDoNome::carregar((string) $this->item->nome);
+
         return Text::sprintf(self::TITULO_EDITAR, Text::_((string) $this->item->nome));
     }
 }
