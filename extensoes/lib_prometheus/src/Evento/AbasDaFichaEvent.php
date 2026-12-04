@@ -25,7 +25,7 @@ final class AbasDaFichaEvent extends AbstractImmutableEvent implements ResultAwa
      */
     public function __construct(string $contexto, int $idDoRegistro)
     {
-        parent::__construct(self::NOME, ['contexto' => $contexto, 'idDoRegistro' => $idDoRegistro]);
+        parent::__construct(self::NOME, ['contexto' => $contexto, 'idDoRegistro' => $idDoRegistro, 'falhas' => []]);
     }
 
     public function getContexto(): string
@@ -36,6 +36,22 @@ final class AbasDaFichaEvent extends AbstractImmutableEvent implements ResultAwa
     public function getIdDoRegistro(): int
     {
         return $this->arguments['idDoRegistro'];
+    }
+
+    /**
+     * A ponte anota o componente que não pôde responder: a aba dele não sai, e a ficha avisa.
+     */
+    public function registrarFalha(string $componente): void
+    {
+        $this->arguments['falhas'][] = $componente;
+    }
+
+    /**
+     * @return  list<string>  Os componentes que não puderam responder.
+     */
+    public function falhas(): array
+    {
+        return $this->arguments['falhas'];
     }
 
     /**
