@@ -15,11 +15,22 @@
  * Lê cada linha da planilha pela primeira e pela última célula preenchidas: a primeira é o código (seção "A" a "U",
  * divisão "01", grupo, classe ou subclasse "0111-3/01") e a última, a descrição. Grupos e classes ficam de fora. Falha
  * (saída 1) sem subclasse nenhuma, ou com divisão antes de qualquer seção.
+ *
+ * A planilha da CONCLA baixada em 04/12/2026 termina na classe 99.00-8, sem a linha da subclasse 9900-8/00, que a API
+ * de dados do IBGE traz: ela entra por COMPLEMENTOS, com a fonte registrada no cnae.json, só se a planilha não a tiver.
  */
 
 declare(strict_types=1);
 
 const DESTINO = 'extensoes/com_prometheus_empresas/administrator/semente/cnae.json';
+
+/** Subclasse que falta na planilha => descrição oficial (em caixa normal, como as demais) e a fonte. */
+const COMPLEMENTOS = [
+    '9900800' => [
+        'Organismos internacionais e outras instituições extraterritoriais',
+        'https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/9900800 (consultada em 2026-12-04)',
+    ],
+];
 
 /**
  * @return  list<list<string>>  As linhas da planilha, cada uma com as células preenchidas, na ordem.
@@ -126,7 +137,9 @@ function textoDoNo(SimpleXMLElement $no): string
 /**
  * @param   list<list<string>>  $linhas  As linhas da planilha.
  *
- * @return  array{divisoes: array<string, string>, subclasses: array<string, string>}
+ * @return  array{divisoes: array<string, string>, subclasses: array<int|string, string>,
+ *                 complementos: array<int|string, string>}  Código sem zero à esquerda vira chave inteira no PHP; o
+ *                 JSON a grava como texto do mesmo jeito.
  */
 function estrutura(array $linhas): array
 {
@@ -151,10 +164,19 @@ function estrutura(array $linhas): array
         throw new RuntimeException('nenhuma subclasse no arquivo: confira se é a estrutura detalhada das subclasses');
     }
 
+    $complementos = [];
+
+    foreach (COMPLEMENTOS as $codigo => [$descricao, $fonte]) {
+        if (!isset($subclasses[$codigo])) {
+            $subclasses[$codigo]   = $descricao;
+            $complementos[$codigo] = $fonte;
+        }
+    }
+
     ksort($divisoes, SORT_STRING);
     ksort($subclasses, SORT_STRING);
 
-    return ['divisoes' => $divisoes, 'subclasses' => $subclasses];
+    return ['divisoes' => $divisoes, 'subclasses' => $subclasses, 'complementos' => $complementos];
 }
 
 $arquivo = $argv[1] ?? '';

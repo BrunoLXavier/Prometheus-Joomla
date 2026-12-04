@@ -1422,6 +1422,10 @@
         "9609207": "Alojamento de animais domésticos",
         "9609208": "Higiene e embelezamento de animais domésticos",
         "9609299": "Outras atividades de serviços pessoais não especificadas anteriormente",
-        "9700500": "Serviços domésticos"
+        "9700500": "Serviços domésticos",
+        "9900800": "Organismos internacionais e outras instituições extraterritoriais"
+    },
+    "complementos": {
+        "9900800": "https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/9900800 (consultada em 2026-12-04)"
     }
 }
