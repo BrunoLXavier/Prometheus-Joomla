@@ -90,6 +90,30 @@ final class ServicoDosContatos
     }
 
     /**
+     * @param   list<int>  $ids  Contatos.
+     */
+    public function impedimentoParaAnonimizar(array $ids): ?string
+    {
+        $usuario = Factory::getApplication()->getIdentity();
+
+        $acoes   = ContatosComponent::ACOES_COM_MOTIVO;
+
+        if (!PermissaoComMotivo::pode('anonimizar', $usuario, ContatosComponent::OPCAO, $acoes)) {
+            return ContatosService::IMPEDIMENTO_SEM_PERMISSAO;
+        }
+
+        foreach (array_unique(array_map('intval', $ids)) as $id) {
+            $anonimizado = ($this->consulta->contato($id)['situacao'] ?? '') === 'anonimizado';
+
+            if (!$anonimizado && $this->posse->abertoPorOutro($id, (int) $usuario->id)) {
+                return ContatosService::IMPEDIMENTO_EM_EDICAO;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return  list<array{id: int, nome: string, cargo: string, email: string, situacao: string}>
      */
     public function ligadosAEmpresa(int $empresaId): array

@@ -103,6 +103,11 @@ class ContatosComponent extends MVCComponent implements
         return $this->servico()->anonimizar($ids, $motivo);
     }
 
+    public function impedimentoParaAnonimizar(array $ids): ?string
+    {
+        return $this->servico()->impedimentoParaAnonimizar($ids);
+    }
+
     public function ligadosAEmpresa(int $empresaId): array
     {
         $this->carregarIdioma();
@@ -130,8 +135,7 @@ class ContatosComponent extends MVCComponent implements
     public function buscar(string $texto, int $limite): array
     {
         return array_map(
-            fn (array $c) => ['id' => $c['id'], 'rotulo' => $c['email'] === '' ? $c['nome'] : $c['nome'] . ' · '
-                . $c['email']],
+            fn (array $c) => ['id' => $c['id'], 'rotulo' => $c['nome'] . ($c['email'] ? ' · ' . $c['email'] : '')],
             $this->consulta()->buscar($texto, $limite)
         );
     }
@@ -256,9 +260,7 @@ class ContatosComponent extends MVCComponent implements
         return $this->casoComum(ExcluirDefinitivamente::class, $contexto);
     }
 
-    /**
-     * Chave do caso de uso comum no contêiner (provider.php).
-     */
+    /** Chave do caso de uso comum no contêiner (provider.php). */
     public static function chaveDoCaso(string $classe): string
     {
         return $classe . '@' . Contexto::CONTATOS_CONTATO;

@@ -9,6 +9,12 @@ namespace Prometheus\Component\Contatos\Administrator\Extension;
  */
 interface ContatosService
 {
+    /** A conferência prévia de anonimizar: quem age não é o Administrador. */
+    public const IMPEDIMENTO_SEM_PERMISSAO = 'sem_permissao';
+
+    /** A conferência prévia de anonimizar: um contato está aberto para edição por outra pessoa. */
+    public const IMPEDIMENTO_EM_EDICAO = 'em_edicao';
+
     /**
      * @return  list<int>  Os contatos com o e-mail, sem diferença de maiúsculas, fora os anonimizados.
      */
@@ -39,6 +45,16 @@ interface ContatosService
      * @throws  \RuntimeException  Quem age não é o Administrador.
      */
     public function anonimizar(array $ids, string $motivo): int;
+
+    /**
+     * Se anonimizar agora seria recusado, antes de qualquer contato ser tocado (o pedido de remoção da privacidade
+     * avisa o Administrador em vez de falhar no meio).
+     *
+     * @param   list<int>  $ids  Contatos.
+     *
+     * @return  string|null  IMPEDIMENTO_SEM_PERMISSAO, IMPEDIMENTO_EM_EDICAO ou null se nada impede.
+     */
+    public function impedimentoParaAnonimizar(array $ids): ?string;
 
     /**
      * @return  list<array{id: int, nome: string, cargo: string, email: string, situacao: string}>  Os contatos ligados
