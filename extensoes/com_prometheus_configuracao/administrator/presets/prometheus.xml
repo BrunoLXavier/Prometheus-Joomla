@@ -87,5 +87,13 @@
                 link="index.php?option=com_prometheus_termos&amp;view=traducoes"
             />
         </menuitem>
+        <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_SISTEMA" type="heading">
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_PEDIDOS_DE_PRIVACIDADE"
+                type="component"
+                element="com_privacy"
+                link="index.php?option=com_privacy&amp;view=requests"
+            />
+        </menuitem>
     </menuitem>
 </menu>
