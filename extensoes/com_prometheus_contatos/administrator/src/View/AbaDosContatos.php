@@ -92,6 +92,7 @@ final class AbaDosContatos
             $ativos = $app->getDocument()->getWebAssetManager();
             $ativos->getRegistry()->addExtensionRegistryFile(ContatosComponent::OPCAO);
             $ativos->useScript('com_prometheus_contatos.vincular');
+            Text::script('COM_PROMETHEUS_CONTATOS_SALVE_A_EMPRESA');
         }
 
         $form = Factory::getContainer()->get(FormFactoryInterface::class)
