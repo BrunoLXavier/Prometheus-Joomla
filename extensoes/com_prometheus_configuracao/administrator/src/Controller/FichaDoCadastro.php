@@ -2,7 +2,6 @@
 
 namespace Prometheus\Component\Configuracao\Administrator\Controller;
 
-use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Biblioteca\Valor\Situacao;
@@ -64,17 +63,5 @@ abstract class FichaDoCadastro extends ControladorDeFicha
         $tabela = $this->getModel()->getTable();
 
         return $tabela->load($id) && (int) $tabela->checked_out === (int) $this->app->getIdentity()->id;
-    }
-
-    /**
-     * Sem lote nos cadastros: recusa com 403 (o núcleo daria 500).
-     *
-     * @param   mixed  $model  Modelo.
-     *
-     * @return  never
-     */
-    public function batch($model = null)
-    {
-        throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
     }
 }

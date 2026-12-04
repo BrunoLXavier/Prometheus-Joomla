@@ -67,18 +67,6 @@ abstract class FichaDasRegras extends ControladorDeFicha
     }
 
     /**
-     * Sem lote: recusa com 403 (o núcleo daria 500).
-     *
-     * @param   mixed  $model  Modelo.
-     *
-     * @return  never
-     */
-    public function batch($model = null)
-    {
-        $this->negar();
-    }
-
-    /**
      * @return  never
      *
      * @throws  NotAllowed
