@@ -105,7 +105,8 @@ final class RequisitosDaTransicaoEvent extends AbstractImmutableEvent implements
     }
 
     /**
-     * A ponte diz quem vai responder: a resposta só conta para o requisito pedido a esse componente.
+     * A ponte diz quem vai responder: a resposta só conta para o requisito pedido a esse componente. Vazio (a ponte
+     * limpa depois de cada componente): a resposta não conta como conferência.
      */
     public function respondendo(string $componente): void
     {
@@ -160,6 +161,8 @@ final class RequisitosDaTransicaoEvent extends AbstractImmutableEvent implements
         }
 
         // O addResult() do núcleo chama esta conferência antes de guardar o resultado.
-        $this->arguments['respostas'][] = $this->arguments['respondendo'] . '/' . $data->codigo;
+        if ($this->arguments['respondendo'] !== '') {
+            $this->arguments['respostas'][] = $this->arguments['respondendo'] . '/' . $data->codigo;
+        }
     }
 }

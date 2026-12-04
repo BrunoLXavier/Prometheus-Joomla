@@ -3,8 +3,10 @@
 namespace Prometheus\Plugin\Workflow\Prometheus\Extension;
 
 use Joomla\CMS\Event\Workflow\WorkflowTransitionEvent;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
+use Prometheus\Biblioteca\Joomla\Fluxo\TransicaoComHistorico;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -25,7 +27,8 @@ final class Prometheus extends CMSPlugin implements SubscriberInterface
     protected $autoloadLanguage = true;
 
     /**
-     * Estágio de cada registro antes da transição que passou na conferência: contexto => id => estágio.
+     * Estágio de cada registro antes da transição que passou na conferência: chave da transição (contexto, transição
+     * e registros) => id => estágio.
      *
      * @var array<string, array<int, int|null>>
      */
@@ -59,17 +62,25 @@ final class Prometheus extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        if (!TransicaoComHistorico::emAndamento()) {
+            // Fora da transação, o histórico poderia faltar depois da mudança de estágio (RN-73).
+            $this->getApplication()->enqueueMessage(Text::_('PLG_WORKFLOW_PROMETHEUS_FORA_DA_TRANSACAO'), 'error');
+            $this->recusar($event);
+
+            return;
+        }
+
         $pks         = array_map('intval', (array) $event->getArgument('pks'));
         $conferencia = new ConferenciaDosRequisitos($this->getApplication());
 
         if (!$conferencia->aprovar($contexto, $pks, (int) $event->getArgument('transition')->id)) {
             // Todos ou nenhum, como o núcleo: um registro pendente recusa a transição de todos os marcados.
-            $event->setStopTransition(true);
+            $this->recusar($event);
 
             return;
         }
 
-        $this->estagiosAntes[$contexto] = $conferencia->estagiosDe($event->getArgument('subject'), $pks);
+        $this->estagiosAntes[self::chave($event)] = $conferencia->estagiosDe($event->getArgument('subject'), $pks);
     }
 
     /**
@@ -85,12 +96,31 @@ final class Prometheus extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        $chave = self::chave($event);
+        $antes = $this->estagiosAntes[$chave] ?? [];
+        unset($this->estagiosAntes[$chave]);
+
+        // Lança HistoricoNaoGravado se não gravar: a TransicaoComHistorico desfaz a mudança de estágio.
         (new HistoricoDoStatus($this->getApplication()))->registrar(
             $contexto,
             $event->getArgument('transition'),
             array_map('intval', (array) $event->getArgument('pks')),
-            $this->estagiosAntes[$contexto] ?? []
+            $antes
         );
-        unset($this->estagiosAntes[$contexto]);
+    }
+
+    private function recusar(WorkflowTransitionEvent $event): void
+    {
+        $event->setStopTransition(true);
+        TransicaoComHistorico::avisarRecusa();
+    }
+
+    private static function chave(WorkflowTransitionEvent $event): string
+    {
+        $pks = array_map('intval', (array) $event->getArgument('pks'));
+        sort($pks);
+
+        return $event->getArgument('extension') . '#' . (int) $event->getArgument('transition')->id . '#'
+            . implode(',', $pks);
     }
 }

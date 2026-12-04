@@ -10,7 +10,7 @@ final class MudancaDeStatus
 {
     private ?int $deEstagio = null;
 
-    private int $paraEstagio = 0;
+    private ?int $paraEstagio = null;
 
     /**
      * Os estágios entram por entre(): o construtor fica no limite de quatro parâmetros (AGENTS.md, seção 7).
@@ -55,8 +55,11 @@ final class MudancaDeStatus
         return $this->deEstagio;
     }
 
+    /**
+     * @throws  \LogicException  Sem entre(): a mudança não está completa.
+     */
     public function paraEstagio(): int
     {
-        return $this->paraEstagio;
+        return $this->paraEstagio ?? throw new \LogicException('MudancaDeStatus sem entre()');
     }
 }

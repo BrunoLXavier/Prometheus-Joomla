@@ -19,9 +19,10 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 /**
  * Confere uma transição antes de ela acontecer: lê os requisitos cadastrados pelo RegrasService (RF-REG-002, RN-71),
- * pergunta aos componentes que os conferem pela ponte (onPrometheusRequisitosDaTransicao) e exige que o histórico de
- * status possa ser gravado (RN-73). Sem as Regras, sem a ponte, sem a Auditoria ou sem a resposta de um componente, a
- * transição é recusada (RF-TEM-003): a regra não abre por falha. Cada recusa vai para a fila de mensagens.
+ * tira os que o registro tem dispensados, pergunta aos componentes que conferem o resto pela ponte
+ * (onPrometheusRequisitosDaTransicao) e exige que o histórico de status possa ser gravado (RN-73). Sem as Regras,
+ * sem a ponte, sem a Auditoria ou sem a resposta de um componente, a transição é recusada (RF-TEM-003): a regra não
+ * abre por falha. Cada recusa vai para a fila de mensagens.
  */
 final class ConferenciaDosRequisitos
 {
@@ -41,9 +42,9 @@ final class ConferenciaDosRequisitos
      */
     public function aprovar(string $contexto, array $pks, int $transicao): bool
     {
-        $pedidos = $this->pedidos($transicao);
+        $regras = $this->regras();
 
-        if ($pedidos === null || !$this->historicoDisponivel()) {
+        if ($regras === null || !$this->historicoDisponivel()) {
             return false;
         }
 
@@ -51,12 +52,9 @@ final class ConferenciaDosRequisitos
         $semConferencia = [];
 
         foreach ($pks as $id) {
-            $evento = new RequisitosDaTransicaoEvent($contexto, $id, $transicao, $pedidos);
-            $this->app->getDispatcher()->dispatch($evento->getName(), $evento);
+            $evento = $this->perguntar($regras, $contexto, $id, $transicao);
 
-            if (!$evento->passouPelaPonte()) {
-                $this->app->enqueueMessage(Text::_('PLG_WORKFLOW_PROMETHEUS_SEM_PONTE'), 'error');
-
+            if ($evento === null) {
                 return false;
             }
 
@@ -95,10 +93,45 @@ final class ConferenciaDosRequisitos
     }
 
     /**
-     * @return  list<array{codigo: string, componente: string}>|null  Os requisitos da transição; null se as Regras
-     *          não responderam.
+     * Pergunta pela ponte os requisitos da transição que o registro não tem dispensados (RN-71, RF-REG-002).
+     *
+     * @return  RequisitosDaTransicaoEvent|null  O pedido respondido; null se as Regras ou a ponte não responderam.
      */
-    private function pedidos(int $transicao): ?array
+    private function perguntar(
+        RegrasService $regras,
+        string $contexto,
+        int $id,
+        int $transicao
+    ): ?RequisitosDaTransicaoEvent {
+        try {
+            $dispensados = $regras->dispensados($transicao, $contexto, $id);
+            $pedidos     = [];
+
+            foreach ($regras->requisitos($transicao) as $requisito) {
+                if (!\in_array($requisito['codigo'], $dispensados, true)) {
+                    $pedidos[] = ['codigo' => $requisito['codigo'], 'componente' => $requisito['componente']];
+                }
+            }
+        } catch (\Throwable $erro) {
+            LogDaRegra::registrar(self::REGRAS, $erro);
+            $this->avisarSemConferencia(self::REGRAS);
+
+            return null;
+        }
+
+        $evento = new RequisitosDaTransicaoEvent($contexto, $id, $transicao, $pedidos);
+        $this->app->getDispatcher()->dispatch($evento->getName(), $evento);
+
+        if (!$evento->passouPelaPonte()) {
+            $this->app->enqueueMessage(Text::_('PLG_WORKFLOW_PROMETHEUS_SEM_PONTE'), 'error');
+
+            return null;
+        }
+
+        return $evento;
+    }
+
+    private function regras(): ?RegrasService
     {
         try {
             $regras = ComponentHelper::isEnabled(self::REGRAS) ? $this->app->bootComponent(self::REGRAS) : null;
@@ -107,10 +140,7 @@ final class ConferenciaDosRequisitos
                 throw new \RuntimeException('serviço indisponível');
             }
 
-            return array_map(
-                fn (array $requisito) => ['codigo' => $requisito['codigo'], 'componente' => $requisito['componente']],
-                $regras->requisitos($transicao)
-            );
+            return $regras;
         } catch (\Throwable $erro) {
             LogDaRegra::registrar(self::REGRAS, $erro);
             $this->avisarSemConferencia(self::REGRAS);

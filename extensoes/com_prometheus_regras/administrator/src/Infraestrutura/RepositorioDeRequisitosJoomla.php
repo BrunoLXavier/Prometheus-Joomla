@@ -61,6 +61,36 @@ final class RepositorioDeRequisitosJoomla
     }
 
     /**
+     * @return  list<string>  Códigos dos requisitos ativos da transição, dispensáveis por algum grupo, com dispensa
+     *          ativa para o registro.
+     */
+    public function dispensados(int $transicaoId, string $contexto, int $registroId): array
+    {
+        $db       = $this->db;
+        $ativo    = Situacao::Ativo->value;
+        $ninguem  = 0;
+        $consulta = $db->createQuery()
+            ->select('DISTINCT ' . $db->quoteName('r.codigo'))
+            ->from($db->quoteName(self::DISPENSAS, 'd'))
+            ->join('INNER', $db->quoteName(self::REQUISITOS, 'r'), $db->quoteName('r.id') . ' = '
+                . $db->quoteName('d.requisito_id'))
+            ->where($db->quoteName('r.transicao_id') . ' = :transicao')
+            ->where($db->quoteName('r.situacao') . ' = :ativo')
+            ->where($db->quoteName('r.grupo_dispensa') . ' <> :ninguem')
+            ->where($db->quoteName('d.contexto') . ' = :contexto')
+            ->where($db->quoteName('d.registro_id') . ' = :registro')
+            ->where($db->quoteName('d.situacao') . ' = :ativa')
+            ->bind(':transicao', $transicaoId, ParameterType::INTEGER)
+            ->bind(':ativo', $ativo)
+            ->bind(':ninguem', $ninguem, ParameterType::INTEGER)
+            ->bind(':contexto', $contexto)
+            ->bind(':registro', $registroId, ParameterType::INTEGER)
+            ->bind(':ativa', $ativo);
+
+        return array_map('strval', $db->setQuery($consulta)->loadColumn());
+    }
+
+    /**
      * Quantas dispensas o requisito já tem (a exclusão definitiva dele as perderia).
      */
     public function dispensas(int $requisitoId): int

@@ -5,6 +5,7 @@ namespace Prometheus\Component\Poc\Administrator\Infraestrutura;
 use Joomla\CMS\Workflow\Workflow;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Fluxo\TransicaoComHistorico;
 use Prometheus\Component\Poc\Administrator\Aplicacao\Porta\RepositorioDeItens;
 use Prometheus\Component\Poc\Administrator\Dominio\Item;
 use Prometheus\Component\Poc\Administrator\Extension\PocComponent;
@@ -74,7 +75,8 @@ final class RepositorioDeItensJoomla implements RepositorioDeItens
      */
     public function aplicarTransicao(int $itemId, int $transicaoId): bool
     {
-        // O próprio Workflow confere core.execute.transition e dispara onWorkflowBeforeTransition.
-        return $this->fluxo->executeTransition([$itemId], $transicaoId);
+        // O próprio Workflow confere core.execute.transition e dispara onWorkflowBeforeTransition; a transação junta
+        // a mudança de estágio e o histórico de status.
+        return TransicaoComHistorico::executar($this->fluxo, [$itemId], $transicaoId, $this->db);
     }
 }

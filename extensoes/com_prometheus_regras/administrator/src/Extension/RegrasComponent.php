@@ -82,6 +82,12 @@ class RegrasComponent extends MVCComponent implements
         return $this->container->get(RepositorioDeRequisitosJoomla::class)->daTransicao($transicaoId);
     }
 
+    public function dispensados(int $transicaoId, string $contexto, int $registroId): array
+    {
+        return $this->container->get(RepositorioDeRequisitosJoomla::class)
+            ->dispensados($transicaoId, $contexto, $registroId);
+    }
+
     public function porCodigo(string $codigo): Parametro
     {
         return $this->parametros()->porCodigo($codigo);

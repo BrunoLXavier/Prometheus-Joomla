@@ -5,8 +5,8 @@ namespace Prometheus\Component\Regras\Administrator\Extension;
 /**
  * Serviço público do com_prometheus_regras para a biblioteca, os plugins e os outros componentes, que o alcançam por
  * bootComponent('com_prometheus_regras') (ADR 0005): o valor de hoje de um parâmetro (RD-07, RF-REG-005) e os
- * requisitos de uma transição (RF-REG-002, RN-71). A classe Extension do componente o implementa, e também a porta
- * RepositorioDeParametros da biblioteca.
+ * requisitos de uma transição e as dispensas deles (RF-REG-002, RN-71). A classe Extension do componente o
+ * implementa, e também a porta RepositorioDeParametros da biblioteca.
  */
 interface RegrasService
 {
@@ -27,4 +27,14 @@ interface RegrasService
      *          ninguém).
      */
     public function requisitos(int $transicaoId): array;
+
+    /**
+     * @param   int     $transicaoId  Transição do com_workflow.
+     * @param   string  $contexto     Contexto do registro (com_prometheus_<capacidade>.<entidade>).
+     * @param   int     $registroId   Registro.
+     *
+     * @return  list<string>  Códigos dos requisitos ativos da transição que têm dispensa ativa para o registro (RN-71,
+     *          RF-REG-002). Requisito sem grupo que possa dispensar não entra, mesmo com dispensa gravada.
+     */
+    public function dispensados(int $transicaoId, string $contexto, int $registroId): array;
 }

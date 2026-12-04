@@ -119,6 +119,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
             $event->respondendo($opcao);
             $this->chamar($opcao, fn () => $componente->requisitosDaTransicao($event), $event->registrarFalha(...));
+            $event->respondendo('');
         }
     }
 

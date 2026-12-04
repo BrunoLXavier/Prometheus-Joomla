@@ -58,8 +58,12 @@ trait FluxoSemCategoria
      */
     public function executeTransition(array $pks, int $transitionId)
     {
-        if ($this->workflow->executeTransition($pks, $transitionId)) {
+        if (TransicaoComHistorico::executar($this->workflow, $pks, $transitionId, $this->getDatabase())) {
             return true;
+        }
+
+        if (TransicaoComHistorico::recusaAvisada()) {
+            return false;
         }
 
         Idioma::carregar();
