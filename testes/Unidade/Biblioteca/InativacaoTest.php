@@ -34,6 +34,7 @@ final class InativacaoTest extends TestCase
         $this->repositorio = new RepositorioEmMemoria();
         $this->repositorio->guardar(3, Situacao::Ativo);
         $this->portas->abrir(3, self::ADMIN);
+        $this->portas->transacao->participar($this->repositorio);
     }
 
     #[Test]
@@ -138,12 +139,16 @@ final class InativacaoTest extends TestCase
     {
         $this->portas->auditoria->falhar = true;
 
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('auditoria fora do ar');
+
         try {
             $this->inativar()->executar(new ComandoComMotivo(3, self::ADMIN, 'teste'));
-            self::fail('Inativou sem auditar');
-        } catch (\RuntimeException) {
+        } finally {
             self::assertSame(1, $this->portas->transacao->desfeitas);
             self::assertSame(0, $this->portas->transacao->confirmadas);
+            self::assertSame(Situacao::Ativo, $this->repositorio->situacao(3));
+            self::assertArrayNotHasKey(3, $this->repositorio->motivos);
         }
     }
 

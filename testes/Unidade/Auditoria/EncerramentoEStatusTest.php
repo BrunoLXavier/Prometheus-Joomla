@@ -121,11 +121,32 @@ final class EncerramentoEStatusTest extends TestCase
     }
 
     #[Test]
+    #[TestDox('RN-73: se a trilha falha depois do histórico de status, o histórico se desfaz com ela')]
+    public function trilhaQueFalhaDesfazOHistorico(): void
+    {
+        $historico = new HistoricoEmMemoria();
+        $this->transacao->participar($historico);
+        $this->auditoria->falhar = true;
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('auditoria fora do ar');
+
+        try {
+            (new RegistrarMudancaDeStatus($historico, $this->auditoria, $this->transacao))
+                ->executar((new MudancaDeStatus(self::CONTEXTO, 3, 9, 7))->entre(1, 2));
+        } finally {
+            self::assertSame([], $historico->mudancas);
+            self::assertSame(1, $this->transacao->desfeitas);
+        }
+    }
+
+    #[Test]
     #[TestDox('RN-73: se o histórico de status falha, nada entra na trilha e a transação se desfaz')]
     public function historicoQueFalha(): void
     {
         $historico         = new HistoricoEmMemoria();
         $historico->falhar = true;
+        $this->transacao->participar($historico);
 
         $this->expectException(HistoricoNaoGravado::class);
 
@@ -134,6 +155,7 @@ final class EncerramentoEStatusTest extends TestCase
                 ->executar((new MudancaDeStatus(self::CONTEXTO, 3, 9, 7))->entre(1, 2));
         } finally {
             self::assertSame([], $this->auditoria->eventos);
+            self::assertSame([], $historico->mudancas);
             self::assertSame(1, $this->transacao->desfeitas);
         }
     }

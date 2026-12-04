@@ -13,7 +13,7 @@ use Prometheus\Biblioteca\Valor\Situacao;
 /**
  * Dublê dos registros que se inativam, reativam e excluem definitivamente (RD-10, RD-14, RD-19).
  */
-final class RepositorioEmMemoria implements RepositorioInativavel, RepositorioExcluivel
+final class RepositorioEmMemoria implements RepositorioInativavel, RepositorioExcluivel, ParticipaDaTransacao
 {
     /** @var array<int, array{situacao: Situacao, protegido: bool, dados: array<string, mixed>}> */
     public array $registros = [];
@@ -53,6 +53,17 @@ final class RepositorioEmMemoria implements RepositorioInativavel, RepositorioEx
     public function excluir(int $id): void
     {
         unset($this->registros[$id]);
+    }
+
+    public function estado(): array
+    {
+        return ['registros' => $this->registros, 'motivos' => $this->motivos];
+    }
+
+    public function restaurar(array $estado): void
+    {
+        $this->registros = $estado['registros'];
+        $this->motivos   = $estado['motivos'];
     }
 
     /**

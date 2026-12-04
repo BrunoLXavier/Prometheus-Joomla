@@ -11,7 +11,7 @@ use Prometheus\Component\Auditoria\Administrator\Aplicacao\Porta\HistoricoDeStat
 /**
  * Dublê do histórico de status (RN-73): guarda as mudanças e, se pedido, falha como a gravação no banco.
  */
-final class HistoricoEmMemoria implements HistoricoDeStatus
+final class HistoricoEmMemoria implements HistoricoDeStatus, ParticipaDaTransacao
 {
     /** @var list<MudancaDeStatus> */
     public array $mudancas = [];
@@ -25,5 +25,15 @@ final class HistoricoEmMemoria implements HistoricoDeStatus
         }
 
         $this->mudancas[] = $mudanca;
+    }
+
+    public function estado(): array
+    {
+        return ['mudancas' => $this->mudancas];
+    }
+
+    public function restaurar(array $estado): void
+    {
+        $this->mudancas = $estado['mudancas'];
     }
 }
