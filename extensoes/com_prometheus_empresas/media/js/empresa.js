@@ -98,7 +98,6 @@
   const buscaDaCnae = () => {
     const campo = document.querySelector('joomla-field-fancy-select[data-prometheus-cnae]');
     const select = campo?.querySelector('select');
-    const trazidas = new Set();
     let espera = null;
     let pedido = null;
 
@@ -106,9 +105,11 @@
       return;
     }
 
-    Array.from(select.options).forEach((opcao) => trazidas.add(opcao.value));
-
     select.addEventListener('search', (evento) => {
+      // O servidor já filtra (código com ou sem máscara, ou parte da descrição) e agrupa pela seção: a lista mostra só
+      // a resposta dele, sem o filtro aproximado do Choices, que esconderia o código digitado com máscara. O Choices
+      // nasce no load da página, depois deste script.
+      campo.choicesInstance.config.searchChoices = false;
       clearTimeout(espera);
       espera = setTimeout(async () => {
         pedido?.abort();
@@ -116,15 +117,12 @@
 
         try {
           const grupos = await pedir(campo.dataset.prometheusCnae, 'busca', evento.detail.value, pedido.signal) || [];
-          const novos = grupos
-            .map((grupo) => ({ ...grupo, choices: grupo.choices.filter((opcao) => !trazidas.has(opcao.value)) }))
+          const escolhida = campo.choicesInstance.getValue(true);
+          const semAEscolhida = grupos
+            .map((grupo) => ({ ...grupo, choices: grupo.choices.filter((opcao) => opcao.value !== escolhida) }))
             .filter((grupo) => grupo.choices.length);
 
-          novos.forEach((grupo) => grupo.choices.forEach((opcao) => trazidas.add(opcao.value)));
-
-          if (novos.length) {
-            campo.choicesInstance.setChoices(novos, 'value', 'label', false);
-          }
+          campo.choicesInstance.setChoices(semAEscolhida, 'value', 'label', true);
         } catch (erro) {
           // Pedido cancelado pela digitação seguinte, ou sem rede: a busca tenta de novo na próxima tecla.
         }

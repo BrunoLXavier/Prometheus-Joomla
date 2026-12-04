@@ -29,6 +29,17 @@ final class Cnae
     }
 
     /**
+     * @return  string  O termo da busca: o código digitado com máscara (62.01-5/01, 6201-5/01) vira só os dígitos; a
+     *                  descrição fica como está.
+     */
+    public static function paraBusca(string $texto): string
+    {
+        $texto = trim($texto);
+
+        return preg_match('/^[\d\s.\/-]+$/', $texto) ? (string) preg_replace('/\D/', '', $texto) : $texto;
+    }
+
+    /**
      * @return  string  A divisão (2 primeiros dígitos), que dá a seção.
      */
     public static function divisao(string $codigo): string

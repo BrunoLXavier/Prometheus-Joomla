@@ -58,7 +58,7 @@ trait PedidosDaFicha
     public function cnae(): void
     {
         $this->conferirPedidoJson();
-        $busca   = $this->input->getString('busca', '');
+        $busca   = Cnae::paraBusca($this->input->getString('busca', ''));
         $achadas = $this->configuracao()->buscarValores(Cnae::DOMINIO, $busca, self::LIMITE_DA_BUSCA);
         $grupos  = [];
 
