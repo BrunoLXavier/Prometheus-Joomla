@@ -153,7 +153,8 @@ trait TarefasComMotivo
 
     /**
      * Pega o registro livre para quem age (check-out nativo), executa e o devolve. Registro aberto por outra pessoa
-     * fica com ela: o caso de uso recusa (SemBloqueio). Registro já aberto por quem age continua aberto.
+     * fica com ela: o caso de uso recusa (SemBloqueio). Registro já aberto por quem age (o Inativar da ficha) também é
+     * devolvido: inativado ou excluído, ele não se edita mais.
      */
     protected function comPosse(int $id, int $usuario, \Closure $acao): void
     {
@@ -163,13 +164,15 @@ trait TarefasComMotivo
             throw new \LogicException(static::class . ': getModel() deve devolver o modelo da ficha');
         }
 
-        $tabela = $modelo->getTable();
-        $pegou  = $tabela->load($id) && (int) $tabela->checked_out !== $usuario && $modelo->checkout($id);
+        $tabela   = $modelo->getTable();
+        $carregou = $tabela->load($id);
+        $jaEra    = $carregou && (int) $tabela->checked_out === $usuario;
+        $pegou    = $carregou && !$jaEra && $modelo->checkout($id);
 
         try {
             $acao();
         } finally {
-            if ($pegou) {
+            if ($pegou || $jaEra) {
                 $this->devolverPosse($tabela, $id, $usuario);
             }
         }

@@ -13,7 +13,8 @@
   const enviarDoNucleo = Joomla.submitbutton;
 
   const nomeDoMarcado = (formulario) => {
-    const marcados = formulario.querySelectorAll('input[name="cid[]"]:checked');
+    // Na lista, as linhas marcadas; na ficha, o registro aberto vai num cid[] oculto.
+    const marcados = formulario.querySelectorAll('input[name="cid[]"]:checked, input[type="hidden"][name="cid[]"]');
     const linha = marcados.length === 1 ? marcados[0].closest('[data-prometheus-nome]') : null;
 
     return linha ? linha.dataset.prometheusNome : '';
