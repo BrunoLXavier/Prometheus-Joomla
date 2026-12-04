@@ -16,7 +16,4 @@ final class Tabelas
     public const CONTRATOS = '#__prometheus_empresas_contrato_anterior';
     public const DIVISOES  = '#__prometheus_empresas_cnae_divisao';
     public const SEMEADOS  = '#__prometheus_empresas_semeado';
-
-    /** A ordem do CNPJ da matriz (RF-ORG-002). */
-    public const ORDEM_DA_MATRIZ = '0001';
 }

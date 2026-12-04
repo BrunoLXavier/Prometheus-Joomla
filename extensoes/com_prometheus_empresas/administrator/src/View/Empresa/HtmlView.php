@@ -7,6 +7,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\Toolbar;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Joomla\Mvc\PermissaoComMotivo;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\Model\EmpresaModel;
 use Prometheus\Component\Empresas\Administrator\View\FichaDoCadastro;
@@ -50,6 +51,11 @@ class HtmlView extends FichaDoCadastro
      */
     public array $pedidos = ['aviso' => '', 'segmento' => ''];
 
+    /**
+     * Se a barra tem o Inativar: a tela imprime o diálogo do motivo e o cid[] da ficha.
+     */
+    public bool $inativavel = false;
+
     protected function prepararDados(): void
     {
         $token         = '&format=json&' . Session::getFormToken() . '=1';
@@ -86,7 +92,9 @@ class HtmlView extends FichaDoCadastro
             return;
         }
 
-        if ($this->item->ordem === '0001' && $usuario->authorise('core.create', EmpresasComponent::OPCAO)) {
+        $matriz = $this->item->ordem === EmpresasComponent::ORDEM_DA_MATRIZ;
+
+        if ($matriz && $usuario->authorise('core.create', EmpresasComponent::OPCAO)) {
             $toolbar->standardButton('nova-unidade', 'COM_PROMETHEUS_EMPRESAS_NOVA_UNIDADE', 'empresa.novaUnidade')
                 ->icon('icon-plus');
         }
@@ -95,11 +103,30 @@ class HtmlView extends FichaDoCadastro
             $toolbar->standardButton('novo-contrato', 'COM_PROMETHEUS_EMPRESAS_NOVO_CONTRATO', 'empresa.novoContrato')
                 ->icon('icon-plus');
         }
+
+        // Inativar da ficha (mockup): a tarefa da lista, com o diálogo do motivo e o cid[] oculto da ficha.
+        if (PermissaoComMotivo::pode('inativar', $usuario, EmpresasComponent::OPCAO)) {
+            $toolbar->standardButton('inativar', 'COM_PROMETHEUS_EMPRESAS_INATIVAR', 'empresas.inativar')
+                ->icon('icon-unpublish');
+            $this->inativavel = true;
+        }
     }
 
     private function componente(): EmpresasComponent
     {
         /** @var EmpresasComponent */
         return Factory::getApplication()->bootComponent(EmpresasComponent::OPCAO);
+    }
+
+    /**
+     * Link de uma aba para outra ficha, pela tarefa que devolve esta antes (EmpresaController::abrirUnidade e
+     * abrirContrato).
+     */
+    public function linkDeSaida(string $tarefa, int $alvo): string
+    {
+        return Route::_(
+            'index.php?option=' . EmpresasComponent::OPCAO . '&task=empresa.' . $tarefa . '&id=' . (int) $this->item->id
+                . '&alvo=' . $alvo . '&' . Session::getFormToken() . '=1'
+        );
     }
 }

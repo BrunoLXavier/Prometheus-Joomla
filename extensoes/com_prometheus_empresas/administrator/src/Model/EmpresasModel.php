@@ -3,6 +3,8 @@
 namespace Prometheus\Component\Empresas\Administrator\Model;
 
 use Joomla\Database\QueryInterface;
+use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
+use Prometheus\Component\Empresas\Administrator\Extension\Mascara;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -50,8 +52,10 @@ class EmpresasModel extends ListaDoCadastro
         // getState() aqui chamaria o populateState() de novo: o núcleo só marca o estado pronto depois dele.
         $busca = trim((string) $this->state->get('filter.search'));
 
-        if (preg_match('/^[\d.\/\s-]+$/', $busca) && preg_match('/\d/', $busca)) {
-            $this->setState('filter.search', preg_replace('/\D+/', '', $busca));
+        $cnpj  = Mascara::cnpjDaBusca($busca);
+
+        if ($cnpj !== null) {
+            $this->setState('filter.search', $cnpj);
         }
     }
 
@@ -70,7 +74,8 @@ class EmpresasModel extends ListaDoCadastro
             ->join('LEFT', $db->quoteName('#__prometheus_empresas_cnae_divisao', 'd'), $db->quoteName('d.divisao')
                 . ' = LEFT(' . $db->quoteName('a.cnae') . ', 2)')
             ->join('LEFT', $db->quoteName('#__prometheus_empresas_empresa', 'm'), $db->quoteName('m.raiz') . ' = '
-                . $db->quoteName('a.raiz') . ' AND ' . $db->quoteName('m.ordem') . ' = ' . $db->quote('0001')
+                . $db->quoteName('a.raiz') . ' AND ' . $db->quoteName('m.ordem') . ' = '
+                . $db->quote(EmpresasComponent::ORDEM_DA_MATRIZ)
                 . ' AND ' . $db->quoteName('m.id') . ' <> ' . $db->quoteName('a.id'))
             ->order($db->quoteName(['a.raiz', 'a.ordem']));
 

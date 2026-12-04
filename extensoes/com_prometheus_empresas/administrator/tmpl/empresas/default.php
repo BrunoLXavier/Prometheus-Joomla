@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\Extension\Mascara;
 use Prometheus\Component\Empresas\Administrator\View\Rotulos;
 
@@ -70,7 +71,7 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
                     $abre              = $podeEditar && $item->situacao === 'ativo' && !$bloqueadoPorOutro;
                     $soba              = $item->matriz_id !== null;
-                    $papel             = $item->ordem === '0001'
+                    $papel             = $item->ordem === EmpresasComponent::ORDEM_DA_MATRIZ
                         ? Text::_('COM_PROMETHEUS_EMPRESAS_MATRIZ')
                         : Text::_('COM_PROMETHEUS_EMPRESAS_UNIDADE');
                     $detalhe           = $item->nome_fantasia !== '' ? $papel . ' · ' . $item->nome_fantasia : $papel;

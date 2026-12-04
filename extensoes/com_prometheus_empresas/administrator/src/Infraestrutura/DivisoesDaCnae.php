@@ -14,6 +14,13 @@ use Joomla\Database\DatabaseInterface;
  */
 final class DivisoesDaCnae
 {
+    /**
+     * Divisão => seção, lidas uma vez por requisição (a busca da CNAE agrupa até 30 subclasses).
+     *
+     * @var array<string, string>|null
+     */
+    private ?array $secoes = null;
+
     public function __construct(private readonly DatabaseInterface $db)
     {
     }
@@ -27,15 +34,16 @@ final class DivisoesDaCnae
             return null;
         }
 
-        $db      = $this->db;
-        $divisao = substr($cnae, 0, 2);
-        $secao   = $db->setQuery(
-            $db->createQuery()
-                ->select($db->quoteName('secao'))
-                ->from($db->quoteName(Tabelas::DIVISOES))
-                ->where($db->quoteName('divisao') . ' = :divisao')
-                ->bind(':divisao', $divisao)
-        )->loadResult();
+        if ($this->secoes === null) {
+            $db           = $this->db;
+            $this->secoes = $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName(['divisao', 'secao']))
+                    ->from($db->quoteName(Tabelas::DIVISOES))
+            )->loadAssocList('divisao', 'secao');
+        }
+
+        $secao = $this->secoes[substr($cnae, 0, 2)] ?? null;
 
         return $secao === null ? null : strtolower((string) $secao);
     }

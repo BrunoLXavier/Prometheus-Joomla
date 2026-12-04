@@ -6,6 +6,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Empresas\Administrator\Aplicacao\Porta\CadastroDeEmpresas;
+use Prometheus\Component\Empresas\Administrator\Dominio\Cnpj;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -27,7 +28,7 @@ final class CadastroDeEmpresasJoomla implements CadastroDeEmpresas
 
     public function matrizDaRaiz(string $raiz): ?int
     {
-        return $this->id('cnpj', $raiz . Tabelas::ORDEM_DA_MATRIZ, true);
+        return $this->id('cnpj', $raiz . Cnpj::ORDEM_DA_MATRIZ, true);
     }
 
     public function ativa(int $id): ?bool

@@ -56,7 +56,7 @@ class EmpresaModel extends FichaDoCadastro
         if ($item && !empty($item->id)) {
             // Só para a tela: o CNPJ gravado não muda (imutável, fora dos dados enviados à tabela).
             $item->cnpj     = Mascara::cnpj((string) $item->cnpj);
-            $item->sigla    = $this->siglaDaRaiz((string) $item->raiz);
+            $item->sigla    = (string) $this->empresas()?->sigla((string) $item->raiz);
             $item->segmento = $this->segmento($item->cnae === null ? null : (string) $item->cnae);
         }
 
@@ -100,35 +100,24 @@ class EmpresaModel extends FichaDoCadastro
     }
 
     /**
-     * @return  string  A sigla da raiz; vazio se ainda não tem.
-     */
-    public function siglaDaRaiz(string $raiz): string
-    {
-        $db = $this->getDatabase();
-
-        return (string) $db->setQuery(
-            $db->createQuery()
-                ->select($db->quoteName('sigla'))
-                ->from($db->quoteName('#__prometheus_empresas_sigla_raiz'))
-                ->where($db->quoteName('raiz') . ' = :raiz')
-                ->bind(':raiz', $raiz)
-        )->loadResult();
-    }
-
-    /**
      * @return  string  O rótulo do segmento da CNAE; vazio sem CNAE ou fora da tabela das divisões.
      */
     public function segmento(?string $cnae): string
     {
-        $app      = Factory::getApplication();
-        $empresas = $app->bootComponent(EmpresasComponent::OPCAO);
-        $fonte    = $app->bootComponent('com_prometheus_configuracao');
-        $codigo   = $empresas instanceof EmpresasComponent ? $empresas->segmento($cnae) : null;
+        $fonte    = Factory::getApplication()->bootComponent('com_prometheus_configuracao');
+        $codigo   = $this->empresas()?->segmento($cnae);
 
         if ($codigo === null || !$fonte instanceof ConfiguracaoService) {
             return '';
         }
 
         return $fonte->rotulo(Cnae::SEGMENTO, $codigo);
+    }
+
+    private function empresas(): ?EmpresasComponent
+    {
+        $empresas = Factory::getApplication()->bootComponent(EmpresasComponent::OPCAO);
+
+        return $empresas instanceof EmpresasComponent ? $empresas : null;
     }
 }

@@ -10,12 +10,14 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
 /**
- * Ficha das Empresas: aba Dados com o formulário (ou o HTML que a tela da ficha monta) e o quadro "Registro", as abas
- * próprias da ficha e as que as outras extensões acrescentam.
+ * Ficha das Empresas em duas colunas, como no mockup (empilhadas no celular): aba Dados com o formulário (o HTML que
+ * a tela da ficha monta, ou os campos nas linhas dadas) e, ao lado, o quadro "Registro" (ou o lateral do registro
+ * novo); as abas próprias da ficha e as que as outras extensões acrescentam.
  *
  * @var array{view: \Prometheus\Component\Empresas\Administrator\View\FichaDoCadastro, ficha: string,
- *            dados?: string, abas?: list<array{chave: string, titulo: string, html: string}>,
- *            registro?: array<string, mixed>} $displayData
+ *            dados?: string, linhas?: list<list<string>>,
+ *            abas?: list<array{chave: string, titulo: string, html: string}>, registro?: array<string, mixed>,
+ *            lateral?: string, extras?: string} $displayData
  */
 $visao = $displayData['view'];
 $item  = $visao->item;
@@ -32,18 +34,24 @@ $acao  = 'index.php?option=com_prometheus_empresas&view=' . $displayData['ficha'
 
         <?php echo HTMLHelper::_('uitab.addTab', 'fichaAbas', 'dados', Text::_('COM_PROMETHEUS_EMPRESAS_ABA_DADOS')); ?>
         <div class="row">
-            <div class="col-lg-9">
-                <?php echo $displayData['dados'] ?? $visao->form->renderFieldset('dados'); ?>
+            <div class="col-12 col-lg-8">
+                <?php echo $displayData['dados'] ?? LayoutHelper::render(
+                    'campos',
+                    ['form' => $visao->form, 'linhas' => $displayData['linhas'] ?? []],
+                    __DIR__
+                ); ?>
             </div>
-            <?php if (!empty($item->id)) : ?>
-                <div class="col-lg-3">
+            <div class="col-12 col-lg-4">
+                <?php if (!empty($item->id)) : ?>
                     <?php echo LayoutHelper::render(
                         'registro',
                         ['view' => $visao] + ($displayData['registro'] ?? []),
                         __DIR__
                     ); ?>
-                </div>
-            <?php endif; ?>
+                <?php else : ?>
+                    <?php echo $displayData['lateral'] ?? ''; ?>
+                <?php endif; ?>
+            </div>
         </div>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
@@ -62,5 +70,6 @@ $acao  = 'index.php?option=com_prometheus_empresas&view=' . $displayData['ficha'
 
         <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
     </div>
+    <?php echo $displayData['extras'] ?? ''; ?>
     <?php echo $visao->form->renderControlFields(); ?>
 </form>

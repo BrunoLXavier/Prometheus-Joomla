@@ -5,12 +5,9 @@ namespace Prometheus\Component\Empresas\Administrator\Controller;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Router\Route;
-use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
-use Prometheus\Component\Empresas\Administrator\Aplicacao\AvisoDoCnpj;
 use Prometheus\Component\Empresas\Administrator\Aplicacao\PedidoDeSigla;
 use Prometheus\Component\Empresas\Administrator\Dominio\Cnpj;
 use Prometheus\Component\Empresas\Administrator\Dominio\EmpresaRecusada;
-use Prometheus\Component\Empresas\Administrator\Extension\Cnae;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -25,10 +22,9 @@ use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
  */
 class EmpresaController extends FichaDoCadastro
 {
-    protected const string LISTA = 'empresas';
+    use PedidosDaFicha;
 
-    /** Quantas opções as buscas devolvem. */
-    private const LIMITE_DA_BUSCA = 30;
+    protected const string LISTA = 'empresas';
 
     /** Os campos da matriz que a unidade nova recebe (RF-ORG-002); faltam os 6 dígitos do CNPJ e a UF. */
     private const DA_MATRIZ = ['razao_social', 'tipo', 'porte', 'fonte_porte', 'cnae'];
@@ -57,7 +53,11 @@ class EmpresaController extends FichaDoCadastro
         if ($matriz !== null) {
             $tabela = $this->getModel()->getTable();
             $tabela->load($matrizId);
-            $dados = ['cnpj' => Cnpj::mascararRaiz($matriz['raiz']) . '/'];
+            // Com o CNPJ que se digitava ("Copiar os dados da matriz"), se for da mesma raiz; senão, só a raiz.
+            $cnpj  = Cnpj::talvez($this->input->getString('cnpj', ''));
+            $dados = ['cnpj' => $cnpj !== null && $cnpj->raiz() === $matriz['raiz']
+                ? $cnpj->comMascara()
+                : Cnpj::mascararRaiz($matriz['raiz']) . '/'];
 
             foreach (self::DA_MATRIZ as $campo) {
                 $dados[$campo] = $tabela->$campo;
@@ -79,11 +79,16 @@ class EmpresaController extends FichaDoCadastro
     {
         $this->checkToken();
 
-        if ((int) $this->input->getInt('id') > 0) {
-            return parent::save($key, $urlVar);
+        $id    = (int) $this->input->getInt('id');
+        $dados = (array) $this->input->post->get('jform', [], 'array');
+
+        if (!$this->podeGravar($id, $dados)) {
+            return false;
         }
 
-        $dados = (array) $this->input->post->get('jform', [], 'array');
+        if ($id > 0) {
+            return parent::save($key, $urlVar);
+        }
 
         try {
             $cnpj = $this->componente()->casos()->conferirCnpjNovo()->executar((string) ($dados['cnpj'] ?? ''));
@@ -91,7 +96,7 @@ class EmpresaController extends FichaDoCadastro
             return $this->recusar($this->mensagem($e), $dados, 0);
         }
 
-        $this->input->post->set('jform', ['cnpj' => $cnpj->digitos, 'raiz' => $cnpj->raiz(), 'ordem' => $cnpj->ordem()]
+        $this->input->post->set('jform', ['cnpj' => $cnpj->numero, 'raiz' => $cnpj->raiz(), 'ordem' => $cnpj->ordem()]
             + $dados);
         $gravou = false;
 
@@ -146,74 +151,6 @@ class EmpresaController extends FichaDoCadastro
         return $this->sairPara('index.php?option=' . $this->option . '&task=contrato.add&empresa_id=');
     }
 
-    /**
-     * O aviso do CNPJ completo e válido (RF-ORG-001, 005): matriz encontrada ou já cadastrada, com o link.
-     */
-    public function aviso(): void
-    {
-        $this->conferirPedidoJson();
-        $aviso   = $this->componente()->casos()->consultarAvisoDoCnpj()->executar($this->input->getString('cnpj', ''));
-        $empresa = $aviso->tipo === AvisoDoCnpj::NENHUM ? null : $this->componente()->empresa($aviso->empresaId);
-
-        if ($empresa === null) {
-            $this->responderJson(['tipo' => AvisoDoCnpj::NENHUM, 'html' => '']);
-
-            return;
-        }
-
-        $link  = '<a href="' . $this->escapar($this->linkDaFicha($empresa['id'])) . '">'
-            . $this->escapar($empresa['razaoSocial']) . '</a>';
-        $html  = $aviso->tipo === AvisoDoCnpj::MATRIZ_ENCONTRADA
-            ? Text::sprintf('COM_PROMETHEUS_EMPRESAS_AVISO_MATRIZ_ENCONTRADA', $link, $this->escapar($empresa['sigla']))
-            : Text::sprintf('COM_PROMETHEUS_EMPRESAS_AVISO_JA_CADASTRADA', $link);
-
-        $this->responderJson(['tipo' => $aviso->tipo, 'html' => $html]);
-    }
-
-    /**
-     * Busca das empresas ativas para o campo de relação (RelacaoField): [{value, text}].
-     */
-    public function buscar(): void
-    {
-        $this->conferirPedidoJson();
-        $achadas = $this->componente()->buscar($this->input->getString('busca', ''), self::LIMITE_DA_BUSCA);
-
-        $this->responderJson(array_map(fn (array $e) => ['value' => $e['id'], 'text' => $e['rotulo']], $achadas));
-    }
-
-    /**
-     * Busca das subclasses da CNAE pelo código, com ou sem máscara, ou por parte da descrição: [{value, text}].
-     */
-    public function cnae(): void
-    {
-        $this->conferirPedidoJson();
-        $achadas = $this->configuracao()->buscarValores(
-            Cnae::DOMINIO,
-            $this->input->getString('busca', ''),
-            self::LIMITE_DA_BUSCA
-        );
-        $opcoes  = [];
-
-        foreach ($achadas as $codigo => $descricao) {
-            $opcoes[] = ['value' => (string) $codigo, 'text' => Cnae::mascarar((string) $codigo) . ' ' . $descricao];
-        }
-
-        $this->responderJson($opcoes);
-    }
-
-    /**
-     * O segmento da CNAE escolhida (RF-ORG-007), para a ficha mostrar antes de gravar.
-     */
-    public function segmento(): void
-    {
-        $this->conferirPedidoJson();
-        $codigo = $this->componente()->segmento($this->input->getCmd('cnae', '') ?: null);
-
-        $texto  = $codigo === null ? '' : $this->configuracao()->rotulo(Cnae::SEGMENTO, $codigo);
-
-        $this->responderJson(['texto' => $texto]);
-    }
-
     private function mensagem(EmpresaRecusada $e): string
     {
         if ($e->codigo === EmpresaRecusada::CNPJ_REPETIDO) {
@@ -231,14 +168,37 @@ class EmpresaController extends FichaDoCadastro
         });
     }
 
-    private function sairPara(string $destino): bool
+    /**
+     * Unidade da aba Unidades: devolve esta ficha e abre a outra (link com o token na URL).
+     */
+    public function abrirUnidade(): bool
     {
-        $this->checkToken();
+        return $this->sairPara('index.php?option=' . $this->option . '&task=empresa.edit&id=', 'get', 'alvo');
+    }
+
+    /**
+     * Contrato da aba Contratos anteriores: devolve esta ficha e abre o contrato (link com o token na URL).
+     */
+    public function abrirContrato(): bool
+    {
+        return $this->sairPara('index.php?option=' . $this->option . '&task=contrato.edit&id=', 'get', 'alvo');
+    }
+
+    /**
+     * Devolve a ficha aberta (check-in) antes de ir a outra tela, para ela não ficar bloqueada até expirar.
+     *
+     * @param   string  $destino  URL que termina no id de quem se abre.
+     * @param   string  $metodo   Onde vem o token: post (botão da barra) ou get (link).
+     * @param   string  $alvo     Variável da requisição com o id de quem se abre.
+     */
+    private function sairPara(string $destino, string $metodo = 'post', string $alvo = 'id'): bool
+    {
+        $this->checkToken($metodo);
 
         $id = (int) $this->input->getInt('id');
         $this->attemptCheckin($this->getModel(), $id, 'id');
         $this->releaseEditId($this->option . '.edit.' . $this->context, $id);
-        $this->setRedirect(Route::_($destino . $id, false));
+        $this->setRedirect(Route::_($destino . (int) $this->input->getInt($alvo), false));
 
         return true;
     }
@@ -257,11 +217,5 @@ class EmpresaController extends FichaDoCadastro
     {
         /** @var EmpresasComponent */
         return $this->app->bootComponent($this->option);
-    }
-
-    private function configuracao(): ConfiguracaoService
-    {
-        /** @var ConfiguracaoService */
-        return $this->app->bootComponent('com_prometheus_configuracao');
     }
 }

@@ -47,8 +47,9 @@ class CnaeField extends ListField
             . Session::getFormToken() . '=1',
             false
         );
-        // O layout do núcleo não tem opção para a busca remota: os atributos entram no elemento que ele monta.
-        $busca = ' remote-search url="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" term-key="busca"'
+        // A busca no servidor é a do empresa.js, que agrupa as subclasses pela seção (a remote-search do núcleo só
+        // aceita a lista simples); o endereço e o mínimo entram no elemento que o layout do núcleo monta.
+        $busca = ' data-prometheus-cnae="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '"'
             . ' min-term-length="' . self::MINIMO_DA_BUSCA . '"';
 
         return (string) preg_replace('/<joomla-field-fancy-select\b/', '$0' . $busca, parent::getInput(), 1);

@@ -6,7 +6,7 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
-use Joomla\CMS\Router\Route;
+use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\Extension\Mascara;
 use Prometheus\Component\Empresas\Administrator\View\Rotulos;
 
@@ -16,7 +16,6 @@ use Prometheus\Component\Empresas\Administrator\View\Rotulos;
  * @var array{view: \Prometheus\Component\Empresas\Administrator\View\Empresa\HtmlView} $displayData
  */
 $visao = $displayData['view'];
-$ficha = 'index.php?option=com_prometheus_empresas&task=empresa.edit&id=';
 ?>
 <table class="table">
     <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_UNIDADES'); ?></caption>
@@ -30,7 +29,7 @@ $ficha = 'index.php?option=com_prometheus_empresas&task=empresa.edit&id=';
     </thead>
     <tbody>
     <?php foreach ($visao->unidades as $unidade) :
-        $papel = $unidade->ordem === '0001'
+        $papel = $unidade->ordem === EmpresasComponent::ORDEM_DA_MATRIZ
             ? Text::_('COM_PROMETHEUS_EMPRESAS_MATRIZ')
             : Text::_('COM_PROMETHEUS_EMPRESAS_UNIDADE');
         $nome  = $unidade->nome_fantasia !== '' ? $papel . ' · ' . $unidade->nome_fantasia : $papel;
@@ -40,7 +39,7 @@ $ficha = 'index.php?option=com_prometheus_empresas&task=empresa.edit&id=';
                 <?php if ((int) $unidade->id === (int) $visao->item->id) : ?>
                     <?php echo $visao->escape($nome); ?>
                 <?php else : ?>
-                    <a href="<?php echo Route::_($ficha . (int) $unidade->id); ?>">
+                    <a href="<?php echo $visao->linkDeSaida('abrirUnidade', (int) $unidade->id); ?>">
                         <?php echo $visao->escape($nome); ?>
                     </a>
                 <?php endif; ?>

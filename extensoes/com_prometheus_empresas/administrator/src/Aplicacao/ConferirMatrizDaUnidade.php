@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Empresas\Administrator\Aplicacao;
 
 use Prometheus\Component\Empresas\Administrator\Aplicacao\Porta\CadastroDeEmpresas;
+use Prometheus\Component\Empresas\Administrator\Dominio\Cnpj;
 use Prometheus\Component\Empresas\Administrator\Dominio\EmpresaRecusada;
 
 /**
@@ -11,8 +12,6 @@ use Prometheus\Component\Empresas\Administrator\Dominio\EmpresaRecusada;
  */
 final class ConferirMatrizDaUnidade
 {
-    private const ORDEM_DA_MATRIZ = '0001';
-
     public function __construct(private readonly CadastroDeEmpresas $empresas)
     {
     }
@@ -26,7 +25,7 @@ final class ConferirMatrizDaUnidade
     {
         $matriz = $this->empresas->identificacao($matrizId);
 
-        if ($matriz === null || $matriz['ordem'] !== self::ORDEM_DA_MATRIZ) {
+        if ($matriz === null || $matriz['ordem'] !== Cnpj::ORDEM_DA_MATRIZ) {
             throw new EmpresaRecusada(EmpresaRecusada::NAO_E_MATRIZ);
         }
 

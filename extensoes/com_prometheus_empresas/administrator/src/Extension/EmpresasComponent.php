@@ -18,6 +18,7 @@ use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\CasosDeUsoComuns;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
+use Prometheus\Component\Empresas\Administrator\Dominio\Cnpj;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\ConsultaDasEmpresas;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\DivisoesDaCnae;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\Tabelas;
@@ -48,6 +49,9 @@ class EmpresasComponent extends MVCComponent implements
      * O Joomla deduziria com_empresas do namespace; controladores e modelos a repassam na constante OPCAO.
      */
     public const OPCAO = 'com_prometheus_empresas';
+
+    /** A ordem do CNPJ da matriz, para as telas e os modelos (que não leem o domínio). */
+    public const ORDEM_DA_MATRIZ = Cnpj::ORDEM_DA_MATRIZ;
 
     /**
      * Contextos dos cadastros, para quem não enxerga os eventos da biblioteca (os controladores).
@@ -108,6 +112,14 @@ class EmpresasComponent extends MVCComponent implements
     public function sigla(string $raiz): ?string
     {
         return $this->casos()->siglas(0)->daRaiz($raiz);
+    }
+
+    /**
+     * @return  array{sigla: string|null, matriz: string|null, unidades: int}  O quadro "Raiz do CNPJ" da empresa nova.
+     */
+    public function resumoDaRaiz(string $raiz): array
+    {
+        return $this->consulta()->resumoDaRaiz($raiz);
     }
 
     public function rotulo(string $entidade, int $id): ?string

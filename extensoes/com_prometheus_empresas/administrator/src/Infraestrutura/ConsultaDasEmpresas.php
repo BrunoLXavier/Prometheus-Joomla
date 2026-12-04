@@ -48,8 +48,7 @@ final class ConsultaDasEmpresas
         $db       = $this->db;
         $ativo    = Situacao::Ativo->value;
         $termo    = '%' . $db->escape(trim($texto), true) . '%';
-        $digitos  = (string) preg_replace('/\D+/', '', $texto);
-        $noCnpj   = $digitos === '' ? '' : $db->escape($digitos, true) . '%';
+        $noCnpj   = $db->escape(Cnpj::paraBusca($texto) ?? trim($texto), true) . '%';
         $consulta = $this->consulta()
             ->where($db->quoteName('e.situacao') . ' = :ativo')
             ->where('(' . implode(' OR ', [
@@ -71,6 +70,29 @@ final class ConsultaDasEmpresas
             ],
             $linhas
         );
+    }
+
+    /**
+     * O quadro "Raiz do CNPJ" da empresa nova: a sigla, o CNPJ da matriz e quantas unidades (fora a matriz) a raiz já
+     * tem, de qualquer situação.
+     *
+     * @return  array{sigla: string|null, matriz: string|null, unidades: int}
+     */
+    public function resumoDaRaiz(string $raiz): array
+    {
+        $db     = $this->db;
+        $linhas = $db->setQuery(
+            $this->consulta()
+                ->where($db->quoteName('e.raiz') . ' = :raiz')
+                ->bind(':raiz', $raiz)
+        )->loadObjectList();
+        $matriz = array_values(array_filter($linhas, fn (object $l): bool => $l->ordem === Cnpj::ORDEM_DA_MATRIZ));
+
+        return [
+            'sigla'    => $linhas === [] ? null : ((string) $linhas[0]->sigla ?: null),
+            'matriz'   => $matriz === [] ? null : Cnpj::mascarar((string) $matriz[0]->cnpj),
+            'unidades' => \count($linhas) - \count($matriz),
+        ];
     }
 
     /**
@@ -110,7 +132,7 @@ final class ConsultaDasEmpresas
             'id'           => (int) $linha->id,
             'cnpj'         => (string) $linha->cnpj,
             'raiz'         => (string) $linha->raiz,
-            'matriz'       => $linha->ordem === Tabelas::ORDEM_DA_MATRIZ,
+            'matriz'       => $linha->ordem === Cnpj::ORDEM_DA_MATRIZ,
             'razaoSocial'  => (string) $linha->razao_social,
             'nomeFantasia' => (string) $linha->nome_fantasia,
             'sigla'        => (string) $linha->sigla,

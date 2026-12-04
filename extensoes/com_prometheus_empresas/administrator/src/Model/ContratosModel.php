@@ -23,7 +23,7 @@ class ContratosModel extends ListaDoCadastro
 
     protected const string DIRECAO = 'DESC';
 
-    protected const FILTROS = ['origem', 'empresa_id'];
+    protected const FILTROS = ['origem', 'empresa_id', 'data_de', 'data_ate'];
 
     protected function ampliar(QueryInterface $consulta): void
     {
@@ -46,6 +46,22 @@ class ContratosModel extends ListaDoCadastro
         if ($empresa > 0) {
             $consulta->where($db->quoteName('a.empresa_id') . ' = :empresa')
                 ->bind(':empresa', $empresa, ParameterType::INTEGER);
+        }
+
+        $this->periodo($consulta);
+    }
+
+    /**
+     * O filtro Data (mockup): de e até, cada um opcional. O calendário manda AAAA-MM-DD, às vezes com a hora.
+     */
+    private function periodo(QueryInterface $consulta): void
+    {
+        $db = $this->getDatabase();
+
+        foreach (['data_de' => '>=', 'data_ate' => '<='] as $filtro => $comparacao) {
+            if (preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $this->getState('filter.' . $filtro), $data)) {
+                $consulta->where($db->quoteName('a.data') . ' ' . $comparacao . ' ' . $db->quote($data[0]));
+            }
         }
     }
 }

@@ -8,7 +8,6 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
-use Joomla\CMS\Router\Route;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\View\Rotulos;
 
@@ -21,7 +20,6 @@ use Prometheus\Component\Empresas\Administrator\View\Rotulos;
 $visao  = $displayData['view'];
 $mantem = Factory::getApplication()->getIdentity()
     ->authorise(EmpresasComponent::ACAO_DO_CONTRATO, EmpresasComponent::OPCAO);
-$ficha  = 'index.php?option=com_prometheus_empresas&task=contrato.edit&id=';
 ?>
 <?php if ($visao->contratos === []) : ?>
     <div class="alert alert-info"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_SEM_CONTRATOS'); ?></div>
@@ -42,7 +40,7 @@ $ficha  = 'index.php?option=com_prometheus_empresas&task=contrato.edit&id=';
             <tr class="d-block d-md-table-row">
                 <th scope="row" class="d-block d-md-table-cell">
                     <?php if ($mantem && $contrato->situacao === 'ativo') : ?>
-                        <a href="<?php echo Route::_($ficha . (int) $contrato->id); ?>">
+                        <a href="<?php echo $visao->linkDeSaida('abrirContrato', (int) $contrato->id); ?>">
                             <?php echo $visao->escape($contrato->numero); ?>
                         </a>
                     <?php else : ?>

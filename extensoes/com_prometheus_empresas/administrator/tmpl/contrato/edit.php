@@ -10,6 +10,10 @@ use Joomla\CMS\Layout\LayoutHelper;
 
 echo LayoutHelper::render(
     'ficha',
-    ['view' => $this, 'ficha' => 'contrato'],
+    [
+        'view'   => $this,
+        'ficha'  => 'contrato',
+        'linhas' => [['empresa_id'], ['numero', 'data', 'origem'], ['natureza'], ['observacoes']],
+    ],
     JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts'
 );
