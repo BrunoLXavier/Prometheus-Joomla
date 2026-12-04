@@ -5,8 +5,9 @@ namespace Prometheus\Component\Empresas\Administrator\Dominio;
 /**
  * Sigla da raiz do CNPJ (RF-ORG-006, decisão 6B; especificação da entrega 2, "Escolhas do agente"): as iniciais das
  * palavras da razão social, sem acento, sem as palavras de ligação e sem as da forma jurídica, de 2 a 4 letras; com
- * uma palavra só, as 3 primeiras letras dela. Repetida, ganha 2, 3 e assim por diante. A sigla tem de 2 a 10
- * caracteres, letras maiúsculas e algarismos, e começa por letra.
+ * uma palavra só, as 3 primeiras letras dela. Quando as letras não chegam a 2 posições, a base são as 2 a 4 primeiras
+ * letras e algarismos da primeira palavra ("3M" dá "3M"). Repetida, ganha 2, 3 e assim por diante. A sigla tem de 2 a
+ * 10 caracteres, letras maiúsculas e algarismos.
  */
 final class GeradorDeSigla
 {
@@ -48,21 +49,37 @@ final class GeradorDeSigla
     public static function base(string $razaoSocial): string
     {
         $palavras = self::palavras($razaoSocial);
+        $sigla    = self::pelasLetras($palavras);
 
-        // Começa por letra: os algarismos do começo da primeira palavra saem ("3M do Brasil" dá "MB"; "3M" sozinha
-        // fica com uma letra e não dá sigla), e a palavra que só tem algarismos sai inteira.
+        // As letras não chegam a 2 posições ("3M"): a base são as letras e os algarismos da primeira palavra.
+        if (!self::cabe($sigla) && $palavras !== []) {
+            $sigla = substr($palavras[0], 0, self::MAXIMO);
+        }
+
+        return self::cabe($sigla) ? $sigla : throw new EmpresaRecusada(EmpresaRecusada::SEM_SIGLA);
+    }
+
+    /**
+     * Os algarismos do começo da primeira palavra saem ("3M do Brasil" dá "MB"), e a palavra que só tem algarismos sai
+     * inteira; com uma palavra só, as 3 primeiras letras dela.
+     *
+     * @param   list<string>  $palavras  As palavras que contam.
+     */
+    private static function pelasLetras(array $palavras): string
+    {
         if ($palavras !== []) {
             $palavras[0] = ltrim($palavras[0], '0..9');
             $palavras    = array_values(array_filter($palavras, fn (string $p): bool => $p !== ''));
         }
 
-        $sigla = \count($palavras) === 1
+        return \count($palavras) === 1
             ? substr($palavras[0], 0, self::UMA_PALAVRA)
             : implode('', array_map(fn (string $p): string => $p[0], \array_slice($palavras, 0, self::MAXIMO)));
+    }
 
-        return preg_match('/^[A-Z][A-Z0-9]{' . (self::MINIMO - 1) . ',' . (self::MAXIMO - 1) . '}$/', $sigla)
-            ? $sigla
-            : throw new EmpresaRecusada(EmpresaRecusada::SEM_SIGLA);
+    private static function cabe(string $sigla): bool
+    {
+        return preg_match('/^[A-Z0-9]{' . self::MINIMO . ',' . self::MAXIMO . '}$/', $sigla) === 1;
     }
 
     /**
