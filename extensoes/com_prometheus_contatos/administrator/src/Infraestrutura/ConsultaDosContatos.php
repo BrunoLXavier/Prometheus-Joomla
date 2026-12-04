@@ -43,14 +43,14 @@ final class ConsultaDosContatos
 
     /**
      * @return  array{id: int, nome: string, email: string, telefone: string, finalidade: string|null,
-     *                situacao: string}|null
+     *                observacoes: string|null, situacao: string}|null
      */
     public function contato(int $id): ?array
     {
         $db    = $this->db;
         $linha = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['id', 'nome', 'email', 'telefone', 'finalidade', 'situacao']))
+                ->select($db->quoteName(['id', 'nome', 'email', 'telefone', 'finalidade', 'observacoes', 'situacao']))
                 ->from($db->quoteName(Tabelas::CONTATOS))
                 ->where($db->quoteName('id') . ' = :id')
                 ->bind(':id', $id, ParameterType::INTEGER)

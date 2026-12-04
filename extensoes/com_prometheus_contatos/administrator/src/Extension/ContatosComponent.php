@@ -5,8 +5,6 @@ namespace Prometheus\Component\Contatos\Administrator\Extension;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Language\Text;
-use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\Contexto;
@@ -15,7 +13,6 @@ use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
-use Prometheus\Biblioteca\ExclusaoDefinitiva\Dependencia;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
@@ -117,16 +114,13 @@ class ContatosComponent extends MVCComponent implements
 
     public function rotulo(string $entidade, int $id): ?string
     {
-        $contato = $entidade === 'contato' ? $this->consulta()->contato($id) : null;
-
-        if ($contato === null) {
+        if ($entidade !== 'contato') {
             return null;
         }
 
         $this->carregarIdioma();
-        $nome = ServicoDosContatos::nome($contato);
 
-        return $contato['email'] === '' ? $nome : $nome . ' · ' . $contato['email'];
+        return $this->servico()->rotulo($id);
     }
 
     /**
@@ -135,7 +129,8 @@ class ContatosComponent extends MVCComponent implements
     public function buscar(string $texto, int $limite): array
     {
         return array_map(
-            fn (array $c) => ['id' => $c['id'], 'rotulo' => $c['nome'] . ($c['email'] ? ' · ' . $c['email'] : '')],
+            fn (array $c) => ['id' => $c['id'], 'rotulo' => $c['email'] === '' ? $c['nome'] : $c['nome'] . ' · '
+                . $c['email']],
             $this->consulta()->buscar($texto, $limite)
         );
     }
@@ -213,18 +208,15 @@ class ContatosComponent extends MVCComponent implements
      */
     public function dependenciasDoRegistro(DependenciasDoRegistroEvent $event): void
     {
-        $quantos = $event->getContexto() === Contexto::EMPRESAS_EMPRESA
-            ? \count($this->consulta()->ligadosAEmpresa($event->getIdDoRegistro()))
-            : 0;
+        if ($event->getContexto() !== Contexto::EMPRESAS_EMPRESA) {
+            return;
+        }
 
-        if ($quantos > 0) {
-            $this->carregarIdioma();
-            $event->addResult(new Dependencia(
-                Text::_('COM_PROMETHEUS_CONTATOS_DEPENDENCIA_CONTATOS'),
-                $quantos,
-                Route::_('index.php?option=' . self::OPCAO . '&view=contatos&filter[situacao]=todos&filter[empresa_id]='
-                    . $event->getIdDoRegistro(), false)
-            ));
+        $this->carregarIdioma();
+        $dependencia = $this->servico()->dependenciaDaEmpresa($event->getIdDoRegistro());
+
+        if ($dependencia !== null) {
+            $event->addResult($dependencia);
         }
     }
 
@@ -260,7 +252,9 @@ class ContatosComponent extends MVCComponent implements
         return $this->casoComum(ExcluirDefinitivamente::class, $contexto);
     }
 
-    /** Chave do caso de uso comum no contêiner (provider.php). */
+    /**
+     * Chave do caso de uso comum no contêiner (provider.php).
+     */
     public static function chaveDoCaso(string $classe): string
     {
         return $classe . '@' . Contexto::CONTATOS_CONTATO;

@@ -5,6 +5,9 @@ namespace Prometheus\Component\Contatos\Administrator\Extension;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\User\User;
+use Prometheus\Biblioteca\ExclusaoDefinitiva\Dependencia;
 use Prometheus\Biblioteca\Inativacao\ComandoComMotivo;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\PermissaoComMotivo;
@@ -31,8 +34,8 @@ final class ServicoDosContatos
     /**
      * @param   list<int>  $ids  Contatos.
      *
-     * @return  list<array{id: int, nome: string, email: string, telefone: string, finalidade: string,
-     *                     empresas: list<array{empresa: string, cargo: string}>}>
+     * @return  list<array{id: int, nome: string, email: string, telefone: string, observacoes: string,
+     *                     finalidade: string, empresas: list<array{empresa: string, cargo: string}>}>
      */
     public function exportar(array $ids): array
     {
@@ -46,12 +49,13 @@ final class ServicoDosContatos
             }
 
             $dados[] = [
-                'id'         => $id,
-                'nome'       => self::nome($contato),
-                'email'      => (string) $contato['email'],
-                'telefone'   => (string) $contato['telefone'],
-                'finalidade' => self::finalidade($contato['finalidade']),
-                'empresas'   => array_map(
+                'id'          => $id,
+                'nome'        => self::nome($contato),
+                'email'       => (string) $contato['email'],
+                'telefone'    => (string) $contato['telefone'],
+                'observacoes' => (string) $contato['observacoes'],
+                'finalidade'  => self::finalidade($contato['finalidade']),
+                'empresas'    => array_map(
                     fn (array $l) => ['empresa' => self::empresa($l['empresa_id']), 'cargo' => (string) $l['cargo']],
                     $this->consulta->empresasDe($id)
                 ),
@@ -67,9 +71,8 @@ final class ServicoDosContatos
     public function anonimizar(array $ids, string $motivo): int
     {
         $usuario = Factory::getApplication()->getIdentity();
-        $acoes   = ContatosComponent::ACOES_COM_MOTIVO;
 
-        if (!PermissaoComMotivo::pode('anonimizar', $usuario, ContatosComponent::OPCAO, $acoes)) {
+        if (!self::podeAnonimizar($usuario)) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -96,9 +99,7 @@ final class ServicoDosContatos
     {
         $usuario = Factory::getApplication()->getIdentity();
 
-        $acoes   = ContatosComponent::ACOES_COM_MOTIVO;
-
-        if (!PermissaoComMotivo::pode('anonimizar', $usuario, ContatosComponent::OPCAO, $acoes)) {
+        if (!self::podeAnonimizar($usuario)) {
             return ContatosService::IMPEDIMENTO_SEM_PERMISSAO;
         }
 
@@ -122,6 +123,44 @@ final class ServicoDosContatos
             fn (array $c) => ['nome' => self::nome($c)] + $c,
             $this->consulta->ligadosAEmpresa($empresaId)
         );
+    }
+
+    /**
+     * O rótulo do contato no campo de relação: o nome e, se houver, o e-mail.
+     */
+    public function rotulo(int $id): ?string
+    {
+        $contato = $this->consulta->contato($id);
+
+        if ($contato === null) {
+            return null;
+        }
+
+        $nome = self::nome($contato);
+
+        return $contato['email'] === '' ? $nome : $nome . ' · ' . $contato['email'];
+    }
+
+    /**
+     * Antes da exclusão definitiva de uma empresa: os contatos ligados a ela, de qualquer situação (RF-BAS-002).
+     */
+    public function dependenciaDaEmpresa(int $empresaId): ?Dependencia
+    {
+        $quantos = \count($this->consulta->ligadosAEmpresa($empresaId));
+
+        return $quantos === 0 ? null : new Dependencia(
+            Text::_('COM_PROMETHEUS_CONTATOS_DEPENDENCIA_CONTATOS'),
+            $quantos,
+            Route::_('index.php?option=' . ContatosComponent::OPCAO
+                . '&view=contatos&filter[situacao]=todos&filter[empresa_id]=' . $empresaId, false)
+        );
+    }
+
+    private static function podeAnonimizar(?User $usuario): bool
+    {
+        $acoes = ContatosComponent::ACOES_COM_MOTIVO;
+
+        return PermissaoComMotivo::pode('anonimizar', $usuario, ContatosComponent::OPCAO, $acoes);
     }
 
     /**

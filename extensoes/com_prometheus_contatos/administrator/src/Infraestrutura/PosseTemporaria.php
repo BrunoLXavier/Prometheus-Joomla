@@ -41,7 +41,9 @@ final class PosseTemporaria
     }
 
     /**
-     * @return  bool  Se outra pessoa tem o contato aberto para edição (a posse vencida é encerrada antes).
+     * Encerra a posse vencida (com auditoria) antes de responder.
+     *
+     * @return  bool  Se outra pessoa tem o contato aberto para edição.
      */
     public function abertoPorOutro(int $contatoId, int $usuarioId): bool
     {

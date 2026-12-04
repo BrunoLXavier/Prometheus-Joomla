@@ -25,8 +25,8 @@ interface ContatosService
      *
      * @param   list<int>  $ids  Contatos.
      *
-     * @return  list<array{id: int, nome: string, email: string, telefone: string, finalidade: string,
-     *                     empresas: list<array{empresa: string, cargo: string}>}>  Finalidade e empresa pelo rótulo
+     * @return  list<array{id: int, nome: string, email: string, telefone: string, observacoes: string,
+     *                     finalidade: string, empresas: list<array{empresa: string, cargo: string}>}>  Finalidade e empresa pelo rótulo
      *          no idioma de quem vê; contato que não existe fica de fora.
      */
     public function exportar(array $ids): array;
