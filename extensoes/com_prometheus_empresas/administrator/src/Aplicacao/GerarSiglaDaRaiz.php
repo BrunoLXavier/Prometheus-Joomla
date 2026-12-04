@@ -41,18 +41,19 @@ final class GerarSiglaDaRaiz
         }
 
         foreach (GeradorDeSigla::candidatas($pedido->razaoSocial) as $sigla) {
-            if ($this->siglas->reservar($pedido->raiz, $sigla)) {
+            $reserva = $this->siglas->reservar($pedido->raiz, $sigla);
+
+            if ($reserva === SiglasDasRaizes::RESERVADA) {
                 $this->auditar($pedido, $sigla);
 
                 return $sigla;
             }
 
-            // A outra gravação pode ter dado a sigla a esta mesma raiz (a chave da raiz colidiu, não a sigla); a
-            // leitura comum veria a foto da transação, sem ela.
-            $existente = $this->siglas->daRaizConfirmada($pedido->raiz);
-
-            if ($existente !== null) {
-                return $existente;
+            // Outra gravação deu a sigla a esta mesma raiz: a leitura comum veria a foto da transação, sem ela. Com a
+            // sigla de outra raiz, tenta a seguinte.
+            if ($reserva === SiglasDasRaizes::RAIZ_OCUPADA) {
+                return $this->siglas->daRaizConfirmada($pedido->raiz)
+                    ?? throw new EmpresaRecusada(EmpresaRecusada::SEM_SIGLA);
             }
         }
 

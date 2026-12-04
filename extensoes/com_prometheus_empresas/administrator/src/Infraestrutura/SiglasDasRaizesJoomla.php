@@ -36,7 +36,7 @@ final class SiglasDasRaizesJoomla implements SiglasDasRaizes
         return $this->ler($raiz, ' LOCK IN SHARE MODE');
     }
 
-    public function reservar(string $raiz, string $sigla): bool
+    public function reservar(string $raiz, string $sigla): string
     {
         $linha = (object) [
             'raiz'       => $raiz,
@@ -53,10 +53,13 @@ final class SiglasDasRaizesJoomla implements SiglasDasRaizes
                 throw $e;
             }
 
-            return false;
+            // A mensagem do MySQL e do MariaDB nomeia o índice: "for key 'PRIMARY'" (ou 'tabela.PRIMARY') é a raiz.
+            return preg_match("/for key '(?:[^']*\\.)?PRIMARY'/", $e->getMessage())
+                ? self::RAIZ_OCUPADA
+                : self::SIGLA_OCUPADA;
         }
 
-        return true;
+        return self::RESERVADA;
     }
 
     private function ler(string $raiz, string $bloqueio): ?string
