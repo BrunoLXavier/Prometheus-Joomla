@@ -32,6 +32,7 @@ Como as regras da seção 12 do `AGENTS.md` se implementam no Joomla. O `AGENTS.
 - Tabela própria, sem exclusão e sem expurgo (salvo anonimização pela LGPD, Lei Geral de Proteção de Dados), gravada por um plugin que escuta `onContentBeforeSave` (lê o antes do banco) e `onContentAfterSave` (grava antes e depois), além das tarefas próprias (inativar, reativar, excluir, encerrar bloqueio, mudar status).
 - O registro de ações nativo (Action Logs) continua só para login e falha de login: ele não guarda antes e depois e o Administrador pode expurgá-lo.
 - Auditoria nunca grava documento societário, CPF ou dado de signatário (RN-51); campo com esse dado entra mascarado.
+- Campo de dado pessoal comum entra mascarado do mesmo jeito: marque `sensivel="pessoal"` no `forms/<entidade>.xml` (a RN-51 é `sensivel="rn51"`). A trilha guarda a máscara (`[RN-51]` ou a chave `LIB_PROMETHEUS_MASCARA_DADO_PESSOAL`), nunca o valor; a tela traduz a chave ao exibir.
 - O histórico de status (transições do workflow) é tabela nossa e não é editável.
 
 ## RN-18: o que sai para a empresa

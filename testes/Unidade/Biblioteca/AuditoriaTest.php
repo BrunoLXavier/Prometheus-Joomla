@@ -64,7 +64,7 @@ final class AuditoriaTest extends TestCase
                 ['cpf' => '000.000.000-00', 'nome' => 'Fulano', 'signatario' => null],
                 ['cpf' => '', 'nome' => 'Beltrano', 'signatario' => 'Pessoa Fictícia']
             )
-            ->mascarado(['cpf', 'signatario']);
+            ->mascarado(['cpf' => '[RN-51]', 'signatario' => '[RN-51]']);
 
         self::assertSame(['cpf' => '[RN-51]', 'nome' => 'Fulano', 'signatario' => null], $evento->antes());
         self::assertSame(['cpf' => '', 'nome' => 'Beltrano', 'signatario' => '[RN-51]'], $evento->depois());

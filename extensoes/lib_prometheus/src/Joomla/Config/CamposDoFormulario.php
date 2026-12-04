@@ -2,15 +2,17 @@
 
 namespace Prometheus\Biblioteca\Joomla\Config;
 
+use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
  * O que a auditoria lê do formulário de edição de um registro do Prometheus: os campos marcados sensivel="rn51"
- * (documento societário, CPF, signatário; RN-51), que entram mascarados, e o rótulo de cada campo, para o detalhe do
- * evento. O formulário do contexto com_prometheus_<capacidade>.<entidade> é forms/<entidade>.xml do componente, como
- * o AdminModel o carrega.
+ * (documento societário, CPF, signatário; RN-51) ou sensivel="pessoal" (dado pessoal), que entram mascarados, e o
+ * rótulo de cada campo, para o detalhe do evento. O formulário do contexto com_prometheus_<capacidade>.<entidade> é
+ * forms/<entidade>.xml do componente, como o AdminModel o carrega.
  */
 final class CamposDoFormulario
 {
@@ -22,20 +24,22 @@ final class CamposDoFormulario
     private static array $lidos = [];
 
     /**
-     * @return  list<string>  Campos da RN-51; vazio se o contexto não é do Prometheus ou não tem formulário.
+     * @return  array<string, string>  Campo => máscara (a da RN-51 ou a do dado pessoal); vazio se o contexto não é do
+     *                                  Prometheus ou não tem formulário.
      */
     public static function sensiveis(string $contexto): array
     {
-        $xml = self::formulario($contexto);
+        $xml  = self::formulario($contexto);
+        $mapa = [];
 
-        if ($xml === false) {
-            return [];
+        foreach ($xml === false ? [] : ($xml->xpath('//field[@name and @sensivel]') ?: []) as $campo) {
+            // Valor desconhecido (erro de digitação) vale como rn51, a máscara mais restritiva: nunca falha aberta.
+            $mapa[(string) $campo['name']] = (string) $campo['sensivel'] === 'pessoal'
+                ? EventoDeAuditoria::MASCARA_PESSOAL
+                : EventoDeAuditoria::MASCARA;
         }
 
-        return array_values(array_unique(array_map(
-            'strval',
-            $xml->xpath('//field[@sensivel="rn51"]/@name') ?: []
-        )));
+        return $mapa;
     }
 
     /**
