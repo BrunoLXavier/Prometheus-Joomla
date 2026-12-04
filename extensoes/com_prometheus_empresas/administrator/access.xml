@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sem core.delete: ninguém apaga registro de negócio (RD-10); a exclusão definitiva é a ação própria
+     prometheus.excluir_definitivo, que só vale para o perfil Administrador (RD-14). Os contratos anteriores têm ação
+     própria (prometheus.contrato_manter: criar, editar, inativar e reativar), porque quem os mantém não é quem mantém
+     as empresas (especificação da entrega 2, "Escolhas do agente"). -->
+<access component="com_prometheus_empresas">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="JACTION_MANAGE" />
+        <action name="core.create" title="JACTION_CREATE" />
+        <action name="core.edit" title="JACTION_EDIT" />
+        <action name="prometheus.inativar" title="COM_PROMETHEUS_EMPRESAS_ACAO_INATIVAR" />
+        <action name="prometheus.reativar" title="COM_PROMETHEUS_EMPRESAS_ACAO_REATIVAR" />
+        <action name="prometheus.excluir_definitivo" title="COM_PROMETHEUS_EMPRESAS_ACAO_EXCLUIR_DEFINITIVO" />
+        <action name="prometheus.contrato_manter" title="COM_PROMETHEUS_EMPRESAS_ACAO_CONTRATO_MANTER" />
+    </section>
+</access>

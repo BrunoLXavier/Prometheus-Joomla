@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Só as Permissões: os números das regras (cliente.anos_cliente_novo) são parâmetros com vigência (RF-REG-005). -->
+<config>
+    <fieldset
+        name="permissions"
+        label="JCONFIG_PERMISSIONS_LABEL"
+        description="JCONFIG_PERMISSIONS_DESC"
+        >
+        <field
+            name="rules"
+            type="rules"
+            label="JCONFIG_PERMISSIONS_LABEL"
+            validate="rules"
+            filter="rules"
+            component="com_prometheus_empresas"
+            section="component"
+        />
+    </fieldset>
+</config>

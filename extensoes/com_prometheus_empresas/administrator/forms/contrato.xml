@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Contrato anterior (RF-ORG-004, RN-25): feito fora do sistema; a data não pode ser futura. -->
+<form>
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="empresa_id"
+            type="Relacao"
+            componente="com_prometheus_empresas"
+            entidade="empresa"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_EMPRESA_LABEL"
+            description="COM_PROMETHEUS_EMPRESAS_CAMPO_EMPRESA_DESC"
+            required="true"
+            filter="integer"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_SELECIONE</option>
+        </field>
+        <field
+            name="numero"
+            type="text"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_NUMERO_LABEL"
+            required="true"
+            maxlength="100"
+            filter="string"
+        />
+        <field
+            name="data"
+            type="calendar"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_LABEL"
+            description="COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_DESC"
+            required="true"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="origem"
+            type="Dominio"
+            dominio="origem_contrato"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL"
+            required="true"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_SELECIONE</option>
+        </field>
+        <field
+            name="natureza"
+            type="Dominio"
+            dominio="natureza_servico"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_NATUREZA_LABEL"
+            required="true"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_SELECIONE</option>
+        </field>
+        <field
+            name="observacoes"
+            type="textarea"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_OBSERVACOES_LABEL"
+            rows="4"
+            maxlength="2000"
+            filter="string"
+        />
+    </fieldset>
+</form>

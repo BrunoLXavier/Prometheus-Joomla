@@ -1,0 +1,7 @@
+{
+    "descricao": "Subclasses da CNAE 2.3 (C06, RF-ORG-007), semente gerada por ferramentas/gerar-cnae.php a partir do arquivo oficial da CONCLA/IBGE. Ainda não gerada: o contêiner em que o componente foi escrito não alcança o site do IBGE. Baixe a 'CNAE 2.3 - Subclasses - Estrutura detalhada' em https://concla.ibge.gov.br/classificacoes/download-concla.html e rode na raiz do repositório: php ferramentas/gerar-cnae.php <arquivo baixado> <URL de onde veio>.",
+    "fonte": "",
+    "baixado": "",
+    "divisoes": {},
+    "subclasses": {}
+}
