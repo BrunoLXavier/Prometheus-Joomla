@@ -44,7 +44,11 @@ final class UsoDosValores
         return $quantidade === 0 ? null : new Dependencia(
             Text::_('COM_PROMETHEUS_CONTATOS_USO_CONTATOS'),
             $quantidade,
-            Route::_('index.php?option=com_prometheus_contatos&view=contatos', false)
+            Route::_(
+                'index.php?option=com_prometheus_contatos&view=contatos&filter[finalidade]=' . rawurlencode($codigo)
+                    . '&filter[situacao]=todos',
+                false
+            )
         );
     }
 }

@@ -218,7 +218,7 @@ class ContatosComponent extends MVCComponent implements
             $event->addResult(new Dependencia(
                 Text::_('COM_PROMETHEUS_CONTATOS_DEPENDENCIA_CONTATOS'),
                 $quantos,
-                Route::_('index.php?option=' . self::OPCAO . '&view=contatos&filter[situacao]=&filter[empresa_id]='
+                Route::_('index.php?option=' . self::OPCAO . '&view=contatos&filter[situacao]=todos&filter[empresa_id]='
                     . $event->getIdDoRegistro(), false)
             ));
         }
