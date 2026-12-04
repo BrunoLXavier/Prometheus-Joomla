@@ -19,13 +19,16 @@ use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\RelogioDoSistema;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\EncerrarBloqueio;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudanca;
+use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudancaDeStatus;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\DesbloqueioJoomla;
+use Prometheus\Component\Auditoria\Administrator\Infraestrutura\HistoricoDeStatusJoomla;
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\MapaDosBloqueios;
 
 return new class () implements ServiceProviderInterface {
     /**
-     * Registra o MVC, o despachante, o mapa das tabelas com check-out e os casos de uso da auditoria.
+     * Registra o MVC, o despachante, o mapa das tabelas com check-out e os casos de uso da auditoria e do histórico de
+     * status.
      *
      * @param   Container  $container  Contêiner do componente.
      *
@@ -44,6 +47,18 @@ return new class () implements ServiceProviderInterface {
         $container->share(
             RegistrarMudanca::class,
             fn (Container $c) => new RegistrarMudanca($c->get(AuditoriaJoomla::class))
+        );
+        $container->share(
+            RegistrarMudancaDeStatus::class,
+            function (Container $c) {
+                $db = $c->get(DatabaseInterface::class);
+
+                return new RegistrarMudancaDeStatus(
+                    new HistoricoDeStatusJoomla($db, new RelogioDoSistema()),
+                    $c->get(AuditoriaJoomla::class),
+                    new TransacaoJoomla($db)
+                );
+            }
         );
         $container->share(
             EncerrarBloqueio::class,

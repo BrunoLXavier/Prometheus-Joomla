@@ -66,7 +66,8 @@ final class PocsateliteComponent extends Component implements OuveAbasDaFicha, O
     }
 
     /**
-     * O requisito vale para todo usuário: a regra não depende de quem pede a transição.
+     * Responde a cada requisito que o com_prometheus_regras lhe pede; o critério vale para todo usuário: a regra não
+     * depende de quem pede a transição.
      *
      * @param   RequisitosDaTransicaoEvent  $event  Pedido dos requisitos.
      *
@@ -80,14 +81,16 @@ final class PocsateliteComponent extends Component implements OuveAbasDaFicha, O
 
         $this->carregarIdioma();
 
-        $event->addResult(
-            new RequisitoDaTransicao(
-                self::OPCAO,
-                Text::_('COM_PROMETHEUS_POCSATELITE_REQUISITO_DESCRICAO'),
-                $this->requisitoCumprido(),
-                self::LINK_DO_REQUISITO
-            )
-        );
+        foreach ($event->codigosDe(self::OPCAO) as $codigo) {
+            $event->addResult(
+                new RequisitoDaTransicao(
+                    $codigo,
+                    Text::_('COM_PROMETHEUS_POCSATELITE_REQUISITO_DESCRICAO'),
+                    $this->requisitoCumprido(),
+                    self::LINK_DO_REQUISITO
+                )
+            );
+        }
     }
 
     /**
