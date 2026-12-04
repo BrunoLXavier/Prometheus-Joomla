@@ -2,8 +2,11 @@
 
 namespace Prometheus\Biblioteca\Joomla\Mvc;
 
+use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Prometheus\Biblioteca\Joomla\Adaptador\ExpiracaoDoBloqueio;
+use Prometheus\Biblioteca\Joomla\Campo\ValoresDosDominios;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -52,6 +55,37 @@ abstract class ModeloDeFicha extends AdminModel
     /**
      * @return  string  com_prometheus_<capacidade>.<entidade>, como a auditoria e o bloqueio nomeiam o registro.
      */
+    /**
+     * Além da validação do formulário, confere os códigos dos campos de domínio no servidor (ValoresDosDominios).
+     *
+     * @param   Form                  $form   Formulário.
+     * @param   array<string, mixed>  $data   Dados enviados.
+     * @param   string|null           $group  Grupo de campos.
+     *
+     * @return  array<string, mixed>|false
+     */
+    public function validate($form, $data, $group = null)
+    {
+        $validos = parent::validate($form, $data, $group);
+
+        if ($validos === false || $group !== null) {
+            return $validos;
+        }
+
+        $tabela  = $this->getTable();
+        $id      = (int) ($validos[$tabela->getKeyName()] ?? 0);
+        $gravado = $id > 0 && $tabela->load($id) ? $tabela : null;
+        $campo   = ValoresDosDominios::foraDoDominio($form, $validos, $gravado);
+
+        if ($campo !== null) {
+            $this->setError(Text::sprintf('LIB_PROMETHEUS_ERRO_FORA_DO_DOMINIO', $campo));
+
+            return false;
+        }
+
+        return $validos;
+    }
+
     public function contexto(): string
     {
         return $this->option . '.' . $this->getName();
