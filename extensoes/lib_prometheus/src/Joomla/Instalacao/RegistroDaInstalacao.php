@@ -41,16 +41,6 @@ final class RegistroDaInstalacao
     }
 
     /**
-     * A versão do pacote instalado, do manifesto que o Joomla guarda; vazia sem o pacote.
-     */
-    public function versao(): string
-    {
-        $manifesto = json_decode((string) $this->pacote->manifest_cache, true);
-
-        return \is_array($manifesto) ? (string) ($manifesto['version'] ?? '') : '';
-    }
-
-    /**
      * @throws  \RuntimeException  Se não gravou.
      */
     public function gravar(): void

@@ -12,33 +12,36 @@ use Joomla\Database\DatabaseInterface;
  * O que o script do pacote faz antes de desinstalar as extensões dele, sem lançar exceção: devolve a administração ao
  * template pai (o Joomla recusa desinstalar o template padrão) e tira o módulo do menu (sem o preset, cairia no
  * "default" e duplicaria o menu do Joomla), anotando no registro que ele saiu, para a instalação seguinte o recriar.
- * Grupos e permissões ficam (há usuários). Cada passo que falha fica em $falhas, com os nomes de PassosDaInstalacao.
+ * Grupos e permissões ficam (há usuários).
  */
 final class PassosDaDesinstalacao
 {
-    /** @var list<array{0: string, 1: string}>  Passo e item que falharam. */
-    public array $falhas = [];
-
-    public function __construct(
-        private readonly DatabaseInterface $db,
-        private readonly RegistroDaInstalacao $registro
-    ) {
+    public function __construct(private readonly DatabaseInterface $db)
+    {
     }
 
-    public function executar(string $template, string $preset): void
+    /**
+     * @return  list<array{0: string, 1: string}>  Passo e item que falharam, com os nomes de PassosDaInstalacao.
+     */
+    public function executar(string $template, string $preset): array
     {
+        $falhas = [];
+
         try {
             (new TemaDaAdministracao($this->db))->devolverAoPai($template);
         } catch (\Throwable) {
-            $this->falhas[] = [PassosDaInstalacao::TEMA, $template];
+            $falhas[] = [PassosDaInstalacao::TEMA, $template];
         }
 
         try {
             (new MenuDaAdministracao($this->db))->remover($preset);
-            $this->registro->feito['menu'] = false;
-            $this->registro->gravar();
+            $registro                = new RegistroDaInstalacao($this->db, 'pkg_prometheus');
+            $registro->feito['menu'] = false;
+            $registro->gravar();
         } catch (\Throwable) {
-            $this->falhas[] = [PassosDaInstalacao::MENU, $preset];
+            $falhas[] = [PassosDaInstalacao::MENU, $preset];
         }
+
+        return $falhas;
     }
 }

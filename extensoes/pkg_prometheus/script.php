@@ -128,18 +128,19 @@ return new class () implements ServiceProviderInterface {
                 return true;
             }
 
-            /**
-             * Devolve a administração ao Atum e tira o módulo do menu (PassosDaDesinstalacao). Grupos e permissões
-             * ficam (há usuários).
-             */
+            /** Devolve a administração ao Atum e tira o módulo do menu; grupos e permissões ficam (há usuários). */
             public function uninstall(InstallerAdapter $adapter): bool
             {
                 $this->adaptador = $adapter;
-                $registro        = new RegistroDaInstalacao($this->db(), 'pkg_prometheus');
-                $passos          = new PassosDaDesinstalacao($this->db(), $registro);
-                $passos->executar(self::TEMA, self::MENU['preset']);
 
-                foreach ($passos->falhas as [$passo, $item]) {
+                // Sem a biblioteca (ou com ela quebrada), os dois passos vão para o aviso; a desinstalação segue.
+                try {
+                    $falhas = (new PassosDaDesinstalacao($this->db()))->executar(self::TEMA, self::MENU['preset']);
+                } catch (\Throwable) {
+                    $falhas = [['tema', self::TEMA], ['menu', self::MENU['preset']]];
+                }
+
+                foreach ($falhas as [$passo, $item]) {
                     $this->avisar('warning', self::ERRO_DO_PASSO[$passo], $item);
                 }
 

@@ -49,6 +49,8 @@ final class TemaDaAdministracao
 
     /**
      * Se o padrão é um estilo do template, o primeiro estilo do pai dele vira o padrão.
+     *
+     * @throws  \RuntimeException  Se o padrão é do template e o pai não tem estilo.
      */
     public function devolverAoPai(string $template): void
     {
@@ -59,12 +61,15 @@ final class TemaDaAdministracao
             ->where($this->db->quoteName('home') . ' = ' . $this->db->quote('1'))
             ->where($this->db->quoteName('template') . ' = :template')
             ->bind(':template', $template);
-        $pai   = (string) $this->db->setQuery($query)->loadResult();
-        $volta = $pai === '' ? null : $this->primeiroEstilo($pai);
+        // Sem linha, o padrão não é um estilo do template.
+        $pai   = $this->db->setQuery($query)->loadResult();
 
-        if ($volta !== null) {
-            $this->tornarPadrao($volta);
+        if ($pai === null) {
+            return;
         }
+
+        $volta = $pai === '' ? null : $this->primeiroEstilo((string) $pai);
+        $this->tornarPadrao($volta ?? throw new \RuntimeException($template));
     }
 
     private function primeiroEstilo(string $template): ?int
