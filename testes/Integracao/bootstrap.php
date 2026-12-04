@@ -72,4 +72,9 @@ $db    = $container->get(Joomla\Database\DatabaseInterface::class);
 $admin = (int) $db->setQuery(
     $db->createQuery()->select('id')->from('#__users')->where($db->quoteName('username') . ' = ' . $db->quote('admin'))
 )->loadResult();
+if ($admin === 0) {
+    fwrite(STDERR, "Integração: o usuário admin não existe neste Joomla; rode ferramentas/preparar-integracao.sh.\n");
+    exit(2);
+}
+
 $aplicacao->loadIdentity(new User($admin));

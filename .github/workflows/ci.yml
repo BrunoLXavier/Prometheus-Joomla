@@ -138,13 +138,24 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
 
       - name: joomla
+        # Como www-data e com umask 022 (AGENTS.md, seção 15). O checkout é do usuário do runner: o www-data só
+        # escreve no build/ (pacote) e no _scratch/ (cache do PHPUnit), entregues a ele antes.
+        env:
+          BD_HOST: 127.0.0.1
+          BD_SENHA: raiz-de-teste
+          BD_NOME: joomla
+          PREPARAR_INTEGRACAO_APAGAR: sim
         run: |
+          mkdir -p build _scratch && sudo chown 33:33 build _scratch
           docker run -d --name joomla --network host -v "$PWD:/repo" -w /repo --entrypoint tail \
             joomla:6.2-php8.4-apache -f /dev/null
-          docker exec -e BD_HOST=127.0.0.1 -e BD_SENHA=raiz-de-teste joomla ferramentas/preparar-integracao.sh
+          docker exec -u www-data -e BD_HOST -e BD_SENHA -e BD_NOME -e PREPARAR_INTEGRACAO_APAGAR joomla \
+            sh -c 'umask 022 && ferramentas/preparar-integracao.sh'
 
       - name: phpunit-integracao
-        run: docker exec joomla vendor/bin/phpunit -c testes/phpunit-integracao.xml.dist
+        run: |
+          docker exec -u www-data joomla \
+            sh -c 'umask 022 && vendor/bin/phpunit -c testes/phpunit-integracao.xml.dist'
 
       - name: comparar-nucleo
         # Núcleo intocado depois da instalação e dos testes (ADR 0006); a soma oficial vem da API do GitHub.
@@ -154,4 +165,4 @@ jobs:
           versao=$(docker exec joomla php -r 'define("_JEXEC", 1); require "/var/www/html/libraries/src/Version.php";
             echo Joomla\CMS\Version::MAJOR_VERSION, ".", Joomla\CMS\Version::MINOR_VERSION, ".",
             Joomla\CMS\Version::PATCH_VERSION;')
-          docker exec -e GITHUB_TOKEN joomla ferramentas/comparar-nucleo.sh "$versao" /var/www/html
+          docker exec -u www-data -e GITHUB_TOKEN joomla ferramentas/comparar-nucleo.sh "$versao" /var/www/html

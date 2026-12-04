@@ -36,13 +36,14 @@ final class BloqueioTest extends TesteComBanco
     #[TestDox('RF-BAS-004: o registro aberto mostra quem edita e desde quando')]
     public function quemEdita(): void
     {
-        $this->abrir(self::TABELA, $this->id, '-5 minutes');
+        $desde = self::agora('-5 minutes');
+        $this->abrir(self::TABELA, $this->id, $desde);
         $bloqueio = new BloqueioJoomla($this->db, self::TABELAS);
 
         $posse = $bloqueio->de(self::CONTEXTO, $this->id);
 
         self::assertSame(self::admin(), $posse?->usuarioId);
-        self::assertSame(self::agora('-5 minutes'), $posse->desde?->format('Y-m-d H:i:s'));
+        self::assertSame($desde, $posse->desde?->format('Y-m-d H:i:s'));
         self::assertSame('UTC', $posse->desde->getTimezone()->getName());
         $bloqueio->exigir(self::CONTEXTO, $this->id, self::admin());
     }
@@ -63,13 +64,14 @@ final class BloqueioTest extends TesteComBanco
     public function sinalDeVidaMantem(): void
     {
         $this->abrir(self::TABELA, $this->id, '-20 minutes');
-        $this->sinal('-1 minute');
+        $sinal = self::agora('-1 minute');
+        $this->sinal($sinal);
         $bloqueio = new BloqueioJoomla($this->db, self::TABELAS);
 
         $bloqueio->exigir(self::CONTEXTO, $this->id, self::admin());
 
         $ultimo = $bloqueio->de(self::CONTEXTO, $this->id)?->ultimoSinal;
-        self::assertSame(self::agora('-1 minute'), $ultimo?->format('Y-m-d H:i:s'));
+        self::assertSame($sinal, $ultimo?->format('Y-m-d H:i:s'));
     }
 
     #[Test]

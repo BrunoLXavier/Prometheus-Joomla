@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
-# Uso: ferramentas/preparar-integracao.sh   (dentro do contêiner joomla:6.2-php8.4-apache, na raiz do repositório)
+# Uso: PREPARAR_INTEGRACAO_APAGAR=sim ferramentas/preparar-integracao.sh
+#      (dentro do contêiner joomla:6.2-php8.4-apache, como www-data e com umask 022, na raiz do repositório)
 # Prepara o Joomla limpo dos testes de integração (ADR 0007): instala o Joomla da imagem pela CLI no banco
-# BD_HOST (usuário root, senha BD_SENHA, banco BD_NOME), cria os usuários de teste antes do pacote (o
-# plg_user_prometheussenha recusa senha sem a consulta de senhas vazadas; AGENTS.md, seção 15), monta o
-# pkg_prometheus da versão do manifesto e o instala pela CLI. Só para o Joomla descartável do CI ou do contêiner
-# da nuvem: apaga o que houver em JOOMLA_RAIZ (padrão /var/www/html).
+# BD_HOST (usuário root, senha BD_SENHA, banco BD_NOME), monta o pkg_prometheus da versão do manifesto e o
+# instala pela CLI. Só para o Joomla descartável do CI ou do contêiner da nuvem: apaga o banco BD_NOME e o que
+# houver em JOOMLA_RAIZ (padrão /var/www/html), por isso exige PREPARAR_INTEGRACAO_APAGAR=sim e recusa o banco
+# prometheus, o da AL_XAVIER.
 set -euo pipefail
 
 : "${BD_HOST:?defina BD_HOST}" "${BD_SENHA:?defina BD_SENHA}"
 bd_nome="${BD_NOME:-joomla}"
+
+if [ "${PREPARAR_INTEGRACAO_APAGAR:-}" != sim ]; then
+    echo "ERRO: este script apaga o banco ${bd_nome} e o site; confirme com PREPARAR_INTEGRACAO_APAGAR=sim." >&2
+    exit 2
+fi
+if [ "$bd_nome" = prometheus ]; then
+    echo "ERRO: o banco prometheus é o da AL_XAVIER; use um banco descartável em BD_NOME." >&2
+    exit 2
+fi
 raiz="${JOOMLA_RAIZ:-/var/www/html}"
 repositorio="$(cd "$(dirname "$0")/.." && pwd)"
 # Senha descartável, só deste Joomla de teste; ninguém entra nele.
@@ -30,15 +40,14 @@ php installation/joomla.php install -n --site-name=Prometheus --admin-user='Admi
 # A CLI do instalador sai com 0 mesmo quando falha.
 [ -s configuration.php ] || { echo "ERRO: o Joomla não foi instalado." >&2; exit 1; }
 
-php cli/joomla.php user:add -n --username=editora --name='Editora de teste' --password="${senha}x" \
-    --email=editora@exemplo.invalid --usergroup=Manager
-
 versao=$(php -r 'echo trim((string) simplexml_load_file($argv[1])->version);' \
     "$repositorio/extensoes/pkg_prometheus/pkg_prometheus.xml")
 (cd "$repositorio" && ferramentas/montar-pacote.sh "$versao" > /dev/null)
 
-php cli/joomla.php extension:install --path="$repositorio/build/pkg_prometheus-${versao}.zip" | tee /tmp/instalacao.txt
-if grep -q '\[ERROR\]' /tmp/instalacao.txt; then
+saida="$(mktemp)"
+trap 'rm -f "$saida"' EXIT
+php cli/joomla.php extension:install --path="$repositorio/build/pkg_prometheus-${versao}.zip" | tee "$saida"
+if grep -q '\[ERROR\]' "$saida"; then
     echo "ERRO: a instalação do pkg_prometheus ${versao} falhou." >&2
     exit 1
 fi

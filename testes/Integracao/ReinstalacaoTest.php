@@ -56,7 +56,10 @@ final class ReinstalacaoTest extends TestCase
             self::assertSame('17', $this->opcoes()['grupo_coordenacao']);
             self::assertSame('Dólar de teste', $this->nomeDoDolar());
         } finally {
-            $this->gravarOpcoes($opcoes);
+            // Só a chave mudada pelo teste, sobre as opções que a reinstalação deixou.
+            $depois = $this->opcoes();
+            unset($depois['grupo_coordenacao']);
+            $this->gravarOpcoes($depois + array_intersect_key($opcoes, ['grupo_coordenacao' => true]));
             $this->renomearDolar($dolar);
         }
     }
