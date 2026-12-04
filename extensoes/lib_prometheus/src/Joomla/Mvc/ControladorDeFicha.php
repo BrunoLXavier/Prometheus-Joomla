@@ -31,6 +31,12 @@ abstract class ControladorDeFicha extends FormController
     protected const string LISTA = '';
 
     /**
+     * Tarefas que o FormController grava pelo save() sem passar pelo caminho da ficha: a cópia zera o id (a regra
+     * do registro novo e o campo imutável ficam para trás), o item de menu e as associações não se usam aqui.
+     */
+    private const TAREFAS_RECUSADAS = ['save2copy', 'save2menu', 'editAssociations'];
+
+    /**
      * @param   mixed  ...$argumentos  Os do construtor do FormController, repassados sem mudança.
      */
     public function __construct(mixed ...$argumentos)
@@ -39,10 +45,14 @@ abstract class ControladorDeFicha extends FormController
         $this->view_list = ConstanteDaSubclasse::exigir(static::LISTA, static::class);
 
         parent::__construct(...$argumentos);
+
+        foreach (self::TAREFAS_RECUSADAS as $tarefa) {
+            $this->registerTask($tarefa, 'batch');
+        }
     }
 
     /**
-     * Recusa a tarefa de lote com 403 (o núcleo daria 500 sem a visão do lote).
+     * Recusa a tarefa de lote com 403 (o núcleo daria 500 sem a visão do lote), e também as TAREFAS_RECUSADAS.
      *
      * @param   mixed  $model  Modelo.
      *
