@@ -42,11 +42,12 @@ final class PrivacidadeDosContatos extends PrivacyPlugin implements SubscriberIn
     }
 
     /**
-     * Diz quantos contatos serão anonimizados e recusa o pedido que falharia no meio (sem permissão, contato aberto
-     * por outra pessoa).
+     * Recusa o pedido que falharia no meio (sem permissão, contato aberto por outra pessoa).
      */
     public function onPrivacyCanRemoveData(CanRemoveDataEvent $event): void
     {
+        $this->garantirIdioma();
+
         $status   = new Status();
         $servico  = $this->servico();
         $contatos = $servico?->porEmail((string) $event->getRequest()->email) ?? [];
@@ -57,11 +58,6 @@ final class PrivacidadeDosContatos extends PrivacyPlugin implements SubscriberIn
             if ($impedimento !== null) {
                 $status->canRemove = false;
                 $status->reason    = Text::_(self::RECUSAS[$impedimento]);
-            } else {
-                $this->getApplication()->enqueueMessage(
-                    Text::plural('PLG_PRIVACY_PROMETHEUS_N_CONTATOS', \count($contatos)),
-                    'info'
-                );
             }
         }
 
@@ -76,6 +72,8 @@ final class PrivacidadeDosContatos extends PrivacyPlugin implements SubscriberIn
      */
     public function onPrivacyRemoveData(RemoveDataEvent $event): void
     {
+        $this->garantirIdioma();
+
         $request  = $event->getRequest();
         $servico  = $this->servico();
         $contatos = $servico?->porEmail((string) $request->email) ?? [];
@@ -105,6 +103,8 @@ final class PrivacidadeDosContatos extends PrivacyPlugin implements SubscriberIn
      */
     public function onPrivacyExportRequest(ExportRequestEvent $event): void
     {
+        $this->garantirIdioma();
+
         $servico = $this->servico();
         $ids     = $servico?->porEmail((string) $event->getRequest()->email) ?? [];
 
@@ -121,15 +121,29 @@ final class PrivacidadeDosContatos extends PrivacyPlugin implements SubscriberIn
             );
 
             $dominio->addItem($this->createItemFromArray([
-                'nome'       => $contato['nome'],
-                'email'      => $contato['email'],
-                'telefone'   => $contato['telefone'],
-                'finalidade' => $contato['finalidade'],
-                'empresas'   => implode('; ', $empresas),
+                'nome'        => $contato['nome'],
+                'email'       => $contato['email'],
+                'telefone'    => $contato['telefone'],
+                'finalidade'  => $contato['finalidade'],
+                'empresas'    => implode('; ', $empresas),
+                'observacoes' => $contato['observacoes'],
             ], $contato['id']));
         }
 
         $event->addResult([$dominio]);
+    }
+
+    /**
+     * Sem o arquivo de idioma de quem conclui o pedido, os textos saem em pt-BR (RF-I18N-003): o motivo da trilha e as
+     * mensagens nunca ficam como chave crua.
+     */
+    private function garantirIdioma(): void
+    {
+        $idioma = $this->getApplication()->getLanguage();
+
+        if (!$idioma->hasKey('PLG_PRIVACY_PROMETHEUS_MOTIVO')) {
+            $idioma->load('plg_privacy_prometheus', JPATH_PLUGINS . '/privacy/prometheus', 'pt-BR');
+        }
     }
 
     private function servico(): ?ContatosService
