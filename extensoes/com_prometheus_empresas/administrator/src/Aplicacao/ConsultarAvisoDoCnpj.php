@@ -23,7 +23,7 @@ final class ConsultarAvisoDoCnpj
             return new AvisoDoCnpj(AvisoDoCnpj::NENHUM);
         }
 
-        $existente = $this->empresas->idDoCnpj($cnpj->digitos);
+        $existente = $this->empresas->idDoCnpj($cnpj->numero);
 
         if ($existente !== null) {
             return new AvisoDoCnpj(AvisoDoCnpj::JA_CADASTRADA, $existente);

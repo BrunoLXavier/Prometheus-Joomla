@@ -24,7 +24,7 @@ final class ConferirCnpjNovo
     public function executar(string $texto): Cnpj
     {
         $cnpj       = Cnpj::de($texto);
-        $existente  = $this->empresas->idDoCnpj($cnpj->digitos);
+        $existente  = $this->empresas->idDoCnpj($cnpj->numero);
 
         return $existente === null ? $cnpj : throw new EmpresaRecusada(EmpresaRecusada::CNPJ_REPETIDO, $existente);
     }

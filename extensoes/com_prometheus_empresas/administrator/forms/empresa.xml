@@ -14,7 +14,6 @@
             description="COM_PROMETHEUS_EMPRESAS_CAMPO_CNPJ_DESC"
             required="true"
             maxlength="20"
-            inputmode="numeric"
             autocomplete="off"
             filter="string"
         />
@@ -85,6 +84,7 @@
         <field
             name="cnae"
             type="Cnae"
+            dominio="cnae_subclasse"
             label="COM_PROMETHEUS_EMPRESAS_CAMPO_CNAE_LABEL"
             description="COM_PROMETHEUS_EMPRESAS_CAMPO_CNAE_DESC"
             filter="cmd"

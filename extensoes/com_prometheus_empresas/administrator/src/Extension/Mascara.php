@@ -13,8 +13,16 @@ use Prometheus\Component\Empresas\Administrator\Dominio\Cnpj;
  */
 final class Mascara
 {
-    public static function cnpj(string $digitos): string
+    public static function cnpj(string $numero): string
     {
-        return Cnpj::mascarar($digitos);
+        return Cnpj::mascarar($numero);
+    }
+
+    /**
+     * @return  string|null  O CNPJ da busca sem a máscara (Cnpj::paraBusca()); null se a busca não parece CNPJ.
+     */
+    public static function cnpjDaBusca(string $texto): ?string
+    {
+        return Cnpj::paraBusca($texto);
     }
 }
