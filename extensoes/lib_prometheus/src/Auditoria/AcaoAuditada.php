@@ -16,6 +16,7 @@ final class AcaoAuditada
     public const MUDANCA_DE_STATUS        = 'mudanca_de_status';
     public const PERMISSAO                = 'permissao';
     public const VIGENCIA                 = 'vigencia';
+    public const ANONIMIZACAO             = 'anonimizacao';
 
     /**
      * @return  list<string>

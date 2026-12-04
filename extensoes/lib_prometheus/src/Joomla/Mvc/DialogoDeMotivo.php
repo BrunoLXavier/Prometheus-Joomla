@@ -80,8 +80,14 @@ final class DialogoDeMotivo
      * O diálogo, para a tela da lista imprimir dentro do formulário adminForm, ou a ficha logo depois dele (o motivo
      * vai junto com a tarefa pelo atributo form).
      * A linha da tabela pode levar data-prometheus-nome com o nome do registro, para o título do diálogo.
+     *
+     * @param   array<string, string>  $tarefas  Tarefa com motivo própria do componente => prefixo das chaves de idioma
+     *                                           dela (o rótulo; _TITULO, _TITULO_VARIOS, _EXPLICACAO e, se houver,
+     *                                           _ALERTA, que sai em destaque), como o anonimizar dos Contatos.
+     * @param   string                 $aviso    Texto já traduzido que o diálogo mostra em toda tarefa da tela (por
+     *                                           exemplo, que o motivo não deve conter dado pessoal); vazio, nenhum.
      */
-    public static function html(): string
+    public static function html(array $tarefas = [], string $aviso = ''): string
     {
         Idioma::carregar();
 
@@ -99,10 +105,36 @@ final class DialogoDeMotivo
             Text::script($chave);
         }
 
+        self::tarefasProprias($app, $tarefas);
+
         $formulario = Factory::getContainer()->get(FormFactoryInterface::class)
             ->createForm('lib_prometheus.motivo', ['control' => '']);
         $formulario->loadFile(JPATH_LIBRARIES . '/prometheus/forms/motivo.xml');
 
-        return LayoutHelper::render('motivo', ['form' => $formulario], JPATH_LIBRARIES . '/prometheus/layouts');
+        return LayoutHelper::render(
+            'motivo',
+            ['form' => $formulario, 'aviso' => $aviso],
+            JPATH_LIBRARIES . '/prometheus/layouts'
+        );
+    }
+
+    /**
+     * @param   array<string, string>  $tarefas  Tarefa => prefixo das chaves de idioma.
+     */
+    private static function tarefasProprias(CMSWebApplicationInterface $app, array $tarefas): void
+    {
+        if ($tarefas === []) {
+            return;
+        }
+
+        foreach ($tarefas as $chave) {
+            foreach (['', '_TITULO', '_TITULO_VARIOS', '_EXPLICACAO', '_ALERTA'] as $sufixo) {
+                if ($app->getLanguage()->hasKey($chave . $sufixo)) {
+                    Text::script($chave . $sufixo);
+                }
+            }
+        }
+
+        $app->getDocument()->addScriptOptions('prometheus.motivo', ['tarefas' => $tarefas]);
     }
 }

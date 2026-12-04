@@ -43,5 +43,14 @@ final class AclDoPacote
             'prometheus.reativar'        => ['coordenacao'],
             'prometheus.contrato_manter' => ['coordenacao', 'pmo', 'financeiro'],
         ],
+        // Contatos: como as empresas; a anonimização fica só com o Administrador ("*").
+        'com_prometheus_contatos'     => [
+            '*'                   => ['administrador'],
+            'core.manage'         => ['interno'],
+            'core.create'         => self::INTERNOS_QUE_EDITAM,
+            'core.edit'           => self::INTERNOS_QUE_EDITAM,
+            'prometheus.inativar' => ['coordenacao'],
+            'prometheus.reativar' => ['coordenacao'],
+        ],
     ];
 }

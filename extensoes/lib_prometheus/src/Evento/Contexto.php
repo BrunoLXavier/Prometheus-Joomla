@@ -38,4 +38,9 @@ final class Contexto
      */
     public const EMPRESAS_EMPRESA  = 'com_prometheus_empresas.empresa';
     public const EMPRESAS_CONTRATO = 'com_prometheus_empresas.contrato';
+
+    /**
+     * Contato do com_prometheus_contatos.
+     */
+    public const CONTATOS_CONTATO = 'com_prometheus_contatos.contato';
 }

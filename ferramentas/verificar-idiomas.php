@@ -213,8 +213,7 @@ function textosDoXml(string $arquivo): array
 }
 
 /**
- * Chaves que o Joomla monta de uma usada: Text::plural() procura <chave>_<n> (_1) antes dela; o agendador junta
- * _TITLE e _DESC ao langConstPrefix da rotina (TaskPluginTrait), que não tem entrada própria.
+ * Chaves montadas de uma usada: plural (_1, _MORE), rotina do agendador (_TITLE, _DESC), diálogo do motivo (_ALERTA).
  * @param   array<string, true>  $usadas    Usadas no PHP e no XML.
  * @param   array<string, true>  $proprias  Dos arquivos da extensão.
  * @return  array<string, true>
@@ -222,7 +221,8 @@ function textosDoXml(string $arquivo): array
 function chavesDerivadas(array $usadas, array $proprias): array
 {
     foreach (array_keys($proprias) as $chave) {
-        $usadas[$chave] ??= isset($usadas[preg_replace('/_(?:[0-9]+|MORE)$/', '', $chave)]) ? true : null;
+        $base = preg_replace('/_(?:[0-9]+|MORE|TITULO|TITULO_VARIOS|EXPLICACAO|ALERTA)$/', '', $chave);
+        $usadas[$chave] ??= isset($usadas[$base]) ? true : null;
     }
 
     foreach (array_keys(array_filter($usadas)) as $c) {

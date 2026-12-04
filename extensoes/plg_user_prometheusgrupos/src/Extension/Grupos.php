@@ -24,7 +24,8 @@ use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoServic
  * - recusa excluir os grupos Administrador, Coordenação e Empresa / Parceiro convidado (os escolhidos nas Opções do
  *   com_prometheus_configuracao) e grupo com usuário, listando os usuários;
  * - grava na trilha, como exclusão definitiva, cada grupo excluído (o escolhido e os de baixo dele);
- * - recusa gravar regra da ACL que dê prometheus.excluir_definitivo a outro grupo que não o Administrador;
+ * - recusa gravar regra da ACL que dê prometheus.excluir_definitivo ou prometheus.anonimizar a outro grupo que não o
+ *   Administrador;
  * - grava na trilha, como mudança de permissão, a entrada e a saída de um usuário dos grupos.
  * O plugin de sistema da ficha o carrega em toda requisição: a gravação da ACL pelo AJAX das permissões e o lote de
  * usuários não carregam os plugins de usuário.
@@ -35,8 +36,14 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
 
     private const CONFIGURACAO = 'com_prometheus_configuracao';
 
-    /** A ação que só o Administrador recebe (RD-14, RF-ACL-001). */
-    private const EXCLUIR_DEFINITIVO = 'prometheus.excluir_definitivo';
+    /**
+     * As ações que só o Administrador recebe, com a chave da recusa: a exclusão definitiva (RD-14, RF-ACL-001) e a
+     * anonimização do contato (RD-04, especificação da entrega 2).
+     */
+    private const SO_DO_ADMINISTRADOR = [
+        'prometheus.excluir_definitivo' => 'PLG_USER_PROMETHEUSGRUPOS_EXCLUSAO_SO_ADMINISTRADOR',
+        'prometheus.anonimizar'         => 'PLG_USER_PROMETHEUSGRUPOS_ANONIMIZAR_SO_ADMINISTRADOR',
+    ];
 
     protected $autoloadLanguage = true;
 
@@ -94,7 +101,7 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
      * permissão de um item) passa pelo store() do Asset, que não aceita recusa pelo evento: a exceção chega a quem
      * gravou como erro, e nada se grava.
      *
-     * @throws  \RuntimeException  A regra concede a exclusão definitiva a outro grupo.
+     * @throws  \RuntimeException  A regra concede a exclusão definitiva ou a anonimização a outro grupo.
      */
     public function antesDeGravarRegras(BeforeStoreEvent $event): void
     {
@@ -104,21 +111,14 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $regras     = json_decode((string) $ativo->rules, true);
-        $grupos     = \is_array($regras) ? (array) ($regras[self::EXCLUIR_DEFINITIVO] ?? []) : [];
-        $concedidos = array_keys(array_filter($grupos, static fn ($valor): bool => (int) $valor === 1));
+        $regras = json_decode((string) $ativo->rules, true);
+        $recusa = \is_array($regras) ? $this->recusaDasRegras($regras) : null;
 
-        if ($concedidos === []) {
+        if ($recusa === null) {
             return;
         }
 
-        $administrador = $this->perfis()['administrador'] ?? 0;
-
-        if ($administrador !== 0 && array_diff(array_map('intval', $concedidos), [$administrador]) === []) {
-            return;
-        }
-
-        $motivo = Text::_('PLG_USER_PROMETHEUSGRUPOS_EXCLUSAO_SO_ADMINISTRADOR');
+        $motivo = Text::_($recusa);
 
         // O botão Salvar das Opções (com_config, ComponentController::save() na 6.2.2) perde a mensagem da exceção
         // (Text::_ no lugar de Text::sprintf): ali o motivo vai também para a fila, senão a tela só diz "Error: %s". O
@@ -128,6 +128,29 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
         }
 
         throw new \RuntimeException($motivo);
+    }
+
+    /**
+     * @param   array<string, mixed>  $regras  Ação => grupo => 1 (concedida) ou 0 (negada).
+     *
+     * @return  string|null  A chave da recusa da primeira ação só do Administrador concedida a outro grupo; null se
+     *                       nenhuma.
+     */
+    private function recusaDasRegras(array $regras): ?string
+    {
+        $administrador = $this->perfis()['administrador'] ?? 0;
+
+        foreach (self::SO_DO_ADMINISTRADOR as $acao => $recusa) {
+            $grupos     = (array) ($regras[$acao] ?? []);
+            $concedidos = array_keys(array_filter($grupos, static fn ($valor): bool => (int) $valor === 1));
+            $outros     = array_diff(array_map('intval', $concedidos), [$administrador]);
+
+            if ($concedidos !== [] && ($administrador === 0 || $outros !== [])) {
+                return $recusa;
+            }
+        }
+
+        return null;
     }
 
     public function antesDeGravarUsuario(BeforeSaveEvent $event): void
