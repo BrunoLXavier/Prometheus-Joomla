@@ -51,6 +51,11 @@ class ContratoController extends FichaDoCadastro
 
         $id     = (int) $this->input->getInt('id');
         $dados  = (array) $this->input->post->get('jform', [], 'array');
+
+        if (!$this->podeGravar($id, $dados)) {
+            return false;
+        }
+
         $pedido = new PedidoDeContrato(
             (int) ($dados['empresa_id'] ?? 0),
             (string) ($dados['origem'] ?? ''),

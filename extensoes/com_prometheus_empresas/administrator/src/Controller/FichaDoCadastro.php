@@ -4,6 +4,7 @@ namespace Prometheus\Component\Empresas\Administrator\Controller;
 
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
@@ -65,6 +66,25 @@ abstract class FichaDoCadastro extends ControladorDeFicha
         $tabela = $this->getModel()->getTable();
 
         return $tabela->load($id) && (int) $tabela->checked_out === (int) $this->app->getIdentity()->id;
+    }
+
+    /**
+     * A permissão de gravar, conferida antes de qualquer regra do registro, para não contar a quem não pode se um CNPJ
+     * ou um número já existe. O id é o da URL, o mesmo que o FormController põe nos dados (a cópia, que o zeraria, é
+     * recusada pela ControladorDeFicha). A posse do registro editado o PosseDaFicha confere depois, ao gravar.
+     *
+     * @param   array<string, mixed>  $dados  Dados enviados.
+     */
+    protected function podeGravar(int $id, array $dados): bool
+    {
+        $pode = $id === 0 ? $this->allowAdd($dados) : $this->allowEdit(['id' => $id] + $dados, 'id');
+
+        if (!$pode) {
+            $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_SAVE_NOT_PERMITTED'), 'error');
+            $this->setRedirect(Route::_('index.php?option=' . $this->option . '&view=' . $this->view_list, false));
+        }
+
+        return $pode;
     }
 
     /**

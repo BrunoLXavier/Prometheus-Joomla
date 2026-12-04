@@ -29,7 +29,9 @@ final class ConferirContratoAnterior
      */
     public function executar(int $id, PedidoDeContrato $pedido): void
     {
-        $ativa = $this->empresas->ativa($pedido->empresaId);
+        // A empresa do contrato não muda depois de criado (campo imutável): na edição vale a gravada.
+        $empresaId = $id > 0 ? ($this->contratos->empresaDe($id) ?? 0) : $pedido->empresaId;
+        $ativa     = $this->empresas->ativa($empresaId);
 
         if ($ativa === null) {
             throw new ContratoRecusado(ContratoRecusado::SEM_EMPRESA);
@@ -41,7 +43,7 @@ final class ConferirContratoAnterior
 
         DataDoContrato::de($pedido->data, $this->relogio->agora());
 
-        $repetido = $this->contratos->ativoComNumero($pedido->empresaId, $pedido->origem, trim($pedido->numero), $id);
+        $repetido = $this->contratos->ativoComNumero($empresaId, $pedido->origem, trim($pedido->numero), $id);
 
         if ($repetido !== null) {
             throw new ContratoRecusado(ContratoRecusado::NUMERO_REPETIDO, $repetido);

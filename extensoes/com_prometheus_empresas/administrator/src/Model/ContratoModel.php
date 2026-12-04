@@ -12,4 +12,7 @@ namespace Prometheus\Component\Empresas\Administrator\Model;
 class ContratoModel extends FichaDoCadastro
 {
     protected const string FORMULARIO = 'contrato';
+
+    /** A empresa do contrato não muda depois de criado (a recusa por empresa inativa vale para a de origem). */
+    protected const IMUTAVEIS = ['empresa_id'];
 }
