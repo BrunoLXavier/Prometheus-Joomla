@@ -1,6 +1,6 @@
 # Entrega 2, os Cadastros: especificação
 
-Data: 2026-12-04 · Pedido por: Bruno Xavier · Situação: rascunho
+Data: 2026-12-04 · Pedido por: Bruno Xavier · Situação: aprovada (Bruno, 04/12/2026)
 
 ## Objetivo
 

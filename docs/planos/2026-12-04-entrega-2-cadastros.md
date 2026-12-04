@@ -1,6 +1,6 @@
 # Entrega 2, os Cadastros: plano
 
-Data: 2026-12-04 · Especificação: `docs/especificacoes/2026-12-04-entrega-2-cadastros.md` · Situação: rascunho
+Data: 2026-12-04 · Especificação: `docs/especificacoes/2026-12-04-entrega-2-cadastros.md` · Situação: aprovado (Bruno, 04/12/2026)
 
 > **Para agentes:** execute com `superpowers:subagent-driven-development`, como o plano de desenvolvimento já prevê (cada tarefa em contexto novo, um PR por componente ou tarefa, sem teto de linhas, commits legíveis; ADR 0011). Use a skill `joomla-prometheus` em todo código Joomla e `verification-before-completion` antes de dizer pronto. **Testes automatizados não entram nos PRs das tarefas 2.1 a 2.6** (AGENTS.md, seção 9): a conferência de cada tarefa é feita pelos checks e num Joomla descartável no contêiner (AGENTS.md, seção 15); os testes vêm na tarefa 2.7, depois da verificação do Bruno. Os passos usam caixas (`- [ ]`).
 
@@ -105,7 +105,7 @@ As do plano da entrega 1 (`docs/planos/2026-12-03-entrega-1-base.md`, "Restriç�
 
 ## Andamento
 
-- [ ] Especificação e plano aprovados
+- [x] Especificação e plano aprovados
 - [ ] 2.1 Biblioteca
 - [ ] 2.2 Empresas
 - [ ] 2.3 Contatos
