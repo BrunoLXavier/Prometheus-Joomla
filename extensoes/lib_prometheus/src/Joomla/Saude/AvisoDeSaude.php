@@ -5,6 +5,7 @@ namespace Prometheus\Biblioteca\Joomla\Saude;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Idioma;
@@ -37,7 +38,8 @@ final class AvisoDeSaude
     }
 
     /**
-     * No painel (com_cpanel), para quem pode ligar plugins: um aviso por plugin desligado ou ausente.
+     * No painel (com_cpanel), para quem pode ligar plugins: um aviso por plugin desligado ou ausente. Uma falha ao
+     * conferir vai para o log e não derruba o painel (roda dentro de plugin de sistema).
      */
     public function mostrar(): void
     {
@@ -46,8 +48,20 @@ final class AvisoDeSaude
         }
 
         self::$conferido = true;
-        $ligados         = $this->ligados();
 
+        try {
+            $this->avisarDesligados($this->ligados());
+        } catch (\Throwable $erro) {
+            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+            Log::add('aviso de saúde: ' . $erro::class . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus');
+        }
+    }
+
+    /**
+     * @param   list<string>  $ligados  "grupo/elemento" dos plugins ligados.
+     */
+    private function avisarDesligados(array $ligados): void
+    {
         foreach (self::PLUGINS as [$grupo, $elemento, $chave]) {
             if (!\in_array($grupo . '/' . $elemento, $ligados, true)) {
                 Idioma::carregar();

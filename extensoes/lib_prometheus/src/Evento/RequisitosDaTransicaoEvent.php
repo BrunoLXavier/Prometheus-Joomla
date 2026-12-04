@@ -40,6 +40,8 @@ final class RequisitosDaTransicaoEvent extends AbstractImmutableEvent implements
                 'pedidos'      => $pedidos,
                 'falhas'       => [],
                 'ponte'        => false,
+                'respondendo'  => '',
+                'respostas'    => [],
             ]
         );
     }
@@ -87,23 +89,27 @@ final class RequisitosDaTransicaoEvent extends AbstractImmutableEvent implements
 
     /**
      * @return  list<string>  Os componentes que deviam conferir um requisito e não responderam a ele: falharam ao
-     *          iniciar, não ouvem o evento ou deixaram um código sem resposta.
+     *          iniciar, não ouvem o evento ou deixaram um código pedido a eles sem resposta.
      */
     public function semConferencia(): array
     {
-        $respondidos = array_map(
-            fn (RequisitoDaTransicao $requisito) => $requisito->codigo,
-            $this->arguments['result'] ?? []
-        );
         $faltam = $this->arguments['falhas'];
 
         foreach ($this->arguments['pedidos'] as $pedido) {
-            if (!\in_array($pedido['codigo'], $respondidos, true)) {
+            if (!\in_array($pedido['componente'] . '/' . $pedido['codigo'], $this->arguments['respostas'], true)) {
                 $faltam[] = $pedido['componente'];
             }
         }
 
         return array_values(array_unique($faltam));
+    }
+
+    /**
+     * A ponte diz quem vai responder: a resposta só conta para o requisito pedido a esse componente.
+     */
+    public function respondendo(string $componente): void
+    {
+        $this->arguments['respondendo'] = $componente;
     }
 
     /**
@@ -152,5 +158,8 @@ final class RequisitosDaTransicaoEvent extends AbstractImmutableEvent implements
                 \sprintf('Event %s only accepts RequisitoDaTransicao results.', $this->getName())
             );
         }
+
+        // O addResult() do núcleo chama esta conferência antes de guardar o resultado.
+        $this->arguments['respostas'][] = $this->arguments['respondendo'] . '/' . $data->codigo;
     }
 }
