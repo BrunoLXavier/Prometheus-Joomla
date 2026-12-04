@@ -26,7 +26,7 @@ class EmpresaController extends FichaDoCadastro
 
     protected const string LISTA = 'empresas';
 
-    /** Os campos da matriz que a unidade nova recebe (RF-ORG-002); faltam os 6 dígitos do CNPJ e a UF. */
+    /** Os campos da matriz que a unidade nova recebe (RF-ORG-002); faltam as 6 posições finais do CNPJ e a UF. */
     private const DA_MATRIZ = ['razao_social', 'tipo', 'porte', 'fonte_porte', 'cnae'];
 
     /**

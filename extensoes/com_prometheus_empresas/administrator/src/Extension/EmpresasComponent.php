@@ -53,6 +53,9 @@ class EmpresasComponent extends MVCComponent implements
     /** A ordem do CNPJ da matriz, para as telas e os modelos (que não leem o domínio). */
     public const ORDEM_DA_MATRIZ = Cnpj::ORDEM_DA_MATRIZ;
 
+    /** O CNPJ gravado (IN RFB 2.229/2024), para a tabela, que não usa o domínio. */
+    public const FORMATO_DO_CNPJ = Cnpj::FORMATO;
+
     /**
      * Contextos dos cadastros, para quem não enxerga os eventos da biblioteca (os controladores).
      */

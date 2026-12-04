@@ -8,7 +8,7 @@ namespace Prometheus\Component\Empresas\Administrator\Aplicacao;
 final class PedidoDeSigla
 {
     /**
-     * @param   string  $raiz         8 dígitos.
+     * @param   string  $raiz         8 posições.
      * @param   string  $razaoSocial  Razão social da empresa gravada.
      * @param   int     $empresaId    A empresa gravada, cuja trilha registra a sigla gerada.
      * @param   int     $usuarioId    Quem grava.

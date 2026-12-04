@@ -11,7 +11,7 @@ interface EmpresasService
 {
     /**
      * @return  array{id: int, cnpj: string, raiz: string, matriz: bool, razaoSocial: string, nomeFantasia: string,
-     *                sigla: string, uf: string, situacao: string}|null  A empresa (CNPJ em 14 dígitos, UF pelo código
+     *                sigla: string, uf: string, situacao: string}|null  A empresa (CNPJ em 14 posições, UF pelo código
      *                do domínio); null se não existe.
      */
     public function empresa(int $id): ?array;
@@ -32,7 +32,7 @@ interface EmpresasService
     public function buscar(string $texto, int $limite = 20): array;
 
     /**
-     * @param   string  $raiz  Os 8 primeiros dígitos do CNPJ.
+     * @param   string  $raiz  As 8 primeiras posições do CNPJ.
      *
      * @return  string|null  A sigla da raiz (RF-ORG-006); null se a raiz não tem.
      */

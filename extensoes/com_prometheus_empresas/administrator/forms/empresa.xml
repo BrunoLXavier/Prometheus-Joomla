@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Empresa (C04 a C07, RF-ORG-001, 002, 005 a 007). O CNPJ chega como digitado e o controlador grava os 14 dígitos, a
+<!-- Empresa (C04 a C07, RF-ORG-001, 002, 005 a 007). O CNPJ chega como digitado e o controlador grava as 14 posições, a
      raiz e a ordem; os três não mudam depois de gravados (EmpresaModel::IMUTAVEIS). Sigla e segmento são só leitura:
      a sigla vem da raiz e o segmento, da seção da CNAE. -->
 <form addfieldprefix="Prometheus\Component\Empresas\Administrator\View\Campo">

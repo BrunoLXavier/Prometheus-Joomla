@@ -38,7 +38,7 @@ class EmpresasModel extends ListaDoCadastro
     ];
 
     /**
-     * O CNPJ com máscara se busca pelos dígitos.
+     * O CNPJ com máscara se busca sem ela.
      *
      * @param   string|null  $ordering   Ordem.
      * @param   string|null  $direction  Direção.

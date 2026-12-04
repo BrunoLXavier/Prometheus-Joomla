@@ -9,7 +9,7 @@ namespace Prometheus\Component\Empresas\Administrator\Aplicacao\Porta;
 interface ProspeccoesAceitasDaRaiz
 {
     /**
-     * @param   string              $raiz    8 dígitos.
+     * @param   string              $raiz    8 posições.
      * @param   \DateTimeImmutable  $inicio  Primeiro dia do período.
      */
     public function desde(string $raiz, \DateTimeImmutable $inicio): int;

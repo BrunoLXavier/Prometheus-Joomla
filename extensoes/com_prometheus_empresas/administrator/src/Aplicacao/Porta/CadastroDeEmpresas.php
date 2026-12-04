@@ -8,14 +8,14 @@ namespace Prometheus\Component\Empresas\Administrator\Aplicacao\Porta;
 interface CadastroDeEmpresas
 {
     /**
-     * @param   string  $cnpj  14 dígitos.
+     * @param   string  $cnpj  14 posições.
      *
      * @return  int|null  A empresa com esse CNPJ, ativa ou inativa; null se não há.
      */
     public function idDoCnpj(string $cnpj): ?int;
 
     /**
-     * @param   string  $raiz  8 dígitos.
+     * @param   string  $raiz  8 posições.
      *
      * @return  int|null  A matriz (ordem 0001) da raiz, ativa ou inativa; null se não há.
      */

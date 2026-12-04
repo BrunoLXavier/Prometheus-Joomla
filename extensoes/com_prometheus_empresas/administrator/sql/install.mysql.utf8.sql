@@ -1,4 +1,4 @@
--- Empresas (C04 a C07, RF-ORG-001, 002, 005 a 007): o CNPJ em 14 dígitos, único; a raiz (8 primeiros) junta as
+-- Empresas (C04 a C07, RF-ORG-001, 002, 005 a 007): o CNPJ em 14 posições (alfanumérico), único; a raiz (8 primeiras) junta as
 -- unidades à matriz (ordem 0001). Tipo, porte, fonte do porte, UF e CNAE guardam o código do valor do domínio; o
 -- segmento não se grava: sai da seção da CNAE, na leitura.
 CREATE TABLE IF NOT EXISTS `#__prometheus_empresas_empresa` (

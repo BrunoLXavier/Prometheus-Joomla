@@ -23,7 +23,7 @@ final class ConsultarEmpresaNova
     }
 
     /**
-     * @param   string  $raiz  8 dígitos.
+     * @param   string  $raiz  8 posições.
      *
      * @throws  \DomainException  Parâmetro sem vigência.
      */

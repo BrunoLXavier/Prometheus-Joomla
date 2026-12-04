@@ -14,7 +14,7 @@ final class Cnpj
     public const ORDEM_DA_MATRIZ = '0001';
 
     /** 12 posições alfanuméricas e os 2 verificadores. */
-    private const FORMATO = '/^[A-Z0-9]{12}\d{2}$/';
+    public const FORMATO = '/^[A-Z0-9]{12}\d{2}$/';
 
     private function __construct(public readonly string $numero)
     {

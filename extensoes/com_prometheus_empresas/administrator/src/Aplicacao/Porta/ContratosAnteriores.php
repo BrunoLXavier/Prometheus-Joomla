@@ -18,7 +18,7 @@ interface ContratosAnteriores
     public function ativoComNumero(int $empresaId, string $origem, string $numero, int $exceto): ?int;
 
     /**
-     * @param   string  $raiz  8 dígitos.
+     * @param   string  $raiz  8 posições.
      *
      * @return  list<\DateTimeImmutable>  As datas dos contratos ativos de todas as empresas da raiz, à meia-noite no
      *                                    fuso do sistema.
