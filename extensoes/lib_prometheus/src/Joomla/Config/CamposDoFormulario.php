@@ -16,11 +16,6 @@ use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
  */
 final class CamposDoFormulario
 {
-    private const MASCARAS = [
-        'rn51'    => EventoDeAuditoria::MASCARA,
-        'pessoal' => EventoDeAuditoria::MASCARA_PESSOAL,
-    ];
-
     private const CONTEXTO = '/^(com_prometheus_[a-z0-9_]+)\.([a-z0-9_]+)$/';
 
     /**
@@ -38,11 +33,10 @@ final class CamposDoFormulario
         $mapa = [];
 
         foreach ($xml === false ? [] : ($xml->xpath('//field[@name and @sensivel]') ?: []) as $campo) {
-            $mascara = self::MASCARAS[(string) $campo['sensivel']] ?? null;
-
-            if ($mascara !== null) {
-                $mapa[(string) $campo['name']] = $mascara;
-            }
+            // Valor desconhecido (erro de digitação) vale como rn51, a máscara mais restritiva: nunca falha aberta.
+            $mapa[(string) $campo['name']] = (string) $campo['sensivel'] === 'pessoal'
+                ? EventoDeAuditoria::MASCARA_PESSOAL
+                : EventoDeAuditoria::MASCARA;
         }
 
         return $mapa;
