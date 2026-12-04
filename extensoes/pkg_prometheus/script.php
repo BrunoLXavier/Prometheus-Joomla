@@ -13,7 +13,7 @@ use Joomla\CMS\Table\Extension;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Prometheus\Biblioteca\Joomla\Instalacao\MenuDaAdministracao;
+use Prometheus\Biblioteca\Joomla\Instalacao\PassosDaDesinstalacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\PassosDaInstalacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\RegistroDaInstalacao;
 
@@ -26,10 +26,8 @@ return new class () implements ServiceProviderInterface {
     public function register(Container $container): void
     {
         $container->set(InstallerScriptInterface::class, new class () implements InstallerScriptInterface {
-            /** Requisito técnico do Joomla 6. */
-            private const MINIMO_PHP = '8.3.0';
-
-            /** A minor em uso (ADR 0004). */
+            /** O requisito técnico do Joomla 6 e a minor em uso (ADR 0004). */
+            private const MINIMO_PHP    = '8.3.0';
             private const MINIMO_JOOMLA = '6.2.0';
 
             /** Grupos Registered e Administrator da instalação do Joomla (installation/sql/mysql/base.sql). */
@@ -82,8 +80,9 @@ return new class () implements ServiceProviderInterface {
                 'grupo_empresa'       => 'empresa',
             ];
 
-            /** O preset do menu vive no com_prometheus_configuracao (especificação, "Escolhas"). */
+            /** O preset do menu vive no com_prometheus_configuracao (especificação, "Escolhas"); o tema é o tpl_*. */
             private const MENU = ['componente' => 'com_prometheus_configuracao', 'preset' => 'prometheus'];
+            private const TEMA = 'prometheus_admin';
 
             /** Desligados, a regra das transições cai em silêncio (ADR 0012, decisão 8). */
             private const PROTEGIDOS = ['plugin/workflow/prometheus', 'plugin/system/prometheusficha'];
@@ -109,6 +108,7 @@ return new class () implements ServiceProviderInterface {
                 'perfis'   => 'PKG_PROMETHEUS_ERRO_PERFIS_NAS_OPCOES',
                 'opcoes'   => 'PKG_PROMETHEUS_ERRO_OPCOES',
                 'menu'     => 'PKG_PROMETHEUS_ERRO_MENU',
+                'tema'     => 'PKG_PROMETHEUS_ERRO_TEMA',
                 'semente'  => 'PKG_PROMETHEUS_ERRO_SEMENTE',
                 'registro' => 'PKG_PROMETHEUS_ERRO_REGISTRO',
             ];
@@ -129,20 +129,18 @@ return new class () implements ServiceProviderInterface {
             }
 
             /**
-             * Tira o módulo do menu (sem o preset, cairia no "default" e duplicaria o menu do Joomla) e o anota: se a
-             * desinstalação abortar depois, a instalação seguinte o recria. Grupos e permissões ficam (há usuários).
+             * Devolve a administração ao Atum e tira o módulo do menu (PassosDaDesinstalacao). Grupos e permissões
+             * ficam (há usuários).
              */
             public function uninstall(InstallerAdapter $adapter): bool
             {
                 $this->adaptador = $adapter;
+                $registro        = new RegistroDaInstalacao($this->db(), 'pkg_prometheus');
+                $passos          = new PassosDaDesinstalacao($this->db(), $registro);
+                $passos->executar(self::TEMA, self::MENU['preset']);
 
-                try {
-                    (new MenuDaAdministracao($this->db()))->remover(self::MENU['preset']);
-                    $registro                = new RegistroDaInstalacao($this->db(), 'pkg_prometheus');
-                    $registro->feito['menu'] = false;
-                    $registro->gravar();
-                } catch (\Throwable) {
-                    $this->avisar('warning', 'PKG_PROMETHEUS_ERRO_MENU', self::MENU['preset']);
+                foreach ($passos->falhas as [$passo, $item]) {
+                    $this->avisar('warning', self::ERRO_DO_PASSO[$passo], $item);
                 }
 
                 return true;
@@ -204,8 +202,9 @@ return new class () implements ServiceProviderInterface {
             /**
              * @return  array{grupos: array<string, array{titulo: string, pai: int|string}>,
              *                acl: array<string, array<string, list<string>>>, perfis: array<string, string>,
-             *                menu: array{componente: string, preset: string, titulo: string}, protegidos: list<string>,
-             *                sairam: list<array{0: string, 1: string}>, arquivos: array<string, list<string>>}
+             *                menu: array{componente: string, preset: string, titulo: string}, estilo: string,
+             *                protegidos: list<string>, sairam: list<array{0: string, 1: string}>,
+             *                arquivos: array<string, list<string>>}
              */
             private function semente(): array
             {
@@ -224,6 +223,7 @@ return new class () implements ServiceProviderInterface {
                     'acl'        => self::ACL,
                     'perfis'     => self::PERFIS,
                     'menu'       => self::MENU + ['titulo' => $idioma->_('PKG_PROMETHEUS_MENU')],
+                    'estilo'     => $idioma->_('PKG_PROMETHEUS_ESTILO'),
                     'protegidos' => self::PROTEGIDOS,
                     'sairam'     => self::SAIRAM,
                     'arquivos'   => $arquivos,
