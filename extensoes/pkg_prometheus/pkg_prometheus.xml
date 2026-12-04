@@ -32,6 +32,7 @@
         <file type="plugin" id="prometheusbloqueio" group="system">plg_system_prometheusbloqueio.zip</file>
         <file type="plugin" id="prometheusgrupos" group="user">plg_user_prometheusgrupos.zip</file>
         <file type="plugin" id="prometheussenha" group="user">plg_user_prometheussenha.zip</file>
+        <file type="plugin" id="prometheus" group="privacy">plg_privacy_prometheus.zip</file>
         <file type="template" id="prometheus_admin" client="administrator">tpl_prometheus_admin.zip</file>
     </files>
 </extension>

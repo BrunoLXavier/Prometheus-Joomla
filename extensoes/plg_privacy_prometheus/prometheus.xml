@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="privacy" method="upgrade">
+    <name>PLG_PRIVACY_PROMETHEUS</name>
+    <author>ISI SVP</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>ISI SVP</copyright>
+    <license>Proprietária</license>
+    <version>1.0.0</version>
+    <description>PLG_PRIVACY_PROMETHEUS_XML_DESCRIPTION</description>
+    <namespace path="src">Prometheus\Plugin\Privacy\Prometheus</namespace>
+    <files>
+        <folder plugin="prometheus">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+    </files>
+</extension>
