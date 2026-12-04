@@ -191,7 +191,8 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 - [x] Montar `pkg_prometheus` 1.0.0; instalar na AL_XAVIER pelo Remote Control, com cópia do banco e dos arquivos antes e comparação do núcleo depois (`docs/operacao/instalacao-do-pacote.md`); falhou, restaura.
 - [x] Escrever o roteiro de verificação da entrega em `docs/verificacao/entrega-1.md`, um passo por critério de aceite da especificação, e entregar ao Bruno.
-- [ ] Depois do ok escrito do Bruno: PR dos testes de unidade (biblioteca e casos de uso, meta de 80% das linhas de `Dominio/` e `Aplicacao/`) e de integração (adaptadores, semente, instalação num Joomla limpo), cada teste citando o ID do requisito.
+- [x] Depois do ok escrito do Bruno (verificação de 04/12/2026): PR dos testes de unidade (biblioteca e casos de uso, meta de 80% das linhas de `Dominio/` e `Aplicacao/`), cada teste citando o ID do requisito.
+- [ ] PR seguinte, dos testes de integração (adaptadores, semente, instalação num Joomla limpo), num job próprio do CI com o Joomla 6.2 e o MariaDB 11.8.
 
 ## Como testar
 

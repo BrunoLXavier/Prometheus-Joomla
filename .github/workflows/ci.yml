@@ -19,6 +19,7 @@ jobs:
           php-version: '8.4'
           extensions: zip
           tools: composer:v2
+          coverage: pcov
 
       - id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
@@ -45,7 +46,7 @@ jobs:
 
       - name: sintaxe
         # Erro de compilação num plugin de sistema derruba a administração e a CLI do Joomla (ADR 0012).
-        run: find extensoes ferramentas -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find extensoes ferramentas testes -name '*.php' -print0 | xargs -0 -n1 php -l
 
       - name: padrao-de-codigo
         run: vendor/bin/phpcs
@@ -58,7 +59,7 @@ jobs:
 
       - name: tamanho-e-complexidade
         run: |
-          vendor/bin/phpmd analyze extensoes ferramentas deptrac.php --format text --ruleset phpmd.xml --no-progress
+          vendor/bin/phpmd analyze extensoes ferramentas testes deptrac.php --format text --ruleset phpmd.xml --no-progress
           php ferramentas/verificar-linhas.php
 
       - name: idiomas
@@ -93,6 +94,9 @@ jobs:
           ferramentas/montar-pacote.sh "$versao"
 
       - name: phpunit
-        # Os testes só entram depois da verificação humana (AGENTS.md, seção 9).
+        # Os testes só entram depois da verificação humana (AGENTS.md, seção 9). Unidade: sem banco nem Joomla.
         if: hashFiles('testes/**') != ''
-        run: vendor/bin/phpunit
+        # A cobertura mede só Dominio/, Aplicacao/ e a parte pura da biblioteca; meta de 80% das linhas (ADR 0007).
+        run: |
+          vendor/bin/phpunit -c testes/phpunit.xml.dist --coverage-clover "$RUNNER_TEMP/cobertura.xml"
+          php ferramentas/verificar-cobertura.php "$RUNNER_TEMP/cobertura.xml" 80

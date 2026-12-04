@@ -6,14 +6,14 @@
 /**
  * Uso: php ferramentas/verificar-linhas.php
  *
- * Falha (saída 1) se algum arquivo PHP de extensoes/, de ferramentas/ ou o deptrac.php passar de 300 linhas
+ * Falha (saída 1) se algum arquivo PHP de extensoes/, de ferramentas/, de testes/ ou o deptrac.php passar de 300 linhas
  * (AGENTS.md, seção 7; RQ-MAN-02). Função, complexidade e parâmetros ficam com o PHPMD (phpmd.xml).
  */
 
 declare(strict_types=1);
 
 const LIMITE_DE_LINHAS = 300;
-const PASTAS           = ['extensoes', 'ferramentas'];
+const PASTAS           = ['extensoes', 'ferramentas', 'testes'];
 const ARQUIVOS_DA_RAIZ = ['deptrac.php'];
 
 /**

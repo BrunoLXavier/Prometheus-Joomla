@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Testes de unidade do Prometheus (ADR 0007; AGENTS.md, seção 9): domínio e casos de uso, sem banco, rede ou Joomla.
+    Rodar da raiz do repositório: vendor/bin/phpunit -c testes/phpunit.xml.dist
+    Cobertura (meta de 80% das linhas de Dominio/ e Aplicacao/): a mesma linha com a opção coverage-text, com o
+    pcov ou o xdebug ligado.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="bootstrap.php"
+         cacheDirectory="../_scratch/phpunit-cache"
+         colors="true"
+         executionOrder="random"
+         failOnEmptyTestSuite="true"
+         failOnIncomplete="true"
+         failOnRisky="true"
+         failOnSkipped="true"
+         failOnWarning="true"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         beStrictAboutOutputDuringTests="true"
+         displayDetailsOnTestsThatTriggerDeprecations="true"
+         displayDetailsOnTestsThatTriggerWarnings="true">
+    <testsuites>
+        <testsuite name="unidade">
+            <directory>Unidade</directory>
+        </testsuite>
+    </testsuites>
+
+    <source>
+        <include>
+            <directory>../extensoes/lib_prometheus/src</directory>
+            <directory>../extensoes/com_prometheus_auditoria/administrator/src/Dominio</directory>
+            <directory>../extensoes/com_prometheus_auditoria/administrator/src/Aplicacao</directory>
+            <directory>../extensoes/com_prometheus_regras/administrator/src/Dominio</directory>
+            <directory>../extensoes/com_prometheus_regras/administrator/src/Aplicacao</directory>
+            <directory>../extensoes/com_prometheus_termos/administrator/src/Dominio</directory>
+            <directory>../extensoes/com_prometheus_termos/administrator/src/Aplicacao</directory>
+        </include>
+        <exclude>
+            <!-- Adaptadores do Joomla e eventos da ponte: ficam para os testes de integração. -->
+            <directory>../extensoes/lib_prometheus/src/Joomla</directory>
+            <directory>../extensoes/lib_prometheus/src/Evento</directory>
+        </exclude>
+    </source>
+</phpunit>
