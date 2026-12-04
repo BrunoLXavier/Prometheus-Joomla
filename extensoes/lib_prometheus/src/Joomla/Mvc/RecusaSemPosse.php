@@ -43,7 +43,7 @@ final class RecusaSemPosse
         $itens     = [];
 
         foreach (CamposDoFormulario::rotulos($contexto) as $campo => $rotulo) {
-            if ($tabela->hasField($campo) && !\in_array($campo, $sensiveis, true)) {
+            if ($tabela->hasField($campo) && !isset($sensiveis[$campo])) {
                 $itens[] = '<li>' . self::escapar(Text::_($rotulo)) . ': '
                     . self::escapar((string) $tabela->{$campo}) . '</li>';
             }

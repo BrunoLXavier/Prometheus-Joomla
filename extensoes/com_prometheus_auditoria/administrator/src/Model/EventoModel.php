@@ -10,6 +10,7 @@ use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Biblioteca\Joomla\Config\CamposDoFormulario;
+use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -116,7 +117,7 @@ class EventoModel extends BaseDatabaseModel
 
     /**
      * @param   array<string, mixed>  $valores    Antes ou depois.
-     * @param   list<string>          $sensiveis  Campos da RN-51.
+     * @param   array<string, string> $sensiveis  Campo => máscara.
      */
     private function valor(string $campo, array $valores, array $sensiveis, string $acao): string
     {
@@ -126,7 +127,9 @@ class EventoModel extends BaseDatabaseModel
 
         return match (true) {
             $valor === null, $valor === ''      => Text::_('COM_PROMETHEUS_AUDITORIA_VAZIO'),
-            \in_array($campo, $sensiveis, true),
+            ($sensiveis[$campo] ?? null) === EventoDeAuditoria::MASCARA_PESSOAL,
+            $valor === EventoDeAuditoria::MASCARA_PESSOAL => $this->textoDoDadoPessoal(),
+            isset($sensiveis[$campo]),
             $valor === EventoDeAuditoria::MASCARA => Text::_('COM_PROMETHEUS_AUDITORIA_MASCARADO'),
             $ehRegra                             => Text::_($valor === 1 ? 'JLIB_RULES_ALLOWED' : 'JLIB_RULES_DENIED'),
             \in_array($campo, self::USUARIOS, true) => $this->usuario((int) $valor),
@@ -134,6 +137,13 @@ class EventoModel extends BaseDatabaseModel
             \is_scalar($valor) => (string) $valor,
             default => (string) json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
         };
+    }
+
+    private function textoDoDadoPessoal(): string
+    {
+        Idioma::carregar();
+
+        return Text::_(EventoDeAuditoria::MASCARA_PESSOAL);
     }
 
     private function usuario(int $id): string

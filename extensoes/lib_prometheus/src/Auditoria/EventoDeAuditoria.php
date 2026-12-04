@@ -15,6 +15,12 @@ final class EventoDeAuditoria
     public const MASCARA = '[RN-51]';
 
     /**
+     * O que fica no lugar do valor de um campo de dado pessoal (sensivel="pessoal"): a chave de idioma, que a tela
+     * traduz ao exibir. O domínio não carrega o Joomla, então a trilha guarda a chave e nunca o dado.
+     */
+    public const MASCARA_PESSOAL = 'LIB_PROMETHEUS_MASCARA_DADO_PESSOAL';
+
+    /**
      * @var array<string, mixed>
      */
     private array $antes = [];
@@ -62,7 +68,8 @@ final class EventoDeAuditoria
     }
 
     /**
-     * @param   list<string>  $campos  Campos marcados sensivel="rn51" no formulário do contexto.
+     * @param   array<string, string>  $campos  Campo => máscara (MASCARA ou MASCARA_PESSOAL), dos campos marcados
+     *                                          sensivel="rn51" ou sensivel="pessoal" no formulário do contexto.
      *
      * @return  self  Cópia com o valor desses campos trocado pela máscara, antes e depois; vazio continua vazio.
      */
@@ -105,16 +112,16 @@ final class EventoDeAuditoria
     }
 
     /**
-     * @param   array<string, mixed>  $valores  Antes ou depois.
-     * @param   list<string>          $campos   Campos da RN-51.
+     * @param   array<string, mixed>   $valores  Antes ou depois.
+     * @param   array<string, string>  $campos   Campo => máscara.
      *
      * @return  array<string, mixed>
      */
     private static function mascarar(array $valores, array $campos): array
     {
-        foreach (array_intersect($campos, array_keys($valores)) as $campo) {
+        foreach (array_intersect_key($campos, $valores) as $campo => $mascara) {
             if ($valores[$campo] !== null && $valores[$campo] !== '') {
-                $valores[$campo] = self::MASCARA;
+                $valores[$campo] = $mascara;
             }
         }
 
