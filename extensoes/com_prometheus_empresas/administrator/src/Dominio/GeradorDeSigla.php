@@ -18,7 +18,7 @@ final class GeradorDeSigla
     private const UMA_PALAVRA = 3;
 
     /** Tentativas de algarismo antes de desistir: nenhuma raiz real chega perto. */
-    private const TENTATIVAS = 9999;
+    private const TENTATIVAS = 99;
 
     private const ACENTOS = [
         'Á' => 'A', 'À' => 'A', 'Â' => 'A', 'Ã' => 'A', 'Ä' => 'A', 'É' => 'E', 'È' => 'E', 'Ê' => 'E', 'Ë' => 'E',
@@ -48,15 +48,17 @@ final class GeradorDeSigla
     public static function base(string $razaoSocial): string
     {
         $palavras = self::palavras($razaoSocial);
-        $sigla    = \count($palavras) === 1
+
+        // Começa por letra: os algarismos do começo da primeira palavra saem ("3M do Brasil" dá "MB"; "3M" sozinha
+        // fica com uma letra e não dá sigla), e a palavra que só tem algarismos sai inteira.
+        if ($palavras !== []) {
+            $palavras[0] = ltrim($palavras[0], '0..9');
+            $palavras    = array_values(array_filter($palavras, fn (string $p): bool => $p !== ''));
+        }
+
+        $sigla = \count($palavras) === 1
             ? substr($palavras[0], 0, self::UMA_PALAVRA)
             : implode('', array_map(fn (string $p): string => $p[0], \array_slice($palavras, 0, self::MAXIMO)));
-
-        // Começa por letra: a primeira palavra que começa por algarismo cede a primeira letra dela ("3M" dá "M").
-        if ($sigla !== '' && ctype_digit($sigla[0])) {
-            $letra = preg_match('/[A-Z]/', $palavras[0], $achou) ? $achou[0] : '';
-            $sigla = $letra . substr($sigla, 1);
-        }
 
         return preg_match('/^[A-Z][A-Z0-9]{' . (self::MINIMO - 1) . ',' . (self::MAXIMO - 1) . '}$/', $sigla)
             ? $sigla

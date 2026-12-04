@@ -28,16 +28,12 @@ final class SiglasDasRaizesJoomla implements SiglasDasRaizes
 
     public function daRaiz(string $raiz): ?string
     {
-        $db    = $this->db;
-        $sigla = $db->setQuery(
-            $db->createQuery()
-                ->select($db->quoteName('sigla'))
-                ->from($db->quoteName(Tabelas::SIGLAS))
-                ->where($db->quoteName('raiz') . ' = :raiz')
-                ->bind(':raiz', $raiz)
-        )->loadResult();
+        return $this->ler($raiz, '');
+    }
 
-        return $sigla === null ? null : (string) $sigla;
+    public function daRaizConfirmada(string $raiz): ?string
+    {
+        return $this->ler($raiz, ' LOCK IN SHARE MODE');
     }
 
     public function reservar(string $raiz, string $sigla): bool
@@ -61,5 +57,17 @@ final class SiglasDasRaizesJoomla implements SiglasDasRaizes
         }
 
         return true;
+    }
+
+    private function ler(string $raiz, string $bloqueio): ?string
+    {
+        $db       = $this->db;
+        $consulta = $db->createQuery()
+            ->select($db->quoteName('sigla'))
+            ->from($db->quoteName(Tabelas::SIGLAS))
+            ->where($db->quoteName('raiz') . ' = ' . $db->quote($raiz));
+        $sigla    = $db->setQuery((string) $consulta . $bloqueio)->loadResult();
+
+        return $sigla === null ? null : (string) $sigla;
     }
 }

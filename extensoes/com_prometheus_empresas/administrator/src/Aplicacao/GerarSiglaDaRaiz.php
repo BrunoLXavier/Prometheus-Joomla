@@ -47,8 +47,9 @@ final class GerarSiglaDaRaiz
                 return $sigla;
             }
 
-            // A outra gravação pode ter dado a sigla a esta mesma raiz.
-            $existente = $this->siglas->daRaiz($pedido->raiz);
+            // A outra gravação pode ter dado a sigla a esta mesma raiz (a chave da raiz colidiu, não a sigla); a
+            // leitura comum veria a foto da transação, sem ela.
+            $existente = $this->siglas->daRaizConfirmada($pedido->raiz);
 
             if ($existente !== null) {
                 return $existente;

@@ -9,9 +9,17 @@ namespace Prometheus\Component\Empresas\Administrator\Aplicacao\Porta;
 interface SiglasDasRaizes
 {
     /**
-     * @param   string  $raiz  8 dígitos.
+     * @param   string  $raiz  8 posições.
      */
     public function daRaiz(string $raiz): ?string;
+
+    /**
+     * A sigla da raiz como outra transação a confirmou: leitura que bloqueia, que não fica na foto da transação
+     * aberta. Só depois de reservar() recusar, quando a linha já existe (sem lacuna para bloquear).
+     *
+     * @param   string  $raiz  8 posições.
+     */
+    public function daRaizConfirmada(string $raiz): ?string;
 
     /**
      * Grava a sigla da raiz. O índice único do banco decide a corrida: duas gravações ao mesmo tempo com a mesma sigla
