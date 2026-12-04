@@ -258,7 +258,7 @@ protected function attemptCheckin(BaseDatabaseModel $model, $recordId, $urlVar):
 
 - Se o caso de uso recusa, o `postSaveHook()` mostra a recusa (`enqueueMessage(..., 'error')`), bloqueia de novo o registro para quem age (`holdEditId()` e `$model->checkout($id)`) e volta à ficha. A gravação fica: não há transação comum entre gravar e transitar.
 - O controlador traduz o código de recusa do domínio por um mapa explícito para a chave de idioma (`private const MENSAGENS`), sem concatenar.
-- A tarefa `batch` da ficha é recusada com 403 limpo (o núcleo dá 500): sobrescreva `batch()` lançando `NotAllowed` com `JERROR_ALERTNOAUTHOR`. O controlador da lista recusa toda tarefa que o componente não usa (na prova, o `execute()` só aceita `checkin`).
+- A tarefa `batch` da ficha é recusada com 403 limpo (o núcleo dá 500) pelo próprio `ControladorDeFicha` da biblioteca, que lança `NotAllowed` com `JERROR_ALERTNOAUTHOR`: não sobrescreva `batch()` na ficha. O controlador da lista recusa toda tarefa que o componente não usa (na prova, o `execute()` só aceita `checkin`).
 
 ## Site (portal)
 

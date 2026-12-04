@@ -143,11 +143,11 @@ Passos que as decisões da prova de conceito acrescentam (ADR 0012; relatório e
 - [ ] Conferir com usuárias fictícias de permissões diferentes que o menu esconde o que cada uma não pode abrir e que a tela recusa pela URL.
 
 **Tarefa 1.11**
-- [ ] Ponte: falha no `bootComponent()` de um componente é registrada no log, a aba dele sai com aviso e a transição é recusada ("não foi possível conferir os requisitos de X").
-- [ ] Ponte: carrega o `.sys.ini` do componente dono quando `option=com_workflow&extension=com_prometheus_*` (as 12 linhas da prova).
-- [ ] Aviso de saúde no painel quando `plg_workflow_prometheus` ou `plg_system_prometheusficha` estiver desligado.
-- [ ] Todo modelo com fluxo usa o trait da 1.3 (lote sem `workflowstage_id`); o controlador da ficha recusa a tarefa `batch` com 403, não 500.
-- [ ] Medir o custo da ponte com os componentes da entrega e uma simulação de 26; guardar a lista de ouvintes nos parâmetros da ponte só se pesar.
+- [x] Ponte: falha no `bootComponent()` de um componente é registrada no log, a aba dele sai com aviso e a transição é recusada ("não foi possível conferir os requisitos de X").
+- [x] Ponte: carrega o `.sys.ini` do componente dono quando `option=com_workflow&extension=com_prometheus_*` (as 12 linhas da prova).
+- [x] Aviso de saúde no painel quando `plg_workflow_prometheus` ou `plg_system_prometheusficha` estiver desligado.
+- [x] Todo modelo com fluxo usa o trait da 1.3 (lote sem `workflowstage_id`); o controlador da ficha recusa a tarefa `batch` com 403, não 500.
+- [x] Medir o custo da ponte com os componentes da entrega e uma simulação de 26; guardar a lista de ouvintes nos parâmetros da ponte só se pesar.
 
 **Tarefa 1.12**
 - [ ] Camada de CSS das telas nativas medida na prova (títulos com reticência, tabelas largas rolando por dentro, `position: relative` na tabela); conferir a 360 px as 12 telas que rolavam e as que não rolavam.
