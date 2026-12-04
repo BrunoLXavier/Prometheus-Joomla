@@ -3,13 +3,14 @@
 namespace Prometheus\Component\Auditoria\Administrator\Extension;
 
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Biblioteca\Auditoria\MudancaDeStatus;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Serviço público da auditoria, que o plg_content_prometheusauditoria alcança por bootComponent().
+ * Serviço público da auditoria, que os plugins do Prometheus alcançam por bootComponent().
  */
 interface AuditoriaService
 {
@@ -30,4 +31,10 @@ interface AuditoriaService
      * @return  array<string, string>  Contexto => tabela com check-out, de todos os componentes do Prometheus ligados.
      */
     public function tabelasBloqueaveis(): array;
+
+    /**
+     * Grava uma transição feita no histórico de status (RN-73) e na trilha, como mudança de status. Quem chama é o
+     * plg_workflow_prometheus, depois da transição.
+     */
+    public function registrarMudancaDeStatus(MudancaDeStatus $mudanca): void;
 }

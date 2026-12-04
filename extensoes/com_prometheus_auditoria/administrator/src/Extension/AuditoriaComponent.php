@@ -7,12 +7,14 @@ use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Layout\LayoutHelper;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Biblioteca\Auditoria\MudancaDeStatus;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\EncerrarBloqueio;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudanca;
+use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudancaDeStatus;
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\MapaDosBloqueios;
 use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 use Psr\Container\ContainerInterface;
@@ -69,6 +71,11 @@ class AuditoriaComponent extends MVCComponent implements
     public function registrarMudanca(EventoDeAuditoria $completo): void
     {
         $this->container->get(RegistrarMudanca::class)->executar($completo);
+    }
+
+    public function registrarMudancaDeStatus(MudancaDeStatus $mudanca): void
+    {
+        $this->container->get(RegistrarMudancaDeStatus::class)->executar($mudanca);
     }
 
     public function contextoDaTabela(string $tabela): ?string

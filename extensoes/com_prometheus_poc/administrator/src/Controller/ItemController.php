@@ -5,6 +5,7 @@ namespace Prometheus\Component\Poc\Administrator\Controller;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\MVC\Model\FormModel;
+use Prometheus\Biblioteca\Joomla\Fluxo\TransicaoComHistorico;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Component\Poc\Administrator\Aplicacao\ComandoMudarSituacao;
 use Prometheus\Component\Poc\Administrator\Dominio\RegraViolada;
@@ -120,7 +121,10 @@ class ItemController extends ControladorDeFicha
 
         $id = (int) $validData['id'];
 
-        $this->app->enqueueMessage(Text::_($this->recusa), 'error');
+        // A regra das transições já disse por que recusou; a mensagem genérica só confundiria.
+        if (!TransicaoComHistorico::recusaAvisada()) {
+            $this->app->enqueueMessage(Text::_($this->recusa), 'error');
+        }
         $this->holdEditId($this->option . '.edit.' . $this->context, $id);
         $model->checkout($id);
         $this->setRedirect($this->getRedirectUrlToItem($id, 'id'));

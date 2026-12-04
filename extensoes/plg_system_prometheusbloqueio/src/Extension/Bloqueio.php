@@ -13,6 +13,7 @@ use Joomla\Component\Scheduler\Administrator\Task\Status;
 use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
+use Prometheus\Biblioteca\Joomla\Saude\AvisoDeSaude;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -22,7 +23,8 @@ use Joomla\Event\SubscriberInterface;
  * Bloqueio de edição nas telas dos componentes do Prometheus (RF-BAS-003 a 007): o sinal de vida da tela de edição
  * aberta (com_ajax), a faixa "Em edição por…" com a ficha só para leitura para quem não tem a posse, e a tarefa
  * agendada (agendador nativo) que encerra a posse sem sinal além de bloqueio.expira_minutos. A recusa de gravar sem a
- * posse e a posse vencida ao abrir ficam na base do MVC da biblioteca (PosseDaFicha, ModeloDeFicha).
+ * posse e a posse vencida ao abrir ficam na base do MVC da biblioteca (PosseDaFicha, ModeloDeFicha). Também mostra o
+ * aviso de saúde do painel, que precisa de um plugin de sistema fora da ponte para sair quando a ponte está desligada.
  */
 final class Bloqueio extends CMSPlugin implements SubscriberInterface
 {
@@ -53,6 +55,7 @@ final class Bloqueio extends CMSPlugin implements SubscriberInterface
         return [
             'onAjaxPrometheusbloqueio' => 'sinalDeVida',
             'onContentPrepareForm'     => 'somenteLeitura',
+            'onAfterRoute'             => 'avisoDeSaude',
             'onAfterDispatch'          => 'faixaDaFicha',
             'onTaskOptionsList'        => 'advertiseRoutines',
             'onExecuteTask'            => 'standardRoutineHandler',
@@ -69,6 +72,14 @@ final class Bloqueio extends CMSPlugin implements SubscriberInterface
         if ($app->isClient('administrator')) {
             $event->addResult((new SinalDeVida($app, $this->getDatabase()))->registrar());
         }
+    }
+
+    /**
+     * Plugins da regra das transições desligados, no painel (RF-TEM-003).
+     */
+    public function avisoDeSaude(): void
+    {
+        (new AvisoDeSaude($this->getApplication(), $this->getDatabase()))->mostrar();
     }
 
     /**

@@ -2,7 +2,6 @@
 
 namespace Prometheus\Component\Termos\Administrator\Controller;
 
-use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Router\Route;
@@ -62,18 +61,6 @@ class TermoController extends ControladorDeFicha
         }
 
         return parent::save($key, $urlVar);
-    }
-
-    /**
-     * Sem lote: recusa com 403 (o núcleo daria 500).
-     *
-     * @param   mixed  $model  Modelo.
-     *
-     * @return  never
-     */
-    public function batch($model = null)
-    {
-        throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
     }
 
     /**

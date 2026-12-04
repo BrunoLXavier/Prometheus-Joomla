@@ -228,7 +228,7 @@ O status só muda por transição; nunca grave a coluna de estágio direto. As r
 - usa o `WorkflowBehaviorTrait` do núcleo.
 - `getStageForNewItem()` devolve `$this->workflow->getDefaultStageByCategory(0)` (fluxo padrão do contexto); a do núcleo exige `catid` e, sem ele, a associação nasce quebrada.
 - `save()` tira `transition` dos dados, chama `$this->workflowBeforeSave()`, depois `parent::save()` e, se deu certo, `$this->workflowAfterSave($data)`: o `AdminModel::save()` não chama o fluxo sozinho.
-- `preprocessForm()` chama `$this->workflowPreprocessForm($form, $data)`; o campo `transition` vira o `TransicaoField` da biblioteca, com o rótulo `LIB_PROMETHEUS_FLUXO_STATUS` e o grupo `LIB_PROMETHEUS_FLUXO_EXECUTAR_TRANSICAO` no lugar das chaves do `com_content`; `executeTransition()` avisa com `LIB_PROMETHEUS_FLUXO_ERRO_TRANSICAO`.
+- `preprocessForm()` chama `$this->workflowPreprocessForm($form, $data)`; o campo `transition` vira o `TransicaoField` da biblioteca, com o rótulo `LIB_PROMETHEUS_FLUXO_STATUS` e o grupo `LIB_PROMETHEUS_FLUXO_EXECUTAR_TRANSICAO` no lugar das chaves do `com_content`; `executeTransition()` roda pela `TransicaoComHistorico` (transação com o histórico de status, [plugin.md](plugin.md)) e avisa com `LIB_PROMETHEUS_FLUXO_ERRO_TRANSICAO` só se a regra das transições não disse por que recusou. O adaptador do caso de uso que muda o status chama `TransicaoComHistorico::executar()`, nunca o `Workflow::executeTransition()` direto: fora dela, o `plg_workflow_prometheus` recusa.
 - **Lote fechado:** `enableWorkflowBatch()` vazio deixa `workflowstage_id` fora dos `$batch_commands`. O `batchWorkflowStage()` do núcleo muda o estágio sem disparar `onWorkflowBeforeTransition` e furaria as regras.
 
 Fica no modelo: item novo não mostra o campo `transition` (decidido no `getForm()`, acima) e entra no estágio inicial.
@@ -258,7 +258,7 @@ protected function attemptCheckin(BaseDatabaseModel $model, $recordId, $urlVar):
 
 - Se o caso de uso recusa, o `postSaveHook()` mostra a recusa (`enqueueMessage(..., 'error')`), bloqueia de novo o registro para quem age (`holdEditId()` e `$model->checkout($id)`) e volta à ficha. A gravação fica: não há transação comum entre gravar e transitar.
 - O controlador traduz o código de recusa do domínio por um mapa explícito para a chave de idioma (`private const MENSAGENS`), sem concatenar.
-- A tarefa `batch` da ficha é recusada com 403 limpo (o núcleo dá 500): sobrescreva `batch()` lançando `NotAllowed` com `JERROR_ALERTNOAUTHOR`. O controlador da lista recusa toda tarefa que o componente não usa (na prova, o `execute()` só aceita `checkin`).
+- A tarefa `batch` da ficha é recusada com 403 limpo (o núcleo dá 500) pelo próprio `ControladorDeFicha` da biblioteca, que lança `NotAllowed` com `JERROR_ALERTNOAUTHOR`: não sobrescreva `batch()` na ficha. O controlador da lista recusa toda tarefa que o componente não usa (na prova, o `execute()` só aceita `checkin`).
 
 ## Site (portal)
 

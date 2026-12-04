@@ -174,8 +174,8 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 ### Tarefa 1.11: `plg_system_prometheusficha` e `plg_workflow_prometheus` definitivos
 
-- [ ] Os passos que o plano de desenvolvimento lista para a 1.11 (ponte com falha registrada e transição recusada; `.sys.ini` do dono no `com_workflow`; aviso de saúde no painel; lote sem `workflowstage_id`, `batch` recusado com 403; medir o custo da ponte com 26 componentes simulados e registrar o número no PR).
-- [ ] `plg_workflow_prometheus` lê os requisitos do `RegrasService` e grava o histórico de status em `#__prometheus_auditoria_status_historico` pelo serviço do `com_prometheus_auditoria`.
+- [x] Os passos que o plano de desenvolvimento lista para a 1.11 (ponte com falha registrada e transição recusada; `.sys.ini` do dono no `com_workflow`; aviso de saúde no painel; lote sem `workflowstage_id`, `batch` recusado com 403; medir o custo da ponte com 26 componentes simulados e registrar o número no PR).
+- [x] `plg_workflow_prometheus` lê os requisitos do `RegrasService` e grava o histórico de status em `#__prometheus_auditoria_status_historico` pelo serviço do `com_prometheus_auditoria`.
 
 ### Tarefa 1.12: `tpl_prometheus_admin`
 
@@ -221,6 +221,6 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 - [x] 1.8 Bloqueio
 - [x] 1.9 Termos
 - [x] 1.10 Grupos e senha
-- [ ] 1.11 Ficha e workflow definitivos
+- [x] 1.11 Ficha e workflow definitivos
 - [ ] 1.12 Tema da administração
 - [ ] 1.13 Instalação, verificação e testes

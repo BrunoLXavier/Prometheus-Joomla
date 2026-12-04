@@ -35,6 +35,12 @@ final class PocsateliteComponent extends Component implements OuveAbasDaFicha, O
     /**
      * Onde se cumpre o requisito: as Opções do satélite.
      */
+    /**
+     * Códigos de requisito que o satélite sabe conferir => método da conferência. Código pedido fora da lista fica
+     * sem resposta, e a regra das transições recusa ("não foi possível conferir").
+     */
+    private const CONFERENCIAS = ['satelite.opcao' => 'requisitoCumprido'];
+
     private const LINK_DO_REQUISITO = 'index.php?option=com_config&view=component&component=' . self::OPCAO;
 
     /**
@@ -66,7 +72,8 @@ final class PocsateliteComponent extends Component implements OuveAbasDaFicha, O
     }
 
     /**
-     * O requisito vale para todo usuário: a regra não depende de quem pede a transição.
+     * Responde aos requisitos que o com_prometheus_regras lhe pede e que ele sabe conferir; o critério vale para
+     * todo usuário: a regra não depende de quem pede a transição.
      *
      * @param   RequisitosDaTransicaoEvent  $event  Pedido dos requisitos.
      *
@@ -80,14 +87,16 @@ final class PocsateliteComponent extends Component implements OuveAbasDaFicha, O
 
         $this->carregarIdioma();
 
-        $event->addResult(
-            new RequisitoDaTransicao(
-                self::OPCAO,
-                Text::_('COM_PROMETHEUS_POCSATELITE_REQUISITO_DESCRICAO'),
-                $this->requisitoCumprido(),
-                self::LINK_DO_REQUISITO
-            )
-        );
+        foreach (array_intersect($event->codigosDe(self::OPCAO), array_keys(self::CONFERENCIAS)) as $codigo) {
+            $event->addResult(
+                new RequisitoDaTransicao(
+                    $codigo,
+                    Text::_('COM_PROMETHEUS_POCSATELITE_REQUISITO_DESCRICAO'),
+                    $this->{self::CONFERENCIAS[$codigo]}(),
+                    self::LINK_DO_REQUISITO
+                )
+            );
+        }
     }
 
     /**
