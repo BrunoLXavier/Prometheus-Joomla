@@ -114,25 +114,25 @@ Alta fidelidade, clicável, em computador e celular de 360 px, tema claro e escu
 
 ## Critérios de aceite
 
-- [ ] `RQ-MAN-04`: quando um PR é aberto, então todos os checks da seção 5 da especificação do plano rodam e terminam em até 10 minutos.
-- [ ] `RQ-MAN-07`: quando um modelo ou uma tabela usa classe de `Dominio/` ou `Aplicacao/`, então o Deptrac falha.
-- [ ] `RF-BAS-001`: quando o Administrador inativa um valor de domínio com motivo, então ele some das seleções, aparece com o filtro "Inativos" e a auditoria guarda o motivo.
-- [ ] `RD-19`: quando alguém tenta inativar ou excluir um valor protegido, então a ação é recusada com o motivo.
-- [ ] `RF-BAS-002`: quando o Administrador pede a exclusão definitiva de um valor em uso, então a exclusão é recusada e a tela lista quem usa; sem uso, ela pede motivo, apaga e audita.
-- [ ] `RF-ACL-001`: quando o Administrador tenta conceder a exclusão definitiva a outro grupo, então a gravação é recusada.
-- [ ] `RF-BAS-004`: quando um segundo usuário abre um registro em edição, então vê "Em edição por <nome> desde <hora>", consulta só para leitura e tem "Tentar de novo".
-- [ ] `RF-BAS-005`: quando a tela de edição fica sem sinal além de `bloqueio.expira_minutos` e outra pessoa altera o registro, então a gravação de quem perdeu o bloqueio é recusada, com os valores atuais na tela e o digitado preservado.
-- [ ] `RF-BAS-006`: quando o Administrador encerra um bloqueio com motivo, então quem editava é avisado e o encerramento entra na trilha.
-- [ ] `RD-07`: quando o Administrador agenda nova vigência de um parâmetro, então o valor de hoje não muda, a lista mostra a próxima vigência e a mudança é auditada.
+- [x] `RQ-MAN-04`: quando um PR é aberto, então todos os checks da seção 5 da especificação do plano rodam e terminam em até 10 minutos.
+- [x] `RQ-MAN-07`: quando um modelo ou uma tabela usa classe de `Dominio/` ou `Aplicacao/`, então o Deptrac falha.
+- [x] `RF-BAS-001`: quando o Administrador inativa um valor de domínio com motivo, então ele some das seleções, aparece com o filtro "Inativos" e a auditoria guarda o motivo.
+- [x] `RD-19`: quando alguém tenta inativar ou excluir um valor protegido, então a ação é recusada com o motivo.
+- [x] `RF-BAS-002`: quando o Administrador pede a exclusão definitiva de um valor em uso, então a exclusão é recusada e a tela lista quem usa; sem uso, ela pede motivo, apaga e audita.
+- [x] `RF-ACL-001`: quando o Administrador tenta conceder a exclusão definitiva a outro grupo, então a gravação é recusada.
+- [x] `RF-BAS-004`: quando um segundo usuário abre um registro em edição, então vê "Em edição por <nome> desde <hora>", consulta só para leitura e tem "Tentar de novo".
+- [x] `RF-BAS-005`: quando a tela de edição fica sem sinal além de `bloqueio.expira_minutos` e outra pessoa altera o registro, então a gravação de quem perdeu o bloqueio é recusada, com os valores atuais na tela e o digitado preservado.
+- [x] `RF-BAS-006`: quando o Administrador encerra um bloqueio com motivo, então quem editava é avisado e o encerramento entra na trilha.
+- [x] `RD-07`: quando o Administrador agenda nova vigência de um parâmetro, então o valor de hoje não muda, a lista mostra a próxima vigência e a mudança é auditada.
 - [ ] `RD-16`: quando uma cotação da tabela muda, então nenhum registro que já gravou cotação muda.
-- [ ] `RD-12`: quando um registro é alterado, então o detalhe do evento mostra cada campo com antes e depois.
+- [x] `RD-12`: quando um registro é alterado, então o detalhe do evento mostra cada campo com antes e depois.
 - [ ] `RN-51`: quando a auditoria mostra campo de documento societário, CPF ou signatário, então o valor aparece mascarado.
-- [ ] `RF-I18N-004`: quando um rótulo de domínio não tem tradução em es-ES, então ele aparece em Traduções pendentes com o link do registro.
-- [ ] `RF-I18N-005`: quando o Administrador importa o dicionário versionado, então termos novos entram e nenhum termo criado na tela some.
-- [ ] `RF-ADM-009`: quando alguém tenta excluir o grupo Coordenação, então a exclusão é recusada com o motivo.
-- [ ] `RF-ACL-006`: quando um usuário sem `core.manage` de um componente da Base abre a administração, então o item não aparece no menu e a URL direta é recusada.
-- [ ] `RF-TEM-003`: quando o `plg_system_prometheusficha` está desligado, então o painel mostra o aviso de saúde e as transições do Prometheus são recusadas.
-- [ ] `RI-10`: quando qualquer tela da Base ou as telas nativas medidas na prova são abertas a 360 px, então nenhuma rola na horizontal.
-- [ ] `RI-22`: quando o tema claro ou o escuro é usado, então texto tem contraste ≥ 4,5:1 e componentes ≥ 3:1.
-- [ ] `RR-03`: quando o pacote é instalado na AL_XAVIER, então a comparação do núcleo não acha diferença.
+- [x] `RF-I18N-004`: quando um rótulo de domínio não tem tradução em es-ES, então ele aparece em Traduções pendentes com o link do registro.
+- [x] `RF-I18N-005`: quando o Administrador importa o dicionário versionado, então termos novos entram e nenhum termo criado na tela some.
+- [x] `RF-ADM-009`: quando alguém tenta excluir o grupo Coordenação, então a exclusão é recusada com o motivo.
+- [x] `RF-ACL-006`: quando um usuário sem `core.manage` de um componente da Base abre a administração, então o item não aparece no menu e a URL direta é recusada.
+- [x] `RF-TEM-003`: quando o `plg_system_prometheusficha` está desligado, então o painel mostra o aviso de saúde e as transições do Prometheus são recusadas.
+- [x] `RI-10`: quando qualquer tela da Base ou as telas nativas medidas na prova são abertas a 360 px, então nenhuma rola na horizontal.
+- [x] `RI-22`: quando o tema claro ou o escuro é usado, então texto tem contraste ≥ 4,5:1 e componentes ≥ 3:1.
+- [x] `RR-03`: quando o pacote é instalado na AL_XAVIER, então a comparação do núcleo não acha diferença.
 - [ ] Atualização: quando o pacote 1.0.1 é instalado sobre o 1.0.0 com dados, então nada se perde nem se duplica e o que o Administrador mudou nas Opções fica.
