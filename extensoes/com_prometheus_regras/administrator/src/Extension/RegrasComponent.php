@@ -100,11 +100,12 @@ class RegrasComponent extends MVCComponent implements
 
     public function semear(): void
     {
-        (new SementeDosParametros(
-            $this->getMVCFactory(),
-            $this->parametros(),
-            $this->container->get(Relogio::class)
-        ))->semear();
+        $this->sementeDosParametros()->semear();
+    }
+
+    public function semearParametro(string $codigo, array $semente): void
+    {
+        $this->sementeDosParametros()->garantir($codigo, $semente);
     }
 
     public function agendarVigencia(): AgendarVigencia
@@ -147,6 +148,15 @@ class RegrasComponent extends MVCComponent implements
         }
 
         return $this->container->get($classe);
+    }
+
+    private function sementeDosParametros(): SementeDosParametros
+    {
+        return new SementeDosParametros(
+            $this->getMVCFactory(),
+            $this->parametros(),
+            $this->container->get(Relogio::class)
+        );
     }
 
     private function parametros(): RepositorioDeParametrosJoomla

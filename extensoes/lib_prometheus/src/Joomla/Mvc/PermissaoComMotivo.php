@@ -27,13 +27,16 @@ final class PermissaoComMotivo
     ];
 
     /**
-     * @param   string     $tarefa   Uma das chaves de ACOES.
-     * @param   User|null  $usuario  Quem age.
-     * @param   string     $opcao    Componente (com_prometheus_<capacidade>), onde a ação é conferida.
+     * @param   string                 $tarefa   Uma das chaves de ACOES.
+     * @param   User|null              $usuario  Quem age.
+     * @param   string                 $opcao    Componente (com_prometheus_<capacidade>), onde a ação é conferida.
+     * @param   array<string, string>  $acoes    Tarefa => ação da ACL; o padrão é ACOES. Um componente com dois
+     *                                           cadastros de permissões diferentes passa as do outro (por exemplo,
+     *                                           os contratos anteriores do com_prometheus_empresas).
      */
-    public static function pode(string $tarefa, ?User $usuario, string $opcao): bool
+    public static function pode(string $tarefa, ?User $usuario, string $opcao, array $acoes = self::ACOES): bool
     {
-        if ($usuario === null || !isset(self::ACOES[$tarefa]) || !$usuario->authorise(self::ACOES[$tarefa], $opcao)) {
+        if ($usuario === null || !isset($acoes[$tarefa]) || !$usuario->authorise($acoes[$tarefa], $opcao)) {
             return false;
         }
 

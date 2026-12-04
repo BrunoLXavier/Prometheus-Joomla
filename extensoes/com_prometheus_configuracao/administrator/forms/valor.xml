@@ -9,10 +9,10 @@
             name="codigo"
             type="text"
             label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_CODIGO_LABEL"
-            description="COM_PROMETHEUS_CONFIGURACAO_CAMPO_CODIGO_DESC"
+            description="COM_PROMETHEUS_CONFIGURACAO_CAMPO_CODIGO_DO_VALOR_DESC"
             required="true"
             maxlength="100"
-            pattern="[a-z][a-z0-9_]*"
+            pattern="[a-z0-9][a-z0-9_]*"
             filter="string"
         />
         <field name="rotulo_pt_br" type="text" label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_ROTULO_PT_BR_LABEL" required="true" maxlength="255" filter="string" />

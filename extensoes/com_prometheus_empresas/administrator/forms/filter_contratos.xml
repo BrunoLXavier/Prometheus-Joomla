@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <fields name="filter">
+        <field
+            name="search"
+            type="text"
+            inputmode="search"
+            label="COM_PROMETHEUS_EMPRESAS_FILTRO_BUSCA_CONTRATOS"
+            hint="COM_PROMETHEUS_EMPRESAS_FILTRO_BUSCA_CONTRATOS"
+        />
+        <field
+            name="situacao"
+            type="list"
+            label="COM_PROMETHEUS_EMPRESAS_FILTRO_SITUACAO_LABEL"
+            default="ativo"
+            onchange="this.form.submit();"
+            >
+            <option value="ativo">COM_PROMETHEUS_EMPRESAS_FILTRO_ATIVOS</option>
+            <option value="inativo">COM_PROMETHEUS_EMPRESAS_FILTRO_INATIVOS</option>
+        </field>
+        <field name="origem" type="Dominio" dominio="origem_contrato" label="COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL" onchange="this.form.submit();">
+            <option value="">COM_PROMETHEUS_EMPRESAS_FILTRO_ORIGEM</option>
+        </field>
+        <field
+            name="data_de"
+            type="calendar"
+            label="COM_PROMETHEUS_EMPRESAS_FILTRO_DATA_DE"
+            hint="COM_PROMETHEUS_EMPRESAS_FILTRO_DATA_DE"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+            onchange="this.form.submit();"
+        />
+        <field
+            name="data_ate"
+            type="calendar"
+            label="COM_PROMETHEUS_EMPRESAS_FILTRO_DATA_ATE"
+            hint="COM_PROMETHEUS_EMPRESAS_FILTRO_DATA_ATE"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+            onchange="this.form.submit();"
+        />
+        <field
+            name="empresa_id"
+            type="Relacao"
+            componente="com_prometheus_empresas"
+            entidade="empresa"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_EMPRESA_LABEL"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_FILTRO_EMPRESA</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="a.data DESC"
+            onchange="this.form.submit();"
+            >
+            <option value="a.data DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_DATA_DESC</option>
+            <option value="a.data ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_DATA_ASC</option>
+            <option value="a.numero ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_NUMERO_ASC</option>
+            <option value="e.razao_social ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_NOME_ASC</option>
+        </field>
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>

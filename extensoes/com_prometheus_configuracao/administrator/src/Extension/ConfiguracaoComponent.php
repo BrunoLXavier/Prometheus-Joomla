@@ -96,6 +96,11 @@ class ConfiguracaoComponent extends MVCComponent implements
         return $this->dominios()->rotulo($dominio, $codigo);
     }
 
+    public function buscarValores(string $dominio, string $texto, int $limite): array
+    {
+        return $this->dominios()->buscarValores($dominio, $texto, $limite);
+    }
+
     public function moedasAtivas(): array
     {
         return $this->moedas()->moedasAtivas();
@@ -164,6 +169,16 @@ class ConfiguracaoComponent extends MVCComponent implements
             SementeDasMoedas::SEMEADAS
         );
         (new SementeDasMoedas($this->getMVCFactory(), $semeadas))->semear();
+    }
+
+    public function semearDominio(ItemDaSemente $dominio, string $usadoEm): void
+    {
+        (new SementeDeDominios($this->getMVCFactory()))->dominio($dominio, $usadoEm);
+    }
+
+    public function semearValores(string $dominio, array $valores): void
+    {
+        (new SementeDeDominios($this->getMVCFactory()))->valores($dominio, $valores);
     }
 
     public function inativar(string $contexto): Inativar

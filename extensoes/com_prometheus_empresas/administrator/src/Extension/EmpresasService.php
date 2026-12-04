@@ -1,0 +1,40 @@
+<?php
+
+namespace Prometheus\Component\Empresas\Administrator\Extension;
+
+/**
+ * Serviço público do com_prometheus_empresas para os Contatos e para a entrega 3, que o alcançam por
+ * bootComponent('com_prometheus_empresas') (ADR 0005), sem ler as tabelas. A classe Extension do componente o
+ * implementa.
+ */
+interface EmpresasService
+{
+    /**
+     * @return  array{id: int, cnpj: string, raiz: string, matriz: bool, razaoSocial: string, nomeFantasia: string,
+     *                sigla: string, uf: string, situacao: string}|null  A empresa (CNPJ em 14 posições, UF pelo código
+     *                do domínio); null se não existe.
+     */
+    public function empresa(int $id): ?array;
+
+    /**
+     * Se a empresa existe e está ativa.
+     */
+    public function ativa(int $id): bool;
+
+    /**
+     * Busca nas empresas ativas por razão social, nome fantasia, CNPJ (com ou sem máscara) ou sigla.
+     *
+     * @param   string  $texto   O que se digitou.
+     * @param   int     $limite  Quantas no máximo.
+     *
+     * @return  list<array{id: int, rotulo: string}>  Rótulo: razão social, sigla e o CNPJ com máscara.
+     */
+    public function buscar(string $texto, int $limite = 20): array;
+
+    /**
+     * @param   string  $raiz  As 8 primeiras posições do CNPJ.
+     *
+     * @return  string|null  A sigla da raiz (RF-ORG-006); null se a raiz não tem.
+     */
+    public function sigla(string $raiz): ?string;
+}

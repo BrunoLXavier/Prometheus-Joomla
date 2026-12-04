@@ -49,6 +49,15 @@ trait TarefasComMotivo
         $this->executarComMotivo('excluirDefinitivamente');
     }
 
+    /**
+     * @return  array<string, string>  Tarefa => ação da ACL que a libera (PermissaoComMotivo::ACOES, salvo na lista
+     *                                 que a sobrescreve).
+     */
+    protected function acoesComMotivo(): array
+    {
+        return PermissaoComMotivo::ACOES;
+    }
+
     private function executarComMotivo(string $tarefa): void
     {
         $this->checkToken();
@@ -56,7 +65,9 @@ trait TarefasComMotivo
 
         $usuario = $this->app->getIdentity();
 
-        if (static::CONTEXTO === '' || !PermissaoComMotivo::pode($tarefa, $usuario, $this->option)) {
+        $pode = PermissaoComMotivo::pode($tarefa, $usuario, $this->option, $this->acoesComMotivo());
+
+        if (static::CONTEXTO === '' || !$pode) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -92,7 +103,12 @@ trait TarefasComMotivo
 
         foreach ($ids as $id) {
             try {
-                $this->comPosse($id, $usuario, fn () => $caso->executar(new ComandoComMotivo($id, $usuario, $motivo)));
+                $this->comPosse(
+                    $id,
+                    $usuario,
+                    fn () => $caso->executar(new ComandoComMotivo($id, $usuario, $motivo)),
+                    true
+                );
                 $feitos++;
             } catch (\DomainException $e) {
                 $this->app->enqueueMessage(
@@ -142,9 +158,11 @@ trait TarefasComMotivo
 
     /**
      * Pega o registro livre para quem age (check-out nativo), executa e o devolve. Registro aberto por outra pessoa
-     * fica com ela: o caso de uso recusa (SemBloqueio). Registro já aberto por quem age continua aberto.
+     * fica com ela: o caso de uso recusa (SemBloqueio). Registro já aberto por quem age continua com ele (a ficha
+     * aberta em outra aba segue bloqueada para os outros, RF-BAS-003), salvo com $soltarAPropria: nas tarefas com
+     * motivo (o Inativar da ficha), o registro inativado ou excluído não se edita mais.
      */
-    protected function comPosse(int $id, int $usuario, \Closure $acao): void
+    protected function comPosse(int $id, int $usuario, \Closure $acao, bool $soltarAPropria = false): void
     {
         $modelo = $this->getModel();
 
@@ -152,13 +170,16 @@ trait TarefasComMotivo
             throw new \LogicException(static::class . ': getModel() deve devolver o modelo da ficha');
         }
 
-        $tabela = $modelo->getTable();
-        $pegou  = $tabela->load($id) && (int) $tabela->checked_out !== $usuario && $modelo->checkout($id);
+        $tabela   = $modelo->getTable();
+        $carregou = $tabela->load($id);
+        $jaEra    = $carregou && (int) $tabela->checked_out === $usuario;
+        $soltar   = $jaEra && $soltarAPropria;
+        $pegou    = $carregou && !$jaEra && $modelo->checkout($id);
 
         try {
             $acao();
         } finally {
-            if ($pegou) {
+            if ($pegou || $soltar) {
                 $this->devolverPosse($tabela, $id, $usuario);
             }
         }

@@ -13,7 +13,8 @@
   const enviarDoNucleo = Joomla.submitbutton;
 
   const nomeDoMarcado = (formulario) => {
-    const marcados = formulario.querySelectorAll('input[name="cid[]"]:checked');
+    // Na lista, as linhas marcadas; na ficha, o registro aberto vai num cid[] oculto.
+    const marcados = formulario.querySelectorAll('input[name="cid[]"]:checked, input[type="hidden"][name="cid[]"]');
     const linha = marcados.length === 1 ? marcados[0].closest('[data-prometheus-nome]') : null;
 
     return linha ? linha.dataset.prometheusNome : '';
@@ -34,9 +35,12 @@
     motivo.setCustomValidity('');
 
     // Dentro do cartão da lista, o diálogo fica sob o fundo escuro do Bootstrap: ele vai para o body, e o motivo
-    // continua sendo enviado com o adminForm pelo atributo form.
+    // continua sendo enviado com o adminForm pelo atributo form, só enquanto o diálogo está aberto (fechado, o motivo
+    // vazio e obrigatório barraria o Salvar da ficha).
+    motivo.setAttribute('form', document.adminForm.id);
+    dialogo.addEventListener('hide.bs.modal', () => motivo.removeAttribute('form'), { once: true });
+
     if (dialogo.parentElement !== document.body) {
-      motivo.setAttribute('form', document.adminForm.id);
       document.body.appendChild(dialogo);
     }
 

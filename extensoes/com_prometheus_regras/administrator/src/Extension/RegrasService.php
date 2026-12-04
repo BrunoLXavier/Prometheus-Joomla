@@ -37,4 +37,18 @@ interface RegrasService
      *          RF-REG-002). Requisito sem grupo que possa dispensar não entra, mesmo com dispensa gravada.
      */
     public function dispensados(int $transicaoId, string $contexto, int $registroId): array;
+
+    /**
+     * Semente de um parâmetro que outro componente lê (RF-REG-005; cada componente semeia os seus), com vigência
+     * desde agora. Idempotente pela vigência: parâmetro que já tem vigência fica como o Administrador o deixou.
+     *
+     * @param   string                                             $codigo   Código do parâmetro.
+     * @param   array{0: string, 1: string, 2: string, 3: string}  $semente  Tipo (inteiro, minutos, texto...), valor
+     *                                                                       como se grava, regra de origem e a chave
+     *                                                                       do nome, do idioma de quem semeia
+     *                                                                       (COM_PROMETHEUS_<CAPACIDADE>_...).
+     *
+     * @throws  \RuntimeException  Parâmetro que não gravou.
+     */
+    public function semearParametro(string $codigo, array $semente): void;
 }

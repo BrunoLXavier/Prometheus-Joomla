@@ -32,4 +32,10 @@ final class Contexto
      * Termo do dicionário do com_prometheus_termos.
      */
     public const TERMOS_TERMO = 'com_prometheus_termos.termo';
+
+    /**
+     * Cadastros do com_prometheus_empresas.
+     */
+    public const EMPRESAS_EMPRESA  = 'com_prometheus_empresas.empresa';
+    public const EMPRESAS_CONTRATO = 'com_prometheus_empresas.contrato';
 }

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "com_prometheus_empresas",
+  "version": "1.0.0",
+  "license": "Proprietária",
+  "assets": [
+    {
+      "name": "com_prometheus_empresas.empresa",
+      "type": "script",
+      "uri": "com_prometheus_empresas/empresa.js",
+      "attributes": {"defer": true}
+    }
+  ]
+}

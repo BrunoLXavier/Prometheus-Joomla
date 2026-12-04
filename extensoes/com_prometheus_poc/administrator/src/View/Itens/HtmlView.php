@@ -82,7 +82,7 @@ class HtmlView extends BaseHtmlView
             $toolbar->addNew('item.add');
         }
 
-        DialogoDeMotivo::botoes($toolbar, PocComponent::OPCAO, 'itens', $this->situacao);
+        DialogoDeMotivo::botoes($toolbar, 'itens', $this->situacao);
 
         if ($canDo->get('core.admin') || $canDo->get('core.options')) {
             $toolbar->preferences(PocComponent::OPCAO);

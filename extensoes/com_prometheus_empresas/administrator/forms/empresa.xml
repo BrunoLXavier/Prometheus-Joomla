@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Empresa (C04 a C07, RF-ORG-001, 002, 005 a 007). O CNPJ chega como digitado e o controlador grava as 14 posições, a
+     raiz e a ordem; os três não mudam depois de gravados (EmpresaModel::IMUTAVEIS). Sigla e segmento são só leitura:
+     a sigla vem da raiz e o segmento, da seção da CNAE. -->
+<form addfieldprefix="Prometheus\Component\Empresas\Administrator\View\Campo">
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field name="raiz" type="hidden" filter="string" />
+        <field name="ordem" type="hidden" filter="string" />
+        <field
+            name="cnpj"
+            type="text"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_CNPJ_LABEL"
+            description="COM_PROMETHEUS_EMPRESAS_CAMPO_CNPJ_DESC"
+            required="true"
+            maxlength="20"
+            autocomplete="off"
+            filter="string"
+        />
+        <field
+            name="sigla"
+            type="text"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_SIGLA_LABEL"
+            description="COM_PROMETHEUS_EMPRESAS_CAMPO_SIGLA_DESC"
+            readonly="true"
+            filter="unset"
+        />
+        <field
+            name="razao_social"
+            type="text"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_RAZAO_SOCIAL_LABEL"
+            required="true"
+            maxlength="255"
+            filter="string"
+        />
+        <field
+            name="nome_fantasia"
+            type="text"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_NOME_FANTASIA_LABEL"
+            maxlength="200"
+            filter="string"
+        />
+        <field
+            name="tipo"
+            type="Dominio"
+            dominio="tipo_empresa"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_TIPO_LABEL"
+            required="true"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_SELECIONE</option>
+        </field>
+        <field
+            name="porte"
+            type="Dominio"
+            dominio="porte"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_PORTE_LABEL"
+            description="COM_PROMETHEUS_EMPRESAS_CAMPO_PORTE_DESC"
+            required="true"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_SELECIONE</option>
+        </field>
+        <field
+            name="fonte_porte"
+            type="Dominio"
+            dominio="fonte_porte"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_FONTE_PORTE_LABEL"
+            required="true"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_SELECIONE</option>
+        </field>
+        <field
+            name="uf"
+            type="Dominio"
+            dominio="uf"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_UF_LABEL"
+            required="true"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_SELECIONE</option>
+        </field>
+        <field
+            name="cnae"
+            type="Cnae"
+            dominio="cnae_subclasse"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_CNAE_LABEL"
+            description="COM_PROMETHEUS_EMPRESAS_CAMPO_CNAE_DESC"
+            filter="cmd"
+            >
+            <option value="">COM_PROMETHEUS_EMPRESAS_SEM_CNAE</option>
+        </field>
+        <field
+            name="segmento"
+            type="text"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_SEGMENTO_LABEL"
+            description="COM_PROMETHEUS_EMPRESAS_CAMPO_SEGMENTO_DESC"
+            readonly="true"
+            filter="unset"
+        />
+        <field
+            name="observacoes"
+            type="textarea"
+            label="COM_PROMETHEUS_EMPRESAS_CAMPO_OBSERVACOES_LABEL"
+            rows="4"
+            maxlength="2000"
+            filter="string"
+        />
+    </fieldset>
+</form>
