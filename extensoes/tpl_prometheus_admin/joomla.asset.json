@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "prometheus_admin",
+  "version": "1.0.0",
+  "description": "Identidade da Firjan SENAI e camada responsiva sobre o Atum. O index.php herdado do Atum só usa o template.user: redefinido aqui, ele traz o tema do Prometheus antes do user.css do Administrador.",
+  "license": "Proprietária",
+  "assets": [
+    {
+      "name": "template.prometheus_admin",
+      "type": "style",
+      "uri": "prometheus.css",
+      "dependencies": [
+        "template.active"
+      ]
+    },
+    {
+      "name": "template.user",
+      "type": "style",
+      "uri": "user.css",
+      "weight": 500,
+      "dependencies": [
+        "template.active",
+        "template.active.language",
+        "template.prometheus_admin"
+      ]
+    }
+  ]
+}

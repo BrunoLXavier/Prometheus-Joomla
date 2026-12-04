@@ -14,10 +14,11 @@ use Joomla\Database\DatabaseInterface;
  * O que o script do pacote faz depois de instalar ou atualizar (ADR 0012), na ordem: tira o que saiu do pacote, prepara
  * as extensões, cria uma vez só os grupos dos perfis, preenche os perfis nas Opções do componente dono do menu, cria
  * uma vez só a ACL (a exclusão definitiva vai ao grupo do Administrador das Opções), grava uma vez só as Opções de
- * componentes do núcleo (o mínimo da senha nas Opções de Usuários), cria uma vez só o módulo do menu e chama a semente
- * de cada componente (idempotente, em toda instalação). Nada lança exceção (o postflight nunca aborta): cada passo que
- * falha fica em $falhas, sem marcar o registro, e a instalação seguinte tenta de novo. À parte das falhas, $fusoDoSite
- * guarda o fuso do site quando não é o do Prometheus, para o aviso.
+ * componentes do núcleo (o mínimo da senha nas Opções de Usuários), cria uma vez só o módulo do menu, põe o template
+ * que esta instalação criou como padrão da administração, chama a semente de cada componente (idempotente, em toda
+ * instalação) e anota a data da instalação, que o menu do usuário mostra com a versão. Nada lança exceção (o
+ * postflight nunca aborta): cada passo que falha fica em $falhas, sem marcar o registro, e a instalação seguinte tenta
+ * de novo. À parte das falhas, $fusoDoSite guarda o fuso do site quando não é o do Prometheus, para o aviso.
  */
 final class PassosDaInstalacao
 {
@@ -29,6 +30,7 @@ final class PassosDaInstalacao
     public const PERFIS   = 'perfis';
     public const OPCOES   = 'opcoes';
     public const MENU     = 'menu';
+    public const TEMA     = 'tema';
     public const SEMENTE  = 'semente';
     public const REGISTRO = 'registro';
 
@@ -56,10 +58,12 @@ final class PassosDaInstalacao
     /**
      * @param   array{grupos: array<string, array{titulo: string, pai: int|string}>,
      *                acl: array<string, array<string, list<string>>>, perfis: array<string, string>,
-     *                menu: array{componente: string, preset: string, titulo: string}, protegidos: list<string>,
-     *                sairam: list<array{0: string, 1: string}>, arquivos: array<string, list<string>>}  $semente
-     *          Títulos já traduzidos; perfis é campo das Opções => código do grupo; protegidos e as chaves das
-     *          extensões são "tipo/grupo/elemento"; arquivos são pastas (caminho absoluto) => nomes que saíram.
+     *                menu: array{componente: string, preset: string, titulo: string}, estilo: string,
+     *                protegidos: list<string>, sairam: list<array{0: string, 1: string}>,
+     *                arquivos: array<string, list<string>>}  $semente
+     *          Títulos já traduzidos (estilo é o do template que esta instalação cria); perfis é campo das Opções =>
+     *          código do grupo; protegidos e as chaves das extensões são "tipo/grupo/elemento"; arquivos são pastas
+     *          (caminho absoluto) => nomes que saíram.
      */
     public function __construct(
         private readonly DatabaseInterface $db,
@@ -95,7 +99,9 @@ final class PassosDaInstalacao
             $feito['menu'] = $feito['menu'] || (new MenuDaAdministracao($this->db))
                 ->garantir($menu['componente'], $menu['preset'], $menu['titulo']);
         });
+        $this->ativarTemas($extensoes, $jaExistiam);
         $this->semear($extensoes);
+        $feito['instalado_em'] = Factory::getDate()->toSql();
         $this->tentar(self::REGISTRO, '', fn () => $this->registro->gravar());
         $this->conferirFuso();
     }
@@ -243,6 +249,27 @@ final class PassosDaInstalacao
                 $opcoes->elevarAoMinimo($componente, $minimos);
                 $feito['opcoes'][] = $componente;
             });
+        }
+    }
+
+    /**
+     * O template que esta instalação criou vira o padrão da administração, com o título do estilo no idioma do
+     * Prometheus (pela CLI o núcleo grava a chave crua); na atualização, fica o que o Administrador escolheu.
+     *
+     * @param   array<string, Extension>  $extensoes
+     * @param   list<string>              $jaExistiam
+     */
+    private function ativarTemas(array $extensoes, array $jaExistiam): void
+    {
+        foreach ($extensoes as $chave => $extensao) {
+            if ($extensao->type !== 'template' || \in_array($chave, $jaExistiam, true)) {
+                continue;
+            }
+
+            $template = (string) $extensao->element;
+            $tema     = new TemaDaAdministracao($this->db);
+            $this->tentar(self::TEMA, $template, fn () => $tema->ativar($template, $this->semente['estilo'])
+                ?: throw new \RuntimeException($template));
         }
     }
 
