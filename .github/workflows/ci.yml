@@ -19,6 +19,7 @@ jobs:
           php-version: '8.4'
           extensions: zip
           tools: composer:v2
+          coverage: pcov
 
       - id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
@@ -95,4 +96,7 @@ jobs:
       - name: phpunit
         # Os testes só entram depois da verificação humana (AGENTS.md, seção 9). Unidade: sem banco nem Joomla.
         if: hashFiles('testes/**') != ''
-        run: vendor/bin/phpunit -c testes/phpunit.xml.dist
+        # A cobertura mede só Dominio/, Aplicacao/ e a parte pura da biblioteca; meta de 80% das linhas (ADR 0007).
+        run: |
+          vendor/bin/phpunit -c testes/phpunit.xml.dist --coverage-clover "$RUNNER_TEMP/cobertura.xml"
+          php ferramentas/verificar-cobertura.php "$RUNNER_TEMP/cobertura.xml" 80
