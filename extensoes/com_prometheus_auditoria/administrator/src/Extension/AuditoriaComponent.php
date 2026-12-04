@@ -48,6 +48,7 @@ class AuditoriaComponent extends MVCComponent implements
         Contexto::REGRAS_REQUISITO     => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_REQUISITO',
         Contexto::TERMOS_TERMO         => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_TERMO',
         'com_users.group'              => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_GRUPO',
+        'com_users.user'               => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_USUARIO',
     ];
 
     /**

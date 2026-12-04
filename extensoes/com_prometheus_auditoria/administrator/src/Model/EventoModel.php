@@ -96,7 +96,8 @@ class EventoModel extends BaseDatabaseModel
             Factory::getApplication()->getLanguage()->load($componente, $pasta);
         }
 
-        return CamposDoFormulario::rotulos($contexto) + Rotulos::CAMPOS;
+        return CamposDoFormulario::rotulos($contexto) + Rotulos::CAMPOS
+            + ($contexto === Rotulos::GRUPO ? Rotulos::CAMPOS_DO_GRUPO : []);
     }
 
     /**

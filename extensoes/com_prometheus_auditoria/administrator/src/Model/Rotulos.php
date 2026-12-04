@@ -51,6 +51,15 @@ final class Rotulos
     ];
 
     /**
+     * Campos do grupo de usuários, que não tem formulário do Prometheus: a gravação e a exclusão do grupo.
+     */
+    public const CAMPOS_DO_GRUPO = [
+        'id'        => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPO_ID',
+        'title'     => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPO_TITULO',
+        'parent_id' => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPO_PAI',
+    ];
+
+    /**
      * Quem agiu: "Sistema" só sem usuário (0); usuário apagado aparece pelo número, nunca como "Sistema".
      */
     public static function quem(?string $nome, int $usuarioId): string
