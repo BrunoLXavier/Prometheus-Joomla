@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Contato (RD-04, manual 7.4). Nome, e-mail, telefone e observações são dado pessoal: a auditoria registra que
+     mudaram, com a máscara, nunca o valor (sensivel="pessoal", decisão 5A). As empresas e os cargos vão para a tabela
+     contato_empresa (o controlador os grava na transação do contato). -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="nome"
+            type="text"
+            label="COM_PROMETHEUS_CONTATOS_CAMPO_NOME_LABEL"
+            required="true"
+            maxlength="255"
+            filter="string"
+            sensivel="pessoal"
+        />
+        <field
+            name="email"
+            type="email"
+            label="COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL"
+            description="COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_DESC"
+            maxlength="255"
+            validate="email"
+            filter="string"
+            sensivel="pessoal"
+        />
+        <field
+            name="telefone"
+            type="tel"
+            label="COM_PROMETHEUS_CONTATOS_CAMPO_TELEFONE_LABEL"
+            maxlength="50"
+            filter="string"
+            sensivel="pessoal"
+        />
+        <field
+            name="finalidade"
+            type="Dominio"
+            dominio="finalidade_tratamento"
+            label="COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_LABEL"
+            description="COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_DESC"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_CONTATOS_SELECIONE</option>
+        </field>
+        <field
+            name="empresas"
+            type="subform"
+            label="COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESAS_LABEL"
+            multiple="true"
+            min="0"
+            max="50"
+            layout="empresas-do-contato"
+            buttons="add,remove"
+            >
+            <form>
+                <field
+                    name="empresa_id"
+                    type="Relacao"
+                    componente="com_prometheus_empresas"
+                    entidade="empresa"
+                    label="COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESA_LABEL"
+                    required="true"
+                    filter="integer"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_CONTATOS_SELECIONE</option>
+                </field>
+                <field
+                    name="cargo"
+                    type="text"
+                    label="COM_PROMETHEUS_CONTATOS_CAMPO_CARGO_LABEL"
+                    maxlength="200"
+                    filter="string"
+                />
+            </form>
+        </field>
+        <field
+            name="observacoes"
+            type="textarea"
+            label="COM_PROMETHEUS_CONTATOS_CAMPO_OBSERVACOES_LABEL"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+            sensivel="pessoal"
+        />
+    </fieldset>
+</form>

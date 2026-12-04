@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sem core.delete: ninguém apaga registro de negócio (RD-10); a exclusão definitiva é a ação própria
+     prometheus.excluir_definitivo, que só vale para o perfil Administrador (RD-14). A anonimização (RD-04) também só
+     vale para o Administrador: o plg_user_prometheusgrupos recusa concedê-la a outro grupo (especificação da entrega 2,
+     "Escolhas do agente"). -->
+<access component="com_prometheus_contatos">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="JACTION_MANAGE" />
+        <action name="core.create" title="JACTION_CREATE" />
+        <action name="core.edit" title="JACTION_EDIT" />
+        <action name="prometheus.inativar" title="COM_PROMETHEUS_CONTATOS_ACAO_INATIVAR" />
+        <action name="prometheus.reativar" title="COM_PROMETHEUS_CONTATOS_ACAO_REATIVAR" />
+        <action name="prometheus.excluir_definitivo" title="COM_PROMETHEUS_CONTATOS_ACAO_EXCLUIR_DEFINITIVO" />
+        <action name="prometheus.anonimizar" title="COM_PROMETHEUS_CONTATOS_ACAO_ANONIMIZAR" />
+    </section>
+</access>
