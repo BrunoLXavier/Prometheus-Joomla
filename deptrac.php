@@ -17,8 +17,9 @@
  * camada nenhuma faz o CI falhar (--fail-on-uncovered).
  *
  * Arquivo sem classe também entra em camada, pelo caminho: "<ext>/Tela" (tmpl/ e layouts/, com as regras da View),
- * "<ext>/Arranque" (services/provider.php, que monta o componente ou o plugin) e "Instalador" (script.php, só o
- * Joomla). Outro arquivo PHP de extensoes/ fora de src/ cai em "ArquivoForaDasCamadas", que não usa nada.
+ * "<ext>/Arranque" (services/provider.php, que monta o componente ou o plugin), "Instalador" (script.php, só o
+ * Joomla) e "Override" (html/ dos templates, só o Joomla e a biblioteca). Outro arquivo PHP de extensoes/ fora de src/
+ * cai em "ArquivoForaDasCamadas", que não usa nada.
  */
 
 declare(strict_types=1);
@@ -181,13 +182,17 @@ function regrasDoComponente(array $camadas, array $grupos): array
 function camadasDosArquivos(array $plugins, array $grupos): array
 {
     $instalador = camadaDeArquivo('Instalador', '/extensoes/[^/]+/script[.]php$');
+    $override   = camadaDeArquivo('Override', '/extensoes/tpl_[^/]+/html/');
     $fora       = Layer::withName('ArquivoForaDasCamadas')->collectors(
         BoolConfig::create()
             ->must(DirectoryConfig::create('/extensoes/.*[.]php$'))
-            ->mustNot(DirectoryConfig::create('/(?:src|tmpl|layouts|services)/|/script[.]php$'))
+            ->mustNot(DirectoryConfig::create('/(?:src|tmpl|layouts|services)/|/tpl_[^/]+/html/|/script[.]php$'))
     );
-    $camadas = [$instalador, $fora];
-    $regras  = [Ruleset::forLayer($instalador)->accesses(...$grupos['joomla'])];
+    $camadas = [$instalador, $override, $fora];
+    $regras  = [
+        Ruleset::forLayer($instalador)->accesses(...$grupos['joomla']),
+        Ruleset::forLayer($override)->accesses(...$grupos['joomla']),
+    ];
 
     foreach ($plugins as $extensao => $plugin) {
         $arranque = camadaDeArquivo($extensao . '/Arranque', '/extensoes/' . $extensao . '/services/');
