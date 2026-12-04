@@ -2,8 +2,10 @@
 
 namespace Prometheus\Biblioteca\Joomla\Instalacao;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Table\Extension;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Registry\Registry;
 use Prometheus\Biblioteca\Joomla\Config\PadroesDoConfig;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -79,6 +81,22 @@ final class OpcoesDoComponente
     }
 
     /**
+     * @return  string  O valor do campo nas Opções do componente; vazio se o campo ou o componente não existe.
+     */
+    public function valor(string $componente, string $campo): string
+    {
+        $extensao = new Extension($this->db);
+
+        if (!$extensao->load(['type' => 'component', 'element' => $componente])) {
+            return '';
+        }
+
+        $opcoes = json_decode((string) $extensao->params, true);
+
+        return \is_array($opcoes) && \is_scalar($opcoes[$campo] ?? null) ? (string) $opcoes[$campo] : '';
+    }
+
+    /**
      * @param   array<string, int>  $minimos  Campo => mínimo; o campo ausente ou abaixo dele passa a valer o mínimo.
      *
      * @throws  \RuntimeException  Componente que não existe ou Opções que não gravaram.
@@ -101,6 +119,9 @@ final class OpcoesDoComponente
     }
 
     /**
+     * As Opções gravadas valem já nesta requisição: o ComponentHelper as leu no início dela, e o plugin dos grupos,
+     * chamado pela ACL que a instalação grava em seguida, confere o grupo do Administrador por elas.
+     *
      * @param   \Closure(array<string, mixed>): array<string, mixed>  $mudar  As Opções lidas => as Opções a gravar.
      *
      * @throws  \RuntimeException  Opções que não gravaram.
@@ -118,6 +139,10 @@ final class OpcoesDoComponente
 
         if (!$extensao->store()) {
             throw new \RuntimeException((string) $extensao->element);
+        }
+
+        if (ComponentHelper::isInstalled((string) $extensao->element)) {
+            ComponentHelper::getComponent((string) $extensao->element)->setParams(new Registry($opcoes));
         }
     }
 }
