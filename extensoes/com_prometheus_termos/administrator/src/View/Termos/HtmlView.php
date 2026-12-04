@@ -89,7 +89,7 @@ class HtmlView extends VisaoHtml
             $toolbar->addNew('termo.add', 'COM_PROMETHEUS_TERMOS_NOVO_TERMO');
         }
 
-        DialogoDeMotivo::botoes($toolbar, TermosComponent::OPCAO, 'termos', $this->situacao);
+        DialogoDeMotivo::botoes($toolbar, 'termos', $this->situacao);
 
         if ($canDo->get('prometheus.importar') || $canDo->get('prometheus.exportar')) {
             $toolbar->linkButton('importar', 'COM_PROMETHEUS_TERMOS_IMPORTAR_E_EXPORTAR')

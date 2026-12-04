@@ -56,7 +56,7 @@ class HtmlView extends ListaDasRegras
             $toolbar->addNew('requisito.add');
         }
 
-        DialogoDeMotivo::botoes($toolbar, RegrasComponent::OPCAO, 'requisitos', $this->situacao);
+        DialogoDeMotivo::botoes($toolbar, 'requisitos', $this->situacao);
 
         $toolbar->linkButton('dispensas', 'COM_PROMETHEUS_REGRAS_DISPENSAS_TITULO')
             ->url(Route::_('index.php?option=' . RegrasComponent::OPCAO . '&view=dispensas', false))

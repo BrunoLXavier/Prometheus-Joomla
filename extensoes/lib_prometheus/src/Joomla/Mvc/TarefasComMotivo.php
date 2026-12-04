@@ -49,6 +49,15 @@ trait TarefasComMotivo
         $this->executarComMotivo('excluirDefinitivamente');
     }
 
+    /**
+     * @return  array<string, string>  Tarefa => ação da ACL que a libera (PermissaoComMotivo::ACOES, salvo na lista
+     *                                 que a sobrescreve).
+     */
+    protected function acoesComMotivo(): array
+    {
+        return PermissaoComMotivo::ACOES;
+    }
+
     private function executarComMotivo(string $tarefa): void
     {
         $this->checkToken();
@@ -56,7 +65,9 @@ trait TarefasComMotivo
 
         $usuario = $this->app->getIdentity();
 
-        if (static::CONTEXTO === '' || !PermissaoComMotivo::pode($tarefa, $usuario, $this->option)) {
+        $pode = PermissaoComMotivo::pode($tarefa, $usuario, $this->option, $this->acoesComMotivo());
+
+        if (static::CONTEXTO === '' || !$pode) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 

@@ -125,7 +125,7 @@ abstract class ListaDoCadastro extends HtmlView
             $toolbar->addNew(static::FICHA . '.add');
         }
 
-        DialogoDeMotivo::botoes($toolbar, ConfiguracaoComponent::OPCAO, static::LISTA, $this->situacao);
+        DialogoDeMotivo::botoes($toolbar, static::LISTA, $this->situacao);
         $this->botoesProprios($toolbar);
 
         if ($canDo->get('core.admin') || $canDo->get('core.options')) {

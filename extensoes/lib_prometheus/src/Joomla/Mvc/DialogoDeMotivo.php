@@ -45,19 +45,30 @@ final class DialogoDeMotivo
     ];
 
     /**
-     * @param   Toolbar    $barra     Barra da lista.
-     * @param   string     $opcao     Componente (com_prometheus_<capacidade>), onde a ação é conferida.
-     * @param   string     $lista     Controlador da lista (a tarefa vai como <lista>.<tarefa>).
-     * @param   Situacao   $situacao  Situação que o filtro da lista mostra: ativos têm Inativar, inativos Reativar.
+     * A ação é conferida no componente da requisição, o mesmo da lista e do controlador que recebe a tarefa.
+     *
+     * @param   Toolbar                $barra     Barra da lista.
+     * @param   string                 $lista     Controlador da lista (a tarefa vai como <lista>.<tarefa>).
+     * @param   Situacao               $situacao  Situação que o filtro da lista mostra: ativos têm Inativar,
+     *                                            inativos Reativar.
+     * @param   array<string, string>  $acoes     Tarefa => ação da ACL, as mesmas que o controlador da lista confere.
      */
-    public static function botoes(Toolbar $barra, string $opcao, string $lista, Situacao $situacao): void
-    {
+    public static function botoes(
+        Toolbar $barra,
+        string $lista,
+        Situacao $situacao,
+        array $acoes = PermissaoComMotivo::ACOES
+    ): void {
         Idioma::carregar();
 
-        $usuario = Factory::getApplication()->getIdentity();
+        $app     = Factory::getApplication();
+        $usuario = $app->getIdentity();
+        $opcao   = $app->getInput()->getCmd('option', '');
 
         foreach (self::BOTOES as $tarefa => [$rotulo, $icone, $onde]) {
-            if (($onde === null || $onde === $situacao) && PermissaoComMotivo::pode($tarefa, $usuario, $opcao)) {
+            $naLista = $onde === null || $onde === $situacao;
+
+            if ($naLista && PermissaoComMotivo::pode($tarefa, $usuario, $opcao, $acoes)) {
                 $barra->standardButton($tarefa, $rotulo, $lista . '.' . $tarefa)
                     ->icon('icon-' . $icone)
                     ->listCheck(true);

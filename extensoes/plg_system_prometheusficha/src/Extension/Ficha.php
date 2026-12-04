@@ -10,8 +10,10 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
 use Prometheus\Biblioteca\Evento\DinheiroEmOutraMoedaEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
+use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveDinheiroEmOutraMoeda;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
@@ -53,12 +55,13 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onAfterInitialise'              => 'carregarPlugins',
-            'onAfterRoute'                   => 'depoisDaRota',
-            AbasDaFichaEvent::NOME           => 'abasDaFicha',
-            RequisitosDaTransicaoEvent::NOME => 'requisitosDaTransicao',
-            UsoDoValorEvent::NOME            => 'usoDoValor',
-            DinheiroEmOutraMoedaEvent::NOME  => 'dinheiroEmOutraMoeda',
+            'onAfterInitialise'               => 'carregarPlugins',
+            'onAfterRoute'                    => 'depoisDaRota',
+            AbasDaFichaEvent::NOME            => 'abasDaFicha',
+            RequisitosDaTransicaoEvent::NOME  => 'requisitosDaTransicao',
+            UsoDoValorEvent::NOME             => 'usoDoValor',
+            DinheiroEmOutraMoedaEvent::NOME   => 'dinheiroEmOutraMoeda',
+            DependenciasDoRegistroEvent::NOME => 'dependenciasDoRegistro',
         ];
     }
 
@@ -144,6 +147,18 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     {
         foreach ($this->componentesQue(OuveDinheiroEmOutraMoeda::class, $this->recusar(...)) as $componente) {
             $componente->dinheiroEmOutraMoeda($event);
+        }
+    }
+
+    /**
+     * @param   DependenciasDoRegistroEvent  $event  Pergunta de quem cita um registro que se quer excluir.
+     *
+     * @return  void
+     */
+    public function dependenciasDoRegistro(DependenciasDoRegistroEvent $event): void
+    {
+        foreach ($this->componentesQue(OuveDependenciasDoRegistro::class, $this->recusar(...)) as $componente) {
+            $componente->dependenciasDoRegistro($event);
         }
     }
 
