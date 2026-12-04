@@ -10,6 +10,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
+use Joomla\Session\SessionInterface;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -35,6 +36,9 @@ final class Senha extends CMSPlugin implements SubscriberInterface
 
     /** Instante da entrada (timestamp Unix), na sessão de quem entrou. */
     private const ENTRADA = 'prometheus.sessao.entrada';
+
+    /** Marca na sessão: a falta do parâmetro já foi para o log nesta sessão. */
+    private const FALHA_REGISTRADA = 'prometheus.sessao.falha_registrada';
 
     protected $autoloadLanguage = true;
 
@@ -107,7 +111,7 @@ final class Senha extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $horas = $this->horasMaximas();
+        $horas = $this->horasMaximas($sessao);
 
         if ($horas === null || time() - $entrada < $horas * 3600) {
             return;
@@ -118,7 +122,10 @@ final class Senha extends CMSPlugin implements SubscriberInterface
         $app->redirect(Route::_('index.php', false));
     }
 
-    private function horasMaximas(): ?int
+    /**
+     * A falha vai para o log uma vez por sessão, não a cada requisição.
+     */
+    private function horasMaximas(SessionInterface $sessao): ?int
     {
         try {
             $regras = $this->getApplication()->bootComponent(self::REGRAS);
@@ -131,7 +138,10 @@ final class Senha extends CMSPlugin implements SubscriberInterface
 
             return $horas > 0 ? $horas : throw new \DomainException(self::HORAS_MAXIMAS);
         } catch (\Throwable $erro) {
-            $this->registrarNoLog($erro);
+            if (!$sessao->get(self::FALHA_REGISTRADA, false)) {
+                $sessao->set(self::FALHA_REGISTRADA, true);
+                $this->registrarNoLog($erro);
+            }
 
             return null;
         }
