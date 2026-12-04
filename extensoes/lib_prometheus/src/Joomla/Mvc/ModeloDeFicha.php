@@ -54,9 +54,6 @@ abstract class ModeloDeFicha extends AdminModel
     }
 
     /**
-     * @return  string  com_prometheus_<capacidade>.<entidade>, como a auditoria e o bloqueio nomeiam o registro.
-     */
-    /**
      * Além da validação do formulário, confere os códigos dos campos de domínio no servidor (ValoresDosDominios).
      *
      * @param   Form                  $form   Formulário.
@@ -88,6 +85,9 @@ abstract class ModeloDeFicha extends AdminModel
         return $validos;
     }
 
+    /**
+     * @return  string  com_prometheus_<capacidade>.<entidade>, como a auditoria e o bloqueio nomeiam o registro.
+     */
     public function contexto(): string
     {
         return $this->option . '.' . $this->getName();

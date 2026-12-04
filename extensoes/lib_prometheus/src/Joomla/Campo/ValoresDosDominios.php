@@ -27,7 +27,12 @@ final class ValoresDosDominios
     public static function foraDoDominio(Form $form, array $dados, ?object $gravado): ?string
     {
         $campos = $form->getXml()->xpath('//field[@dominio][not(ancestor::fields)]') ?: [];
-        $fonte  = Fontes::dosCampos();
+
+        if ($campos === []) {
+            return null;
+        }
+
+        $fonte = Fontes::dosCampos();
 
         foreach ($campos as $campo) {
             $nome   = (string) $campo['name'];
