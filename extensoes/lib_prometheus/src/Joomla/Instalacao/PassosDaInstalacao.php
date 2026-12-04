@@ -12,10 +12,12 @@ use Joomla\Database\DatabaseInterface;
 
 /**
  * O que o script do pacote faz depois de instalar ou atualizar (ADR 0012), na ordem: tira o que saiu do pacote, prepara
- * as extensões, cria uma vez só os grupos dos perfis, a ACL e o módulo do menu, preenche os perfis nas Opções do
- * componente dono do menu e chama a semente de cada componente (idempotente, em toda instalação). Nada lança exceção
- * (o postflight nunca aborta): cada passo que falha fica em $falhas, sem marcar o registro, e a instalação seguinte
- * tenta de novo. À parte das falhas, $fusoDoSite guarda o fuso do site quando não é o do Prometheus, para o aviso.
+ * as extensões, cria uma vez só os grupos dos perfis, preenche os perfis nas Opções do componente dono do menu, cria
+ * uma vez só a ACL (a exclusão definitiva vai ao grupo do Administrador das Opções), grava uma vez só as Opções de
+ * componentes do núcleo (o mínimo da senha nas Opções de Usuários), cria uma vez só o módulo do menu e chama a semente
+ * de cada componente (idempotente, em toda instalação). Nada lança exceção (o postflight nunca aborta): cada passo que
+ * falha fica em $falhas, sem marcar o registro, e a instalação seguinte tenta de novo. À parte das falhas, $fusoDoSite
+ * guarda o fuso do site quando não é o do Prometheus, para o aviso.
  */
 final class PassosDaInstalacao
 {
@@ -25,9 +27,19 @@ final class PassosDaInstalacao
     public const GRUPOS   = 'grupos';
     public const ACL      = 'acl';
     public const PERFIS   = 'perfis';
+    public const OPCOES   = 'opcoes';
     public const MENU     = 'menu';
     public const SEMENTE  = 'semente';
     public const REGISTRO = 'registro';
+
+    /**
+     * Opções de componentes do núcleo, componente => campo => mínimo: a senha com pelo menos 12 caracteres (RS-02;
+     * especificação da entrega 1, plg_user_prometheussenha).
+     */
+    public const OPCOES_DO_NUCLEO = ['com_users' => ['minimum_length' => 12]];
+
+    /** O campo das Opções do componente dono do menu com o grupo do Administrador (RF-ADM-006). */
+    public const CAMPO_DO_ADMINISTRADOR = 'grupo_administrador';
 
     /** As datas se exibem no horário de Brasília (AGENTS.md, seção 12); o Joomla as converte pelo fuso do site. */
     public const FUSO_DO_SITE = 'America/Sao_Paulo';
@@ -75,8 +87,9 @@ final class PassosDaInstalacao
             $this->falhas[] = [self::GRUPOS, $codigo];
         }
 
-        $this->aplicarAcl();
         $this->perfisNasOpcoes();
+        $this->aplicarAcl();
+        $this->opcoesDoNucleo();
         $menu = $this->semente['menu'];
         $this->tentar(self::MENU, $menu['preset'], function () use ($menu, &$feito): void {
             $feito['menu'] = $feito['menu'] || (new MenuDaAdministracao($this->db))
@@ -153,16 +166,20 @@ final class PassosDaInstalacao
     }
 
     /**
-     * Cada ativo e cada nível de acesso uma vez só: o que o Administrador mudar depois não se reaplica.
+     * Cada ativo e cada nível de acesso uma vez só: o que o Administrador mudar depois não se reaplica. A exclusão
+     * definitiva vai ao grupo do Administrador escolhido nas Opções, que pode não ser o criado pelo pacote: o
+     * plg_user_prometheusgrupos recusa concedê-la a outro.
      */
     private function aplicarAcl(): void
     {
         $acl   = new AclDosPerfis($this->db);
         $feito = &$this->registro->feito;
+        $admin = (int) (new OpcoesDoComponente($this->db))
+            ->valor($this->semente['menu']['componente'], self::CAMPO_DO_ADMINISTRADOR);
 
         foreach (array_diff_key($this->semente['acl'], array_flip($feito['acl'])) as $ativo => $regras) {
-            $this->tentar(self::ACL, $ativo, function () use ($acl, $ativo, $regras, &$feito): void {
-                if ($acl->aplicar($ativo, $regras, $feito['grupos'])) {
+            $this->tentar(self::ACL, $ativo, function () use ($acl, $ativo, $regras, $admin, &$feito): void {
+                if ($acl->aplicar($ativo, $regras, $feito['grupos'], $admin)) {
                     $feito['acl'][] = $ativo;
                 }
             });
@@ -210,6 +227,23 @@ final class PassosDaInstalacao
 
         $this->tentar(self::PERFIS, $componente, fn () => (new OpcoesDoComponente($this->db))
             ->preencherVazios($componente, $valores));
+    }
+
+    /**
+     * Uma vez só por componente, para a atualização não desfazer o que o Administrador mudou depois: cada campo sobe
+     * ao mínimo da semente, e o que já estava acima fica.
+     */
+    private function opcoesDoNucleo(): void
+    {
+        $opcoes = new OpcoesDoComponente($this->db);
+        $feito  = &$this->registro->feito;
+
+        foreach (array_diff_key(self::OPCOES_DO_NUCLEO, array_flip($feito['opcoes'])) as $componente => $minimos) {
+            $this->tentar(self::OPCOES, $componente, function () use ($opcoes, $componente, $minimos, &$feito): void {
+                $opcoes->elevarAoMinimo($componente, $minimos);
+                $feito['opcoes'][] = $componente;
+            });
+        }
     }
 
     /**

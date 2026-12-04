@@ -6,6 +6,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\User\User;
+use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Component\Configuracao\Administrator\Table\MoedaTable;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -14,7 +15,9 @@ use Prometheus\Component\Configuracao\Administrator\Table\MoedaTable;
 
 /**
  * Semente das moedas (especificação da entrega 1): BRL, USD e EUR, pela tabela do componente. Idempotente pelo código
- * ISO 4217: só cria a que falta; a que existe fica como o Administrador a deixou. Os nomes vêm do .ini de cada idioma.
+ * ISO 4217: só trata código nunca semeado, e cria a moeda só se o cadastro não a tem; a que existe fica como o
+ * Administrador a deixou, e a que ele excluiu definitivamente não volta (SementeDoComponente). Os nomes vêm do .ini de
+ * cada idioma.
  */
 final class SementeDasMoedas
 {
@@ -27,8 +30,13 @@ final class SementeDasMoedas
         'EUR' => ['€', 2, 'COM_PROMETHEUS_CONFIGURACAO_SEMENTE_MOEDA_EUR'],
     ];
 
-    public function __construct(private readonly MVCFactoryInterface $fabrica)
-    {
+    /** Códigos já tratados pela semente. */
+    public const SEMEADAS = '#__prometheus_configuracao_moeda_semeada';
+
+    public function __construct(
+        private readonly MVCFactoryInterface $fabrica,
+        private readonly CodigosSemeadosJoomla $semeadas
+    ) {
     }
 
     /**
@@ -36,18 +44,20 @@ final class SementeDasMoedas
      */
     public function semear(): void
     {
-        foreach (self::MOEDAS as $codigo => [$simbolo, $casas, $nome]) {
+        $semeadas = $this->semeadas->todos();
+
+        foreach (array_diff_key(self::MOEDAS, $semeadas) as $codigo => [$simbolo, $casas, $nome]) {
             $tabela = $this->tabela();
 
-            if ($tabela->load(['codigo' => $codigo])) {
-                continue;
+            if (!$tabela->load(['codigo' => $codigo])) {
+                $dados = ['codigo' => $codigo, 'simbolo' => $simbolo, 'casas' => $casas] + $this->nomes($nome);
+
+                if (!$tabela->save($dados)) {
+                    throw new \RuntimeException($codigo);
+                }
             }
 
-            $dados = ['codigo' => $codigo, 'simbolo' => $simbolo, 'casas' => $casas] + $this->nomes($nome);
-
-            if (!$tabela->save($dados)) {
-                throw new \RuntimeException($codigo);
-            }
+            $this->semeadas->marcar([$codigo]);
         }
     }
 

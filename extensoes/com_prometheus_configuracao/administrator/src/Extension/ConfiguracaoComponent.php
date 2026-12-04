@@ -6,11 +6,13 @@ use Joomla\CMS\Access\Access;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
+use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Dominio\ValorDeDominio;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
+use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\CasosDeUsoComuns;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
@@ -31,7 +33,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Componente da Configuração: domínios, moedas e cotações (RD-15 a RD-17, RD-19). É o serviço público que os outros
  * componentes e a biblioteca alcançam por bootComponent(): ConfiguracaoService (e com ela os campos DominioField e
- * DinheiroField), o perfil Administrador das Opções (RF-ADM-006) e a semente das moedas.
+ * DinheiroField), os perfis das Opções (RF-ADM-006) e a semente das moedas.
  */
 class ConfiguracaoComponent extends MVCComponent implements
     BootableExtensionInterface,
@@ -132,13 +134,24 @@ class ConfiguracaoComponent extends MVCComponent implements
         return $this->container->get(TextosDosCadastros::class)->todos();
     }
 
+    public function gruposDosPerfis(): array
+    {
+        $opcoes = ComponentHelper::getParams(self::OPCAO);
+
+        return [
+            'administrador' => (int) $opcoes->get('grupo_administrador', 0),
+            'coordenacao'   => (int) $opcoes->get('grupo_coordenacao', 0),
+            'empresa'       => (int) $opcoes->get('grupo_empresa', 0),
+        ];
+    }
+
     /**
      * Quem está no grupo escolhido como Administrador nas Opções ou num grupo abaixo dele (RF-ADM-006). Sem grupo
      * escolhido, ninguém é.
      */
     public function ehAdministrador(int $usuarioId): bool
     {
-        $grupo = (int) ComponentHelper::getParams(self::OPCAO)->get('grupo_administrador', 0);
+        $grupo = $this->gruposDosPerfis()['administrador'];
 
         return $grupo > 0 && $usuarioId > 0
             && \in_array($grupo, array_map('intval', Access::getGroupsByUser($usuarioId)), true);
@@ -146,7 +159,11 @@ class ConfiguracaoComponent extends MVCComponent implements
 
     public function semear(): void
     {
-        (new SementeDasMoedas($this->getMVCFactory()))->semear();
+        $semeadas = new CodigosSemeadosJoomla(
+            $this->container->get(DatabaseInterface::class),
+            SementeDasMoedas::SEMEADAS
+        );
+        (new SementeDasMoedas($this->getMVCFactory(), $semeadas))->semear();
     }
 
     public function inativar(string $contexto): Inativar

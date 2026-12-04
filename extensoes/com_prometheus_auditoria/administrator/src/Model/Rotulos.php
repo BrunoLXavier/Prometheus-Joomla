@@ -40,12 +40,23 @@ final class Rotulos
     ];
 
     /**
-     * Campos que a própria auditoria grava (encerramento de bloqueio).
+     * Campos que a própria auditoria grava (encerramento de bloqueio) e os grupos de um usuário
+     * (plg_user_prometheusgrupos).
      */
     public const CAMPOS = [
         'em_edicao_por' => 'COM_PROMETHEUS_AUDITORIA_CAMPO_EM_EDICAO_POR',
         'desde'         => 'COM_PROMETHEUS_AUDITORIA_CAMPO_DESDE',
         'ultimo_sinal'  => 'COM_PROMETHEUS_AUDITORIA_CAMPO_ULTIMO_SINAL',
+        'grupos'        => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPOS',
+    ];
+
+    /**
+     * Campos do grupo de usuários, que não tem formulário do Prometheus: a gravação e a exclusão do grupo.
+     */
+    public const CAMPOS_DO_GRUPO = [
+        'id'        => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPO_ID',
+        'title'     => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPO_TITULO',
+        'parent_id' => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPO_PAI',
     ];
 
     /**
