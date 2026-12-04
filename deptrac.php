@@ -240,6 +240,8 @@ return static function (DeptracConfig $config): void {
     array_push($rulesets, ...$regrasDosArquivos);
 
     $config
+        // Só o código que vai no pacote: os testes (testes/) usam o domínio e os casos de uso de fora, pelos dublês
+        // das portas, e não são camada de nenhuma extensão.
         ->paths('extensoes')
         // FILE_TOKEN: também o código fora de classe (tmpl, layouts, provider, script), que o padrão não analisa.
         ->analysers(EmitterType::CLASS_TOKEN, EmitterType::FUNCTION_TOKEN, EmitterType::FILE_TOKEN)

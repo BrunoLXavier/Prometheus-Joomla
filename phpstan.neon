@@ -4,6 +4,7 @@ parameters:
     paths:
         - extensoes
         - ferramentas
+        - testes
         - deptrac.php
     # O Joomla 6.2.2 (vendor/joomla/joomla-cms, só no desenvolvimento) entra só para o PHPStan ler os tipos:
     # não é analisado nem entra no pacote do Prometheus.
