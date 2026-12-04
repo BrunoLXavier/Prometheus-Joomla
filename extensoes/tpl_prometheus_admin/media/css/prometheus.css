@@ -1,0 +1,426 @@
+/*
+ * tpl_prometheus_admin: a identidade da Firjan SENAI sobre o Atum (especificação da entrega 1, "Pacote e tema";
+ * RI-31, RI-32; ADR 0010 e 0012). Cores só em variáveis: o manual oficial da marca muda só os valores (decisão 2A).
+ * O destaque #00abe5 é sempre fundo, com texto escuro. As cores que o Atum lê das opções do estilo (links, fundo
+ * claro, texto escuro) ficam nas opções, com estes valores como padrão (templateDetails.xml).
+ */
+
+@font-face {
+    font-family: Figtree;
+    font-style: normal;
+    font-weight: 300 900;
+    font-display: swap;
+    src: url("../fonts/Figtree-Variavel.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: Figtree;
+    font-style: italic;
+    font-weight: 300 900;
+    font-display: swap;
+    src: url("../fonts/Figtree-Italico-Variavel.woff2") format("woff2");
+}
+
+/* ---------- Paleta: claro e escuro ---------- */
+
+:root {
+    --prometheus-fundo: #f3f4f6;
+    --prometheus-superficie: #fff;
+    --prometheus-tinta: #212529;
+    --prometheus-tinta-2: #505153;
+    --prometheus-linha: #e2e4e9;
+    --prometheus-linha-2: #8c8d91;
+    --prometheus-destaque: #00abe5;
+    --prometheus-destaque-hover: #33bceb;
+    --prometheus-sobre-destaque: #212529;
+    /* O contorno do foco precisa de 3:1 sobre o fundo claro, que o #00abe5 não dá. */
+    --prometheus-foco: #00729a;
+    --prometheus-lateral: #1d2226;
+    --prometheus-lateral-tinta: #dfe3e8;
+    --prometheus-lateral-apagada: #9aa3ad;
+    --prometheus-lateral-ativo: rgb(0 171 229 / 12%);
+    --prometheus-cabecalho: #fff;
+    --prometheus-selecao: #e6f7fd;
+    --prometheus-trama: rgb(0 171 229 / 7%);
+}
+
+:root[data-bs-theme="dark"] {
+    --prometheus-fundo: #111417;
+    --prometheus-superficie: #1a1f24;
+    --prometheus-tinta: #e9ecef;
+    --prometheus-tinta-2: #b4bac1;
+    --prometheus-linha: #2c333a;
+    --prometheus-linha-2: #6b737c;
+    --prometheus-sobre-destaque: #0b1a20;
+    --prometheus-foco: #00abe5;
+    --prometheus-lateral: #0b0e11;
+    --prometheus-lateral-apagada: #8b949e;
+    --prometheus-cabecalho: #161a1e;
+    --prometheus-selecao: #0f2b36;
+    --prometheus-trama: rgb(0 171 229 / 9%);
+}
+
+/* ---------- As variáveis do Atum e do Bootstrap apontam para a paleta (html:root vence o :root e o tema) ---------- */
+
+html:root {
+    --font-sans-serif: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --body-font-family: var(--font-sans-serif);
+    --body-color: var(--prometheus-tinta);
+    --body-bg: var(--prometheus-superficie);
+    --admin-background: var(--prometheus-fundo);
+    --heading-color: var(--prometheus-tinta);
+    --secondary-color: var(--prometheus-tinta-2);
+    --border-color: var(--prometheus-linha);
+    --focus: var(--prometheus-destaque);
+    --focus-ring-color: rgb(0 171 229 / 45%);
+    --header-bg: var(--prometheus-cabecalho);
+    --header-logo-bg: transparent;
+    --header-item-content-bg: transparent;
+    --header-item-content-bg-hvr: var(--prometheus-selecao);
+    --sidebarwrapper-bg: var(--prometheus-lateral);
+    --sidebar-item-color: var(--prometheus-lateral-tinta);
+    --sidebar-item-color-hvr: #fff;
+    --sidebar-item-bg-hvr: rgb(255 255 255 / 5%);
+    --sidebar-toggle-bg: var(--prometheus-lateral);
+    --sidebar-toggle-link: var(--prometheus-lateral-apagada);
+    --main-nav-ul-bg: var(--prometheus-lateral);
+    --main-nav-divider-bg: rgb(255 255 255 / 8%);
+    --main-nav-item-title: var(--prometheus-lateral-apagada);
+    --main-nav-item-title-hvr-bg: var(--prometheus-lateral);
+    --main-nav-mm-active-bg: var(--prometheus-lateral-ativo);
+    --main-nav-mm-active-quicktask-bg: var(--prometheus-lateral-ativo);
+    --main-nav-badge: var(--prometheus-linha-2);
+    --card-bg: var(--prometheus-superficie);
+    --card-header-bg: var(--prometheus-superficie);
+    --card-body-bg: var(--prometheus-superficie);
+    --card-header-color: var(--prometheus-tinta);
+    --main-card-bg: var(--prometheus-superficie);
+    --atum-subhead-bg: var(--prometheus-superficie);
+    --atum-subhead-bg-img: none;
+    --atum-subhead-color: var(--prometheus-tinta);
+    --btn-primary-color: var(--prometheus-sobre-destaque);
+    --btn-primary-bg: var(--prometheus-destaque);
+    --btn-primary-border: 1px solid var(--prometheus-destaque);
+    --btn-primary-bg-hvr: var(--prometheus-destaque-hover);
+    --btn-primary-border-hvr: 1px solid var(--prometheus-destaque-hover);
+    --dropdown-header-bg: var(--prometheus-superficie);
+    --dropdown-item-bg: var(--prometheus-superficie);
+    --dropdown-item-bg-hvr: var(--prometheus-selecao);
+    --login-label-color: var(--prometheus-tinta);
+    --nav-header-color: var(--prometheus-tinta);
+    --toggle-color: var(--prometheus-tinta);
+}
+
+:root[data-bs-theme="dark"] {
+    /* No escuro o Atum usa a cor da lateral também nos cartões e campos. */
+    --template-sidebar-bg: var(--prometheus-superficie);
+    --form-control-bg: var(--prometheus-fundo);
+    --form-control-border: 1px solid var(--prometheus-linha-2);
+    --states-btn-primary-bg: var(--prometheus-destaque);
+    --states-btn-primary-color: var(--prometheus-sobre-destaque);
+    --input-group-text-bg: var(--prometheus-linha);
+    --input-group-text-color: var(--prometheus-tinta);
+}
+
+body.admin {
+    background-color: var(--prometheus-fundo);
+}
+
+/* ---------- Cabeçalho: claro, com a linha do destaque e a trama de pontos ---------- */
+
+#header {
+    color: var(--prometheus-tinta);
+    background-color: var(--prometheus-cabecalho);
+    background-image: radial-gradient(var(--prometheus-trama) 1px, transparent 1px);
+    background-size: 12px 12px;
+    border-block-end: 2px solid var(--prometheus-destaque);
+}
+
+#header a,
+#header .page-title,
+#header .header-item-content,
+#header .header-item-content a,
+#header .header-item-content button,
+#header .header-more-btn {
+    color: var(--prometheus-tinta);
+}
+
+#header .header-item-icon > * {
+    color: var(--prometheus-tinta);
+    background: transparent;
+}
+
+/* O menu do usuário é o círculo do destaque, como na tela aprovada. */
+#header .header-profile .header-item-icon > * {
+    color: var(--prometheus-sobre-destaque);
+    background: var(--prometheus-destaque);
+}
+
+/* No celular o Atum leva os itens do cabeçalho para uma barra no rodapé e recolhe a barra de ferramentas num botão. */
+@media (width < 768px) {
+    #header .header-items {
+        background: var(--prometheus-cabecalho);
+        border-block-start: 1px solid var(--prometheus-linha);
+    }
+
+    .toggler-toolbar {
+        background-color: var(--prometheus-superficie);
+        border: 1px solid var(--prometheus-linha-2);
+        border-radius: 8px;
+    }
+}
+
+#header .page-title {
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+/* O logo com o nome em tinta escura troca pelo de tinta clara no escuro (só o logo padrão do pacote). */
+:root[data-bs-theme="dark"] #header img[src$="prometheus_admin/images/logo-claro.svg"],
+:root[data-bs-theme="dark"] #content .login img[src$="prometheus_admin/images/logo-claro.svg"] {
+    content: url("../images/logo-escuro.svg");
+}
+
+.header .logo img:not(.logo-collapsed) {
+    inline-size: 130px;
+    block-size: 26px;
+}
+
+#header .dropdown-menu {
+    color: var(--prometheus-tinta);
+    background-color: var(--prometheus-superficie);
+    border: 1px solid var(--prometheus-linha-2);
+    border-radius: 10px;
+    box-shadow: 0 14px 40px rgb(0 0 0 / 25%);
+}
+
+#header .dropdown-header,
+#header .dropdown-item {
+    color: var(--prometheus-tinta);
+}
+
+#header .dropdown-item-text {
+    color: var(--prometheus-tinta-2);
+}
+
+/* ---------- Menu lateral escuro, item ativo marcado pelo destaque ---------- */
+
+.sidebar-wrapper .item > a {
+    border-inline-start: 3px solid transparent;
+}
+
+.main-nav a.mm-active,
+.main-nav .mm-active > a:not(.has-arrow) {
+    color: #fff;
+    font-weight: 600;
+    border-inline-start-color: var(--prometheus-destaque);
+}
+
+.main-nav .menuitem-group .sidebar-item-title {
+    font-weight: 600;
+}
+
+/* ---------- Botões, foco e campos ---------- */
+
+.btn-primary,
+#toolbar .btn-success,
+.btn-primary:hover,
+#toolbar .btn-success:hover {
+    --btn-color: var(--prometheus-sobre-destaque);
+    --btn-bg: var(--prometheus-destaque);
+    --btn-border-color: var(--prometheus-destaque);
+    --btn-hover-color: var(--prometheus-sobre-destaque);
+    --btn-hover-bg: var(--prometheus-destaque-hover);
+    --btn-hover-border-color: var(--prometheus-destaque-hover);
+    --btn-active-color: var(--prometheus-sobre-destaque);
+    --btn-active-bg: var(--prometheus-destaque-hover);
+    color: var(--prometheus-sobre-destaque);
+    background-color: var(--prometheus-destaque);
+    border-color: var(--prometheus-destaque);
+    font-weight: 600;
+}
+
+.btn-primary:hover,
+#toolbar .btn-success:hover {
+    background-color: var(--prometheus-destaque-hover);
+}
+
+#toolbar .btn-success > span,
+#toolbar .btn-success:hover > span {
+    color: inherit;
+    background-color: transparent;
+}
+
+/* O searchtools.css do Atum vem depois deste arquivo: o seletor precisa ser mais específico que o dele. */
+html .js-stools-container-bar .btn-toolbar .js-stools-btn-clear,
+html .js-stools-container-bar .btn-toolbar .js-stools-btn-clear:hover,
+html .js-stools-container-bar .btn-toolbar .js-stools-btn-clear[disabled] {
+    color: var(--prometheus-tinta);
+    background-color: var(--prometheus-superficie);
+    border: 1px solid var(--prometheus-linha-2);
+}
+
+:focus-visible {
+    outline: 3px solid var(--prometheus-foco);
+    outline-offset: 2px;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--prometheus-linha-2);
+}
+
+/* ---------- Tela de entrada: cartão com a linha do destaque sobre a trama ---------- */
+
+/* Sem sessão a página não tem option na URL, e o corpo fica sem a classe com_login: o cartão .login a marca. */
+body:has(#content .login) {
+    background-image: radial-gradient(var(--prometheus-trama) 1px, transparent 1px);
+    background-size: 14px 14px;
+}
+
+/* O cabeçalho da entrada traz a classe d-flex, que o Bootstrap marca com !important. */
+body:has(#content .login) #header,
+body:has(#content .login) #sidebar-wrapper {
+    display: none !important;
+}
+
+#content .login {
+    inline-size: min(380px, 100%);
+    padding: 26px;
+    color: var(--prometheus-tinta);
+    background: var(--prometheus-superficie);
+    border: 1px solid var(--prometheus-linha);
+    border-block-start: 4px solid var(--prometheus-destaque);
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+#content .login .main-brand {
+    margin: 0 0 18px;
+    padding: 0;
+    text-align: start !important;
+}
+
+#content .login .main-brand img {
+    inline-size: auto;
+    block-size: 26px;
+    margin: 0;
+}
+
+#content .login h2,
+#content .login label {
+    color: var(--prometheus-tinta);
+}
+
+#content .login h2 {
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+#content .login label {
+    font-weight: 600;
+}
+
+/* ---------- Telas nativas a 360 px: nenhuma rola na horizontal (prova de conceito, tarefa 0.5) ---------- */
+
+.header-title {
+    min-width: 0;
+}
+
+.header-title > .d-flex,
+.header-title .container-title {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.header-title .page-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Fora da prova: com o menu lateral aberto, a área principal (item flex) cresceria até a largura da tabela. */
+.container-main {
+    min-width: 0;
+}
+
+/* Fora da prova: no painel, a grade de uma coluna (1fr) cresce até a largura mínima dos ícones rápidos. */
+@media (width < 768px) {
+    .card-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+#content table.table {
+    display: block;
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+#content table.table td a {
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Listas próprias do Prometheus em cartões no celular (linhas d-block d-md-table-row) ---------- */
+
+@media (width < 768px) {
+    #content table.table > tbody:has(> tr.d-block) {
+        display: block;
+    }
+
+    #content table.table > tbody > tr.d-block {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        column-gap: 8px;
+        margin-block-end: 10px;
+        padding: 10px 12px;
+        background: var(--prometheus-superficie);
+        border: 1px solid var(--prometheus-linha);
+        border-radius: 10px;
+    }
+
+    /* Com a caixa de seleção, ela fica numa coluna estreita à esquerda de todos os campos. */
+    #content table.table > tbody > tr.d-block:has(> :first-child input[type="checkbox"]) {
+        grid-template-columns: 28px minmax(0, 1fr);
+    }
+
+    #content table.table > tbody > tr.d-block:has(> :first-child input[type="checkbox"]) > * {
+        grid-column: 2;
+    }
+
+    #content table.table > tbody > tr.d-block > * {
+        padding: 3px 0;
+        overflow-wrap: anywhere;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+
+    #content table.table > tbody > tr.d-block > :first-child:has(input[type="checkbox"]):not(#x) {
+        grid-column: 1;
+        grid-row: 1 / span 12;
+        padding-block-start: 4px;
+    }
+
+    #content table.table > tbody > tr.d-block > th {
+        font-size: 1.05rem;
+    }
+
+    /* O rótulo (do .ini, na própria célula) à esquerda e o valor à direita. */
+    #content table.table > tbody > tr.d-block > td:has(> .d-md-none.fw-bold) {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        text-align: end;
+    }
+
+    #content table.table > tbody > tr.d-block .d-md-none.fw-bold {
+        flex: none;
+        color: var(--prometheus-tinta-2);
+        font-size: .8125rem;
+        font-weight: 400 !important;
+        text-align: start;
+    }
+}
