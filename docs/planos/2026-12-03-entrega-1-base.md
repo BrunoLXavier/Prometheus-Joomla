@@ -181,11 +181,11 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 
 **Arquivos:** `extensoes/tpl_prometheus_admin/` (filho do Atum: `templateDetails.xml` com `<parent>atum</parent>`, `media/css/prometheus.css`, `media/fonts/` com a Figtree em `woff2` e a licença OFL, `joomla.asset.json`, `html/` só com os overrides necessários: tela de entrada e menu do usuário com a versão).
 
-- [ ] Acrescentar a entrada ao `pkg_prometheus.xml` (`type="template"`, `client="administrator"`, depois dos plugins).
-- [ ] Cores em variáveis CSS, claro e escuro, valores da especificação; contraste conferido (≥ 4,5:1 texto, ≥ 3:1 componentes) com script em `_scratch/`, resultado no PR.
-- [ ] Camada responsiva das telas nativas (as cinco regras da prova) e a lista de cartões das listas próprias.
-- [ ] Sem override de lista nativa (decisão 3A): a lista de Usuários fica com a tabela rolando por dentro.
-- [ ] Conferir a 360 px, com Playwright, todas as telas da Base e as 12 telas nativas que rolavam na prova; nenhuma rola na horizontal.
+- [x] Acrescentar a entrada ao `pkg_prometheus.xml` (`type="template"`, `client="administrator"`, depois dos plugins).
+- [x] Cores em variáveis CSS, claro e escuro, valores da especificação; contraste conferido (≥ 4,5:1 texto, ≥ 3:1 componentes) com script em `_scratch/`, resultado no PR.
+- [x] Camada responsiva das telas nativas (as cinco regras da prova) e a lista de cartões das listas próprias.
+- [x] Sem override de lista nativa (decisão 3A): a lista de Usuários fica com a tabela rolando por dentro.
+- [x] Conferir a 360 px, com Playwright, todas as telas da Base e as 12 telas nativas que rolavam na prova; nenhuma rola na horizontal.
 
 ### Tarefa 1.13: instalação, verificação e testes
 
@@ -222,5 +222,5 @@ A tabela `#__prometheus_auditoria_evento` segue as colunas que o `AuditoriaJooml
 - [x] 1.9 Termos
 - [x] 1.10 Grupos e senha
 - [x] 1.11 Ficha e workflow definitivos
-- [ ] 1.12 Tema da administração
+- [x] 1.12 Tema da administração
 - [ ] 1.13 Instalação, verificação e testes

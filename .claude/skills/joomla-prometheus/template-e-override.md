@@ -32,6 +32,16 @@ O Atum e o Cassiopeia são herdáveis (`<inheritable>1</inheritable>` no `templa
 - Só a identidade institucional (cores, logo, fonte) e os overrides que a especificação pedir. Cores e logo da administração vêm primeiro das opções do próprio Atum (mapeamento: nativo); o filho entra para o que as opções não cobrem.
 - CSS e JavaScript do template pelo `joomla.asset.json` do template; nada de `<link>` à mão.
 
+### O que a 1.12 aprendeu no `tpl_prometheus_admin` (Joomla 6.2.2)
+
+- O `joomla.asset.json` do filho fica na pasta do template (`administrator/templates/<filho>/`) e é lido depois do pai. O `index.php` do Atum só carrega o `template.user`: o filho redefine esse ativo para depender do seu CSS (`template.prometheus_admin`), que assim entra em toda tela, inclusive a de entrada.
+- O padrão das opções do `<config>` só vira parâmetro do estilo na instalação, e só para campo filho direto do `<fieldset>` (`Installer::getParams()`): os fieldsets aninhados do Atum (logos) ficam de fora. Atualizar o template não muda os parâmetros do estilo que já existe.
+- Nome do template: o Gerenciador de Templates traduz o `<name>` em maiúsculas, sem prefixo (`PROMETHEUS_ADMIN` no `.sys.ini`, como `ATUM`). O título do estilo criado pela CLI fica com a chave crua `JLIB_INSTALLER_DEFAULT_STYLE`: o script do pacote grava o título (`TemaDaAdministracao`).
+- O pacote põe o filho como padrão da administração só na instalação que o criou (para não desfazer a escolha do Administrador) e, no `uninstall()`, devolve a administração ao Atum: o Joomla recusa desinstalar o template padrão, e o script do pacote roda antes das extensões saírem.
+- As variáveis do Atum não têm o prefixo `bs-` (`--body-bg`, `--link-color`, `--header-bg`, `--sidebarwrapper-bg`, `--btn-primary-bg`…). O Atum escreve algumas num `<style>` a partir das opções; `html:root` vence o `:root` dele e o `[data-bs-theme=dark]`. O tema escuro do filho vai em `:root[data-bs-theme="dark"]`.
+- A tela de entrada não tem `option` na URL nem a classe `com_login` no `body`: mire com `body:has(#content .login)`. O cabeçalho tem `d-flex` (com `!important`): para escondê-lo, `display: none !important`.
+- O `searchtools.css` carrega depois do CSS do template: regra sobre os botões da busca precisa de mais especificidade (`html .js-stools-container-bar …`).
+
 ## Override de tela
 
 Caminho no template filho:
@@ -82,6 +92,8 @@ Regra: **nenhuma tela rola na horizontal** a 360 px. Nas telas nativas, a camada
 ```
 
 - O `position: relative` na tabela é necessário: o texto oculto dos botões de ordenação (`visually-hidden`, posição absoluta) escapa da tabela e alarga a página.
+- Duas regras além das cinco da prova, achadas na 1.12: `.container-main { min-width: 0; }` (item flexível que não encolhia; Usuários e Idiomas instalados rolavam a 1366 px) e, abaixo de 768 px, `.card-columns { grid-template-columns: minmax(0, 1fr); }` (o painel rolava a 360 px, também no Atum puro).
+- A lista de cartões das listas próprias (abaixo de 768 px) mira as linhas `tr.d-block.d-md-table-row` e os rótulos `span.d-md-none.fw-bold` dos nossos layouts: o rótulo vem do `.ini`, o CSS só arruma.
 - **Cartões só nas listas próprias do Prometheus**, em layout nosso, com o rótulo de cada campo vindo do `.ini`. Cartão só com CSS numa lista nativa perde o cabeçalho da coluna, e pôr o rótulo no CSS seria texto de interface fora dos `.ini`.
 - **Override de lista nativa só onde o Bruno pedir** (Usuários fica sem override, decisão 3A da entrega 1: grupos e e-mail, que o Atum esconde abaixo de 768 px, ficam na tabela que rola por dentro). Cada override é uma cópia de layout do núcleo a conferir a cada minor.
 - A cada minor nova, conferir a 360 px as telas medidas na prova (`document.documentElement.scrollWidth > clientWidth` acusa a rolagem). Com `debug` ligado, a barra de depuração cobre o botão do menu no rodapé.
