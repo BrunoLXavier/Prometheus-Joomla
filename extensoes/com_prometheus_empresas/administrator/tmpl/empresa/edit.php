@@ -27,10 +27,11 @@ if (!empty($this->item->id)) {
     ];
 }
 
-// O Inativar da ficha manda este registro como o cid[] marcado da lista; o diálogo pede o motivo.
+// O Inativar da ficha manda este registro como o cid[] marcado da lista; o diálogo pede o motivo. Ele fica fora do
+// formulário, senão o motivo obrigatório e vazio barra a validação do Salvar.
 $extras = $this->inativavel
     ? '<span data-prometheus-nome="' . $this->escape((string) $this->item->razao_social) . '">'
-        . '<input type="hidden" name="cid[]" value="' . (int) $this->item->id . '"></span>' . DialogoDeMotivo::html()
+        . '<input type="hidden" name="cid[]" value="' . (int) $this->item->id . '"></span>'
     : '';
 
 echo LayoutHelper::render(
@@ -46,3 +47,5 @@ echo LayoutHelper::render(
     ],
     $layouts
 );
+
+echo $this->inativavel ? DialogoDeMotivo::html() : '';

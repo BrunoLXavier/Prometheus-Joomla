@@ -77,7 +77,8 @@ final class DialogoDeMotivo
     }
 
     /**
-     * O diálogo, para a tela da lista imprimir dentro do formulário adminForm (o motivo vai junto com a tarefa).
+     * O diálogo, para a tela da lista imprimir dentro do formulário adminForm, ou a ficha logo depois dele (o motivo
+     * vai junto com a tarefa pelo atributo form).
      * A linha da tabela pode levar data-prometheus-nome com o nome do registro, para o título do diálogo.
      */
     public static function html(): string

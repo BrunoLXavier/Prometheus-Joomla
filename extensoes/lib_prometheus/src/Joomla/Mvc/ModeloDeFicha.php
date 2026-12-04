@@ -7,6 +7,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Prometheus\Biblioteca\Joomla\Adaptador\ExpiracaoDoBloqueio;
 use Prometheus\Biblioteca\Joomla\Campo\ValoresDosDominios;
+use Prometheus\Biblioteca\Joomla\Idioma;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -78,6 +79,7 @@ abstract class ModeloDeFicha extends AdminModel
         $campo   = ValoresDosDominios::foraDoDominio($form, $validos, $gravado);
 
         if ($campo !== null) {
+            Idioma::carregar();
             $this->setError(Text::sprintf('LIB_PROMETHEUS_ERRO_FORA_DO_DOMINIO', $campo));
 
             return false;
