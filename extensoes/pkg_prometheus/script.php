@@ -13,6 +13,7 @@ use Joomla\CMS\Table\Extension;
 use Joomla\Database\DatabaseInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
+use Prometheus\Biblioteca\Joomla\Instalacao\AclDoPacote;
 use Prometheus\Biblioteca\Joomla\Instalacao\PassosDaDesinstalacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\PassosDaInstalacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\RegistroDaInstalacao;
@@ -56,21 +57,6 @@ return new class () implements ServiceProviderInterface {
                     'pai'    => self::ADMINISTRATOR,
                 ],
                 'empresa'              => ['titulo' => 'PKG_PROMETHEUS_GRUPO_EMPRESA', 'pai' => self::REGISTERED],
-            ];
-
-            /**
-             * ACL da Base (especificação, "Escolhas"): ativo => ação => grupos; "*" são as ações do access.xml. Os
-             * internos entram na administração pelo pai comum; core.manage na configuração só abre as Cotações.
-             */
-            private const ACL = [
-                'root.1'                      => ['core.login.admin' => ['interno']],
-                'com_prometheus_configuracao' => [
-                    '*' => ['administrador'], 'core.manage' => ['coordenacao', 'financeiro'],
-                    'prometheus.cotacao_criar' => ['coordenacao', 'financeiro'],
-                ],
-                'com_prometheus_regras'       => ['*' => ['administrador']],
-                'com_prometheus_auditoria'    => ['*' => ['administrador'], 'core.manage' => ['coordenacao']],
-                'com_prometheus_termos'       => ['*' => ['administrador']],
             ];
 
             /** Campo das Opções do com_prometheus_configuracao => código do grupo (RF-ADM-006). */
@@ -221,7 +207,7 @@ return new class () implements ServiceProviderInterface {
                         static fn (array $grupo): array => ['titulo' => $idioma->_($grupo['titulo'])] + $grupo,
                         self::GRUPOS
                     ),
-                    'acl'        => self::ACL,
+                    'acl'        => AclDoPacote::REGRAS,
                     'perfis'     => self::PERFIS,
                     'menu'       => self::MENU + ['titulo' => $idioma->_('PKG_PROMETHEUS_MENU')],
                     'estilo'     => $idioma->_('PKG_PROMETHEUS_ESTILO'),

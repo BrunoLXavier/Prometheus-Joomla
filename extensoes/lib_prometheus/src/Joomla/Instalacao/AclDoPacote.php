@@ -1,0 +1,47 @@
+<?php
+
+namespace Prometheus\Biblioteca\Joomla\Instalacao;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * A ACL que o script do pacote aplica uma vez por ativo (PassosDaInstalacao, AclDosPerfis): fica aqui, e não no
+ * script, para cada componente novo acrescentar a sua linha sem passar do limite de tamanho do script.
+ */
+final class AclDoPacote
+{
+    /** Os perfis internos menos o Leitor, que só consulta. */
+    private const INTERNOS_QUE_EDITAM = [
+        'lider_responsavel', 'coordenacao', 'mercado', 'gerencia', 'pmo', 'nit_juridico', 'dicap', 'financeiro',
+        'equipe_tecnica', 'apoio_administrativo',
+    ];
+
+    /**
+     * ACL da Base (especificação, "Escolhas"): ativo => ação => grupos; "*" são as ações do access.xml. Os
+     * internos entram na administração pelo pai comum; core.manage na configuração só abre as Cotações.
+     */
+    public const REGRAS = [
+        'root.1'                      => ['core.login.admin' => ['interno']],
+        'com_prometheus_configuracao' => [
+            '*' => ['administrador'], 'core.manage' => ['coordenacao', 'financeiro'],
+            'prometheus.cotacao_criar' => ['coordenacao', 'financeiro'],
+        ],
+        'com_prometheus_regras'       => ['*' => ['administrador']],
+        'com_prometheus_auditoria'    => ['*' => ['administrador'], 'core.manage' => ['coordenacao']],
+        'com_prometheus_termos'       => ['*' => ['administrador']],
+        // Cadastros (especificação da entrega 2, "Escolhas do agente"): consultar, todos os internos; criar e
+        // editar, os internos menos o Leitor; inativar e reativar, a Coordenação; contratos anteriores, a
+        // Coordenação, o PMO de PDI e o Financeiro / Controladoria.
+        'com_prometheus_empresas'     => [
+            '*'                          => ['administrador'],
+            'core.manage'                => ['interno'],
+            'core.create'                => self::INTERNOS_QUE_EDITAM,
+            'core.edit'                  => self::INTERNOS_QUE_EDITAM,
+            'prometheus.inativar'        => ['coordenacao'],
+            'prometheus.reativar'        => ['coordenacao'],
+            'prometheus.contrato_manter' => ['coordenacao', 'pmo', 'financeiro'],
+        ],
+    ];
+}
