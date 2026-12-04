@@ -29,15 +29,7 @@ final class PosseTemporaria
      */
     public function executar(int $contatoId, int $usuarioId, \Closure $acao): mixed
     {
-        $dono = $this->dono($contatoId);
-
-        if ($dono > 0 && $dono !== $usuarioId) {
-            (new ExpiracaoDoBloqueio($this->db, [Contexto::CONTATOS_CONTATO => Tabelas::CONTATOS]))
-                ->encerrarSeVencido(Contexto::CONTATOS_CONTATO, $contatoId);
-            $dono = $this->dono($contatoId);
-        }
-
-        $pegou = $dono === 0 && $this->pegar($contatoId, $usuarioId);
+        $pegou = $this->donoAtual($contatoId, $usuarioId) === 0 && $this->pegar($contatoId, $usuarioId);
 
         try {
             return $acao();
@@ -46,6 +38,31 @@ final class PosseTemporaria
                 $this->devolver($contatoId, $usuarioId);
             }
         }
+    }
+
+    /**
+     * Encerra a posse vencida (com auditoria) antes de responder.
+     *
+     * @return  bool  Se outra pessoa tem o contato aberto para edição.
+     */
+    public function abertoPorOutro(int $contatoId, int $usuarioId): bool
+    {
+        $dono = $this->donoAtual($contatoId, $usuarioId);
+
+        return $dono > 0 && $dono !== $usuarioId;
+    }
+
+    private function donoAtual(int $contatoId, int $usuarioId): int
+    {
+        $dono = $this->dono($contatoId);
+
+        if ($dono > 0 && $dono !== $usuarioId) {
+            (new ExpiracaoDoBloqueio($this->db, [Contexto::CONTATOS_CONTATO => Tabelas::CONTATOS]))
+                ->encerrarSeVencido(Contexto::CONTATOS_CONTATO, $contatoId);
+            $dono = $this->dono($contatoId);
+        }
+
+        return $dono;
     }
 
     private function dono(int $id): int

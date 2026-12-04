@@ -24,6 +24,10 @@ final class AclDoPacote
      */
     public const REGRAS = [
         'root.1'                      => ['core.login.admin' => ['interno']],
+        // Pedidos de privacidade (plg_privacy_prometheus): o com_privacy só abre com core.admin, que por padrão é do
+        // Super Usuário; o Administrador do Prometheus precisa dele para registrar e concluir os pedidos. (O item do
+        // menu só aparece para o Super Usuário: o mod_menu confere o core.admin global.)
+        'com_privacy'                 => ['core.admin' => ['administrador']],
         'com_prometheus_configuracao' => [
             '*' => ['administrador'], 'core.manage' => ['coordenacao', 'financeiro'],
             'prometheus.cotacao_criar' => ['coordenacao', 'financeiro'],
