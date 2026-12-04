@@ -56,13 +56,16 @@ final class AvisoDeSaude
         }
     }
 
+    /**
+     * Sem option na URL, a administração abre o painel, mas só o põe na entrada ao despachar, depois do onAfterRoute.
+     */
     private function noPainel(): bool
     {
         $app = $this->app;
 
         return $app instanceof CMSWebApplicationInterface
             && $app->isClient('administrator')
-            && $app->getInput()->getCmd('option') === 'com_cpanel'
+            && \in_array($app->getInput()->getCmd('option', ''), ['', 'com_cpanel'], true)
             && (bool) $app->getIdentity()?->authorise('core.manage', 'com_plugins');
     }
 

@@ -153,7 +153,7 @@ final class ConferenciaDosRequisitos
         $descricao = htmlspecialchars($requisito->descricao, ENT_QUOTES, 'UTF-8');
 
         if ($requisito->link !== '') {
-            $href      = htmlspecialchars(Route::_($requisito->link), ENT_QUOTES, 'UTF-8');
+            $href      = htmlspecialchars(Route::_($requisito->link, false), ENT_QUOTES, 'UTF-8');
             $descricao = '<a href="' . $href . '">' . $descricao . '</a>';
         }
 
