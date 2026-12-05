@@ -14,7 +14,7 @@
       "name": "com_prometheus_colaboradores.fila",
       "type": "script",
       "uri": "com_prometheus_colaboradores/fila.js",
-      "dependencies": ["core"],
+      "dependencies": ["core", "lib_prometheus.motivo"],
       "attributes": {"defer": true}
     }
   ]

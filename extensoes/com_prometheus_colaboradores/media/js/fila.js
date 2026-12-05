@@ -114,6 +114,8 @@
     }));
   });
 
+  // O do motivo (lib_prometheus.motivo, dependência deste script, carregado antes): o "Salvar nova ordem" passa por
+  // aqui primeiro e, com a ordem igual à automática, só segue para o motivo depois da escolha.
   const enviarAntes = Joomla.submitbutton;
   const igual = document.getElementById('prometheus-fila-igual');
   const fixar = document.adminForm.elements.fixar;
