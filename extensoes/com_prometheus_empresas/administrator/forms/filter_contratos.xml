@@ -17,6 +17,7 @@
             >
             <option value="ativo">COM_PROMETHEUS_EMPRESAS_FILTRO_ATIVOS</option>
             <option value="inativo">COM_PROMETHEUS_EMPRESAS_FILTRO_INATIVOS</option>
+            <option value="todos">COM_PROMETHEUS_EMPRESAS_FILTRO_TODOS</option>
         </field>
         <field name="origem" type="Dominio" dominio="origem_contrato" label="COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL" onchange="this.form.submit();">
             <option value="">COM_PROMETHEUS_EMPRESAS_FILTRO_ORIGEM</option>
