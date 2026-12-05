@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Colaboradores\Administrator\Aplicacao;
 
 use Prometheus\Biblioteca\Bloqueio\Bloqueio;
+use Prometheus\Biblioteca\Bloqueio\PrazoDoBloqueio;
 use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\Fila;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\FilaReservada;
@@ -14,11 +15,15 @@ use Prometheus\Component\Colaboradores\Administrator\Dominio\FilaReservada;
 final class ReservaDasFilas
 {
     /**
-     * @param   Bloqueio  $bloqueio  O bloqueio de edição, com a tabela das filas.
-     * @param   string    $contexto  Contexto da fila (com_prometheus_colaboradores.fila).
+     * @param   Bloqueio              $bloqueio  O bloqueio de edição, com a tabela das filas.
+     * @param   string                $contexto  Contexto da fila (com_prometheus_colaboradores.fila).
+     * @param   PrazoDoBloqueio|null  $prazo     O prazo de agora; null se nenhuma reserva vence.
      */
-    public function __construct(private readonly Bloqueio $bloqueio, public readonly string $contexto)
-    {
+    public function __construct(
+        private readonly Bloqueio $bloqueio,
+        public readonly string $contexto,
+        private readonly ?PrazoDoBloqueio $prazo
+    ) {
     }
 
     /**
@@ -28,14 +33,7 @@ final class ReservaDasFilas
     {
         $posse = $this->bloqueio->de($this->contexto, $fila->id);
 
-        if ($posse === null || $posse->usuarioId === $usuarioId) {
-            return;
-        }
-
-        try {
-            // Conferida como se fosse de quem a tem: a recusa sem posse é a reserva vencida.
-            $this->bloqueio->exigir($this->contexto, $fila->id, $posse->usuarioId);
-        } catch (SemBloqueio) {
+        if ($posse === null || $posse->usuarioId === $usuarioId || $this->prazo?->venceu($posse)) {
             return;
         }
 

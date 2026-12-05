@@ -4,7 +4,8 @@ namespace Prometheus\Component\Colaboradores\Administrator\Dominio;
 
 /**
  * Lista de textos ou códigos do colaborador (competências, setores): sem vazios nem repetidos (sem diferença de
- * maiúsculas), na ordem em que vieram, com limite de itens e de tamanho de cada um.
+ * maiúsculas nem de acentos: o repetido fica com a forma escrita primeiro), na ordem em que vieram, com limite de
+ * itens e de tamanho de cada um.
  */
 final class ListaLivre
 {
@@ -37,7 +38,7 @@ final class ListaLivre
                 throw new ColaboradorRecusado(ColaboradorRecusado::LISTA_LONGA);
             }
 
-            $lista[mb_strtolower($texto)] ??= $texto;
+            $lista[self::chave($texto)] ??= $texto;
         }
 
         if (\count($lista) > $maximo) {
@@ -68,8 +69,14 @@ final class ListaLivre
         return $this->itens === $outra->itens;
     }
 
-    public function comoTexto(): string
+    /**
+     * A chave que diz se dois itens são o mesmo: sem diferença de maiúsculas nem de acentos, como a colação
+     * utf8mb4_unicode_ci da chave primária ("Análise" e "analise" são um item só).
+     */
+    public static function chave(string $texto): string
     {
-        return implode(', ', $this->itens);
+        $decomposto = \Normalizer::normalize($texto, \Normalizer::FORM_D);
+
+        return mb_strtolower(preg_replace('/\p{Mn}+/u', '', $decomposto === false ? $texto : $decomposto) ?? $texto);
     }
 }

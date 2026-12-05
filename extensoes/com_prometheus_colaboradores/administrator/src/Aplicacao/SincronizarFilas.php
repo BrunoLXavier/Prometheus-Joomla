@@ -76,11 +76,9 @@ final class SincronizarFilas
 
     private function auditar(Fila $antes, Fila $depois, string $acao, int $usuarioId): void
     {
-        $ordem = new OrdemComoTexto($this->cadastro);
-
         $this->portas->auditoria->registrar(
             (new EventoDeAuditoria($this->portas->reserva->contexto, $antes->id, $acao, $usuarioId))
-                ->comValores(['ordem' => $ordem->de($antes)], ['ordem' => $ordem->de($depois)])
+                ->comValores(['ordem' => OrdemComoTexto::de($antes)], ['ordem' => OrdemComoTexto::de($depois)])
         );
     }
 }

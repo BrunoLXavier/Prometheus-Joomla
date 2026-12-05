@@ -75,12 +75,11 @@ final class AreasDoColaborador
     }
 
     /**
-     * @return  string  "principal (principal), apoio1, apoio2", para a auditoria.
+     * @return  list<string>  Os códigos, a principal com "*" ("iac*", "ms"), para a auditoria: só códigos, sem
+     *                        texto de interface.
      */
-    public function comoTexto(): string
+    public function comoLista(): array
     {
-        return implode(', ', $this->principal === ''
-            ? $this->apoio
-            : [$this->principal . ' (principal)', ...$this->apoio]);
+        return $this->principal === '' ? $this->apoio : [$this->principal . '*', ...$this->apoio];
     }
 }

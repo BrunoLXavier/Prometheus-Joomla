@@ -134,7 +134,12 @@ final class ConferirColaborador
         $atuais    = $id > 0 ? $this->filas->filas->filasDe($id) : [];
 
         foreach (array_diff_key($esperadas, $atuais) + array_diff_key($atuais, $esperadas) as $chave) {
-            $this->filas->reserva->conferirLivre($this->filas->filas->fila($chave), $usuarioId);
+            // A fila que ainda não existe (área nova) não tem reserva: só a gravação a cria, na transação.
+            $fila = $this->filas->filas->existente($chave);
+
+            if ($fila !== null) {
+                $this->filas->reserva->conferirLivre($fila, $usuarioId);
+            }
         }
     }
 }

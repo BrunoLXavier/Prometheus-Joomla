@@ -8,7 +8,6 @@ use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
 use Prometheus\Biblioteca\Inativacao\Transacao;
 use Prometheus\Biblioteca\Valor\Motivo;
 use Prometheus\Biblioteca\Valor\MotivoVazio;
-use Prometheus\Component\Colaboradores\Administrator\Aplicacao\Porta\CadastroDeColaboradores;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\FilaRecusada;
 
 /**
@@ -20,13 +19,12 @@ final class ReordenarFila
 {
     public function __construct(
         private readonly PortasDasFilas $portas,
-        private readonly CadastroDeColaboradores $cadastro,
         private readonly Transacao $transacao
     ) {
     }
 
     /**
-     * @return  bool  Se a ordem mudou (a mesma ordem não grava nem audita).
+     * @return  bool  Se a fila mudou (a mesma ordem, com as mesmas marcas de ajuste, não grava nem audita).
      *
      * @throws  MotivoVazio | SemBloqueio | FilaRecusada
      */
@@ -39,17 +37,17 @@ final class ReordenarFila
         $fila = $this->portas->filas->porId($pedido->filaId);
         $nova = $fila->reordenada($pedido->ordem, $pedido->versaoLida);
 
-        if ($nova->mesmaOrdem($fila)) {
+        if ($nova->igual($fila)) {
             return false;
         }
 
-        $ordem  = new OrdemComoTexto($this->cadastro);
         $evento = (new EventoDeAuditoria(
             $this->portas->reserva->contexto,
             $fila->id,
             AcaoAuditada::REORDENACAO_DA_FILA,
             $usuarioId
-        ))->comValores(['ordem' => $ordem->de($fila)], ['ordem' => $ordem->de($nova)])->comMotivo($motivo->texto);
+        ))->comValores(['ordem' => OrdemComoTexto::de($fila)], ['ordem' => OrdemComoTexto::de($nova)])
+            ->comMotivo($motivo->texto);
 
         $this->transacao->executar(function () use ($nova, $evento): void {
             $this->portas->filas->gravar($nova);

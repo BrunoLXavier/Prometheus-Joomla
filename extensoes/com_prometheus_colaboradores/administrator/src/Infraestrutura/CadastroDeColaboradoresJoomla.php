@@ -139,22 +139,6 @@ final class CadastroDeColaboradoresJoomla implements CadastroDeColaboradores
         }
     }
 
-    public function nomes(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        $db = $this->db;
-
-        return array_map('strval', $db->setQuery(
-            $db->createQuery()
-                ->select($db->quoteName(['id', 'nome']))
-                ->from($db->quoteName(Tabelas::COLABORADORES))
-                ->whereIn($db->quoteName('id'), $ids)
-        )->loadAssocList('id', 'nome'));
-    }
-
     private function linha(int $id): ?\stdClass
     {
         if ($id <= 0) {

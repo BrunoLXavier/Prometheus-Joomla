@@ -51,11 +51,4 @@ interface CadastroDeColaboradores
         ListaLivre $competencias,
         ListaLivre $setores
     ): void;
-
-    /**
-     * @param   list<int>  $ids  Colaboradores.
-     *
-     * @return  array<int, string>  Id => nome.
-     */
-    public function nomes(array $ids): array;
 }

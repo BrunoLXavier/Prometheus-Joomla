@@ -9,6 +9,7 @@ use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\ColaboradorConferido;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\PedidoDeColaborador;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\ColaboradorRecusado;
+use Prometheus\Component\Colaboradores\Administrator\Dominio\FilaRecusada;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\FilaReservada;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComponent;
 
@@ -18,7 +19,7 @@ use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComp
 
 /**
  * Ficha do colaborador (RF-ORG-003, D-18, C34, RN-37). Antes de gravar, o ConferirColaborador: a conta de acesso só
- * muda pelo Administrador (de quem não é, vale a gravada, seja o que for que o formulário mande), o nome vem da conta,
+ * muda pelo Administrador (de quem não é, a conta mudada no formulário é recusada), o nome vem da conta,
  * aptidão exige conta, uma área principal, valores ativos e nenhuma fila afetada reservada por outra pessoa. O
  * colaborador, o perfil e as filas gravam numa transação só. Só grava quem segura o check-out; inativo não se edita.
  */
@@ -56,11 +57,6 @@ class ColaboradorController extends ControladorDeFicha
         $podeConta  = $componente->podeLigarConta($this->app->getIdentity());
         $enviado    = $dados;
 
-        if (!$podeConta) {
-            // Quem não é o Administrador não muda a conta: vale a gravada, mesmo num POST forjado.
-            unset($dados['usuario_id']);
-        }
-
         try {
             $this->conferido = $componente->casos()->conferirColaborador()->executar(
                 new PedidoDeColaborador($id, $dados, $dados, $podeConta),
@@ -68,7 +64,7 @@ class ColaboradorController extends ControladorDeFicha
             );
 
             return $this->gravar($dados, $key, $urlVar);
-        } catch (ColaboradorRecusado | FilaReservada $e) {
+        } catch (ColaboradorRecusado | FilaReservada | FilaRecusada $e) {
             return $this->recusar($this->mensagemDaRecusa($e), $enviado, $id);
         }
     }
@@ -137,7 +133,7 @@ class ColaboradorController extends ControladorDeFicha
 
     /**
      * Grava o colaborador com o nome e a conta conferidos, o perfil e as filas numa transação: a recusa de uma fila
-     * reservada no meio (FilaReservada) desfaz tudo.
+     * reservada (FilaReservada) ou mudada por outra gravação no meio (FilaRecusada) desfaz tudo.
      *
      * @param   array<string, mixed>  $dados  Dados enviados.
      */

@@ -37,6 +37,10 @@ class ColaboradorModel extends ModeloDeFicha
         );
 
         if (!$this->componente()->podeLigarConta($this->getCurrentUser())) {
+            // Depois de uma recusa, o formulário volta com o digitado: a conta mostrada é sempre a gravada.
+            $id     = (int) $form->getValue('id');
+            $tabela = $this->getTable();
+            $form->setValue('usuario_id', null, $id > 0 && $tabela->load($id) ? $tabela->usuario_id : '');
             $form->setFieldAttribute('usuario_id', 'readonly', 'true');
         }
 

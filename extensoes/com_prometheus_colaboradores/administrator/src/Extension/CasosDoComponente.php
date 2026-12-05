@@ -59,7 +59,7 @@ final class CasosDoComponente
 
     public function reordenarFila(): ReordenarFila
     {
-        return new ReordenarFila($this->portasDasFilas(), $this->cadastro(), $this->transacao());
+        return new ReordenarFila($this->portasDasFilas(), $this->transacao());
     }
 
     /**
@@ -107,9 +107,11 @@ final class CasosDoComponente
 
     private function portasDasFilas(): PortasDasFilas
     {
+        $bloqueio = $this->bloqueio();
+
         return new PortasDasFilas(
             new FilasDasAreasJoomla($this->db),
-            new ReservaDasFilas($this->bloqueio(), Contexto::COLABORADORES_FILA),
+            new ReservaDasFilas($bloqueio, Contexto::COLABORADORES_FILA, $bloqueio->prazo()),
             new AuditoriaJoomla($this->db, $this->relogio),
             $this->relogio
         );

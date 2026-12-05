@@ -17,6 +17,11 @@ interface FilasDasAreas
     public function fila(ChaveDaFila $chave): Fila;
 
     /**
+     * @return  Fila|null  A fila da área e do tipo; null se ainda não existe (nada é criado).
+     */
+    public function existente(ChaveDaFila $chave): ?Fila;
+
+    /**
      * @throws  FilaRecusada  FILA_INEXISTENTE.
      */
     public function porId(int $id): Fila;

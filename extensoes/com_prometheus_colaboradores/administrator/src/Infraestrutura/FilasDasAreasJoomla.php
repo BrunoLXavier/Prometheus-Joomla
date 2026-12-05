@@ -37,6 +37,13 @@ final class FilasDasAreasJoomla implements FilasDasAreas
         return $this->porId($id);
     }
 
+    public function existente(ChaveDaFila $chave): ?Fila
+    {
+        $id = $this->idDa($chave);
+
+        return $id === 0 ? null : $this->porId($id);
+    }
+
     public function porId(int $id): Fila
     {
         $db    = $this->db;

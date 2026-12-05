@@ -122,9 +122,14 @@ final class Fila
         return array_map(fn (PosicaoNaFila $p) => $p->colaboradorId, $posicoes);
     }
 
-    public function mesmaOrdem(self $outra): bool
+    /**
+     * A mesma ordem e as mesmas marcas de ajuste manual.
+     */
+    public function igual(self $outra): bool
     {
-        return $this->membros() === $outra->membros();
+        $marcas = fn (self $fila) => array_map(fn (PosicaoNaFila $p) => $p->ajusteManual, $fila->posicoes);
+
+        return $this->membros() === $outra->membros() && $marcas($this) === $marcas($outra);
     }
 
     /**
