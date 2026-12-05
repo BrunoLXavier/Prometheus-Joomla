@@ -9,14 +9,16 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
 /**
- * Quadro "Registro" da ficha do contato: situação, quando e por quem foi criado e, no anonimizado, quando foi
- * anonimizado; "Citado em" fica para as prospecções (entrega 3).
+ * Quadro "Registro" da ficha do contato: situação, quando e por quem foi criado, no inativo quando e por quem foi
+ * inativado (a última alteração gravada, decisão 1B) e, no anonimizado, quando foi anonimizado; "Citado em" fica para
+ * as prospecções (entrega 3).
  *
  * @var array{view: \Prometheus\Component\Contatos\Administrator\View\Contato\HtmlView} $displayData
  */
-$visao = $displayData['view'];
-$item  = $visao->item;
-$criou = $visao->nomeDoUsuario((int) $item->created_by);
+$visao    = $displayData['view'];
+$item     = $visao->item;
+$criou    = $visao->nomeDoUsuario((int) $item->created_by);
+$inativou = $visao->nomeDoUsuario((int) $item->modified_by);
 ?>
 <div class="card">
     <div class="card-body">
@@ -31,6 +33,15 @@ $criou = $visao->nomeDoUsuario((int) $item->created_by);
                     <?php echo Text::sprintf('COM_PROMETHEUS_CONTATOS_POR', $visao->escape($criou)); ?>
                 <?php endif; ?>
             </dd>
+            <?php if ($visao->inativo) : ?>
+                <dt><?php echo Text::_('COM_PROMETHEUS_CONTATOS_INATIVADO_EM'); ?></dt>
+                <dd>
+                    <?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC5')); ?>
+                    <?php if ($inativou !== null) : ?>
+                        <?php echo Text::sprintf('COM_PROMETHEUS_CONTATOS_POR', $visao->escape($inativou)); ?>
+                    <?php endif; ?>
+                </dd>
+            <?php endif; ?>
             <?php if ($visao->anonimizado()) : ?>
                 <dt><?php echo Text::_('COM_PROMETHEUS_CONTATOS_ANONIMIZADO_EM'); ?></dt>
                 <dd><?php echo HTMLHelper::_('date', $item->anonimizado, Text::_('DATE_FORMAT_LC5')); ?></dd>

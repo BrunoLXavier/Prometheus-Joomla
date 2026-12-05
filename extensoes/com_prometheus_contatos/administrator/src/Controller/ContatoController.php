@@ -18,8 +18,8 @@ use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 /**
  * Ficha do contato (RD-04, manual 7.4). Antes de gravar: nome, finalidade, ao menos e-mail ou telefone, empresa sem
  * repetição e ligação nova só com empresa ativa; o contato e as empresas dele gravam numa transação só. Só grava quem
- * segura o check-out; inativo não se edita (reativa-se antes); o anonimizado abre só para leitura, sem check-out, e não
- * se grava. A aba Contatos da ficha da empresa abre o novo com a empresa (add&empresa_id=) e vincula um existente
+ * segura o check-out; o inativo e o anonimizado abrem só para leitura, sem check-out, e não se gravam (o inativo se
+ * reativa antes). A aba Contatos da ficha da empresa abre o novo com a empresa (add&empresa_id=) e vincula um existente
  * (vincular). Os pedidos JSON: a busca do contato para o campo de relação.
  */
 class ContatoController extends ControladorDeFicha
@@ -58,26 +58,19 @@ class ContatoController extends ControladorDeFicha
     }
 
     /**
-     * O anonimizado abre só para leitura (RD-04): sem check-out, ninguém o edita.
-     *
-     * @param   string|null  $key     Chave primária.
-     * @param   string|null  $urlVar  Nome do id na URL.
-     *
-     * @return  bool
+     * Só leitura, para todo perfil que consulta contatos (core.manage): o anonimizado (RD-04), o inativo (decisão 1B)
+     * e, para quem não edita o ativo (o Leitor), qualquer contato (especificação da entrega 2, "consultar: todos os
+     * perfis internos"). A permissão de editar é a do núcleo, sem a recusa do inativo de allowEdit().
      */
-    public function edit($key = null, $urlVar = null)
+    protected function abreSoParaLeitura(int $id): bool
     {
-        $id = (int) $this->input->getInt('id');
+        $situacao = $this->situacaoDe($id);
 
-        if ($this->situacaoDe($id) !== 'anonimizado') {
-            return parent::edit($key, $urlVar);
+        if ($situacao === null || !$this->app->getIdentity()->authorise('core.manage', $this->option)) {
+            return false;
         }
 
-        $this->holdEditId($this->option . '.edit.' . $this->context, $id);
-        $this->app->setUserState($this->option . '.edit.' . $this->context . '.data', null);
-        $this->setRedirect($this->getRedirectUrlToItem($id, 'id'));
-
-        return true;
+        return $situacao !== 'ativo' || !parent::allowEdit(['id' => $id], 'id');
     }
 
     /**

@@ -83,6 +83,15 @@ class ContratoController extends FichaDoCadastro
     }
 
     /**
+     * Edita o ativo quem mantém os contratos anteriores (prometheus.contrato_manter) e tem a do núcleo.
+     */
+    protected function editaOAtivo(int $id): bool
+    {
+        return $this->app->getIdentity()->authorise(EmpresasComponent::ACAO_DO_CONTRATO, $this->option)
+            && parent::editaOAtivo($id);
+    }
+
+    /**
      * @param   array<string, mixed>  $data  Dados.
      * @param   string                $key   Chave primária.
      *

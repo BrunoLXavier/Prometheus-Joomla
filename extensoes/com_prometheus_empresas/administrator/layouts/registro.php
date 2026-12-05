@@ -6,9 +6,11 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 
 /**
- * Quadro "Registro" da ficha: situação, empresa nova (RN-25, só na empresa), quando e por quem foi criado e alterado.
+ * Quadro "Registro" da ficha: a pílula da situação, empresa nova (RN-25, só na empresa), quando e por quem foi criado e
+ * alterado; no inativo, a última alteração é a inativação (decisão 1B).
  *
  * @var array{view: \Prometheus\Component\Empresas\Administrator\View\FichaDoCadastro,
  *            empresaNova?: array{nova: bool, contrato: string|null, anos: int}|null} $displayData
@@ -24,11 +26,7 @@ $mudou  = $visao->nomeDoUsuario((int) $item->modified_by);
         <h2 class="card-title h5"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_REGISTRO'); ?></h2>
         <dl>
             <dt><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO'); ?></dt>
-            <dd>
-                <?php echo $item->situacao === 'ativo'
-                    ? Text::_('COM_PROMETHEUS_EMPRESAS_SITUACAO_ATIVO')
-                    : Text::_('COM_PROMETHEUS_EMPRESAS_SITUACAO_INATIVO'); ?>
-            </dd>
+            <dd><?php echo LayoutHelper::render('situacao', ['situacao' => (string) $item->situacao], __DIR__); ?></dd>
             <?php if (\array_key_exists('empresaNova', $displayData)) : ?>
                 <dt><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_ROTULO'); ?></dt>
                 <dd>
@@ -53,7 +51,11 @@ $mudou  = $visao->nomeDoUsuario((int) $item->modified_by);
                 <?php endif; ?>
             </dd>
             <?php if (!empty($item->modified) && $item->modified !== $item->created) : ?>
-                <dt><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_ALTERADO_EM'); ?></dt>
+                <dt>
+                    <?php echo Text::_($visao->inativo
+                        ? $visao::ROTULO_INATIVADO
+                        : 'COM_PROMETHEUS_EMPRESAS_ALTERADO_EM'); ?>
+                </dt>
                 <dd>
                     <?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC5')); ?>
                     <?php if ($mudou !== null) : ?>

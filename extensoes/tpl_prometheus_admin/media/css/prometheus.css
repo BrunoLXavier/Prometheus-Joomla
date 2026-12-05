@@ -270,6 +270,11 @@ html .js-stools-container-bar .btn-toolbar .js-stools-btn-clear[disabled] {
     border-color: var(--prometheus-linha-2);
 }
 
+/* A seleção com busca travada (ficha só leitura ou de outra pessoa): o choices do Atum pinta o texto de branco. */
+.choices.is-disabled {
+    --choices-item-disabled-color: var(--prometheus-tinta);
+}
+
 /* ---------- Tela de entrada: cartão com a linha do destaque sobre a trama ---------- */
 
 /* Sem sessão a página não tem option na URL, e o corpo fica sem a classe com_login: o cartão .login a marca. */

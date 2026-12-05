@@ -10,6 +10,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
+use Prometheus\Component\Contatos\Administrator\Extension\ServicoDosContatos;
 
 /** @var \Prometheus\Component\Contatos\Administrator\View\Contatos\HtmlView $this */
 
@@ -51,15 +52,16 @@ $semValor   = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
                 </thead>
                 <tbody>
                 <?php foreach ($this->items as $i => $item) :
-                    $anonimizado       = $item->situacao === 'anonimizado';
-                    $nome              = $anonimizado
-                        ? Text::sprintf('COM_PROMETHEUS_CONTATOS_NOME_ANONIMIZADO', (int) $item->id)
-                        : (string) $item->nome;
+                    $nome              = ServicoDosContatos::nome([
+                        'id'       => (int) $item->id,
+                        'nome'     => (string) $item->nome,
+                        'situacao' => (string) $item->situacao,
+                    ]);
                     $bloqueadoPorOutro = $item->checked_out && (int) $item->checked_out !== (int) $usuario->id;
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
-                    // O anonimizado abre só para leitura, para todo perfil que consulta contatos.
-                    $abre              = $anonimizado
-                        || ($podeEditar && $item->situacao === 'ativo' && !$bloqueadoPorOutro);
+                    // Só leitura, sem bloqueio de edição, o anonimizado, o inativo (decisão 1B) e todo contato para
+                    // quem não edita.
+                    $abre              = !$podeEditar || $item->situacao !== 'ativo' || !$bloqueadoPorOutro;
                     $empresas          = array_map(
                         fn (array $e) => $e['empresa'] . ($e['cargo'] === '' ? '' : ' · ' . $e['cargo']),
                         $item->empresas

@@ -18,8 +18,8 @@ use Prometheus\Component\Empresas\Administrator\View\Rotulos;
  * @var array{view: \Prometheus\Component\Empresas\Administrator\View\Empresa\HtmlView} $displayData
  */
 $visao  = $displayData['view'];
-$mantem = Factory::getApplication()->getIdentity()
-    ->authorise(EmpresasComponent::ACAO_DO_CONTRATO, EmpresasComponent::OPCAO);
+// Quem consulta os cadastros abre o contrato (só leitura para quem não o mantém).
+$abre   = Factory::getApplication()->getIdentity()->authorise('core.manage', EmpresasComponent::OPCAO);
 ?>
 <?php if ($visao->contratos === []) : ?>
     <div class="alert alert-info"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_SEM_CONTRATOS'); ?></div>
@@ -39,7 +39,7 @@ $mantem = Factory::getApplication()->getIdentity()
         <?php foreach ($visao->contratos as $contrato) : ?>
             <tr class="d-block d-md-table-row">
                 <th scope="row" class="d-block d-md-table-cell">
-                    <?php if ($mantem && $contrato->situacao === 'ativo') : ?>
+                    <?php if ($abre) : ?>
                         <a href="<?php echo $visao->linkDeSaida('abrirContrato', (int) $contrato->id); ?>">
                             <?php echo $visao->escape($contrato->numero); ?>
                         </a>

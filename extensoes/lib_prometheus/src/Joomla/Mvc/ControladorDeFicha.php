@@ -13,7 +13,8 @@ use Joomla\CMS\MVC\Controller\FormController;
 /**
  * Base dos controladores de ficha dos componentes do Prometheus.
  * Fixa $option e $view_list pelas constantes da subclasse (ADR 0012): o MVC do Joomla deduziria a opção do
- * namespace (com_<capacidade>, sem o prefixo prometheus_). O bloqueio de edição da ficha vem do PosseDaFicha.
+ * namespace (com_<capacidade>, sem o prefixo prometheus_). O bloqueio de edição da ficha vem do PosseDaFicha; o
+ * registro que só se consulta abre sem ele (abreSoParaLeitura(), FichaSoLeitura).
  * Nenhuma ficha tem lote: o batchWorkflowStage() do núcleo mudaria o estágio sem a regra das transições.
  */
 abstract class ControladorDeFicha extends FormController
@@ -49,6 +50,39 @@ abstract class ControladorDeFicha extends FormController
         foreach (self::TAREFAS_RECUSADAS as $tarefa) {
             $this->registerTask($tarefa, 'batch');
         }
+    }
+
+    /**
+     * O registro que só se consulta (abreSoParaLeitura()) abre sem check-out e sem a conferência do core.edit do
+     * núcleo, que a subclasse já fez; os outros, como o núcleo os abre.
+     *
+     * @param   string|null  $key     Chave primária.
+     * @param   string|null  $urlVar  Nome do id na URL.
+     *
+     * @return  bool
+     */
+    public function edit($key = null, $urlVar = null)
+    {
+        $id = (int) $this->input->getInt('id');
+
+        if ($id <= 0 || !$this->abreSoParaLeitura($id)) {
+            return parent::edit($key, $urlVar);
+        }
+
+        $this->holdEditId($this->option . '.edit.' . $this->context, $id);
+        $this->app->setUserState($this->option . '.edit.' . $this->context . '.data', null);
+        $this->setRedirect($this->getRedirectUrlToItem($id, 'id'));
+
+        return true;
+    }
+
+    /**
+     * Se o registro abre só para leitura para quem pede (o inativo dos Cadastros, o contato anonimizado). Nenhum,
+     * por padrão: a Base abre como sempre abriu.
+     */
+    protected function abreSoParaLeitura(int $id): bool
+    {
+        return false;
     }
 
     /**

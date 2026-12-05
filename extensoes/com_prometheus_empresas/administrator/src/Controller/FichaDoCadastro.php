@@ -15,8 +15,9 @@ use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 
 /**
  * Base das fichas das Empresas. O FormController confere a permissão e faz o check-out em edit(); aqui, só grava quem
- * segura o check-out (o núcleo não confere) e inativo não se edita: reativa-se antes. Os pedidos JSON da ficha
- * (aviso do CNPJ, buscas) devolvem a resposta e encerram a requisição.
+ * segura o check-out (o núcleo não confere) e inativo não se edita: abre só para leitura, sem check-out, para quem
+ * editaria o registro ativo, e se reativa antes (decisão 1B). Os pedidos JSON da ficha (aviso do CNPJ, buscas)
+ * devolvem a resposta e encerram a requisição.
  */
 abstract class FichaDoCadastro extends ControladorDeFicha
 {
@@ -43,6 +44,29 @@ abstract class FichaDoCadastro extends ControladorDeFicha
         }
 
         return true;
+    }
+
+    /**
+     * Só leitura, para quem consulta (core.manage): o inativo (decisão 1B) e, para quem não edita o ativo (o Leitor),
+     * qualquer registro (especificação da entrega 2, "consultar: todos os perfis internos").
+     */
+    protected function abreSoParaLeitura(int $id): bool
+    {
+        $tabela = $this->getModel()->getTable();
+
+        if (!$tabela->load($id) || !$this->app->getIdentity()->authorise('core.manage', $this->option)) {
+            return false;
+        }
+
+        return $tabela->situacao === Situacao::Inativo->value || !$this->editaOAtivo($id);
+    }
+
+    /**
+     * A permissão de editar o registro ativo (a do núcleo, sem a recusa do inativo de allowEdit()).
+     */
+    protected function editaOAtivo(int $id): bool
+    {
+        return parent::allowEdit(['id' => $id], 'id');
     }
 
     /**

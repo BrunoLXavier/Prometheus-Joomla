@@ -23,9 +23,13 @@ use Prometheus\Component\Empresas\Administrator\View\FichaDoCadastro;
 class HtmlView extends FichaDoCadastro
 {
     protected const string FICHA         = 'empresa';
+    protected const string LISTA         = 'empresas';
     protected const string CONTEXTO      = Contexto::EMPRESAS_EMPRESA;
+    protected const string AVISO_INATIVO = 'COM_PROMETHEUS_EMPRESAS_EMPRESA_INATIVA_DESDE';
     protected const string TITULO_NOVO   = 'COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA';
     protected const string TITULO_EDITAR = 'COM_PROMETHEUS_EMPRESAS_EMPRESA_EDITAR';
+
+    public const string ROTULO_INATIVADO = 'COM_PROMETHEUS_EMPRESAS_INATIVADA_EM';
 
     /**
      * @var list<object>
@@ -50,11 +54,6 @@ class HtmlView extends FichaDoCadastro
      * @var array{aviso: string, segmento: string}
      */
     public array $pedidos = ['aviso' => '', 'segmento' => ''];
-
-    /**
-     * Se a barra tem o Inativar: a tela imprime o diálogo do motivo e o cid[] da ficha.
-     */
-    public bool $inativavel = false;
 
     protected function prepararDados(): void
     {
@@ -108,8 +107,13 @@ class HtmlView extends FichaDoCadastro
         if (PermissaoComMotivo::pode('inativar', $usuario, EmpresasComponent::OPCAO)) {
             $toolbar->standardButton('inativar', 'COM_PROMETHEUS_EMPRESAS_INATIVAR', 'empresas.inativar')
                 ->icon('icon-unpublish');
-            $this->inativavel = true;
+            $this->comMotivo = true;
         }
+    }
+
+    public function nomeDoRegistro(): string
+    {
+        return (string) $this->item->razao_social;
     }
 
     private function componente(): EmpresasComponent

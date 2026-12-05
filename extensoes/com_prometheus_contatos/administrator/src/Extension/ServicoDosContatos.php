@@ -164,13 +164,14 @@ final class ServicoDosContatos
     }
 
     /**
-     * O nome para a tela: o anonimizado não tem nome gravado e aparece como "Contato anonimizado nº <id>" (RD-04).
+     * O nome para a tela: o gravado; o anonimizado antes da decisão 7B, sem nome gravado, aparece como "Contato
+     * anonimizado nº <id>" no idioma de quem vê (RD-04).
      *
      * @param   array{id: int, nome: string, situacao: string}  $contato  Contato.
      */
     public static function nome(array $contato): string
     {
-        return $contato['situacao'] === 'anonimizado'
+        return $contato['situacao'] === 'anonimizado' && (string) $contato['nome'] === ''
             ? Text::sprintf('COM_PROMETHEUS_CONTATOS_NOME_ANONIMIZADO', $contato['id'])
             : (string) $contato['nome'];
     }

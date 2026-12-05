@@ -15,10 +15,10 @@ use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Lista dos contatos (RD-04, RS-20): por padrão os ativos e os anonimizados (o anonimizado fica na lista, sem nome nem
- * e-mail, como no mockup); pelo filtro, os inativos, só os anonimizados ou todos. Busca por nome, e-mail ou empresa
- * (razão social, nome fantasia, CNPJ ou sigla, pelo serviço das Empresas); filtros de finalidade e de empresa. Cada
- * linha traz as empresas, com a sigla e o cargo.
+ * Lista dos contatos (RD-04, RS-20): por padrão os ativos e os anonimizados (o anonimizado fica na lista com o nome
+ * neutro e sem e-mail, como no mockup); pelo filtro, os inativos, só os anonimizados ou todos. Busca por nome, e-mail
+ * ou empresa (razão social, nome fantasia, CNPJ ou sigla, pelo serviço das Empresas); filtros de finalidade e de
+ * empresa. Cada linha traz as empresas, com a sigla e o cargo.
  */
 class ContatosModel extends ModeloDeLista
 {
@@ -93,7 +93,7 @@ class ContatosModel extends ModeloDeLista
                 $db->quoteName('u.id') . ' = ' . $db->quoteName('a.checked_out')
             )
             ->whereIn($db->quoteName('a.situacao'), $situacoes, ParameterType::STRING)
-            // O anonimizado vai para o fim: não tem nome por que se ordenar.
+            // O anonimizado vai para o fim: o nome neutro não é por que se ordenar.
             ->order($db->quoteName('a.situacao') . " = 'anonimizado'")
             ->order($db->quoteName($ordem) . ' ' . $direcao);
 

@@ -13,6 +13,8 @@ use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
  * Reordenar a fila (mockup "Filas por área", decisão 4A): cada linha se arrasta (no computador) ou sobe e desce pelos
  * botões (no celular também); a ordem vai em ordem[], com a versão lida, e "Salvar nova ordem" pede o motivo, com o
  * resumo de quem mudou de posição. A posição de cada um na ordem automática vem do servidor (Fila::automatica()).
+ * Com a ordem igual à automática, antes do motivo, a tela pergunta se a fixa como ajuste manual (fixar=1) ou se
+ * volta à automática (decisão 9C).
  *
  * @var \Prometheus\Component\Colaboradores\Administrator\View\Fila\HtmlView $this
  */
@@ -59,7 +61,26 @@ $botoes   = [
         <input type="hidden" name="cid[]" value="<?php echo (int) $item->id; ?>">
     </span>
     <input type="hidden" name="versao" value="<?php echo (int) $item->versao; ?>">
+    <input type="hidden" name="fixar" value="0">
     <?php echo $this->form->getInput('id'); ?>
     <?php echo $this->form->renderControlFields(); ?>
 </form>
 <?php echo DialogoDeMotivo::html(['salvarOrdem' => 'COM_PROMETHEUS_COLABORADORES_SALVAR_ORDEM']); ?>
+<?php
+$escolha = fn (string $rotulo, string $classe, int $fixar) => '<button type="button" class="btn ' . $classe
+    . '" data-prometheus-fixar="' . $fixar . '">' . Text::_($rotulo) . '</button>';
+
+echo HTMLHelper::_(
+    'bootstrap.renderModal',
+    'prometheus-fila-igual',
+    [
+        'title'    => Text::_('COM_PROMETHEUS_COLABORADORES_ORDEM_IGUAL_TITULO'),
+        'modalCss' => 'modal-dialog-centered',
+        'footer'   => '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' . Text::_('JCANCEL')
+            . '</button>' . $escolha('COM_PROMETHEUS_COLABORADORES_FIXAR_ORDEM', 'btn-outline-primary', 1)
+            . $escolha('COM_PROMETHEUS_COLABORADORES_MANTER_AUTOMATICA', 'btn-primary', 0),
+    ],
+    '<div class="p-3"><p>'
+        . Text::sprintf('COM_PROMETHEUS_COLABORADORES_ORDEM_IGUAL_EXPLICACAO', $this->escape($this->nome)) . '</p>'
+        . '<p class="mb-0">' . Text::_('COM_PROMETHEUS_COLABORADORES_ORDEM_IGUAL_PERGUNTA') . '</p></div>'
+);

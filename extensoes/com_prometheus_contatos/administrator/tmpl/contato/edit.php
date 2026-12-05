@@ -12,7 +12,8 @@ use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /**
  * Ficha do contato (mockup "Ficha do contato"): aba Dados em duas colunas (empilhadas no celular), com o aviso da RN-51
- * e as empresas; o quadro "Registro"; as abas das outras extensões (Histórico).
+ * e as empresas; o quadro "Registro"; as abas das outras extensões (Histórico). O inativo, só para leitura, tem no
+ * alto o aviso de quem o inativou, quando e por quê (decisão 1B).
  *
  * @var \Prometheus\Component\Contatos\Administrator\View\Contato\HtmlView $this
  */
@@ -22,6 +23,9 @@ $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_contatos/layouts';
 $acao    = 'index.php?option=com_prometheus_contatos&view=contato&layout=edit&id=' . (int) $item->id;
 ?>
 <form action="<?php echo Route::_($acao); ?>" method="post" name="adminForm" id="item-form" class="form-validate">
+    <?php if ($this->inativo) : ?>
+        <div class="alert alert-info" role="status"><?php echo $this->avisoDoInativo(); ?></div>
+    <?php endif; ?>
     <div class="main-card">
         <?php echo HTMLHelper::_(
             'uitab.startTabSet',
@@ -64,7 +68,7 @@ $acao    = 'index.php?option=com_prometheus_contatos&view=contato&layout=edit&id
         <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
     </div>
     <?php if ($this->comMotivo) : ?>
-        <?php // Inativar e Anonimizar da ficha mandam este registro como o cid[] marcado da lista. ?>
+        <?php // Inativar, Reativar e Anonimizar da ficha mandam este registro como o cid[] marcado da lista. ?>
         <span data-prometheus-nome="<?php echo $this->escape((string) $item->nome); ?>">
             <input type="hidden" name="cid[]" value="<?php echo (int) $item->id; ?>">
         </span>

@@ -58,6 +58,7 @@ Caminho no template filho:
 - Layout alternativo (escolhido no item de menu ou no módulo) tem nome próprio, sem sublinhado (`cartao.php`, não `cartao_novo.php`), porque o sublinhado separa sublayouts.
 - O Joomla avisa no gerenciador de templates quando o original de um override muda numa atualização. A cada minor nova, revise esses avisos antes de dar o teste da minor por encerrado.
 - No cabeçalho do override, uma linha de comentário com o porquê da mudança (não o quê).
+- Overrides nativos do `tpl_prometheus_admin` (ADR 0015): `html/com_privacy/request/default.php` (contagem dos contatos antes do Excluir dados) e `html/mod_menu/default.php` (o item "Pedidos de privacidade" para quem tem `core.admin` só no `com_privacy`: o `CssMenu::preprocess()` o tira antes do layout, então o override o recoloca a partir do preset: o item entra cru, como o `MenusHelper::loadPreset()` o lê, sem o `preprocess()` do `CssMenu` (sem a conferência de componente ligado, de ACL e de idioma que ele faria), por isso o override confere o `core.admin` no `com_privacy` e o componente ligado por conta própria e é revisto a cada minor, junto com os avisos de override do gerenciador de templates). Cada um diz de qual versão foi copiado. O idioma do template só carrega na montagem do documento: o override de visão de componente carrega o `tpl_prometheus_admin` antes do `Text::_()`. Deptrac: a camada Override usa o serviço público dos componentes (`bootComponent()`), nunca as tabelas.
 
 ## Layout reutilizável (`LayoutHelper`)
 

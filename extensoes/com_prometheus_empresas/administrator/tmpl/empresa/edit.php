@@ -6,7 +6,6 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
-use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /** @var \Prometheus\Component\Empresas\Administrator\View\Empresa\HtmlView $this */
 
@@ -27,13 +26,6 @@ if (!empty($this->item->id)) {
     ];
 }
 
-// O Inativar da ficha manda este registro como o cid[] marcado da lista; o diálogo pede o motivo. Ele fica fora do
-// formulário, senão o motivo obrigatório e vazio barra a validação do Salvar.
-$extras = $this->inativavel
-    ? '<span data-prometheus-nome="' . $this->escape((string) $this->item->razao_social) . '">'
-        . '<input type="hidden" name="cid[]" value="' . (int) $this->item->id . '"></span>'
-    : '';
-
 echo LayoutHelper::render(
     'ficha',
     [
@@ -43,9 +35,6 @@ echo LayoutHelper::render(
         'abas'     => $abas,
         'registro' => ['empresaNova' => $this->empresaNova],
         'lateral'  => LayoutHelper::render('raiz-do-cnpj', [], $layouts),
-        'extras'   => $extras,
     ],
     $layouts
 );
-
-echo $this->inativavel ? DialogoDeMotivo::html() : '';

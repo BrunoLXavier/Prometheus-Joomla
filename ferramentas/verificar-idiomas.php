@@ -10,7 +10,7 @@
  * - um arquivo .ini ou .sys.ini não existe nos três idiomas, ou os três não têm as mesmas chaves;
  * - uma chave usada em PHP ou XML da extensão não está nos arquivos dela nem no en-GB do Joomla 6.2.2;
  * - uma chave dos arquivos dela não é usada (as que o Joomla monta sozinho a partir da opção contam como usadas);
- * - Text::_() e afins recebem texto literal em vez de chave, ou um tmpl/layout escreve texto fora do PHP.
+ * - Text::_() e afins recebem um literal (nem chave do padrão nem do en-GB do núcleo), ou tmpl com texto fora do PHP.
  * O en-GB do núcleo vem de vendor/joomla/joomla-cms (composer install).
  */
 
@@ -141,10 +141,10 @@ function textosDoPhp(string $arquivo, array &$erros): array
             continue;
         }
 
-        $texto    = stripcslashes(substr($token[1], 1, -1));
-        $textos[] = $texto;
+        $textos[] = $texto = stripcslashes(substr($token[1], 1, -1));
+        $chave    = preg_match(PADRAO_CHAVE, $texto) === 1 || isset($GLOBALS['nucleo'][$texto]); // INFO, do núcleo
 
-        if (ehChamadaDeTraducao(array_slice($tokens, max(0, $i - 4), 4)) && !preg_match(PADRAO_CHAVE, $texto)) {
+        if (ehChamadaDeTraducao(array_slice($tokens, max(0, $i - 4), 4)) && !$chave) {
             $erros[] = basename($arquivo) . ": texto literal em Text:: ({$token[1]})";
         }
     }

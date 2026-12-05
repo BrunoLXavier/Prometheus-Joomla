@@ -14,6 +14,11 @@ parameters:
         - vendor/joomla/joomla-cms/administrator/components/com_scheduler/src
         # O plg_privacy_prometheus estende o PrivacyPlugin e usa os eventos e o Status do com_privacy.
         - vendor/joomla/joomla-cms/administrator/components/com_privacy/src
+        # O override da visão do pedido (tpl_prometheus_admin) mostra o registro de ações, como o original.
+        - vendor/joomla/joomla-cms/administrator/components/com_actionlogs/src
+        # O override do menu da administração (tpl_prometheus_admin) lê o preset pelo MenusHelper e recebe o CssMenu.
+        - vendor/joomla/joomla-cms/administrator/components/com_menus/src
+        - vendor/joomla/joomla-cms/administrator/modules/mod_menu/src
         - vendor/joomla/joomla-cms/libraries/vendor/joomla
         # A resposta do cliente HTTP do Joomla (Joomla\Http\Response) estende a do Laminas (senhas vazadas).
         - vendor/joomla/joomla-cms/libraries/vendor/laminas/laminas-diactoros/src
@@ -31,10 +36,13 @@ parameters:
         - JPATH_SITE
         - JVERSION
     ignoreErrors:
-        # Exceção: o Joomla inclui o arquivo de tmpl/ dentro de um método da visão (HtmlView::loadTemplate()), então
-        # $this é a visão e o acesso ao que é protegido é legítimo. O PHPStan analisa o arquivo fora da classe.
+        # Exceção: o Joomla inclui o arquivo de tmpl/ (e o override dele no html/ do template) dentro de um método da
+        # visão (HtmlView::loadTemplate()), então $this é a visão e o acesso ao que é protegido é legítimo. O PHPStan
+        # analisa o arquivo fora da classe.
         -
             identifiers:
                 - method.protected
                 - property.protected
-            path: extensoes/*/tmpl/*
+            paths:
+                - extensoes/*/tmpl/*
+                - extensoes/tpl_*/html/com_*
