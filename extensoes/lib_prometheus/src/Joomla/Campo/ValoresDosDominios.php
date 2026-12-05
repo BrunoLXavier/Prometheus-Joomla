@@ -32,17 +32,10 @@ final class ValoresDosDominios
             return null;
         }
 
-        $fonte = Fontes::dosCampos();
-
         foreach ($campos as $campo) {
             $codigo = self::codigoNovo($dados, (string) $campo['name'], $gravado);
 
-            if ($codigo === null) {
-                continue;
-            }
-
-            // Sem o com_prometheus_configuracao não há como conferir: recusa.
-            if ($fonte === null || !self::ativo($fonte, (string) $campo['dominio'], $codigo)) {
+            if ($codigo !== null && !self::ativo((string) $campo['dominio'], $codigo)) {
                 return Text::_((string) $campo['label']);
             }
         }
@@ -70,10 +63,23 @@ final class ValoresDosDominios
         return (string) $valor === '' || (string) $valor === $antes ? null : (string) $valor;
     }
 
-    private static function ativo(FonteDosCampos $fonte, string $dominio, string $codigo): bool
+    /**
+     * Se o código é um valor ativo do domínio, com a grafia exata: a busca no banco não diferencia maiúsculas, e
+     * "PESQUISA" acharia o "pesquisa" do domínio e gravaria outro código. Sem o com_prometheus_configuracao não há
+     * como conferir: recusa.
+     */
+    public static function ativo(string $dominio, string $codigo): bool
     {
+        $fonte = Fontes::dosCampos();
+
+        if ($fonte === null) {
+            return false;
+        }
+
         try {
-            return $fonte->valor($dominio, $codigo)->ativo();
+            $valor = $fonte->valor($dominio, $codigo);
+
+            return $valor->codigo() === $codigo && $valor->ativo();
         } catch (\DomainException) {
             return false;
         }

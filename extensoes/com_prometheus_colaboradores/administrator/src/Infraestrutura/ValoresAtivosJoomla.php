@@ -2,7 +2,7 @@
 
 namespace Prometheus\Component\Colaboradores\Administrator\Infraestrutura;
 
-use Prometheus\Biblioteca\Joomla\Campo\Fontes;
+use Prometheus\Biblioteca\Joomla\Campo\ValoresDosDominios;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\Porta\ValoresAtivos;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -10,26 +10,12 @@ use Prometheus\Component\Colaboradores\Administrator\Aplicacao\Porta\ValoresAtiv
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Os domínios pelo serviço público da Configuração (bootComponent), com o código exato. Sem ela, nenhum código
- * confere: recusa.
+ * Os domínios pelo serviço público da Configuração, com a conferência da biblioteca (código exato e ativo).
  */
 final class ValoresAtivosJoomla implements ValoresAtivos
 {
     public function ativo(string $dominio, string $codigo): bool
     {
-        $fonte = Fontes::dosCampos();
-
-        if ($fonte === null) {
-            return false;
-        }
-
-        try {
-            $valor = $fonte->valor($dominio, $codigo);
-
-            // A busca no banco não diferencia maiúsculas: "C" acharia o "c" do domínio e gravaria outro código.
-            return $valor->codigo() === $codigo && $valor->ativo();
-        } catch (\DomainException) {
-            return false;
-        }
+        return ValoresDosDominios::ativo($dominio, $codigo);
     }
 }
