@@ -31,7 +31,8 @@ final class Anonimizar implements CasoComMotivo
     }
 
     /**
-     * @throws  \DomainException  MotivoVazio, RegistroInexistente, SemBloqueio ou ContatoRecusado (ANONIMIZADO).
+     * @throws  \DomainException  MotivoVazio, RegistroInexistente, SemBloqueio ou ContatoRecusado (ANONIMIZADO ou
+     *                            NOME_ANONIMIZADO).
      */
     public function executar(ComandoComMotivo $comando): void
     {
@@ -44,6 +45,7 @@ final class Anonimizar implements CasoComMotivo
             throw new ContatoRecusado(ContatoRecusado::ANONIMIZADO);
         }
 
+        $nome   = $this->contatos->nomeAnonimizado($comando->id);
         $antes  = $this->contatos->dadosPessoais($comando->id);
         $depois = array_fill_keys(array_keys($antes), '');
         $depois['situacao'] = SituacaoDoContato::Anonimizado->value;
@@ -55,8 +57,8 @@ final class Anonimizar implements CasoComMotivo
             $comando->usuarioId
         ))->comValores($antes, $depois)->comMotivo($motivo->texto);
 
-        $this->portas->transacao->executar(function () use ($comando, $motivo, $evento): void {
-            $this->contatos->anonimizar($comando->id, $comando->usuarioId, $motivo->texto);
+        $this->portas->transacao->executar(function () use ($comando, $motivo, $evento, $nome): void {
+            $this->contatos->anonimizar($comando->id, $comando->usuarioId, $motivo->texto, $nome);
             $this->ligacoes->limparCargos($comando->id);
             $this->portas->auditoria->registrar($evento);
         });

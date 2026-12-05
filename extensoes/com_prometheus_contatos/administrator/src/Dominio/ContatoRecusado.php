@@ -17,6 +17,7 @@ final class ContatoRecusado extends \DomainException
     public const LIGADO_A_EMPRESA       = 'LIGADO_A_EMPRESA';
     public const INATIVO                = 'INATIVO';
     public const ANONIMIZADO            = 'ANONIMIZADO';
+    public const NOME_ANONIMIZADO       = 'NOME_ANONIMIZADO';
 
     /**
      * @param   string  $codigo  Uma das constantes desta classe.

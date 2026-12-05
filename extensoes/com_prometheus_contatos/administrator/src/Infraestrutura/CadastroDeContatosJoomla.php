@@ -7,6 +7,7 @@ use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\Porta\CadastroDeContatos;
+use Prometheus\Component\Contatos\Administrator\Dominio\ContatoRecusado;
 use Prometheus\Component\Contatos\Administrator\Dominio\SituacaoDoContato;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 
@@ -54,12 +55,11 @@ final class CadastroDeContatosJoomla implements CadastroDeContatos
         return array_map(fn ($valor) => $valor === null ? null : (string) $valor, $linha ?? []);
     }
 
-    public function anonimizar(int $id, int $usuarioId, string $motivo): void
+    public function anonimizar(int $id, int $usuarioId, string $motivo, string $nome): void
     {
         $db       = $this->db;
         $agora    = Factory::getDate()->toSql();
         $situacao = SituacaoDoContato::Anonimizado->value;
-        $nome     = $this->nomeAnonimizado($id);
         $consulta = $db->createQuery()->update($db->quoteName(Tabelas::CONTATOS));
 
         foreach (['email', 'telefone'] as $coluna) {
@@ -91,13 +91,19 @@ final class CadastroDeContatosJoomla implements CadastroDeContatos
 
     /**
      * "Contato anonimizado nº <id>", gravado sempre em pt-BR, qualquer que seja o idioma de quem anonimiza, para a
-     * busca e a exportação acharem o registro pelo mesmo texto (decisão 7B).
+     * busca e a exportação acharem o registro pelo mesmo texto (decisão 7B). Sem o arquivo pt-BR do componente,
+     * recusa: a chave crua nunca vira nome.
      */
-    private function nomeAnonimizado(int $id): string
+    public function nomeAnonimizado(int $id): string
     {
+        $chave  = 'COM_PROMETHEUS_CONTATOS_NOME_ANONIMIZADO';
         $idioma = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage('pt-BR');
-        $idioma->load(ContatosComponent::OPCAO, JPATH_ADMINISTRATOR . '/components/' . ContatosComponent::OPCAO);
+        $pasta  = JPATH_ADMINISTRATOR . '/components/' . ContatosComponent::OPCAO;
 
-        return sprintf($idioma->_('COM_PROMETHEUS_CONTATOS_NOME_ANONIMIZADO'), $id);
+        if (!$idioma->load(ContatosComponent::OPCAO, $pasta, 'pt-BR', true, false) || !$idioma->hasKey($chave)) {
+            throw new ContatoRecusado(ContatoRecusado::NOME_ANONIMIZADO);
+        }
+
+        return sprintf($idioma->_($chave), $id);
     }
 }

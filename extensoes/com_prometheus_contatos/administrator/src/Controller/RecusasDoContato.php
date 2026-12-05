@@ -25,6 +25,7 @@ trait RecusasDoContato
         ContatoRecusado::LIGADO_A_EMPRESA       => 'COM_PROMETHEUS_CONTATOS_ERRO_LIGADO_A_EMPRESA',
         ContatoRecusado::INATIVO                => 'COM_PROMETHEUS_CONTATOS_ERRO_INATIVO',
         ContatoRecusado::ANONIMIZADO            => 'COM_PROMETHEUS_CONTATOS_ERRO_ANONIMIZADO',
+        ContatoRecusado::NOME_ANONIMIZADO       => 'COM_PROMETHEUS_CONTATOS_ERRO_NOME_ANONIMIZADO',
     ];
 
     /**
