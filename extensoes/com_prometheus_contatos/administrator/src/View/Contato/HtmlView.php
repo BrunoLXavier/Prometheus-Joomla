@@ -155,14 +155,7 @@ class HtmlView extends BaseHtmlView
         $toolbar   = $documento->getToolbar();
         $novo      = empty($this->item->id);
 
-        if ($this->anonimizado()) {
-            ToolbarHelper::title($this->escape($this->nomeAnonimizado()), 'eye-slash');
-            $toolbar->cancel('contato.cancel', 'JTOOLBAR_CLOSE');
-
-            return;
-        }
-
-        if ($this->soLeitura) {
+        if ($this->soConsulta()) {
             $this->barraDaConsulta($toolbar);
 
             return;
@@ -191,11 +184,24 @@ class HtmlView extends BaseHtmlView
         $toolbar->cancel('contato.cancel', $novo ? 'JTOOLBAR_CANCEL' : 'JTOOLBAR_CLOSE');
     }
 
+    private function soConsulta(): bool
+    {
+        return $this->anonimizado() || $this->soLeitura;
+    }
+
     /**
-     * "Mais ações" do inativo: Reativar e Anonimizar, cada um para quem pode (mockup "Contato inativo").
+     * O anonimizado só tem o Fechar; o inativo, "Mais ações" com Reativar e Anonimizar, cada um para quem pode
+     * (mockup "Contato inativo"), e Fechar.
      */
     private function barraDaConsulta(Toolbar $toolbar): void
     {
+        if ($this->anonimizado()) {
+            ToolbarHelper::title($this->escape($this->nomeAnonimizado()), 'eye-slash');
+            $toolbar->cancel('contato.cancel', 'JTOOLBAR_CLOSE');
+
+            return;
+        }
+
         ToolbarHelper::title($this->escape((string) $this->item->nome), 'eye');
 
         $usuario = $this->getCurrentUser();
