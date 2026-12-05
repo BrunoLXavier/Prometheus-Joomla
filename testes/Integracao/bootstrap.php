@@ -66,6 +66,8 @@ $aplicacao->loadLanguage(
     $container->get(Joomla\CMS\Language\LanguageFactoryInterface::class)
         ->createLanguage((string) $aplicacao->get('language', 'en-GB'), false)
 );
+// O Text:: do núcleo lê o idioma da Factory; na requisição de verdade é o mesmo objeto do da aplicação.
+Factory::$language = $aplicacao->getLanguage();
 
 // Quem age nos testes é o Super User que o instalador criou (ferramentas/preparar-integracao.sh).
 $db    = $container->get(Joomla\Database\DatabaseInterface::class);
