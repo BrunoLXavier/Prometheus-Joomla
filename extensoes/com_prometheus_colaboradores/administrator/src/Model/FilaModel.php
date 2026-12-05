@@ -33,7 +33,8 @@ class FilaModel extends ModeloDeFicha
     /**
      * @param   int|null  $pk  Fila.
      *
-     * @return  \stdClass|false  Com membros (ColaboradoresComponent::consulta()->membros()).
+     * @return  \stdClass|false  Com membros (ColaboradoresComponent::consulta()->membros()), cada um com a posição
+     *                          na ordem automática (a partir de 0).
      */
     public function getItem($pk = null)
     {
@@ -44,9 +45,13 @@ class FilaModel extends ModeloDeFicha
         }
 
         $componente    = Factory::getApplication()->bootComponent(self::OPCAO);
-        $item->membros = (int) $item->id > 0 && $componente instanceof ColaboradoresComponent
-            ? $componente->consulta()->membros((int) $item->id)
-            : [];
+        $comFila       = (int) $item->id > 0 && $componente instanceof ColaboradoresComponent;
+        $item->membros = $comFila ? $componente->consulta()->membros((int) $item->id) : [];
+        $automatica    = $comFila ? array_flip($componente->ordemAutomatica((int) $item->id)) : [];
+
+        foreach ($item->membros as $membro) {
+            $membro->automatica = $automatica[(int) $membro->colaborador_id] ?? 0;
+        }
 
         return $item;
     }

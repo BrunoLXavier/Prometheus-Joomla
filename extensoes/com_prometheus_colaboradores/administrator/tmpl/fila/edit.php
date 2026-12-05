@@ -11,13 +11,12 @@ use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /**
  * Reordenar a fila (mockup "Filas por área", decisão 4A): cada linha se arrasta (no computador) ou sobe e desce pelos
- * botões (no celular também); a ordem vai em ordem[], com a versão lida, e "Salvar nova ordem" pede o motivo. A
- * referência da ordem automática é a entrada ou a última designação, a mais recente das duas (fila.js).
+ * botões (no celular também); a ordem vai em ordem[], com a versão lida, e "Salvar nova ordem" pede o motivo, com o
+ * resumo de quem mudou de posição. A posição de cada um na ordem automática vem do servidor (Fila::automatica()).
  *
  * @var \Prometheus\Component\Colaboradores\Administrator\View\Fila\HtmlView $this
  */
 $item     = $this->item;
-$semValor = Text::_('COM_PROMETHEUS_COLABORADORES_SEM_VALOR');
 $acao     = 'index.php?option=com_prometheus_colaboradores&view=fila&layout=edit&id=' . (int) $item->id;
 $botoes   = [
     'subir'  => ['icon-arrow-up', 'COM_PROMETHEUS_COLABORADORES_SUBIR', 'COM_PROMETHEUS_COLABORADORES_SUBIR_NOME'],
@@ -28,11 +27,9 @@ $botoes   = [
     <div class="main-card p-3">
         <p><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_REORDENAR_AJUDA'); ?></p>
         <ol class="list-group list-group-numbered mb-3" data-prometheus-fila>
-            <?php foreach ($item->membros as $membro) :
-                $referencia = max((string) $membro->entrada, (string) $membro->ultima_designacao);
-                ?>
+            <?php foreach ($item->membros as $membro) : ?>
                 <li class="list-group-item d-flex align-items-center gap-2" draggable="true"
-                    data-referencia="<?php echo $this->escape($referencia); ?>"
+                    data-automatica="<?php echo (int) $membro->automatica; ?>"
                     data-nome="<?php echo $this->escape($membro->nome); ?>">
                     <span class="icon-ellipsis-v text-body-secondary d-none d-md-inline" aria-hidden="true"></span>
                     <span class="flex-grow-1 text-break">
@@ -40,7 +37,7 @@ $botoes   = [
                         <span class="d-block small text-body-secondary">
                             <?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_ULTIMA_DESIGNACAO'); ?>:
                             <?php echo $membro->ultima_designacao === null
-                                ? $semValor
+                                ? Text::_('COM_PROMETHEUS_COLABORADORES_NUNCA')
                                 : HTMLHelper::_('date', $membro->ultima_designacao, Text::_('DATE_FORMAT_LC4')); ?>
                         </span>
                     </span>

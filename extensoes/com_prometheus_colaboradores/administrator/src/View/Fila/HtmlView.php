@@ -60,6 +60,8 @@ class HtmlView extends BaseHtmlView
         $ativos->getRegistry()->addExtensionRegistryFile(ColaboradoresComponent::OPCAO);
         $ativos->useScript('keepalive')->useScript('form.validate')->useScript('com_prometheus_colaboradores.fila');
         Text::script('COM_PROMETHEUS_COLABORADORES_POSICAO_MUDOU');
+        Text::script('COM_PROMETHEUS_COLABORADORES_RESUMO_POSICAO');
+        Text::script('COM_PROMETHEUS_COLABORADORES_RESUMO_SEM_MUDANCA');
 
         $this->addToolbar();
 

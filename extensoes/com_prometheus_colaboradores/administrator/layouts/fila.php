@@ -9,16 +9,17 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\UserFactoryInterface;
+use Prometheus\Component\Colaboradores\Administrator\View\TextoDaCarga;
 
 /**
- * Uma fila na tela "Filas por área", só leitura: posição, colaborador, última designação, carga (— até a entrega 3) e
- * "Disponível" ou "Ajuste manual"; "Reordenar" para quem pode, ou quem a reordena agora.
+ * Uma fila na tela "Filas por área", só leitura: posição, colaborador (o nome abre a ficha na aba Carga e filas),
+ * última designação ("nunca" sem nenhuma), carga contra o limite (— até a entrega 3) e "Disponível" ou "Ajuste
+ * manual"; "Reordenar" para quem pode, ou quem a reordena agora.
  *
  * @var array{fila: ?\stdClass, usuario: int, podeEditar: bool, podeReordenar: bool} $displayData
  * @var \Joomla\CMS\Layout\FileLayout $this
  */
 $fila      = $displayData['fila'];
-$semValor  = Text::_('COM_PROMETHEUS_COLABORADORES_SEM_VALOR');
 $ficha     = 'index.php?option=com_prometheus_colaboradores&task=colaborador.edit&id=';
 $reordenar = 'index.php?option=com_prometheus_colaboradores&task=fila.edit&id=';
 $usuario   = $displayData['usuario'];
@@ -57,9 +58,9 @@ $colunas   = [
             <?php foreach ($fila->membros as $membro) :
                 $valores = [
                     $membro->ultima_designacao === null
-                        ? $semValor
+                        ? Text::_('COM_PROMETHEUS_COLABORADORES_NUNCA')
                         : HTMLHelper::_('date', $membro->ultima_designacao, Text::_('DATE_FORMAT_LC4')),
-                    $semValor,
+                    $this->escape(TextoDaCarga::de($membro->carga, $fila->limite)),
                     (int) $membro->ajuste_manual === 1
                         ? '<span class="badge bg-warning text-dark">'
                             . Text::_('COM_PROMETHEUS_COLABORADORES_AJUSTE_MANUAL') . '</span>'
@@ -71,7 +72,7 @@ $colunas   = [
                     <td class="d-inline-block d-md-table-cell fw-bold"><?php echo (int) $membro->posicao; ?></td>
                     <th scope="row" class="d-inline-block d-md-table-cell">
                         <?php if ($displayData['podeEditar']) : ?>
-                            <a href="<?php echo Route::_($ficha . (int) $membro->colaborador_id); ?>">
+                            <a href="<?php echo Route::_($ficha . (int) $membro->colaborador_id) . '#carga'; ?>">
                                 <?php echo $this->escape($membro->nome); ?>
                             </a>
                         <?php else : ?>
