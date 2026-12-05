@@ -18,8 +18,8 @@
     const posicao = [...lista.children].indexOf(linha) + 1;
 
     anuncio.textContent = Joomla.Text._('COM_PROMETHEUS_COLABORADORES_POSICAO_MUDOU')
-      .replace('%s', linha.dataset.nome)
-      .replace('%d', posicao);
+      .replace('%s', () => linha.dataset.nome)
+      .replace('%d', () => posicao);
   };
 
   const mover = (linha, paraCima) => {
@@ -82,9 +82,9 @@
     .filter(({ antes, depois }) => antes !== depois)
     .sort((a, b) => a.depois - b.depois)
     .map(({ linha, antes, depois }) => Joomla.Text._('COM_PROMETHEUS_COLABORADORES_RESUMO_POSICAO')
-      .replace('%1$s', linha.dataset.nome)
-      .replace('%2$s', antes)
-      .replace('%3$s', depois));
+      .replace('%1$s', () => linha.dataset.nome)
+      .replace('%2$s', () => antes)
+      .replace('%3$s', () => depois));
 
   document.addEventListener('show.bs.modal', (evento) => {
     const dialogo = evento.target;
