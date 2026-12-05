@@ -72,7 +72,9 @@ final class ConferirColaborador
     }
 
     /**
-     * @throws  ColaboradorRecusado  CONTA_SO_ADMINISTRADOR, CONTA_INEXISTENTE ou CONTA_EM_USO.
+     * A conta já gravada continua aceita, mesmo que tenha deixado de ser interna (bloqueada, por exemplo).
+     *
+     * @throws  ColaboradorRecusado  CONTA_SO_ADMINISTRADOR ou a recusa da conta nova (conferirContaNova()).
      */
     private function conta(PedidoDeColaborador $pedido): int
     {
@@ -87,15 +89,28 @@ final class ConferirColaborador
             throw new ColaboradorRecusado(ColaboradorRecusado::CONTA_SO_ADMINISTRADOR);
         }
 
-        if ($conta > 0 && $this->cadastro->nomeDaConta($conta) === null) {
-            throw new ColaboradorRecusado(ColaboradorRecusado::CONTA_INEXISTENTE);
-        }
-
-        if ($conta > 0 && $this->cadastro->contaEmUso($conta, $pedido->id)) {
-            throw new ColaboradorRecusado(ColaboradorRecusado::CONTA_EM_USO);
+        if ($conta > 0) {
+            $this->conferirContaNova($conta, $pedido->id);
         }
 
         return $conta;
+    }
+
+    /**
+     * @throws  ColaboradorRecusado  CONTA_INEXISTENTE, CONTA_NAO_INTERNA ou CONTA_EM_USO.
+     */
+    private function conferirContaNova(int $conta, int $id): void
+    {
+        $recusa = match (true) {
+            $this->cadastro->nomeDaConta($conta) === null => ColaboradorRecusado::CONTA_INEXISTENTE,
+            !$this->cadastro->contaInterna($conta)        => ColaboradorRecusado::CONTA_NAO_INTERNA,
+            $this->cadastro->contaEmUso($conta, $id)      => ColaboradorRecusado::CONTA_EM_USO,
+            default                                       => null,
+        };
+
+        if ($recusa !== null) {
+            throw new ColaboradorRecusado($recusa);
+        }
     }
 
     /**

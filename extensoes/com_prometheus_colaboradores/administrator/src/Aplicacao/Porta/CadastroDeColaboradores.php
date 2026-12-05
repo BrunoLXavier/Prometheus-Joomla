@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Colaboradores\Administrator\Aplicacao\Porta;
 
 use Prometheus\Component\Colaboradores\Administrator\Dominio\AreasDoColaborador;
+use Prometheus\Component\Colaboradores\Administrator\Dominio\ColaboradorRecusado;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\ListaLivre;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\PerfilDoColaborador;
 
@@ -27,6 +28,12 @@ interface CadastroDeColaboradores
     public function nomeDaConta(int $usuarioId): ?string;
 
     /**
+     * @return  bool  Se a conta é de uso interno: ativa, de grupo que entra na administração e fora do grupo Empresa /
+     *                Parceiro convidado.
+     */
+    public function contaInterna(int $usuarioId): bool;
+
+    /**
      * @return  bool  Se outro colaborador já está ligado a essa conta.
      */
     public function contaEmUso(int $usuarioId, int $outroQue): bool;
@@ -44,6 +51,8 @@ interface CadastroDeColaboradores
 
     /**
      * Troca as áreas, as competências e os setores do colaborador pelos dados.
+     *
+     * @throws  ColaboradorRecusado  COMPETENCIA_REPETIDA: duas competências que o banco considera iguais.
      */
     public function substituirPerfil(
         int $id,

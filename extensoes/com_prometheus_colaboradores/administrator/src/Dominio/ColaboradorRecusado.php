@@ -13,12 +13,14 @@ final class ColaboradorRecusado extends \DomainException
     public const CONTA_SO_ADMINISTRADOR = 'CONTA_SO_ADMINISTRADOR';
     public const CONTA_EM_USO           = 'CONTA_EM_USO';
     public const CONTA_INEXISTENTE      = 'CONTA_INEXISTENTE';
+    public const CONTA_NAO_INTERNA      = 'CONTA_NAO_INTERNA';
     public const SEM_AREA_PRINCIPAL     = 'SEM_AREA_PRINCIPAL';
     public const MAIS_DE_UMA_PRINCIPAL  = 'MAIS_DE_UMA_PRINCIPAL';
     public const AREA_REPETIDA          = 'AREA_REPETIDA';
     public const AREA_FORA_DO_DOMINIO   = 'AREA_FORA_DO_DOMINIO';
     public const SETOR_FORA_DO_DOMINIO  = 'SETOR_FORA_DO_DOMINIO';
     public const LISTA_LONGA            = 'LISTA_LONGA';
+    public const COMPETENCIA_REPETIDA   = 'COMPETENCIA_REPETIDA';
     public const INATIVO                = 'INATIVO';
 
     /**

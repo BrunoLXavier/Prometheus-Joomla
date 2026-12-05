@@ -3,8 +3,11 @@
 namespace Prometheus\Component\Colaboradores\Administrator\Infraestrutura;
 
 use Joomla\CMS\Access\Access;
+use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
+use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -13,7 +16,8 @@ use Joomla\Database\ParameterType;
 /**
  * As contas que se podem ligar a um colaborador (manual 7.2.16): usuários ativos (não bloqueados) de um grupo que
  * entra na administração (os perfis internos do Prometheus e o Administrador); o grupo Empresa / Parceiro convidado
- * fica de fora, mesmo para quem também está num grupo interno.
+ * (escolhido nas Opções da Configuração) fica de fora, mesmo para quem também está num grupo interno. A mesma regra
+ * vale para a lista da ficha e para a conferência no servidor.
  */
 final class ContasInternas
 {
@@ -21,14 +25,21 @@ final class ContasInternas
     {
     }
 
+    public function interna(int $usuarioId): bool
+    {
+        return isset($this->contas()[$usuarioId]);
+    }
+
     /**
-     * @param   int  $grupoDaEmpresa  O grupo Empresa / Parceiro convidado (0 se não escolhido).
-     *
      * @return  array<int, string>  Id => "Nome (login)", pelo nome.
      */
-    public function contas(int $grupoDaEmpresa): array
+    public function contas(): array
     {
-        $grupos = $this->gruposInternos();
+        $grupos         = $this->gruposInternos();
+        $configuracao   = Factory::getApplication()->bootComponent(Fontes::CONFIGURACAO);
+        $grupoDaEmpresa = $configuracao instanceof ConfiguracaoService
+            ? $configuracao->gruposDosPerfis()['empresa']
+            : 0;
 
         if ($grupos === []) {
             return [];

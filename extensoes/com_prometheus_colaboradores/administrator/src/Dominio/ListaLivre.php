@@ -9,6 +9,9 @@ namespace Prometheus\Component\Colaboradores\Administrator\Dominio;
  */
 final class ListaLivre
 {
+    /** Letras que a colação utf8mb4_unicode_ci iguala a duas e que a decomposição não separa. */
+    private const EXPANSOES = ['ß' => 'ss', 'æ' => 'ae', 'œ' => 'oe'];
+
     /**
      * @param   list<string>  $itens  Os itens, já limpos.
      */
@@ -71,12 +74,14 @@ final class ListaLivre
 
     /**
      * A chave que diz se dois itens são o mesmo: sem diferença de maiúsculas nem de acentos, como a colação
-     * utf8mb4_unicode_ci da chave primária ("Análise" e "analise" são um item só).
+     * utf8mb4_unicode_ci da chave primária ("Análise" e "analise", "Straße" e "strasse" são um item só). O que a
+     * colação iguala e esta chave não, o banco recusa na gravação (COMPETENCIA_REPETIDA).
      */
     public static function chave(string $texto): string
     {
         $decomposto = \Normalizer::normalize($texto, \Normalizer::FORM_D);
+        $semAcento  = preg_replace('/\p{Mn}+/u', '', $decomposto === false ? $texto : $decomposto) ?? $texto;
 
-        return mb_strtolower(preg_replace('/\p{Mn}+/u', '', $decomposto === false ? $texto : $decomposto) ?? $texto);
+        return strtr(mb_strtolower($semAcento), self::EXPANSOES);
     }
 }

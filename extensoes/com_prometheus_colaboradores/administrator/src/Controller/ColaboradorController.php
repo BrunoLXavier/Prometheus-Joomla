@@ -64,7 +64,10 @@ class ColaboradorController extends ControladorDeFicha
             );
 
             return $this->gravar($dados, $key, $urlVar);
-        } catch (ColaboradorRecusado | FilaReservada | FilaRecusada $e) {
+        } catch (FilaRecusada) {
+            // Outra gravação mudou uma fila desta pessoa no meio: a ficha pede para gravar de novo, não reordenar.
+            return $this->recusar(Text::_('COM_PROMETHEUS_COLABORADORES_ERRO_FILA_MUDOU_NA_FICHA'), $enviado, $id);
+        } catch (ColaboradorRecusado | FilaReservada $e) {
             return $this->recusar($this->mensagemDaRecusa($e), $enviado, $id);
         }
     }

@@ -6,6 +6,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\Porta\CadastroDeColaboradores;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\AreasDoColaborador;
+use Prometheus\Component\Colaboradores\Administrator\Dominio\ColaboradorRecusado;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\ListaLivre;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\PerfilDoColaborador;
 
@@ -19,6 +20,9 @@ use Prometheus\Component\Colaboradores\Administrator\Dominio\PerfilDoColaborador
  */
 final class CadastroDeColaboradoresJoomla implements CadastroDeColaboradores
 {
+    /** Código do MySQL e do MariaDB para chave única repetida. */
+    private const CHAVE_REPETIDA = 1062;
+
     public function __construct(private readonly DatabaseInterface $db)
     {
     }
@@ -47,6 +51,11 @@ final class CadastroDeColaboradoresJoomla implements CadastroDeColaboradores
         )->loadResult();
 
         return $nome === null ? null : (string) $nome;
+    }
+
+    public function contaInterna(int $usuarioId): bool
+    {
+        return (new ContasInternas($this->db))->interna($usuarioId);
     }
 
     public function contaEmUso(int $usuarioId, int $outroQue): bool
@@ -129,9 +138,16 @@ final class CadastroDeColaboradoresJoomla implements CadastroDeColaboradores
                 'principal' => (int) ($area === $areas->principal)]);
         }
 
-        foreach ($competencias->itens as $ordem => $competencia) {
-            $this->inserir(Tabelas::COMPETENCIAS, ['colaborador_id' => $id, 'competencia' => $competencia,
-                'ordem' => $ordem + 1]);
+        try {
+            foreach ($competencias->itens as $ordem => $competencia) {
+                $this->inserir(Tabelas::COMPETENCIAS, ['colaborador_id' => $id, 'competencia' => $competencia,
+                    'ordem' => $ordem + 1]);
+            }
+        } catch (\RuntimeException $erro) {
+            // Duas que a colação do banco iguala e a ListaLivre não (chave repetida, 1062): recusa, sem erro 500.
+            throw $erro->getCode() === self::CHAVE_REPETIDA
+                ? new ColaboradorRecusado(ColaboradorRecusado::COMPETENCIA_REPETIDA)
+                : $erro;
         }
 
         foreach ($setores->itens as $setor) {

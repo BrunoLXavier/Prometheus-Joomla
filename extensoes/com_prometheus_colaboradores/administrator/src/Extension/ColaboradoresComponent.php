@@ -118,10 +118,8 @@ class ColaboradoresComponent extends MVCComponent implements
      */
     public function contas(int $atual): array
     {
-        $db           = $this->container->get(DatabaseInterface::class);
-        $configuracao = Factory::getApplication()->bootComponent(Fontes::CONFIGURACAO);
-        $empresa      = $configuracao instanceof ConfiguracaoService ? $configuracao->gruposDosPerfis()['empresa'] : 0;
-        $contas       = (new ContasInternas($db))->contas($empresa);
+        $db     = $this->container->get(DatabaseInterface::class);
+        $contas = (new ContasInternas($db))->contas();
 
         if ($atual > 0 && !isset($contas[$atual])) {
             $nome = (new CadastroDeColaboradoresJoomla($db))->nomeDaConta($atual);

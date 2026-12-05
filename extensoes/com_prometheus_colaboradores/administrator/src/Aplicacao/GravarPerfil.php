@@ -6,6 +6,7 @@ use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\Auditoria;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\Porta\CadastroDeColaboradores;
+use Prometheus\Component\Colaboradores\Administrator\Dominio\ColaboradorRecusado;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\FilaReservada;
 
 /**
@@ -24,7 +25,7 @@ final class GravarPerfil
     }
 
     /**
-     * @throws  FilaReservada
+     * @throws  FilaReservada | ColaboradorRecusado
      */
     public function executar(int $colaboradorId, int $usuarioId, ColaboradorConferido $conferido): void
     {
