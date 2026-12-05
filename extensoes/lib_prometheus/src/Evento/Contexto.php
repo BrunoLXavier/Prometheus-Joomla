@@ -43,4 +43,10 @@ final class Contexto
      * Contato do com_prometheus_contatos.
      */
     public const CONTATOS_CONTATO = 'com_prometheus_contatos.contato';
+
+    /**
+     * Cadastros do com_prometheus_colaboradores.
+     */
+    public const COLABORADORES_COLABORADOR = 'com_prometheus_colaboradores.colaborador';
+    public const COLABORADORES_FILA        = 'com_prometheus_colaboradores.fila';
 }

@@ -73,7 +73,7 @@ As do plano da entrega 1 (`docs/planos/2026-12-03-entrega-1-base.md`, "Restriç�
 - [ ] Tabelas: `colaborador` (usuário único e opcional), `colaborador_area` (principal ou apoio), `colaborador_competencia`, `colaborador_setor`, `fila` (área e tipo condução ou execução, versão), `fila_posicao` (fila, colaborador, posição, entrada, última designação).
 - [ ] Telas do mockup: Colaboradores L, Colaborador E (abas Dados e perfil, Carga e filas, Histórico; campo Conta de acesso só editável pelo Administrador), Filas por área P (área, abas Condução e Execução, Reordenar, arrastar e Subir e Descer, Salvar nova ordem com motivo).
 - [ ] Porta `CargaDoColaborador` que devolve "sem dado" até a entrega 3.
-- [ ] Semente: domínios área de enquadramento e trilha; filas das 3 áreas; ACL (inclui `colaborador.reordenar_fila`); entrada no pacote e itens do menu.
+- [ ] Semente: domínios área de enquadramento e trilha; filas das 3 áreas; ACL (inclui `prometheus.fila_reordenar` e `prometheus.conta_ligar`); entrada no pacote e itens do menu.
 - [ ] Conferir: ponto de atenção 5; critérios de RF-ORG-003 e RN-37; reordenar a 360 px.
 
 ### Tarefa 2.6: pacote 1.1.0, instalação e roteiro

@@ -32,19 +32,10 @@ final class ValoresDosDominios
             return null;
         }
 
-        $fonte = Fontes::dosCampos();
-
         foreach ($campos as $campo) {
-            $nome   = (string) $campo['name'];
-            $codigo = (string) ($dados[$nome] ?? '');
-            $antes  = $gravado !== null && isset($gravado->$nome) ? (string) $gravado->$nome : '';
+            $codigo = self::codigoNovo($dados, (string) $campo['name'], $gravado);
 
-            if ($codigo === '' || $codigo === $antes) {
-                continue;
-            }
-
-            // Sem o com_prometheus_configuracao não há como conferir: recusa.
-            if ($fonte === null || !self::ativo($fonte, (string) $campo['dominio'], $codigo)) {
+            if ($codigo !== null && !self::ativo((string) $campo['dominio'], $codigo)) {
                 return Text::_((string) $campo['label']);
             }
         }
@@ -52,10 +43,43 @@ final class ValoresDosDominios
         return null;
     }
 
-    private static function ativo(FonteDosCampos $fonte, string $dominio, string $codigo): bool
+    /**
+     * @param   array<string, mixed>  $dados  Dados validados.
+     *
+     * @return  string|null  O código do campo, se mudou; null se vazio, igual ao gravado ou uma lista (campo
+     *                       multiple: a lista não é coluna do registro; o caso de uso do componente confere cada
+     *                       código).
+     */
+    private static function codigoNovo(array $dados, string $nome, ?object $gravado): ?string
     {
+        $valor = $dados[$nome] ?? '';
+
+        if (\is_array($valor)) {
+            return null;
+        }
+
+        $antes = $gravado !== null && isset($gravado->$nome) ? (string) $gravado->$nome : '';
+
+        return (string) $valor === '' || (string) $valor === $antes ? null : (string) $valor;
+    }
+
+    /**
+     * Se o código é um valor ativo do domínio, com a grafia exata: a busca no banco não diferencia maiúsculas, e
+     * "PESQUISA" acharia o "pesquisa" do domínio e gravaria outro código. Sem o com_prometheus_configuracao não há
+     * como conferir: recusa.
+     */
+    public static function ativo(string $dominio, string $codigo): bool
+    {
+        $fonte = Fontes::dosCampos();
+
+        if ($fonte === null) {
+            return false;
+        }
+
         try {
-            return $fonte->valor($dominio, $codigo)->ativo();
+            $valor = $fonte->valor($dominio, $codigo);
+
+            return $valor->codigo() === $codigo && $valor->ativo();
         } catch (\DomainException) {
             return false;
         }

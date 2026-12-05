@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Filas por área: a área escolhida (só as ativas do domínio area). -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <fields name="filter">
+        <field
+            name="area"
+            type="Dominio"
+            dominio="area"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_AREA_LABEL"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>

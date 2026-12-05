@@ -29,6 +29,18 @@
                 element="com_prometheus_contatos"
                 link="index.php?option=com_prometheus_contatos&amp;view=contatos"
             />
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_COLABORADORES"
+                type="component"
+                element="com_prometheus_colaboradores"
+                link="index.php?option=com_prometheus_colaboradores&amp;view=colaboradores"
+            />
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_FILAS"
+                type="component"
+                element="com_prometheus_colaboradores"
+                link="index.php?option=com_prometheus_colaboradores&amp;view=filas"
+            />
         </menuitem>
         <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_BASE" type="heading">
             <menuitem

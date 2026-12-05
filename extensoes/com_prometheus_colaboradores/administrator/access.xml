@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sem core.delete: ninguém apaga registro de negócio (RD-10); a exclusão definitiva é a ação própria
+     prometheus.excluir_definitivo, que só vale para o perfil Administrador (RD-14). Reordenar uma fila (decisão 4A) é
+     da Coordenação e do Administrador; ligar a conta de acesso ao colaborador só vale para o perfil Administrador
+     (manual 7.2.16): o plg_user_prometheusgrupos recusa concedê-la a outro grupo (especificação da entrega 2, "Escolhas
+     do agente"). -->
+<access component="com_prometheus_colaboradores">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="JACTION_MANAGE" />
+        <action name="core.create" title="JACTION_CREATE" />
+        <action name="core.edit" title="JACTION_EDIT" />
+        <action name="prometheus.inativar" title="COM_PROMETHEUS_COLABORADORES_ACAO_INATIVAR" />
+        <action name="prometheus.reativar" title="COM_PROMETHEUS_COLABORADORES_ACAO_REATIVAR" />
+        <action name="prometheus.excluir_definitivo" title="COM_PROMETHEUS_COLABORADORES_ACAO_EXCLUIR_DEFINITIVO" />
+        <action name="prometheus.fila_reordenar" title="COM_PROMETHEUS_COLABORADORES_ACAO_FILA_REORDENAR"
+            description="COM_PROMETHEUS_COLABORADORES_ACAO_FILA_REORDENAR_DESC" />
+        <action name="prometheus.conta_ligar" title="COM_PROMETHEUS_COLABORADORES_ACAO_CONTA_LIGAR"
+            description="COM_PROMETHEUS_COLABORADORES_ACAO_CONTA_LIGAR_DESC" />
+    </section>
+</access>

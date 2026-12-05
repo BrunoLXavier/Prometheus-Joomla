@@ -50,6 +50,9 @@
             <option value="permissao">COM_PROMETHEUS_AUDITORIA_ACAO_PERMISSAO</option>
             <option value="vigencia">COM_PROMETHEUS_AUDITORIA_ACAO_VIGENCIA</option>
             <option value="anonimizacao">COM_PROMETHEUS_AUDITORIA_ACAO_ANONIMIZACAO</option>
+            <option value="entrada_na_fila">COM_PROMETHEUS_AUDITORIA_ACAO_ENTRADA_NA_FILA</option>
+            <option value="saida_da_fila">COM_PROMETHEUS_AUDITORIA_ACAO_SAIDA_DA_FILA</option>
+            <option value="reordenacao_da_fila">COM_PROMETHEUS_AUDITORIA_ACAO_REORDENACAO_DA_FILA</option>
         </field>
         <field
             name="componente"

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "com_prometheus_colaboradores",
+  "version": "1.0.0",
+  "license": "Proprietária",
+  "assets": [
+    {
+      "name": "com_prometheus_colaboradores.areas",
+      "type": "script",
+      "uri": "com_prometheus_colaboradores/areas.js",
+      "attributes": {"defer": true}
+    },
+    {
+      "name": "com_prometheus_colaboradores.fila",
+      "type": "script",
+      "uri": "com_prometheus_colaboradores/fila.js",
+      "dependencies": ["core"],
+      "attributes": {"defer": true}
+    }
+  ]
+}
