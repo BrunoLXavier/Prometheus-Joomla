@@ -4,8 +4,7 @@
 // (PEN-208): a visão do pedido não dispara evento para os plugins privacy, então só aqui o pedido de remoção ainda não
 // concluído mostra, antes do clique, quantos contatos do Prometheus serão anonimizados. Sem o com_prometheus_contatos,
 // nada aparece. Para os checks do repositório: o tipo do pedido sai pela chave inteira (o verificar-idiomas não confere
-// chave montada), sai o "Info" oculto antes de "nenhum resultado" (a chave INFO foge ao padrão das chaves) e as linhas
-// longas foram quebradas (PSR-12); o resto é o original.
+// chave montada) e as linhas longas foram quebradas (PSR-12); o resto é o original.
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -95,6 +94,7 @@ if ($this->item->request_type === 'remove' && \in_array((int) $this->item->statu
                     <?php if (empty($this->actionlogs)) : ?>
                         <div class="alert alert-info">
                             <span class="icon-info-circle" aria-hidden="true"></span>
+                            <span class="visually-hidden"><?php echo Text::_('INFO'); ?></span>
                             <?php echo Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?>
                         </div>
                     <?php else : ?>
