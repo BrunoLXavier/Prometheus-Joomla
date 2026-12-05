@@ -106,11 +106,11 @@ As do plano da entrega 1 (`docs/planos/2026-12-03-entrega-1-base.md`, "Restriç�
 ## Andamento
 
 - [x] Especificação e plano aprovados
-- [ ] 2.1 Biblioteca
-- [ ] 2.2 Empresas
-- [ ] 2.3 Contatos
-- [ ] 2.4 Plugin de privacidade
-- [ ] 2.5 Colaboradores
-- [ ] 2.6 Pacote, instalação e roteiro
-- [ ] Verificado pelo Bruno
-- [ ] 2.7 Testes
+- [x] 2.1 Biblioteca
+- [x] 2.2 Empresas
+- [x] 2.3 Contatos
+- [x] 2.4 Plugin de privacidade
+- [x] 2.5 Colaboradores
+- [x] 2.6 Pacote, instalação e roteiro
+- [x] Verificado pelo Bruno
+- [x] 2.7 Testes
