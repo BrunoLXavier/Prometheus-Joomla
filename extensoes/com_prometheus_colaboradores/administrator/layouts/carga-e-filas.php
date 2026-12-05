@@ -14,10 +14,9 @@ use Joomla\CMS\Language\Text;
  * @var array{view: \Prometheus\Component\Colaboradores\Administrator\View\Colaborador\HtmlView} $displayData
  */
 $visao    = $displayData['view'];
-$semValor = Text::_('COM_PROMETHEUS_COLABORADORES_SEM_VALOR');
 $quadros  = [
-    'COM_PROMETHEUS_COLABORADORES_PROSPECCOES_CONDUZIDAS' => $visao->cargaDe('conduzidas', 'limiteConducao'),
-    'COM_PROMETHEUS_COLABORADORES_PROJETOS_EM_EXECUCAO'   => $visao->cargaDe('executados', 'limiteExecucao'),
+    'COM_PROMETHEUS_COLABORADORES_PROSPECCOES_CONDUZIDAS' => $visao->carga['conducao'],
+    'COM_PROMETHEUS_COLABORADORES_PROJETOS_EM_EXECUCAO'   => $visao->carga['execucao'],
 ];
 ?>
 <div class="row">
@@ -64,7 +63,7 @@ $quadros  = [
                             <?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_ULTIMA_DESIGNACAO'); ?>
                         </span>
                         <?php echo $fila['ultimaDesignacao'] === null
-                            ? $semValor
+                            ? Text::_('COM_PROMETHEUS_COLABORADORES_NUNCA')
                             : HTMLHelper::_('date', $fila['ultimaDesignacao'], Text::_('DATE_FORMAT_LC4')); ?>
                     </td>
                 </tr>

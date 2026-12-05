@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Colaboradores\Administrator\View\Colaboradores;
 
 use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -48,6 +49,11 @@ class HtmlView extends BaseHtmlView
     public $state;
 
     /**
+     * @var array<string, string|null>  Tipo da fila => o limite vigente da carga.
+     */
+    public array $limites = [];
+
+    /**
      * @param   string|null  $tpl  Sublayout.
      *
      * @return  void
@@ -63,6 +69,8 @@ class HtmlView extends BaseHtmlView
         $this->state         = $model->getState();
         $this->filterForm    = $model->getFilterForm();
         $this->activeFilters = $model->getActiveFilters();
+        $componente          = Factory::getApplication()->bootComponent(ColaboradoresComponent::OPCAO);
+        $this->limites       = $componente instanceof ColaboradoresComponent ? $componente->limites() : [];
 
         $this->addToolbar((string) $model->getState('filter.situacao'));
 

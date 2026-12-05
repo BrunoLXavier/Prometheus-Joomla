@@ -38,7 +38,8 @@ class FilasModel extends ModeloDeLista
     }
 
     /**
-     * @return  array<string, \stdClass|null>  Tipo => a fila (id, versao, checked_out, checked_out_time e membros);
+     * @return  array<string, \stdClass|null>  Tipo => a fila (id, versao, checked_out, checked_out_time, limite da
+     *                                         carga e membros, cada um com a carga);
      *                                         null se a área ainda não tem aquela fila.
      */
     public function getItems()
@@ -54,6 +55,14 @@ class FilasModel extends ModeloDeLista
 
             if ($fila !== null) {
                 $fila->membros = $componente->consulta()->membros((int) $fila->id);
+                $fila->limite  = $componente->limites()[$tipo] ?? null;
+                $cargas        = $componente->cargas(
+                    array_map(fn (\stdClass $m) => (int) $m->colaborador_id, $fila->membros)
+                );
+
+                foreach ($fila->membros as $membro) {
+                    $membro->carga = $cargas[(int) $membro->colaborador_id][$tipo] ?? null;
+                }
             }
 
             $filas[$tipo] = $fila;

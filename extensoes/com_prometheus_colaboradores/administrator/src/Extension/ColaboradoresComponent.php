@@ -17,8 +17,9 @@ use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\PerfilAdministrador;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\CadastroDeColaboradoresJoomla;
-use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\CargaSemDado;
+use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\CargaPorEvento;
 use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\ConsultaDosColaboradores;
+use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\ContasInternas;
 use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\FilasDasAreasJoomla;
 use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\Tabelas;
 use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\UsoDosValores;
@@ -111,18 +112,45 @@ class ColaboradoresComponent extends MVCComponent implements
     }
 
     /**
-     * @return  array{conduzidas: ?int, limiteConducao: ?string, executados: ?int, limiteExecucao: ?string}  A carga
-     *          (null: sem dado, até a entrega 3) e os limites vigentes (null sem o parâmetro).
+     * @param   int  $atual  A conta ligada agora (0 sem conta): entra na lista mesmo fora dos grupos internos.
+     *
+     * @return  array<int, string>  As contas que se podem ligar: id => "Nome (login)".
      */
-    public function carga(int $id): array
+    public function contas(int $atual): array
     {
-        $carga = new CargaSemDado();
+        $db           = $this->container->get(DatabaseInterface::class);
+        $configuracao = Factory::getApplication()->bootComponent(Fontes::CONFIGURACAO);
+        $empresa      = $configuracao instanceof ConfiguracaoService ? $configuracao->gruposDosPerfis()['empresa'] : 0;
+        $contas       = (new ContasInternas($db))->contas($empresa);
 
+        if ($atual > 0 && !isset($contas[$atual])) {
+            $nome = (new CadastroDeColaboradoresJoomla($db))->nomeDaConta($atual);
+            $contas[$atual] = (string) $nome;
+        }
+
+        return $contas;
+    }
+
+    /**
+     * @param   list<int>  $ids  Os colaboradores.
+     *
+     * @return  array<int, array<string, int|null>>  Colaborador => tipo da fila => a carga; null sem dado (ninguém
+     *                                               respondeu ao evento, como até a entrega 3).
+     */
+    public function cargas(array $ids): array
+    {
+        return $ids === [] ? [] : (new CargaPorEvento())->cargas($ids);
+    }
+
+    /**
+     * @return  array<string, string|null>  Tipo da fila => o limite vigente da carga (RN-34, RN-35); null sem o
+     *                                      parâmetro.
+     */
+    public function limites(): array
+    {
         return [
-            'conduzidas'     => $carga->prospeccoesConduzidas($id),
-            'limiteConducao' => $this->parametro(self::LIMITE_CONDUCAO),
-            'executados'     => $carga->projetosEmExecucao($id),
-            'limiteExecucao' => $this->parametro(self::LIMITE_EXECUCAO),
+            'conducao' => $this->parametro(self::LIMITE_CONDUCAO),
+            'execucao' => $this->parametro(self::LIMITE_EXECUCAO),
         ];
     }
 
@@ -153,6 +181,14 @@ class ColaboradoresComponent extends MVCComponent implements
         return $fila === null
             ? []
             : array_map(fn (\stdClass $m) => (int) $m->colaborador_id, $this->consulta()->membros((int) $fila->id));
+    }
+
+    /**
+     * @return  list<int>  Os membros da fila na ordem automática (Fila::automatica()), para a tela de reordenar.
+     */
+    public function ordemAutomatica(int $filaId): array
+    {
+        return (new FilasDasAreasJoomla($this->container->get(DatabaseInterface::class)))->porId($filaId)->automatica();
     }
 
     public function rotulo(string $entidade, int $id): ?string

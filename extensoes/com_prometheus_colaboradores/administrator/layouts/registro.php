@@ -28,9 +28,9 @@ $criou = $novo ? null : $visao->nomeDoUsuario((int) $item->created_by);
                 <?php echo LayoutHelper::render('situacao', ['situacao' => $item->situacao ?: 'ativo'], __DIR__); ?>
             </dd>
             <dt><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_PROSPECCOES'); ?></dt>
-            <dd><?php echo $visao->escape($visao->cargaDe('conduzidas', 'limiteConducao')); ?></dd>
+            <dd><?php echo $visao->escape($visao->carga['conducao']); ?></dd>
             <dt><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_PROJETOS'); ?></dt>
-            <dd><?php echo $visao->escape($visao->cargaDe('executados', 'limiteExecucao')); ?></dd>
+            <dd><?php echo $visao->escape($visao->carga['execucao']); ?></dd>
             <?php if (!$novo) : ?>
                 <dt><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_CRIADO_EM'); ?></dt>
                 <dd>

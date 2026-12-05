@@ -113,12 +113,14 @@ class ColaboradoresModel extends ModeloDeLista
     {
         $itens      = parent::getItems() ?: [];
         $componente = Factory::getApplication()->bootComponent(self::OPCAO);
-        $areas      = $componente instanceof ColaboradoresComponent
-            ? $componente->consulta()->areasDos(array_map(fn (\stdClass $i) => (int) $i->id, $itens))
-            : [];
+        $ids        = array_map(fn (\stdClass $i) => (int) $i->id, $itens);
+        $comum      = $componente instanceof ColaboradoresComponent;
+        $areas      = $comum ? $componente->consulta()->areasDos($ids) : [];
+        $cargas     = $comum ? $componente->cargas($ids) : [];
         $fonte      = Fontes::dosCampos();
 
         foreach ($itens as $item) {
+            $item->carga = $cargas[(int) $item->id] ?? [];
             $item->areas = array_map(fn (array $a) => [
                 'rotulo'    => $fonte === null ? $a['area'] : $fonte->rotulo('area', $a['area']),
                 'principal' => $a['principal'],

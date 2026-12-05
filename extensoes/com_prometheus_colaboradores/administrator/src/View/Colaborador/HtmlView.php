@@ -14,6 +14,7 @@ use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\PermissaoComMotivo;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComponent;
 use Prometheus\Component\Colaboradores\Administrator\Model\ColaboradorModel;
+use Prometheus\Component\Colaboradores\Administrator\View\TextoDaCarga;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -42,14 +43,9 @@ class HtmlView extends BaseHtmlView
     public array $abas = [];
 
     /**
-     * @var array{conduzidas: ?int, limiteConducao: ?string, executados: ?int, limiteExecucao: ?string}
+     * @var array<string, string>  Tipo da fila => a carga contra o limite ("— de 20" sem dado).
      */
-    public array $carga = [
-        'conduzidas'     => null,
-        'limiteConducao' => null,
-        'executados'     => null,
-        'limiteExecucao' => null,
-    ];
+    public array $carga = [];
 
     /**
      * @var list<array{fila: string, posicao: int, total: int, ultimaDesignacao: ?string}>
@@ -78,7 +74,13 @@ class HtmlView extends BaseHtmlView
 
         /** @var ColaboradoresComponent $componente */
         $componente  = Factory::getApplication()->bootComponent(ColaboradoresComponent::OPCAO);
-        $this->carga = $componente->carga($id);
+        $limites     = $componente->limites();
+        $cargas      = $id > 0 ? $componente->cargas([$id])[$id] : [];
+
+        foreach ($limites as $tipo => $limite) {
+            $this->carga[$tipo] = TextoDaCarga::de($cargas[$tipo] ?? null, $limite);
+        }
+
         $this->filas = $id > 0 ? $this->filasDe($componente, $id) : [];
         $this->abas  = $id > 0 ? $this->abasDasOutrasExtensoes($id) : [];
 
@@ -90,23 +92,6 @@ class HtmlView extends BaseHtmlView
         $this->addToolbar();
 
         parent::display($tpl);
-    }
-
-    /**
-     * @param   string  $valor   conduzidas ou executados.
-     * @param   string  $limite  limiteConducao ou limiteExecucao.
-     *
-     * @return  string  "— de 20": a carga (— sem dado, até a entrega 3) contra o limite vigente.
-     */
-    public function cargaDe(string $valor, string $limite): string
-    {
-        $semValor = Text::_('COM_PROMETHEUS_COLABORADORES_SEM_VALOR');
-
-        return Text::sprintf(
-            'COM_PROMETHEUS_COLABORADORES_CARGA_DE',
-            $this->carga[$valor] ?? $semValor,
-            $this->carga[$limite] ?? $semValor
-        );
     }
 
     /**

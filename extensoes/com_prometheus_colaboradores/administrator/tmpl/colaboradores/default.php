@@ -10,6 +10,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComponent;
+use Prometheus\Component\Colaboradores\Administrator\View\TextoDaCarga;
 
 /** @var \Prometheus\Component\Colaboradores\Administrator\View\Colaboradores\HtmlView $this */
 
@@ -66,8 +67,12 @@ $colunas    = [
                     $valores           = [
                         $areas === [] ? $semValor : $this->escape(implode(', ', $areas)),
                         $aptidoes === [] ? $semValor : $this->escape(implode(', ', $aptidoes)),
-                        $semValor,
-                        $semValor,
+                        $this->escape(
+                            TextoDaCarga::de($item->carga['conducao'] ?? null, $this->limites['conducao'] ?? null)
+                        ),
+                        $this->escape(
+                            TextoDaCarga::de($item->carga['execucao'] ?? null, $this->limites['execucao'] ?? null)
+                        ),
                         LayoutHelper::render('situacao', ['situacao' => $item->situacao], $layouts),
                     ];
                     ?>
