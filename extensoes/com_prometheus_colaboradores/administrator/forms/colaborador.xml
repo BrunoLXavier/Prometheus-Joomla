@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Colaborador (RF-ORG-003, D-18, C34, decisão 2A). A conta de acesso só o Administrador muda (o modelo a põe só
+     para leitura para os outros e o controlador ignora o que vier deles); com conta, o nome vem dela, por isso o
+     campo não é obrigatório na tela (o domínio o exige quando não há conta). As áreas, as competências e os
+     setores vão para as tabelas próprias, na transação do colaborador. O colaborador não tem e-mail nem
+     telefone: nenhum campo é marcado sensivel="pessoal". -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <fieldset name="dados">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <field
+            name="usuario_id"
+            type="sql"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_CONTA_LABEL"
+            description="COM_PROMETHEUS_COLABORADORES_CAMPO_CONTA_DESC"
+            query="SELECT id AS value, CONCAT(name, ' (', username, ')') AS text FROM #__users ORDER BY name"
+            key_field="value"
+            value_field="text"
+            layout="joomla.form.field.list-fancy-select"
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_COLABORADORES_SEM_CONTA</option>
+        </field>
+        <field
+            name="nome"
+            type="text"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_NOME_LABEL"
+            description="COM_PROMETHEUS_COLABORADORES_CAMPO_NOME_DESC"
+            maxlength="255"
+            filter="string"
+        />
+        <field
+            name="cargo"
+            type="text"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_CARGO_LABEL"
+            maxlength="200"
+            filter="string"
+        />
+        <field
+            name="trilha"
+            type="Dominio"
+            dominio="trilha"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_TRILHA_LABEL"
+            >
+            <option value="">COM_PROMETHEUS_COLABORADORES_SELECIONE</option>
+        </field>
+        <field
+            name="apto_conduzir"
+            type="radio"
+            layout="joomla.form.field.radio.switcher"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_APTO_CONDUZIR_LABEL"
+            default="0"
+            filter="integer"
+            >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field
+            name="apto_executar"
+            type="radio"
+            layout="joomla.form.field.radio.switcher"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_APTO_EXECUTAR_LABEL"
+            default="0"
+            filter="integer"
+            >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field
+            name="areas"
+            type="subform"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_AREAS_LABEL"
+            multiple="true"
+            min="1"
+            max="20"
+            layout="areas-do-colaborador"
+            buttons="add,remove"
+            >
+            <form>
+                <field
+                    name="area"
+                    type="Dominio"
+                    dominio="area"
+                    label="COM_PROMETHEUS_COLABORADORES_CAMPO_AREA_LABEL"
+                    required="true"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_COLABORADORES_SELECIONE</option>
+                </field>
+                <field
+                    name="principal"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="COM_PROMETHEUS_COLABORADORES_CAMPO_PRINCIPAL_LABEL"
+                    default="0"
+                    filter="integer"
+                    >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+            </form>
+        </field>
+        <field
+            name="formacao"
+            type="textarea"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_FORMACAO_LABEL"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="competencias"
+            type="Competencias"
+            addfieldprefix="Prometheus\Component\Colaboradores\Administrator\View\Campo"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_COMPETENCIAS_LABEL"
+            description="COM_PROMETHEUS_COLABORADORES_CAMPO_COMPETENCIAS_DESC"
+            multiple="true"
+            filter="array"
+        />
+        <field
+            name="setores"
+            type="Dominio"
+            dominio="segmento_cnae"
+            layout="joomla.form.field.list-fancy-select"
+            label="COM_PROMETHEUS_COLABORADORES_CAMPO_SETORES_LABEL"
+            description="COM_PROMETHEUS_COLABORADORES_CAMPO_SETORES_DESC"
+            multiple="true"
+            filter="array"
+        />
+    </fieldset>
+</form>

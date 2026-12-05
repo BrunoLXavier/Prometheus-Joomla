@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Reordenação da fila (RN-37, decisão 4A): a ordem nova vai em ordem[] e a versão lida em versao, fora do jform; o
+     formulário só leva o id da fila. -->
+<form>
+    <fieldset name="fila">
+        <field name="id" type="hidden" default="0" filter="integer" />
+        <!-- Só o rótulo da trilha: a ordem antes e depois (entrada, saída e reordenação) vai neste campo. -->
+        <field name="ordem" type="hidden" label="COM_PROMETHEUS_COLABORADORES_CAMPO_ORDEM_LABEL" />
+    </fieldset>
+</form>
