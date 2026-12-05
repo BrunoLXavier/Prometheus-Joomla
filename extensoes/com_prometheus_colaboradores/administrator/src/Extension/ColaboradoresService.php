@@ -1,0 +1,25 @@
+<?php
+
+namespace Prometheus\Component\Colaboradores\Administrator\Extension;
+
+/**
+ * Serviço público do com_prometheus_colaboradores para a entrega 3 (delegação, PA1), que o alcança por
+ * bootComponent('com_prometheus_colaboradores') (ADR 0005), sem ler as tabelas. A classe Extension do componente o
+ * implementa.
+ */
+interface ColaboradoresService
+{
+    /**
+     * @return  array{id: int, nome: string, usuarioId: int, situacao: string, aptoConduzir: bool,
+     *                aptoExecutar: bool}|null  O colaborador (usuarioId 0: sem conta de acesso); null se não existe.
+     */
+    public function colaborador(int $id): ?array;
+
+    /**
+     * @param   string  $area  Código da área de enquadramento.
+     * @param   string  $tipo  conducao ou execucao.
+     *
+     * @return  list<int>  Os colaboradores da fila, na ordem (RN-37); vazia se a fila não existe.
+     */
+    public function fila(string $area, string $tipo): array;
+}
