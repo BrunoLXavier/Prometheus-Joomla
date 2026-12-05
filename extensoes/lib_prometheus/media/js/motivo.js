@@ -34,10 +34,10 @@
     const motivo = dialogo.querySelector('textarea[name="motivo"]');
 
     dialogo.querySelector('.modal-title').textContent = nome
-      ? Joomla.Text._(`${chave}_TITULO`).replace('%s', nome)
+      ? Joomla.Text._(`${chave}_TITULO`).replace('%s', () => nome)
       : Joomla.Text._(`${chave}_TITULO_VARIOS`);
     dialogo.querySelector('[data-prometheus-explicacao]').textContent = Joomla.Text._(`${chave}_EXPLICACAO`)
-      .replace('%d', numerosDosMarcados(document.adminForm));
+      .replace('%d', () => numerosDosMarcados(document.adminForm));
     const alerta = dialogo.querySelector('[data-prometheus-alerta]');
     alerta.textContent = Joomla.Text._(`${chave}_ALERTA`, '');
     alerta.hidden = alerta.textContent === '';
