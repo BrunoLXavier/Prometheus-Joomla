@@ -81,5 +81,6 @@ echo HTMLHelper::_(
             . $escolha('COM_PROMETHEUS_COLABORADORES_MANTER_AUTOMATICA', 'btn-primary', 0),
     ],
     '<div class="p-3"><p>'
-        . Text::sprintf('COM_PROMETHEUS_COLABORADORES_ORDEM_IGUAL_EXPLICACAO', $this->escape($this->nome)) . '</p><p class="mb-0">' . Text::_('COM_PROMETHEUS_COLABORADORES_ORDEM_IGUAL_PERGUNTA') . '</p></div>'
+        . Text::sprintf('COM_PROMETHEUS_COLABORADORES_ORDEM_IGUAL_EXPLICACAO', $this->escape($this->nome)) . '</p>'
+        . '<p class="mb-0">' . Text::_('COM_PROMETHEUS_COLABORADORES_ORDEM_IGUAL_PERGUNTA') . '</p></div>'
 );
