@@ -5,6 +5,7 @@ namespace Prometheus\Component\Contatos\Administrator\View\Contato;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
@@ -12,6 +13,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Joomla\Mvc\FichaSoLeitura;
 use Prometheus\Biblioteca\Joomla\Mvc\PermissaoComMotivo;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 use Prometheus\Component\Contatos\Administrator\Model\ContatoModel;
@@ -23,7 +25,8 @@ use Prometheus\Component\Contatos\Administrator\Model\ContatoModel;
 /**
  * Ficha do contato (RD-03, RD-04, RS-20, RN-51): aba Dados com o aviso da RN-51, as empresas e os cargos e o quadro
  * "Registro"; as abas das outras extensões (Histórico). O anonimizado abre na tela só de leitura (layout anonimizado),
- * sem abas e só com o Fechar.
+ * sem abas e só com o Fechar. O inativo abre só para leitura (decisão 1B): campos travados, o aviso de quem inativou,
+ * quando e por quê, e a barra com "Mais ações" (Reativar e Anonimizar, para quem pode) e Fechar.
  */
 class HtmlView extends BaseHtmlView
 {
@@ -43,9 +46,15 @@ class HtmlView extends BaseHtmlView
     public array $abas = [];
 
     /**
-     * Se a barra tem o Inativar ou o Anonimizar: a tela imprime o diálogo do motivo e o cid[] da ficha.
+     * Se a barra tem uma tarefa com motivo (Inativar, Reativar, Anonimizar): a tela imprime o diálogo e o cid[] da
+     * ficha.
      */
     public bool $comMotivo = false;
+
+    /**
+     * Se o contato só se consulta (inativo).
+     */
+    public bool $soLeitura = false;
 
     /**
      * @param   string|null  $tpl  Sublayout.
@@ -64,6 +73,12 @@ class HtmlView extends BaseHtmlView
         if ($this->anonimizado()) {
             $this->setLayout('anonimizado');
         } else {
+            $this->soLeitura = ($this->item->situacao ?? '') === 'inativo';
+
+            if ($this->soLeitura) {
+                FichaSoLeitura::travar($this->form);
+            }
+
             $this->abas = $this->abasDasOutrasExtensoes((int) $this->item->id);
             $this->form->addControlField('task');
             $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
@@ -99,6 +114,19 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
+     * O aviso do inativo, já traduzido e escapado: a inativação é a última alteração gravada (o inativo não se edita).
+     */
+    public function avisoDoInativo(): string
+    {
+        return Text::sprintf(
+            'COM_PROMETHEUS_CONTATOS_INATIVO_DESDE',
+            HTMLHelper::_('date', $this->item->modified, Text::_('DATE_FORMAT_LC4')),
+            $this->escape($this->nomeDoUsuario((int) $this->item->modified_by) ?? Text::_('JUNDEFINED')),
+            $this->escape((string) $this->item->motivo_inativacao)
+        );
+    }
+
+    /**
      * @return  AbaDaFicha[]  Registro novo não tem abas de outras extensões: elas dependem do id.
      */
     private function abasDasOutrasExtensoes(int $id): array
@@ -129,6 +157,12 @@ class HtmlView extends BaseHtmlView
             return;
         }
 
+        if ($this->soLeitura) {
+            $this->barraDaConsulta($toolbar);
+
+            return;
+        }
+
         ToolbarHelper::title(
             Text::_($novo ? 'COM_PROMETHEUS_CONTATOS_CONTATO_NOVO' : 'COM_PROMETHEUS_CONTATOS_CONTATO_EDITAR'),
             'pencil'
@@ -150,6 +184,27 @@ class HtmlView extends BaseHtmlView
         }
 
         $toolbar->cancel('contato.cancel', $novo ? 'JTOOLBAR_CANCEL' : 'JTOOLBAR_CLOSE');
+    }
+
+    /**
+     * "Mais ações" do inativo: Reativar e Anonimizar, cada um para quem pode (mockup "Contato inativo").
+     */
+    private function barraDaConsulta(Toolbar $toolbar): void
+    {
+        ToolbarHelper::title($this->escape((string) $this->item->nome), 'eye');
+
+        $usuario = $this->getCurrentUser();
+        $opcoes  = ContatosComponent::ACOES_COM_MOTIVO;
+        $acoes   = PermissaoComMotivo::pode('reativar', $usuario, ContatosComponent::OPCAO, $opcoes)
+            ? FichaSoLeitura::reativar('contatos')
+            : [];
+
+        if (PermissaoComMotivo::pode('anonimizar', $usuario, ContatosComponent::OPCAO, $opcoes)) {
+            $acoes['anonimizar'] = ['COM_PROMETHEUS_CONTATOS_ANONIMIZAR', 'contatos.anonimizar'];
+        }
+
+        $this->comMotivo = $acoes !== [];
+        FichaSoLeitura::barra($toolbar, $acoes, 'contato.cancel');
     }
 
     /**

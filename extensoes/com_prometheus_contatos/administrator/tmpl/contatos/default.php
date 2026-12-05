@@ -57,9 +57,10 @@ $semValor   = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
                         : (string) $item->nome;
                     $bloqueadoPorOutro = $item->checked_out && (int) $item->checked_out !== (int) $usuario->id;
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
-                    // O anonimizado abre só para leitura, para todo perfil que consulta contatos.
+                    // O anonimizado abre só para leitura, para todo perfil que consulta contatos; o inativo, para quem
+                    // edita (decisão 1B).
                     $abre              = $anonimizado
-                        || ($podeEditar && $item->situacao === 'ativo' && !$bloqueadoPorOutro);
+                        || ($podeEditar && ($item->situacao === 'inativo' || !$bloqueadoPorOutro));
                     $empresas          = array_map(
                         fn (array $e) => $e['empresa'] . ($e['cargo'] === '' ? '' : ' · ' . $e['cargo']),
                         $item->empresas

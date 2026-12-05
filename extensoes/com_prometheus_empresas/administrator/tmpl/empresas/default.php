@@ -69,7 +69,8 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts
                 <?php foreach ($this->items as $i => $item) :
                     $bloqueadoPorOutro = $item->checked_out && (int) $item->checked_out !== (int) $usuario->id;
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
-                    $abre              = $podeEditar && $item->situacao === 'ativo' && !$bloqueadoPorOutro;
+                    // O inativo abre só para leitura, sem bloqueio de edição (decisão 1B).
+                    $abre              = $podeEditar && ($item->situacao !== 'ativo' || !$bloqueadoPorOutro);
                     $soba              = $item->matriz_id !== null;
                     $papel             = $item->ordem === EmpresasComponent::ORDEM_DA_MATRIZ
                         ? Text::_('COM_PROMETHEUS_EMPRESAS_MATRIZ')

@@ -82,6 +82,12 @@ class ContratoController extends FichaDoCadastro
         return $this->app->getIdentity()->authorise(EmpresasComponent::ACAO_DO_CONTRATO, $this->option);
     }
 
+    protected function abreSoParaLeitura(int $id): bool
+    {
+        return $this->app->getIdentity()->authorise(EmpresasComponent::ACAO_DO_CONTRATO, $this->option)
+            && parent::abreSoParaLeitura($id);
+    }
+
     /**
      * @param   array<string, mixed>  $data  Dados.
      * @param   string                $key   Chave primária.

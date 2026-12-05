@@ -39,7 +39,7 @@ $mantem = Factory::getApplication()->getIdentity()
         <?php foreach ($visao->contratos as $contrato) : ?>
             <tr class="d-block d-md-table-row">
                 <th scope="row" class="d-block d-md-table-cell">
-                    <?php if ($mantem && $contrato->situacao === 'ativo') : ?>
+                    <?php if ($mantem) : ?>
                         <a href="<?php echo $visao->linkDeSaida('abrirContrato', (int) $contrato->id); ?>">
                             <?php echo $visao->escape($contrato->numero); ?>
                         </a>

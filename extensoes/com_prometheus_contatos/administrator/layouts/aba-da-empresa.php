@@ -59,7 +59,7 @@ $semValor = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
             ?>
             <tr class="d-block d-md-table-row">
                 <th scope="row" class="d-block d-md-table-cell">
-                    <?php if (!$anonimizado && $contato['situacao'] === 'ativo' && $displayData['edita']) : ?>
+                    <?php if (!$anonimizado && $displayData['edita']) : ?>
                         <a href="<?php echo $escapar(($displayData['abrir'])($contato['id'])); ?>">
                             <?php echo $escapar($contato['nome']); ?>
                         </a>
