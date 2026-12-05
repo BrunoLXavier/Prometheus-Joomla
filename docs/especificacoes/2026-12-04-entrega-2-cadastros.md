@@ -97,7 +97,7 @@ Esta entrega não cria regra de negócio nova; as decisões do questionário ree
 
 ## Mockups
 
-Alta fidelidade, clicável, em computador e celular de 360 px, tema claro e escuro: <https://claude.ai/artifact/ByYR6nxRgBJTPxR2r8eiCy> (cópia em `/mnt/project-files/entrega-2/prometheus-cadastros.html`). Aprovados pelo Bruno em 04/12/2026; depois da aprovação, a versão 2 alinhou ao manual (seções 7.2.16 e 7.4) o porte (PME ou Grande, fonte "Declaração da empresa" ou "Dado público"), os campos do contrato anterior (número, data, natureza do serviço e origem), o "ao menos e-mail ou telefone" do contato e a carga como "—".
+Alta fidelidade, clicável, em computador e celular de 360 px, tema claro e escuro: <https://claude.ai/artifact/ByYR6nxRgBJTPxR2r8eiCy> (cópia em `/mnt/project-files/entrega-2/prometheus-cadastros.html`). Aprovados pelo Bruno em 04/12/2026; depois da aprovação, a versão 2 alinhou ao manual (seções 7.2.16 e 7.4) o porte (PME ou Grande, fonte "Declaração da empresa" ou "Dado público"), os campos do contrato anterior (número, data, natureza do serviço e origem), o "ao menos e-mail ou telefone" do contato e a carga como "—". As telas que mudaram com as decisões da verificação de 05/12/2026 (ficha inativa só leitura, 1B; pergunta da ordem igual à automática, 9C) estão em <https://claude.ai/artifact/KsMfceowdLaaSfCcnTNYJF> (cópia em `/mnt/project-files/entrega-2/prometheus-cadastros-v3.html`), grupo "Decisões de 05/12"; a contagem na tela do pedido (3D) e o item do menu Sistema (4C) já estavam nos mockups aprovados.
 
 ## Critérios de aceite
 
