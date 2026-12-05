@@ -11,7 +11,7 @@ use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 /**
  * Uma empresa do contato: a empresa (busca), o cargo nela e, na ligação já gravada, a situação da empresa.
  *
- * @var array{form: \Joomla\CMS\Form\Form, basegroup: string, group: string} $displayData
+ * @var array{form: \Joomla\CMS\Form\Form, basegroup: string, group: string, travado: bool} $displayData
  */
 $form     = $displayData['form'];
 $empresa  = (int) $form->getValue('empresa_id');
@@ -31,9 +31,11 @@ $situacao = $servico instanceof EmpresasService ? ($servico->empresa($empresa)['
                     : 'COM_PROMETHEUS_CONTATOS_SITUACAO_INATIVO'); ?>
             </span>
         <?php endif; ?>
-        <button type="button" class="group-remove btn btn-outline-danger btn-sm"
-            aria-label="<?php echo Text::_('COM_PROMETHEUS_CONTATOS_DESVINCULAR_EMPRESA'); ?>">
-            <span class="icon-minus" aria-hidden="true"></span>
-        </button>
+        <?php if (!$displayData['travado']) : ?>
+            <button type="button" class="group-remove btn btn-outline-danger btn-sm"
+                aria-label="<?php echo Text::_('COM_PROMETHEUS_CONTATOS_DESVINCULAR_EMPRESA'); ?>">
+                <span class="icon-minus" aria-hidden="true"></span>
+            </button>
+        <?php endif; ?>
     </div>
 </div>
