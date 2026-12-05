@@ -59,7 +59,7 @@ As telas novas ficam no menu lateral **Prometheus**, grupo **Cadastros**: Empres
 
 | # | Ação | Esperado | Resultado |
 | --- | --- | --- | --- |
-| U-01 (`RR-03`) | Abra o menu do usuário (canto superior direito). | Versão do pacote 1.1.0 e a data da instalação de hoje. | |
+| U-01 (`RR-03`) | Abra Sistema › Gerenciar › Extensões e filtre por "prometheus". | O pacote Prometheus (pkg_prometheus) aparece na versão 1.1.0 e os componentes e plugins dos Cadastros estão ativos. | |
 | U-02 (`RR-03`) | Prometheus › Configuração › Domínios: abra o domínio "Teste de verificação" da entrega 1 e os valores dele. Depois Regras › Parâmetros e Auditoria › Trilha de auditoria. | Os valores, as ordens e as situações que você deixou na entrega 1 continuam; os parâmetros mantêm as vigências; a trilha mantém os eventos antigos. Há domínios novos (Tipo de empresa, Porte, UF, Subclasse da CNAE e outros). | |
 | U-03 (`RR-03`) | Prometheus: configuração › Opções › Permissões e Prometheus: regras › Opções › Permissões. | Ficaram como você as deixou na entrega 1 (inclusive a recusa do G-03). | |
 | U-04 | Abra o menu Prometheus. | Grupo Cadastros com Empresas, Contratos anteriores, Contatos, Colaboradores e Filas por área. | |
@@ -107,9 +107,9 @@ Os pedidos são do componente de privacidade do próprio Joomla. O titular confi
 
 | # | Ação | Esperado | Resultado |
 | --- | --- | --- | --- |
-| R-01 | Como Super Users: Usuários › Privacidade › Pedidos › Novo: e-mail `contato.um.novo@exemplo.invalid`, tipo Exportação. Salvar. No Mailpit, abra o e-mail e siga o link de confirmação (no site, cole o código se ele pedir). | O pedido passa para Confirmado. | |
+| R-01 | Como Super Users: Usuários › Privacidade › Pedidos › Novo: e-mail `contato.um.novo@exemplo.invalid`, tipo Exportação. Salvar. No Mailpit, abra o e-mail e siga o link de confirmação (no site, cole o código se ele pedir). Nota: o agente não ensaiou este passo na tela. | O pedido passa para Confirmado. | |
 | R-02 (`RS-21`) | Abra o pedido e use Exportar dados. | O arquivo XML traz o grupo "Prometheus: contatos" com nome, e-mail, telefone, finalidade, observações, empresas e cargos do Contato Fictício Um; nada do Contato Fictício Dois. | |
-| R-03 | Novo pedido: e-mail `contato.dois@exemplo.invalid`, tipo Remoção. Confirme pelo Mailpit como na R-01. | Pedido Confirmado. | |
+| R-03 | Novo pedido: e-mail `contato.dois@exemplo.invalid`, tipo Remoção. Confirme pelo Mailpit como na R-01. Nota: o agente não ensaiou este passo na tela. | Pedido Confirmado. | |
 | R-04 (`RD-04`) | Como `admin.teste`, abra o pedido da R-03 pelo endereço `index.php?option=com_privacy&view=requests` (o item do menu só aparece para o Super Users, PEN-209) e use Excluir dados (Delete Data). | Mensagem "1 contato do Prometheus anonimizado." O contato vira "Contato anonimizado nº <número>", situação Anonimizado, sem e-mail, telefone, observações, finalidade e cargo; abre só para consulta. A ficha da ABI continua listando-o na aba Contatos. A trilha registra a anonimização, quem fez e o motivo "Pedido de privacidade nº <número>". | |
 | R-05 | Contatos › marque o Contato Fictício Um › Anonimizar. | Pede motivo e avisa que não se desfaz. Cancele: o passo só confere o diálogo (o contato fica para a 3.7). | |
 
@@ -124,7 +124,7 @@ Os pedidos são do componente de privacidade do próprio Joomla. O titular confi
 | L-05 (`RN-37`) | Inative o Líder Fictício Um, com motivo. | Ele sai da fila de IA Cognitiva e o Líder Fictício Dois sobe para a posição 1. A trilha registra a saída. Reative o Líder Fictício Um: ele volta no fim (posição 2). | |
 | L-06 | Como `coord.teste`, abra Colaboradores › Novo e tente escolher a conta de acesso. | O campo Conta de acesso fica só leitura (só o Administrador liga). | |
 | L-07 (`RN-37`) | Duas sessões. Sessão 1 (`coord.teste`): Filas por área › IA Cognitiva, condução › Reordenar; use Descer no primeiro, sem salvar. Sessão 2 (`admin.teste`): abra a mesma fila. | A sessão 2 vê "Em reordenação por <nome do `coord.teste`> desde <hora>". | |
-| L-08 (`RN-37`) | Sessão 2: Auditoria › Bloqueios ativos › encerre a reserva da fila, com motivo. Abra a fila › Reordenar › mude a ordem › Salvar nova ordem, com motivo › Concluir. Sessão 1: Salvar nova ordem, com motivo. | Sessão 1 recusada: "A fila mudou desde que você a abriu: nada foi gravado." A fila fica na ordem da sessão 2. | |
+| L-08 (`RN-37`) | Sessão 2: Auditoria › Bloqueios ativos › encerre a reserva da fila, com motivo. Abra a fila › Reordenar › mude a ordem › Salvar nova ordem, com motivo › Concluir. Sessão 1: Salvar nova ordem, com motivo. Nota: o agente não ensaiou este passo na tela. Se a reserva da fila não aparecer em Bloqueios ativos para encerrar, espere o tempo do bloqueio (parâmetro `bloqueio.expira_minutos`) e siga com a sessão 1. | Sessão 1 recusada: "A fila mudou desde que você a abriu: nada foi gravado." A fila fica na ordem da sessão 2. | |
 | L-09 (`RN-37`) | Sessão 1: feche, abra Reordenar de novo, mude a ordem e Salvar nova ordem com o motivo "Teste de reordenação". | Pede o motivo; grava; a trilha mostra a ordem antes e depois e o motivo. "Voltar à ordem automática" devolve a ordem pela entrada ou pela última designação. | |
 | L-10 | Enquanto a sessão 1 está em Reordenar, a sessão 2 abre o Líder Fictício Dois e tira a área de apoio IA Cognitiva. Salvar. | Recusado: a fila está sendo reordenada por outra pessoa; nada foi gravado. | |
 
