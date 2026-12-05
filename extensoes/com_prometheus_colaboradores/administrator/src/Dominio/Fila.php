@@ -73,10 +73,12 @@ final class Fila
     /**
      * @param   list<int>  $ordem       Os mesmos colaboradores, na ordem nova.
      * @param   int        $versaoLida  A versão que a tela leu.
+     * @param   bool       $fixar       Com a ordem igual à automática, a Coordenação a fixa como ajuste manual de
+     *                                  todos, em vez de voltar à automática (decisão 9C).
      *
      * @throws  FilaRecusada  VERSAO_DESATUALIZADA (a fila mudou desde a leitura) ou ORDEM_INVALIDA.
      */
-    public function reordenada(array $ordem, int $versaoLida): self
+    public function reordenada(array $ordem, int $versaoLida, bool $fixar = false): self
     {
         if ($versaoLida !== $this->versao) {
             throw new FilaRecusada(FilaRecusada::VERSAO_DESATUALIZADA);
@@ -93,8 +95,11 @@ final class Fila
         $porId = array_combine($atuais, $this->posicoes);
 
         if ($ordem === $this->automatica()) {
-            // De volta à ordem automática: ninguém fica com o ajuste manual.
-            return $this->com(array_map(fn (int $id) => $porId[$id]->semAjuste(), $ordem));
+            // Fixada, todos ficam com o ajuste manual; de volta à automática, ninguém.
+            return $this->com(array_map(
+                fn (int $id) => $fixar ? $porId[$id]->ajustada() : $porId[$id]->semAjuste(),
+                $ordem
+            ));
         }
 
         $movidos  = OrdemMinima::movidos(array_map(fn (int $id) => (int) array_search($id, $atuais, true), $ordem));

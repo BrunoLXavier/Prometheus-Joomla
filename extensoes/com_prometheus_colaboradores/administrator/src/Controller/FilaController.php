@@ -16,8 +16,9 @@ use Prometheus\Component\Colaboradores\Administrator\Model\FilaModel;
 /**
  * Reordenação de uma fila (RN-37, decisão 4A, manual 7.2.16, regra 5). "Reordenar" (fila.edit) reserva a fila pelo
  * check-out, o bloqueio de edição da Base: quem chega depois a vê em edição, só para leitura. "Salvar nova ordem"
- * (fila.salvarOrdem) exige a reserva viva, o motivo e a versão lida (ReordenarFila); "Concluir" (fila.cancel) devolve a
- * reserva. Não há fila nova nem gravação pela ficha: as filas nascem da semente e das gravações dos colaboradores.
+ * (fila.salvarOrdem) exige a reserva viva, o motivo e a versão lida (ReordenarFila), com a escolha de fixar a ordem
+ * igual à automática (decisão 9C); "Concluir" (fila.cancel) devolve a reserva. Não há fila nova nem gravação pela
+ * ficha: as filas nascem da semente e das gravações dos colaboradores.
  */
 class FilaController extends ControladorDeFicha
 {
@@ -63,18 +64,12 @@ class FilaController extends ControladorDeFicha
             $modelo->checkout($id);
         }
 
-        $pedido = new PedidoDeReordenacao(
-            $id,
-            array_map('intval', (array) $this->input->post->get('ordem', [], 'array')),
-            (int) $this->input->post->getInt('versao'),
-            // Como foi digitado: o motivo é registro da auditoria e sai escapado em toda tela.
-            (string) $this->input->post->get('motivo', '', 'raw')
-        );
-
         try {
             $mudou = $this->componente()->casos()->reordenarFila()->executar(
-                $pedido,
-                (int) $this->app->getIdentity()->id
+                $this->pedido($id),
+                (int) $this->app->getIdentity()->id,
+                // Só vale com a ordem igual à automática (decisão 9C); a tela o pergunta nesse caso.
+                (bool) $this->input->post->getInt('fixar')
             );
             $this->setMessage(Text::_($mudou
                 ? 'COM_PROMETHEUS_COLABORADORES_ORDEM_SALVA'
@@ -105,6 +100,17 @@ class FilaController extends ControladorDeFicha
     protected function allowEdit($data = [], $key = 'id')
     {
         return $this->app->getIdentity()->authorise(ColaboradoresComponent::ACAO_REORDENAR, $this->option);
+    }
+
+    private function pedido(int $id): PedidoDeReordenacao
+    {
+        return new PedidoDeReordenacao(
+            $id,
+            array_map('intval', (array) $this->input->post->get('ordem', [], 'array')),
+            (int) $this->input->post->getInt('versao'),
+            // Como foi digitado: o motivo é registro da auditoria e sai escapado em toda tela.
+            (string) $this->input->post->get('motivo', '', 'raw')
+        );
     }
 
     private function componente(): ColaboradoresComponent
