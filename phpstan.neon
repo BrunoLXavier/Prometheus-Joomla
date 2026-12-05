@@ -16,6 +16,9 @@ parameters:
         - vendor/joomla/joomla-cms/administrator/components/com_privacy/src
         # O override da visão do pedido (tpl_prometheus_admin) mostra o registro de ações, como o original.
         - vendor/joomla/joomla-cms/administrator/components/com_actionlogs/src
+        # O override do menu da administração (tpl_prometheus_admin) lê o preset pelo MenusHelper e recebe o CssMenu.
+        - vendor/joomla/joomla-cms/administrator/components/com_menus/src
+        - vendor/joomla/joomla-cms/administrator/modules/mod_menu/src
         - vendor/joomla/joomla-cms/libraries/vendor/joomla
         # A resposta do cliente HTTP do Joomla (Joomla\Http\Response) estende a do Laminas (senhas vazadas).
         - vendor/joomla/joomla-cms/libraries/vendor/laminas/laminas-diactoros/src
