@@ -4,6 +4,7 @@ namespace Prometheus\Biblioteca\Joomla\Mvc;
 
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Toolbar\Toolbar;
+use Joomla\CMS\User\User;
 use Prometheus\Biblioteca\Joomla\Idioma;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -11,9 +12,10 @@ use Prometheus\Biblioteca\Joomla\Idioma;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A ficha do registro que só se consulta (o inativo dos Cadastros, decisão 1B, manual 7.4): campos travados e a barra
- * com "Mais ações" (as tarefas com motivo que quem vê pode, como o Reativar) e Fechar. O controlador a abre sem o
- * bloqueio de edição (ControladorDeFicha::abreSoParaLeitura()) e continua recusando toda gravação.
+ * A ficha do registro que só se consulta (o inativo dos Cadastros, decisão 1B, manual 7.4, e qualquer registro para
+ * quem só consulta): campos travados e a barra com "Mais ações" (as tarefas com motivo que quem vê pode, como o
+ * Reativar e o Excluir definitivamente) e Fechar. O controlador a abre sem o bloqueio de edição
+ * (ControladorDeFicha::abreSoParaLeitura()) e continua recusando toda gravação.
  */
 final class FichaSoLeitura
 {
@@ -29,15 +31,40 @@ final class FichaSoLeitura
     }
 
     /**
-     * O Reativar de "Mais ações": a tarefa da lista, com o diálogo do motivo (DialogoDeMotivo) e o cid[] da ficha.
-     *
-     * @param   string  $lista  Controlador da lista (a tarefa vai como <lista>.reativar).
-     *
-     * @return  array{reativar: array{0: string, 1: string}}
+     * Tarefas da lista que a ficha do inativo oferece em "Mais ações" (manual 7.4), com o rótulo.
      */
-    public static function reativar(string $lista): array
-    {
-        return ['reativar' => ['LIB_PROMETHEUS_REATIVAR', $lista . '.reativar']];
+    private const DO_INATIVO = [
+        'reativar'               => 'LIB_PROMETHEUS_REATIVAR',
+        'excluirDefinitivamente' => 'LIB_PROMETHEUS_EXCLUIR_DEFINITIVAMENTE',
+    ];
+
+    /**
+     * O Reativar e o Excluir definitivamente de "Mais ações", cada um só para quem pode (PermissaoComMotivo, a mesma
+     * conferência do controlador da lista): as tarefas da lista, com o diálogo do motivo (DialogoDeMotivo) e o cid[]
+     * da ficha.
+     *
+     * @param   string                 $lista    Controlador da lista (a tarefa vai como <lista>.<tarefa>).
+     * @param   User|null              $usuario  Quem vê a ficha.
+     * @param   string                 $opcao    Componente onde a ação é conferida.
+     * @param   array<string, string>  $acoes    Tarefa => ação da ACL, as do controlador da lista.
+     *
+     * @return  array<string, array{0: string, 1: string}>
+     */
+    public static function doInativo(
+        string $lista,
+        ?User $usuario,
+        string $opcao,
+        array $acoes = PermissaoComMotivo::ACOES
+    ): array {
+        $botoes = [];
+
+        foreach (self::DO_INATIVO as $tarefa => $rotulo) {
+            if (PermissaoComMotivo::pode($tarefa, $usuario, $opcao, $acoes)) {
+                $botoes[$tarefa] = [$rotulo, $lista . '.' . $tarefa];
+            }
+        }
+
+        return $botoes;
     }
 
     /**

@@ -29,7 +29,7 @@ $acao  = 'index.php?option=com_prometheus_empresas&view=' . $displayData['ficha'
     . (int) $item->id;
 ?>
 <form action="<?php echo Route::_($acao); ?>" method="post" name="adminForm" id="item-form" class="form-validate">
-    <?php if ($visao->soLeitura) : ?>
+    <?php if ($visao->inativo) : ?>
         <div class="alert alert-info" role="status"><?php echo $visao->avisoDoInativo(); ?></div>
     <?php endif; ?>
     <div class="main-card">

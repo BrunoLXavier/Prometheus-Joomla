@@ -47,14 +47,26 @@ abstract class FichaDoCadastro extends ControladorDeFicha
     }
 
     /**
-     * O inativo, para quem tem a permissão de editar (a do núcleo, sem a recusa do inativo de allowEdit()).
+     * Só leitura, para quem consulta (core.manage): o inativo (decisão 1B) e, para quem não edita o ativo (o Leitor),
+     * qualquer registro (especificação da entrega 2, "consultar: todos os perfis internos").
      */
     protected function abreSoParaLeitura(int $id): bool
     {
         $tabela = $this->getModel()->getTable();
 
-        return $tabela->load($id) && $tabela->situacao === Situacao::Inativo->value
-            && parent::allowEdit(['id' => $id], 'id');
+        if (!$tabela->load($id) || !$this->app->getIdentity()->authorise('core.manage', $this->option)) {
+            return false;
+        }
+
+        return $tabela->situacao === Situacao::Inativo->value || !$this->editaOAtivo($id);
+    }
+
+    /**
+     * A permissão de editar o registro ativo (a do núcleo, sem a recusa do inativo de allowEdit()).
+     */
+    protected function editaOAtivo(int $id): bool
+    {
+        return parent::allowEdit(['id' => $id], 'id');
     }
 
     /**

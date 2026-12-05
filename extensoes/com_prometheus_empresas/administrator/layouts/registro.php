@@ -52,8 +52,8 @@ $mudou  = $visao->nomeDoUsuario((int) $item->modified_by);
             </dd>
             <?php if (!empty($item->modified) && $item->modified !== $item->created) : ?>
                 <dt>
-                    <?php echo Text::_($visao->soLeitura
-                        ? 'COM_PROMETHEUS_EMPRESAS_INATIVADO_EM'
+                    <?php echo Text::_($visao->inativo
+                        ? $visao::ROTULO_INATIVADO
                         : 'COM_PROMETHEUS_EMPRESAS_ALTERADO_EM'); ?>
                 </dt>
                 <dd>

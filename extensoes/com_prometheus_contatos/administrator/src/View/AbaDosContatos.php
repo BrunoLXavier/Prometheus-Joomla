@@ -55,7 +55,8 @@ final class AbaDosContatos
                     )
                     : '',
                 'vincular' => $vincula ? self::vincular($empresaId) : null,
-                'edita'    => (bool) $usuario?->authorise('core.edit', ContatosComponent::OPCAO),
+                // Quem consulta contatos abre a ficha (só leitura para quem não edita).
+                'consulta' => (bool) $usuario?->authorise('core.manage', ContatosComponent::OPCAO),
             ],
             JPATH_ADMINISTRATOR . '/components/' . ContatosComponent::OPCAO . '/layouts'
         );

@@ -43,6 +43,11 @@ abstract class FichaDoCadastro extends HtmlView
     protected const string AVISO_INATIVO = '';
 
     /**
+     * Rótulo de quando foi inativado, no quadro "Registro" (concorda com o registro: a empresa, o contrato).
+     */
+    public const string ROTULO_INATIVADO = 'COM_PROMETHEUS_EMPRESAS_INATIVADO_EM';
+
+    /**
      * Chaves dos títulos de registro novo e de edição.
      */
     protected const string TITULO_NOVO   = '';
@@ -64,9 +69,14 @@ abstract class FichaDoCadastro extends HtmlView
     public array $abas = [];
 
     /**
-     * Se o registro só se consulta (inativo).
+     * Se o registro só se consulta: o inativo, ou qualquer um para quem não edita (o Leitor).
      */
     public bool $soLeitura = false;
+
+    /**
+     * Se o registro está inativo (o aviso de quem inativou e o "Mais ações").
+     */
+    public bool $inativo = false;
 
     /**
      * Se a barra tem uma tarefa com motivo (Inativar, Reativar): a tela imprime o diálogo e o cid[] da ficha.
@@ -86,7 +96,8 @@ abstract class FichaDoCadastro extends HtmlView
 
         $this->form      = $model->getForm();
         $this->item      = $model->getItem();
-        $this->soLeitura = !empty($this->item->id) && ($this->item->situacao ?? '') === Situacao::Inativo->value;
+        $this->inativo   = !empty($this->item->id) && ($this->item->situacao ?? '') === Situacao::Inativo->value;
+        $this->soLeitura = $this->inativo || (!empty($this->item->id) && !$this->podeGravar(false));
 
         if ($this->soLeitura) {
             FichaSoLeitura::travar($this->form);
@@ -205,19 +216,15 @@ abstract class FichaDoCadastro extends HtmlView
     {
         ToolbarHelper::title($this->escape($this->nomeDoRegistro()), 'eye');
 
-        $pode            = PermissaoComMotivo::pode(
-            'reativar',
+        $acoes           = $this->inativo ? FichaSoLeitura::doInativo(
+            static::LISTA,
             $this->getCurrentUser(),
             EmpresasComponent::OPCAO,
             $this->acoesComMotivo()
-        );
-        $this->comMotivo = $pode;
+        ) : [];
+        $this->comMotivo = $acoes !== [];
 
-        FichaSoLeitura::barra(
-            $toolbar,
-            $pode ? FichaSoLeitura::reativar(static::LISTA) : [],
-            static::FICHA . '.cancel'
-        );
+        FichaSoLeitura::barra($toolbar, $acoes, static::FICHA . '.cancel');
     }
 
     /**

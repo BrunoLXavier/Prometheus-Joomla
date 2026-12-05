@@ -33,7 +33,7 @@ $inativou = $visao->nomeDoUsuario((int) $item->modified_by);
                     <?php echo Text::sprintf('COM_PROMETHEUS_CONTATOS_POR', $visao->escape($criou)); ?>
                 <?php endif; ?>
             </dd>
-            <?php if ($visao->soLeitura) : ?>
+            <?php if ($visao->inativo) : ?>
                 <dt><?php echo Text::_('COM_PROMETHEUS_CONTATOS_INATIVADO_EM'); ?></dt>
                 <dd>
                     <?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC5')); ?>

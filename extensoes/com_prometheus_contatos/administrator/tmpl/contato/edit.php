@@ -23,7 +23,7 @@ $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_contatos/layouts';
 $acao    = 'index.php?option=com_prometheus_contatos&view=contato&layout=edit&id=' . (int) $item->id;
 ?>
 <form action="<?php echo Route::_($acao); ?>" method="post" name="adminForm" id="item-form" class="form-validate">
-    <?php if ($this->soLeitura) : ?>
+    <?php if ($this->inativo) : ?>
         <div class="alert alert-info" role="status"><?php echo $this->avisoDoInativo(); ?></div>
     <?php endif; ?>
     <div class="main-card">

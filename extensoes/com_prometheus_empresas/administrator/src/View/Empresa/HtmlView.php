@@ -29,6 +29,8 @@ class HtmlView extends FichaDoCadastro
     protected const string TITULO_NOVO   = 'COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA';
     protected const string TITULO_EDITAR = 'COM_PROMETHEUS_EMPRESAS_EMPRESA_EDITAR';
 
+    public const string ROTULO_INATIVADO = 'COM_PROMETHEUS_EMPRESAS_INATIVADA_EM';
+
     /**
      * @var list<object>
      */

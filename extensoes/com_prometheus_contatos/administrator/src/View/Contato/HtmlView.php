@@ -53,9 +53,14 @@ class HtmlView extends BaseHtmlView
     public bool $comMotivo = false;
 
     /**
-     * Se o contato só se consulta (inativo).
+     * Se o contato só se consulta: o inativo, ou qualquer um para quem não edita (o Leitor).
      */
     public bool $soLeitura = false;
+
+    /**
+     * Se o contato está inativo (o aviso de quem inativou e o "Mais ações").
+     */
+    public bool $inativo = false;
 
     /**
      * @param   string|null  $tpl  Sublayout.
@@ -74,7 +79,9 @@ class HtmlView extends BaseHtmlView
         if ($this->anonimizado()) {
             $this->setLayout('anonimizado');
         } else {
-            $this->soLeitura = ($this->item->situacao ?? '') === 'inativo';
+            $this->inativo   = ($this->item->situacao ?? '') === 'inativo';
+            $this->soLeitura = $this->inativo || (!empty($this->item->id)
+                && !ContentHelper::getActions(ContatosComponent::OPCAO)->get('core.edit'));
 
             if ($this->soLeitura) {
                 FichaSoLeitura::travar($this->form);
@@ -190,8 +197,8 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * O anonimizado só tem o Fechar; o inativo, "Mais ações" com Reativar e Anonimizar, cada um para quem pode
-     * (mockup "Contato inativo"), e Fechar.
+     * O anonimizado só tem o Fechar; o inativo, "Mais ações" com Reativar, Excluir definitivamente (manual 7.4) e
+     * Anonimizar, cada um para quem pode (mockup "Contato inativo"), e Fechar; o ativo de quem só consulta, o Fechar.
      */
     private function barraDaConsulta(Toolbar $toolbar): void
     {
@@ -206,11 +213,11 @@ class HtmlView extends BaseHtmlView
 
         $usuario = $this->getCurrentUser();
         $opcoes  = ContatosComponent::ACOES_COM_MOTIVO;
-        $acoes   = PermissaoComMotivo::pode('reativar', $usuario, ContatosComponent::OPCAO, $opcoes)
-            ? FichaSoLeitura::reativar('contatos')
+        $acoes   = $this->inativo
+            ? FichaSoLeitura::doInativo('contatos', $usuario, ContatosComponent::OPCAO, $opcoes)
             : [];
 
-        if (PermissaoComMotivo::pode('anonimizar', $usuario, ContatosComponent::OPCAO, $opcoes)) {
+        if ($this->inativo && PermissaoComMotivo::pode('anonimizar', $usuario, ContatosComponent::OPCAO, $opcoes)) {
             $acoes['anonimizar'] = ['COM_PROMETHEUS_CONTATOS_ANONIMIZAR', 'contatos.anonimizar'];
         }
 

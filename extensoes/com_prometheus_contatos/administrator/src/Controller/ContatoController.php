@@ -58,14 +58,19 @@ class ContatoController extends ControladorDeFicha
     }
 
     /**
-     * O anonimizado abre só para leitura para todo perfil que consulta contatos (RD-04); o inativo, para quem tem a
-     * permissão de editar (a do núcleo, sem a recusa do inativo de allowEdit(); decisão 1B).
+     * Só leitura, para todo perfil que consulta contatos (core.manage): o anonimizado (RD-04), o inativo (decisão 1B)
+     * e, para quem não edita o ativo (o Leitor), qualquer contato (especificação da entrega 2, "consultar: todos os
+     * perfis internos"). A permissão de editar é a do núcleo, sem a recusa do inativo de allowEdit().
      */
     protected function abreSoParaLeitura(int $id): bool
     {
         $situacao = $this->situacaoDe($id);
 
-        return $situacao === 'anonimizado' || ($situacao === 'inativo' && parent::allowEdit(['id' => $id], 'id'));
+        if ($situacao === null || !$this->app->getIdentity()->authorise('core.manage', $this->option)) {
+            return false;
+        }
+
+        return $situacao !== 'ativo' || !parent::allowEdit(['id' => $id], 'id');
     }
 
     /**

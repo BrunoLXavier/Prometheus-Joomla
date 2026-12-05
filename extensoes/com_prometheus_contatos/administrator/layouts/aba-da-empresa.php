@@ -13,7 +13,7 @@ use Joomla\CMS\Layout\LayoutHelper;
  * celular cada linha vira um cartão.
  *
  * @var array{contatos: list<array{id: int, nome: string, cargo: string, email: string, situacao: string}>,
- *            abrir: \Closure(int): string, novo: string, edita: bool,
+ *            abrir: \Closure(int): string, novo: string, consulta: bool,
  *            vincular: array{form: \Joomla\CMS\Form\Form, acao: string}|null} $displayData
  */
 $escapar  = fn (string $texto) => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
@@ -59,7 +59,7 @@ $semValor = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
             ?>
             <tr class="d-block d-md-table-row">
                 <th scope="row" class="d-block d-md-table-cell">
-                    <?php if (!$anonimizado && $displayData['edita']) : ?>
+                    <?php if (!$anonimizado && $displayData['consulta']) : ?>
                         <a href="<?php echo $escapar(($displayData['abrir'])($contato['id'])); ?>">
                             <?php echo $escapar($contato['nome']); ?>
                         </a>
