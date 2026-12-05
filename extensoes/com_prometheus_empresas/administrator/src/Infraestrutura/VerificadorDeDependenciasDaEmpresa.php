@@ -36,8 +36,8 @@ final class VerificadorDeDependenciasDaEmpresa implements VerificadorDeDependenc
             $dependencias[] = new Dependencia(
                 Text::_('COM_PROMETHEUS_EMPRESAS_DEPENDENCIA_CONTRATOS'),
                 $contratos,
-                Route::_('index.php?option=com_prometheus_empresas&view=contratos&filter[empresa_id]='
-                    . $id, false)
+                Route::_('index.php?option=com_prometheus_empresas&view=contratos&filter[situacao]=todos'
+                    . '&filter[empresa_id]=' . $id, false)
             );
         }
 

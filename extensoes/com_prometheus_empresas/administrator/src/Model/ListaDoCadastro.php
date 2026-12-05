@@ -20,6 +20,11 @@ abstract class ListaDoCadastro extends ModeloDeLista
     protected const string OPCAO = EmpresasComponent::OPCAO;
 
     /**
+     * Valor do filtro de situação que lista ativos e inativos.
+     */
+    protected const string TODOS = 'todos';
+
+    /**
      * #__prometheus_empresas_<entidade>.
      */
     protected const string TABELA = '';
@@ -87,7 +92,8 @@ abstract class ListaDoCadastro extends ModeloDeLista
     protected function getListQuery()
     {
         $db       = $this->getDatabase();
-        $situacao = (Situacao::tryFrom((string) $this->getState('filter.situacao')) ?? Situacao::Ativo)->value;
+        $filtro   = (string) $this->getState('filter.situacao');
+        $situacao = (Situacao::tryFrom($filtro) ?? Situacao::Ativo)->value;
         $ordem    = (string) $this->getState('list.ordering');
         $ordem    = \in_array($ordem, static::ORDENAVEIS, true) ? $ordem : static::ORDENAVEIS[0];
         $direcao  = strtoupper((string) $this->getState('list.direction', static::DIRECAO)) === 'DESC' ? 'DESC' : 'ASC';
@@ -101,9 +107,11 @@ abstract class ListaDoCadastro extends ModeloDeLista
                 $db->quoteName('#__users', 'u'),
                 $db->quoteName('u.id') . ' = ' . $db->quoteName('a.checked_out')
             )
-            ->where($db->quoteName('a.situacao') . ' = :situacao')
-            ->bind(':situacao', $situacao)
             ->order($db->quoteName($ordem) . ' ' . $direcao);
+
+        if ($filtro !== static::TODOS) {
+            $consulta->where($db->quoteName('a.situacao') . ' = :situacao')->bind(':situacao', $situacao);
+        }
 
         $this->buscar($consulta);
         $this->ampliar($consulta);
