@@ -80,6 +80,11 @@ final class CsvDaTrilha
         $evento  = (new EventoDeAuditoria($contexto, 0, AcaoAuditada::ALTERACAO, 0))->comValores($valores, [])
             ->mascarado(CamposDoFormulario::sensiveis($contexto));
 
-        return $valores === [] ? '' : (string) json_encode($evento->antes(), JSON_UNESCAPED_UNICODE);
+        $visiveis = array_map(
+            static fn ($valor) => $valor === EventoDeAuditoria::MASCARA_PESSOAL ? Text::_($valor) : $valor,
+            $evento->antes()
+        );
+
+        return $valores === [] ? '' : (string) json_encode($visiveis, JSON_UNESCAPED_UNICODE);
     }
 }
