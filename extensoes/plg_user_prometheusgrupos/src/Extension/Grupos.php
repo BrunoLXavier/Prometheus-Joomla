@@ -37,12 +37,13 @@ final class Grupos extends CMSPlugin implements SubscriberInterface
     private const CONFIGURACAO = 'com_prometheus_configuracao';
 
     /**
-     * As ações que só o Administrador recebe, com a chave da recusa: a exclusão definitiva (RD-14, RF-ACL-001) e a
-     * anonimização do contato (RD-04, especificação da entrega 2).
+     * As ações que só o Administrador recebe, com a chave da recusa: a exclusão definitiva (RD-14, RF-ACL-001), a
+     * anonimização do contato (RD-04, especificação da entrega 2) e a conta de acesso do colaborador (manual 7.2.16).
      */
     private const SO_DO_ADMINISTRADOR = [
         'prometheus.excluir_definitivo' => 'PLG_USER_PROMETHEUSGRUPOS_EXCLUSAO_SO_ADMINISTRADOR',
         'prometheus.anonimizar'         => 'PLG_USER_PROMETHEUSGRUPOS_ANONIMIZAR_SO_ADMINISTRADOR',
+        'prometheus.conta_ligar'        => 'PLG_USER_PROMETHEUSGRUPOS_CONTA_SO_ADMINISTRADOR',
     ];
 
     protected $autoloadLanguage = true;

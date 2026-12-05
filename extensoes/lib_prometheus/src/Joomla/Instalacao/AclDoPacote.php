@@ -56,5 +56,16 @@ final class AclDoPacote
             'prometheus.inativar' => ['coordenacao'],
             'prometheus.reativar' => ['coordenacao'],
         ],
+        // Colaboradores: consultar, todos os internos; manter e reordenar as filas, a Coordenação; ligar a conta de
+        // acesso, só o Administrador ("*", e o plg_user_prometheusgrupos recusa concedê-la a outro grupo).
+        'com_prometheus_colaboradores' => [
+            '*'                         => ['administrador'],
+            'core.manage'               => ['interno'],
+            'core.create'               => ['coordenacao'],
+            'core.edit'                 => ['coordenacao'],
+            'prometheus.inativar'       => ['coordenacao'],
+            'prometheus.reativar'       => ['coordenacao'],
+            'prometheus.fila_reordenar' => ['coordenacao'],
+        ],
     ];
 }
