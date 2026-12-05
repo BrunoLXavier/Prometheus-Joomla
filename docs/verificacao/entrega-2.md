@@ -51,7 +51,7 @@ Contatos: "Contato Fictício Um" (`contato.um@exemplo.invalid`) e "Contato Fict�
 
 ### 2.4 Menu
 
-As telas novas ficam no menu lateral **Prometheus**, grupo **Cadastros**: Empresas, Contratos anteriores, Contatos, Colaboradores e Filas por área. Os pedidos de privacidade ficam em Usuários › Privacidade › Pedidos (e, para o Super Users, também em Prometheus › Sistema › Pedidos de privacidade).
+As telas novas ficam no menu lateral **Prometheus**, grupo **Cadastros**: Empresas, Contratos anteriores, Contatos, Colaboradores e Filas por área. Os pedidos de privacidade ficam em Prometheus › Sistema › Pedidos de privacidade, também para o Administrador do Prometheus (decisão 4C), e, para o Super Users, também em Usuários › Privacidade › Pedidos.
 
 ## 3. Passos
 
@@ -78,6 +78,8 @@ As telas novas ficam no menu lateral **Prometheus**, grupo **Cadastros**: Empres
 | C-08 (`RF-ORG-001`) | Empresas › Novo: digite o CNPJ alfanumérico em minúsculas e com espaços, ` a1.b2c.3d4/0001-93 `, razão social "Gama Delta Tecnologia Ltda". Salvar. | Aceito e gravado como `A1.B2C.3D4/0001-93`, sigla GDT. Na lista, a busca por `a1b2c3d4` acha a empresa. | |
 | C-09 (`RF-ORG-007`) | Abra a matriz ABI, troque a CNAE para `6201-5/01` e salve. Na lista, filtre Segmento = Informação e comunicação; depois Indústrias de transformação. | O segmento da ficha passou para "Informação e comunicação". O primeiro filtro acha a ABI; o segundo não acha mais. Volte a CNAE para `2930-1/01`. | |
 | C-10 (`RF-ORG-006`) | Como `admin.teste`: Empresas › Novo, `99.000.111/0001-65`, "Zeta Ômega Ltda", salve (sigla ZO). Marque-a na lista › Excluir definitivamente, com motivo. Depois Novo com outra raiz, `55.666.777/0001-81`, "Zeta Ômega S.A.". | A exclusão pede motivo e entra na trilha. A empresa da outra raiz recebe ZO2: a ZO continua reservada à raiz excluída (cadastrada de novo, a `99.000.111` volta a ter a ZO). | |
+| C-11 (`RF-BAS-001`, decisão 1B) | Como `coord.teste`: Empresas, marque a "Alfa Beta Inovação S.A." (ABI2) › Inativar, com o motivo "Teste da ficha inativa". Filtre Situação = Inativos e abra a ABI2 pelo nome. | A ficha abre só para leitura, com o nome da empresa no título: campos travados, sem Salvar; aviso "Empresa inativa desde <data e hora>, por <nome do `coord.teste`>: “Teste da ficha inativa”. Só consulta: reative para editar."; no quadro Registro, o selo Inativo e "Inativado em". A barra tem só "Mais ações" (com Reativar) e Fechar. Em Auditoria › Bloqueios ativos (como `admin.teste`), a ABI2 não aparece. Como `leitor.teste`, nos inativos, a ABI2 aparece sem link: só quem edita o ativo abre a ficha do inativo. | |
+| C-12 (`RF-BAS-001`, decisão 1B) | Como `coord.teste`, na ficha da C-11, Mais ações › Reativar, com motivo. | O diálogo do motivo é o mesmo da lista; a empresa volta a ativa e a ficha volta a abrir para edição. | |
 
 ### 3.3 Contratos anteriores e empresa nova
 
@@ -89,6 +91,7 @@ As telas novas ficam no menu lateral **Prometheus**, grupo **Cadastros**: Empres
 | K-04 (`RF-ORG-004`) | Novo contrato com data de amanhã. | Recusado: "A data do contrato não pode ser futura." | |
 | K-05 (`RF-ORG-004`) | Novo contrato, de novo `CA-2025-07`, mesma empresa, origem ISI SVP, data 01/08/2025. | Recusado: "Já há contrato ativo com este número nesta empresa e origem", com o link do contrato da K-03. Com a origem IST EDI, o mesmo número grava. | |
 | K-06 | Cadastros › Contratos anteriores (lista própria). | Os contratos aparecem com a empresa e a sigla; os filtros por situação, origem, período e empresa funcionam. | |
+| K-07 (decisão 1B) | Inative o contrato `CA-2020-01`, com motivo, e abra-o pela lista (filtro Inativos) e pela aba Contratos anteriores da ABI. | Abre só para leitura, com o número no título, o aviso de quem inativou, quando e o motivo, e "Mais ações" › Reativar e Fechar. Reative-o por Mais ações: a ficha volta a abrir para edição. | |
 
 ### 3.4 Contatos
 
@@ -100,6 +103,7 @@ As telas novas ficam no menu lateral **Prometheus**, grupo **Cadastros**: Empres
 | N-04 (`RD-04`) | Abra o contato, troque o e-mail para `contato.um.novo@exemplo.invalid` e salve. Na Trilha de auditoria (como `admin.teste`), abra o evento. | A trilha diz que o e-mail mudou, com "[dado pessoal]" no antes e no depois; nenhum dos dois e-mails aparece. | |
 | N-05 | Crie "Contato Fictício Dois", `contato.dois@exemplo.invalid`, telefone `(21) 90000-0001`, finalidade Prospecção e relacionamento, ligado à ABI com o cargo "Diretora". | Gravado; a aba Contatos da ABI mostra (2). | |
 | N-06 (`RF-BAS-002`) | Como `admin.teste`: Empresas, marque a matriz ABI › Excluir definitivamente, com motivo. | Recusado; a tela lista o que depende: os contratos anteriores e os contatos ligados, cada um com o número. | |
+| N-07 (decisão 1B, manual 7.4) | Crie "Contato Fictício Três", `contato.tres@exemplo.invalid`, ligado só à ABI2. Inative-o, com motivo; inative também a ABI2. Abra o contato pela lista (filtro Inativos) e use Mais ações › Reativar, com motivo. | A ficha do contato abre só para leitura, com o aviso de quem inativou, quando e o motivo; como `coord.teste`, Mais ações tem só Reativar (Anonimizar é do Administrador). O Reativar é recusado: "A empresa está inativa: reative-a antes de reativar este registro." Reative a ABI2 e depois o contato: grava, e a ficha volta a abrir para edição. | |
 
 ### 3.5 Privacidade
 
@@ -110,7 +114,7 @@ Os pedidos são do componente de privacidade do próprio Joomla. O titular confi
 | R-01 | Como Super Users: Usuários › Privacidade › Pedidos › Novo: e-mail `contato.um.novo@exemplo.invalid`, tipo Exportação. Salvar. No Mailpit, abra o e-mail e siga o link de confirmação (no site, cole o código se ele pedir). Nota: o agente não ensaiou este passo na tela. | O pedido passa para Confirmado. | |
 | R-02 (`RS-21`) | Abra o pedido e use Exportar dados. | O arquivo XML traz o grupo "Prometheus: contatos" com nome, e-mail, telefone, finalidade, observações, empresas e cargos do Contato Fictício Um; nada do Contato Fictício Dois. | |
 | R-03 | Novo pedido: e-mail `contato.dois@exemplo.invalid`, tipo Remoção. Confirme pelo Mailpit como na R-01. Nota: o agente não ensaiou este passo na tela. | Pedido Confirmado. | |
-| R-04 (`RD-04`) | Como `admin.teste`, abra o pedido da R-03 pelo endereço `index.php?option=com_privacy&view=requests` (o item do menu só aparece para o Super Users, PEN-209) e use Excluir dados (Delete Data). | Mensagem "1 contato do Prometheus anonimizado." O contato vira "Contato anonimizado nº <número>", situação Anonimizado, sem e-mail, telefone, observações, finalidade e cargo; abre só para consulta. A ficha da ABI continua listando-o na aba Contatos. A trilha registra a anonimização, quem fez e o motivo "Pedido de privacidade nº <número>". | |
+| R-04 (`RD-04`, decisões 3D, 4C e 7B) | Como `admin.teste`, abra Prometheus › Sistema › Pedidos de privacidade e o pedido da R-03. Antes de clicar, leia o quadro "O que será removido". Depois use Excluir dados (Delete Data). Por fim, em Contatos, busque "anonimizado". | O item do menu aparece para o `admin.teste`. O quadro diz "1 contato do Prometheus com este e-mail será anonimizado: nome, e-mail, telefone e observações serão apagados; as ligações com empresas ficam." (no pedido de exportação, o quadro não aparece). Ao excluir: mensagem "1 contato do Prometheus anonimizado." O contato vira "Contato anonimizado nº <número>", gravado assim no cadastro (a busca o acha), situação Anonimizado, sem e-mail, telefone, observações, finalidade e cargo; abre só para consulta. A ficha da ABI continua listando-o na aba Contatos. A trilha registra a anonimização, quem fez e o motivo "Pedido de privacidade nº <número>". | |
 | R-05 | Contatos › marque o Contato Fictício Um › Anonimizar. | Pede motivo e avisa que não se desfaz. Cancele: o passo só confere o diálogo (o contato fica para a 3.7). | |
 
 ### 3.6 Colaboradores e filas
@@ -127,6 +131,7 @@ Os pedidos são do componente de privacidade do próprio Joomla. O titular confi
 | L-08 (`RN-37`) | Sessão 2: Auditoria › Bloqueios ativos › encerre a reserva da fila, com motivo. Abra a fila › Reordenar › mude a ordem › Salvar nova ordem, com motivo › Concluir. Sessão 1: Salvar nova ordem, com motivo. Nota: o agente não ensaiou este passo na tela. Se a reserva da fila não aparecer em Bloqueios ativos para encerrar, espere o tempo do bloqueio (parâmetro `bloqueio.expira_minutos`) e siga com a sessão 1. | Sessão 1 recusada: "A fila mudou desde que você a abriu: nada foi gravado." A fila fica na ordem da sessão 2. | |
 | L-09 (`RN-37`) | Sessão 1: feche, abra Reordenar de novo, mude a ordem e Salvar nova ordem com o motivo "Teste de reordenação". | Pede o motivo; grava; a trilha mostra a ordem antes e depois e o motivo. "Voltar à ordem automática" devolve a ordem pela entrada ou pela última designação. | |
 | L-10 | Enquanto a sessão 1 está em Reordenar, a sessão 2 abre o Líder Fictício Dois e tira a área de apoio IA Cognitiva. Salvar. | Recusado: a fila está sendo reordenada por outra pessoa; nada foi gravado. | |
+| L-11 (`RN-37`, decisão 9C) | Sessão 1: Reordenar › Voltar à ordem automática › Salvar nova ordem. No diálogo "Esta ordem é igual à automática", use Cancelar; depois Salvar nova ordem › Fixar esta ordem, com motivo. Por fim, Reordenar › Voltar à ordem automática › Salvar nova ordem › Manter automática, com motivo. | O diálogo diz o nome da fila e pergunta entre Cancelar, Fixar esta ordem e Manter automática; Cancelar não grava nada. Fixar pede o motivo, grava, e todos da fila ficam com a marca "Ajuste manual"; a trilha mostra a ordem antes e depois. Manter pede o motivo, grava e tira as marcas. | |
 
 ### 3.7 Permissões
 
@@ -136,12 +141,13 @@ Os pedidos são do componente de privacidade do próprio Joomla. O titular confi
 | A-02 (`RF-ACL-006`) | Ainda como Leitor, abra o endereço `index.php?option=com_prometheus_empresas&task=empresa.edit&id=<número da ABI>`. | Recusado: volta para a lista com o aviso de permissão; nada abre para edição. | |
 | A-03 (`RF-ACL-006`) | Entre na administração como `empresa.teste`. | Não entra: o perfil Empresa / Parceiro convidado não acessa a administração nem nenhum cadastro. | |
 | A-04 | Como `coord.teste`: Contatos, marque o Contato Fictício Um. | Não há Anonimizar (só o Administrador). Inativar e Reativar, com motivo, funcionam. | |
+| A-05 (decisão 5A) | Como `admin.teste`: Prometheus › Sistema › Pedidos de privacidade › Opções › Permissões. No grupo Coordenação, mude "Configurar ACL e Opções" (Configure ACL & Options) para Permitido. | Recusado: "Administrar os pedidos de privacidade (core.admin no componente de privacidade) só pode ser concedido ao grupo do perfil Administrador, escolhido nas Opções da Configuração do Prometheus. Nada foi gravado."; ao recarregar, a permissão continua como estava. | |
 
 ### 3.8 Celular
 
 | # | Ação | Esperado | Resultado |
 | --- | --- | --- | --- |
-| M-01 (`RI-10`) | Em 360 px: Empresas (lista e ficha da ABI, com as abas Dados, Unidades, Contratos anteriores e Contatos), Nova empresa, Contratos anteriores, Contatos (lista, ficha e o contato anonimizado), Colaboradores (lista e ficha), Filas por área e Reordenar, e o pedido de privacidade. | Nenhuma tela rola na horizontal; as listas próprias viram cartões; as abas da ficha viram sanfona; o diálogo do motivo cabe na tela. | |
+| M-01 (`RI-10`) | Em 360 px: Empresas (lista e ficha da ABI, com as abas Dados, Unidades, Contratos anteriores e Contatos), Nova empresa, Contratos anteriores, Contatos (lista, ficha, o contato inativo e o anonimizado), a ficha da empresa inativa com Mais ações aberto, Colaboradores (lista e ficha), Filas por área e Reordenar (com o diálogo da ordem igual à automática), o menu com Pedidos de privacidade e o pedido de privacidade com o quadro "O que será removido". | Nenhuma tela rola na horizontal; as listas próprias viram cartões; as abas da ficha viram sanfona; o diálogo do motivo cabe na tela. | |
 | M-02 (`RI-10`) | Em 360 px, repita o C-04 (aviso "Matriz encontrada") e o L-07 (Subir e Descer). | O aviso e os botões cabem na tela, sem rolagem horizontal. | |
 
 ## 4. Conferido pelo agente
@@ -159,18 +165,8 @@ Pendências abertas desta entrega (e a última da entrega 1) em `docs/requisitos
 
 - **PEN-204** (entrega 1): dispensa de requisito da transição — quem concede, por quanto tempo e se se inativa.
 - **PEN-205**: a ficha de um valor de domínio aberta antes de uma reordenação grava de volta a ordem antiga.
-- **PEN-206**: registro inativo dos Cadastros — ficha só leitura como no manual 7.4, ou o manual passa a descrever a recusa atual.
-- **PEN-207**: o cargo do contato é dado pessoal para a auditoria? Hoje aparece em claro na trilha.
-- **PEN-208**: a contagem de contatos a anonimizar só aparece depois do clique no pedido de remoção.
-- **PEN-209**: o item "Pedidos de privacidade" do menu só aparece para o Super Users.
 
-Escolhas do agente que você pode corrigir (estão na especificação, "Escolhas do agente"):
-
-- CNPJ alfanumérico aceito (IN RFB 2.229/2024), com os dígitos pelo módulo 11.
-- Sigla de razão social sem duas letras usa letras e algarismos da primeira palavra ("3M" dá "3M").
-- A aba Contatos da empresa conta só os ativos; o nome do anonimizado é um texto de idioma (a busca não o acha pelo texto).
-- `core.admin` no `com_privacy` (só nele) para o Administrador, sem o qual o componente dá 403.
-- O colaborador não tem campo de dado pessoal na auditoria (nome e formação são dado funcional da equipe).
+As decisões de 05/12/2026 (PEN-206 a PEN-209 e as escolhas do agente) estão aplicadas na especificação e neste roteiro.
 
 ## 6. Ao terminar
 
