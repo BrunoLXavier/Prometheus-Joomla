@@ -18,8 +18,9 @@
  *
  * Arquivo sem classe também entra em camada, pelo caminho: "<ext>/Tela" (tmpl/ e layouts/, com as regras da View),
  * "<ext>/Arranque" (services/provider.php, que monta o componente ou o plugin), "Instalador" (script.php, só o
- * Joomla) e "Override" (html/ dos templates, só o Joomla e a biblioteca). Outro arquivo PHP de extensoes/ fora de src/
- * cai em "ArquivoForaDasCamadas", que não usa nada.
+ * Joomla) e "Override" (html/ dos templates: o Joomla, a biblioteca e os serviços públicos dos componentes, como a
+ * contagem dos contatos no pedido de privacidade, ADR 0015). Outro arquivo PHP de extensoes/ fora de src/ cai em
+ * "ArquivoForaDasCamadas", que não usa nada.
  */
 
 declare(strict_types=1);
@@ -191,7 +192,7 @@ function camadasDosArquivos(array $plugins, array $grupos): array
     $camadas = [$instalador, $override, $fora];
     $regras  = [
         Ruleset::forLayer($instalador)->accesses(...$grupos['joomla']),
-        Ruleset::forLayer($override)->accesses(...$grupos['joomla']),
+        Ruleset::forLayer($override)->accesses(...$grupos['joomla'], ...$grupos['servicos']),
     ];
 
     foreach ($plugins as $extensao => $plugin) {

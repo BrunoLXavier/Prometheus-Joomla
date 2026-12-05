@@ -127,11 +127,13 @@ function tokens(string $arquivo): array
 }
 
 /**
- * @param   list<string>  $erros  Recebe os textos literais passados a Text::.
+ * @param   list<string>         $erros   Recebe os textos literais passados a Text::.
+ * @param   array<string, true>  $nucleo  Chaves do en-GB do núcleo: a que foge ao padrão (INFO, que um override copia
+ *                                        do núcleo) também é chave, não texto literal.
  *
  * @return  list<string>  Textos em aspas do arquivo PHP.
  */
-function textosDoPhp(string $arquivo, array &$erros): array
+function textosDoPhp(string $arquivo, array &$erros, array $nucleo): array
 {
     $tokens = tokens($arquivo);
     $textos = [];
@@ -144,7 +146,9 @@ function textosDoPhp(string $arquivo, array &$erros): array
         $texto    = stripcslashes(substr($token[1], 1, -1));
         $textos[] = $texto;
 
-        if (ehChamadaDeTraducao(array_slice($tokens, max(0, $i - 4), 4)) && !preg_match(PADRAO_CHAVE, $texto)) {
+        $chave = preg_match(PADRAO_CHAVE, $texto) === 1 || isset($nucleo[$texto]);
+
+        if (!$chave && ehChamadaDeTraducao(array_slice($tokens, max(0, $i - 4), 4))) {
             $erros[] = basename($arquivo) . ": texto literal em Text:: ({$token[1]})";
         }
     }
@@ -245,7 +249,7 @@ function verificarExtensao(string $pasta, array $nucleo): array
     $textos   = [];
 
     foreach (arquivos($pasta, '/\.php$/') as $arquivo) {
-        array_push($textos, ...textosDoPhp($arquivo, $erros));
+        array_push($textos, ...textosDoPhp($arquivo, $erros, $nucleo));
     }
 
     foreach (arquivos($pasta, '#/(tmpl|layouts)/.*\.php$#') as $arquivo) {
