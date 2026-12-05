@@ -21,8 +21,9 @@ interface CadastroDeContatos
     public function dadosPessoais(int $id): array;
 
     /**
-     * Apaga nome, e-mail, telefone, observações, finalidade e o motivo da inativação, põe a situação anonimizado e
-     * guarda quando, quem e por quê. O caso de uso chama dentro da transação em que audita.
+     * Troca o nome por "Contato anonimizado nº <id>" (em pt-BR, decisão 7B), apaga e-mail, telefone, observações,
+     * finalidade e o motivo da inativação, põe a situação anonimizado e guarda quando, quem e por quê. O caso de uso
+     * chama dentro da transação em que audita.
      */
     public function anonimizar(int $id, int $usuarioId, string $motivo): void;
 }

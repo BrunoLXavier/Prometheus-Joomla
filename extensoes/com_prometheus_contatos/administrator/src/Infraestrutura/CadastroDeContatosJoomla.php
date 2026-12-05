@@ -3,10 +3,12 @@
 namespace Prometheus\Component\Contatos\Administrator\Infraestrutura;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\Porta\CadastroDeContatos;
 use Prometheus\Component\Contatos\Administrator\Dominio\SituacaoDoContato;
+use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -57,9 +59,10 @@ final class CadastroDeContatosJoomla implements CadastroDeContatos
         $db       = $this->db;
         $agora    = Factory::getDate()->toSql();
         $situacao = SituacaoDoContato::Anonimizado->value;
+        $nome     = $this->nomeAnonimizado($id);
         $consulta = $db->createQuery()->update($db->quoteName(Tabelas::CONTATOS));
 
-        foreach (['nome', 'email', 'telefone'] as $coluna) {
+        foreach (['email', 'telefone'] as $coluna) {
             $consulta->set($db->quoteName($coluna) . " = ''");
         }
 
@@ -69,6 +72,7 @@ final class CadastroDeContatosJoomla implements CadastroDeContatos
 
         $db->setQuery(
             $consulta
+                ->set($db->quoteName('nome') . ' = :nome')
                 ->set($db->quoteName('situacao') . ' = :situacao')
                 ->set($db->quoteName('anonimizado') . ' = :agora')
                 ->set($db->quoteName('anonimizado_by') . ' = :usuario')
@@ -76,11 +80,24 @@ final class CadastroDeContatosJoomla implements CadastroDeContatos
                 ->set($db->quoteName('modified') . ' = :agora2')
                 ->set($db->quoteName('modified_by') . ' = :usuario2')
                 ->where($db->quoteName('id') . ' = :id')
+                ->bind(':nome', $nome)
                 ->bind(':situacao', $situacao)
                 ->bind([':agora', ':agora2'], $agora)
                 ->bind([':usuario', ':usuario2'], $usuarioId, ParameterType::INTEGER)
                 ->bind(':motivo', $motivo)
                 ->bind(':id', $id, ParameterType::INTEGER)
         )->execute();
+    }
+
+    /**
+     * "Contato anonimizado nº <id>", gravado sempre em pt-BR, qualquer que seja o idioma de quem anonimiza, para a
+     * busca e a exportação acharem o registro pelo mesmo texto (decisão 7B).
+     */
+    private function nomeAnonimizado(int $id): string
+    {
+        $idioma = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage('pt-BR');
+        $idioma->load(ContatosComponent::OPCAO, JPATH_ADMINISTRATOR . '/components/' . ContatosComponent::OPCAO);
+
+        return sprintf($idioma->_('COM_PROMETHEUS_CONTATOS_NOME_ANONIMIZADO'), $id);
     }
 }

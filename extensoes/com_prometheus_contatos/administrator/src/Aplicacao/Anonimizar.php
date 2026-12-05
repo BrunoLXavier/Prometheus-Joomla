@@ -15,10 +15,11 @@ use Prometheus\Component\Contatos\Administrator\Dominio\ContatoRecusado;
 use Prometheus\Component\Contatos\Administrator\Dominio\SituacaoDoContato;
 
 /**
- * Anonimiza o contato a pedido do titular (RD-04, LGPD art. 18): exige motivo e o bloqueio de quem age; apaga nome,
- * e-mail, telefone, observações, finalidade e os cargos, mantém as ligações com as empresas e audita com o motivo, numa
- * só transação. Não se desfaz. A permissão, só do Administrador, é conferida por quem chama (prometheus.anonimizar).
- * A ação "Anonimizar" da lista e da ficha e o serviço público (o pedido de remoção da privacidade) usam este caso.
+ * Anonimiza o contato a pedido do titular (RD-04, LGPD art. 18): exige motivo e o bloqueio de quem age; troca o nome
+ * por "Contato anonimizado nº <id>", apaga e-mail, telefone, observações, finalidade e os cargos, mantém as ligações
+ * com as empresas e audita com o motivo, numa só transação. Não se desfaz. A permissão, só do Administrador, é
+ * conferida por quem chama (prometheus.anonimizar). A ação "Anonimizar" da lista e da ficha e o serviço público (o
+ * pedido de remoção da privacidade) usam este caso.
  */
 final class Anonimizar implements CasoComMotivo
 {

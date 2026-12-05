@@ -16,6 +16,7 @@ use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Joomla\Mvc\FichaSoLeitura;
 use Prometheus\Biblioteca\Joomla\Mvc\PermissaoComMotivo;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
+use Prometheus\Component\Contatos\Administrator\Extension\ServicoDosContatos;
 use Prometheus\Component\Contatos\Administrator\Model\ContatoModel;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -106,11 +107,15 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * O nome do anonimizado, que não tem nome gravado (RD-04).
+     * O nome do anonimizado: o gravado (decisão 7B) ou, sem ele, o neutro no idioma de quem vê (RD-04).
      */
     public function nomeAnonimizado(): string
     {
-        return Text::sprintf('COM_PROMETHEUS_CONTATOS_NOME_ANONIMIZADO', (int) $this->item->id);
+        return ServicoDosContatos::nome([
+            'id'       => (int) $this->item->id,
+            'nome'     => (string) $this->item->nome,
+            'situacao' => 'anonimizado',
+        ]);
     }
 
     /**
