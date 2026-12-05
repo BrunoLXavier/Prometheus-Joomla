@@ -1,0 +1,177 @@
+# Roteiro de verificação da entrega 2 (Cadastros)
+
+## 1. Objetivo
+
+Conferir na AL_XAVIER se os Cadastros do Prometheus em Joomla fazem o que a especificação aprovada pede (`docs/especificacoes/2026-12-04-entrega-2-cadastros.md`, Critérios de aceite). Cada linha é um passo: faça a ação, compare com o esperado e marque **Passou** ou **Falhou**. O que falhar vira achado e correção. Só o que passar ganha teste automatizado, no PR de testes da tarefa 2.7 (AGENTS.md, seção 9).
+
+A seção 4 traz o que o agente já conferiu sozinho, com a evidência. A seção 5 lista as decisões que esperam por você; nenhuma impede a verificação.
+
+## 2. Antes de começar
+
+### 2.1 Endereços
+
+| O quê | Endereço |
+| --- | --- |
+| Administração | <http://localhost:8080/administrator/> |
+| Site (só para confirmar os pedidos de privacidade) | <http://localhost:8080/> |
+| Caixa de e-mails de teste (Mailpit) | <http://localhost:8026/> |
+
+Use o Chrome ou o Edge. Para ter duas pessoas ao mesmo tempo, abra um segundo navegador ou uma janela anônima. Para o celular, use as ferramentas do desenvolvedor (F12, modo dispositivo, largura 360).
+
+### 2.2 Contas de teste
+
+As três contas da entrega 1 continuam. Crie as outras em Usuários › Gerenciar › Novo, com senhas que você mesmo digita, de 12 caracteres ou mais (a AL_XAVIER precisa de internet para a consulta de senhas vazadas).
+
+| Conta | Grupo | Já existe? |
+| --- | --- | --- |
+| `admin.teste@exemplo.invalid` | Administrador do sistema | Sim (entrega 1) |
+| `coord.teste@exemplo.invalid` | Coordenação | Sim (entrega 1) |
+| `leitor.teste@exemplo.invalid` | Leitor (se o passo G-04 da entrega 1 o deixou em Equipe técnica, volte-o para Leitor) | Sim (entrega 1) |
+| `lider1.teste@exemplo.invalid`, nome "Líder Fictício Um" | Líder Responsável | Criar |
+| `lider2.teste@exemplo.invalid`, nome "Líder Fictício Dois" | Líder Responsável | Criar |
+| `empresa.teste@exemplo.invalid` | Empresa / Parceiro convidado | Criar |
+
+O seu usuário (Super Users) vale para tudo. Onde o passo pede um perfil, entre com a conta dele.
+
+### 2.3 Dados fictícios
+
+Todos inventados; os CNPJs têm dígitos verificadores válidos e não são de empresa real.
+
+| Uso | CNPJ | Razão social | Sigla esperada |
+| --- | --- | --- | --- |
+| Matriz com contratos e contatos | `11.222.333/0001-81` | Alfa Beta Indústria Ltda | ABI |
+| Unidade da matriz acima | `11.222.333/0002-62` | (vem da matriz) | ABI |
+| Sigla repetida | `44.555.666/0001-81` | Alfa Beta Inovação S.A. | ABI2 |
+| Unidade cadastrada antes da matriz | `77.888.999/0002-62` e depois `77.888.999/0001-81` | Epsilon Componentes Ltda | EC |
+| CNPJ alfanumérico | `A1.B2C.3D4/0001-93` | Gama Delta Tecnologia Ltda | GDT |
+| Sigla reservada depois da exclusão | `99.000.111/0001-65` e depois `55.666.777/0001-81` | Zeta Ômega Ltda e Zeta Ômega S.A. | ZO e ZO2 |
+| CNPJ com dígito errado | `11.222.333/0001-82` | — | — |
+
+Contatos: "Contato Fictício Um" (`contato.um@exemplo.invalid`) e "Contato Fictício Dois" (`contato.dois@exemplo.invalid`), telefone `(21) 90000-0001`. CNAE: `2930-1/01` (Fabricação de cabines, carrocerias e reboques para caminhões, seção C) e `6201-5/01` (Desenvolvimento de programas de computador sob encomenda, seção J).
+
+### 2.4 Menu
+
+As telas novas ficam no menu lateral **Prometheus**, grupo **Cadastros**: Empresas, Contratos anteriores, Contatos, Colaboradores e Filas por área. Os pedidos de privacidade ficam em Usuários › Privacidade › Pedidos (e, para o Super Users, também em Prometheus › Sistema › Pedidos de privacidade).
+
+## 3. Passos
+
+### 3.1 Atualização (o que a entrega 1 deixou)
+
+| # | Ação | Esperado | Resultado |
+| --- | --- | --- | --- |
+| U-01 (`RR-03`) | Abra o menu do usuário (canto superior direito). | Versão do pacote 1.1.0 e a data da instalação de hoje. | |
+| U-02 (`RR-03`) | Prometheus › Configuração › Domínios: abra o domínio "Teste de verificação" da entrega 1 e os valores dele. Depois Regras › Parâmetros e Auditoria › Trilha de auditoria. | Os valores, as ordens e as situações que você deixou na entrega 1 continuam; os parâmetros mantêm as vigências; a trilha mantém os eventos antigos. Há domínios novos (Tipo de empresa, Porte, UF, Subclasse da CNAE e outros). | |
+| U-03 (`RR-03`) | Prometheus: configuração › Opções › Permissões e Prometheus: regras › Opções › Permissões. | Ficaram como você as deixou na entrega 1 (inclusive a recusa do G-03). | |
+| U-04 | Abra o menu Prometheus. | Grupo Cadastros com Empresas, Contratos anteriores, Contatos, Colaboradores e Filas por área. | |
+
+### 3.2 Empresas
+
+| # | Ação | Esperado | Resultado |
+| --- | --- | --- | --- |
+| C-01 (`RF-ORG-001`) | Como `coord.teste`: Cadastros › Empresas › Novo. CNPJ `11.222.333/0001-82`, razão social "Alfa Beta Indústria Ltda", tipo Empresa privada, porte PME, fonte Declaração da empresa, UF RJ. Salvar. | Recusado: "CNPJ inválido: confira as 14 posições e os dígitos verificadores." O digitado continua na tela. | |
+| C-02 (`RF-ORG-006`) | Corrija o CNPJ para `11.222.333/0001-81`, escolha a CNAE `2930-1/01` (busque por "2930" ou por "carrocerias") e salve. | Gravada. No quadro "Registro", a sigla ABI, só leitura ("Vem da raiz"), sem campo para editar; Segmento "Indústrias de transformação" (seção C), com cadeado. Na Trilha de auditoria, a criação traz a sigla. | |
+| C-03 (`RF-ORG-001`) | Empresas › Novo, CNPJ `11.222.333/0001-81` de novo e salve. | Recusado: "Este CNPJ já está cadastrado", com o link para a empresa da C-02. | |
+| C-04 (`RF-ORG-005`) | Empresas › Novo. Digite devagar `11.222.333/0002-62`. | Assim que o número fica completo, aparece "Matriz encontrada", com a razão social da C-02 como link, sem travar a digitação. | |
+| C-05 (`RF-ORG-002`) | Na ficha da matriz da C-02, use "Nova unidade desta matriz". Preencha o fim do CNPJ (`0002-62`) e a UF SP e salve. | O formulário veio com a raiz, a razão social, o porte, o tipo e a CNAE da matriz. A unidade grava com a sigla ABI; na lista, aparece recuada sob a matriz. | |
+| C-06 (`RF-ORG-006`) | Empresas › Novo: CNPJ `44.555.666/0001-81`, razão social "Alfa Beta Inovação S.A.", demais campos à vontade. Salvar. | Sigla ABI2 (as iniciais repetem a ABI, que já existe). | |
+| C-07 (`RF-ORG-002`) | Empresas › Novo: primeiro a unidade `77.888.999/0002-62`, "Epsilon Componentes Ltda", salve. Depois a matriz `77.888.999/0001-81`, mesma razão social, salve. | A unidade gravou com a sigla EC. A matriz herda a EC (não gera outra) e, na lista, a unidade passa a aparecer recuada sob ela. | |
+| C-08 (`RF-ORG-001`) | Empresas › Novo: digite o CNPJ alfanumérico em minúsculas e com espaços, ` a1.b2c.3d4/0001-93 `, razão social "Gama Delta Tecnologia Ltda". Salvar. | Aceito e gravado como `A1.B2C.3D4/0001-93`, sigla GDT. Na lista, a busca por `a1b2c3d4` acha a empresa. | |
+| C-09 (`RF-ORG-007`) | Abra a matriz ABI, troque a CNAE para `6201-5/01` e salve. Na lista, filtre Segmento = Informação e comunicação; depois Indústrias de transformação. | O segmento da ficha passou para "Informação e comunicação". O primeiro filtro acha a ABI; o segundo não acha mais. Volte a CNAE para `2930-1/01`. | |
+| C-10 (`RF-ORG-006`) | Como `admin.teste`: Empresas › Novo, `99.000.111/0001-65`, "Zeta Ômega Ltda", salve (sigla ZO). Marque-a na lista › Excluir definitivamente, com motivo. Depois Novo com outra raiz, `55.666.777/0001-81`, "Zeta Ômega S.A.". | A exclusão pede motivo e entra na trilha. A empresa da outra raiz recebe ZO2: a ZO continua reservada à raiz excluída (cadastrada de novo, a `99.000.111` volta a ter a ZO). | |
+
+### 3.3 Contratos anteriores e empresa nova
+
+| # | Ação | Esperado | Resultado |
+| --- | --- | --- | --- |
+| K-01 (`RN-25`) | Abra a matriz ABI (`11.222.333/0001-81`), quadro "Registro". | "Empresa nova: Sim: sem contrato anterior nos últimos 3 anos." | |
+| K-02 | Como `coord.teste`, aba Contratos anteriores › Novo contrato anterior: número `CA-2020-01`, data 10/01/2020, natureza PD&I, origem ISI SVP. Salvar. | Gravado; a aba mostra (1). A empresa continua "Sim" (o contrato é de mais de 3 anos). | |
+| K-03 (`RN-25`) | Novo contrato: número `CA-2025-07`, data 15/07/2025, natureza Serviço tecnológico, origem ISI SVP. Salvar e voltar à empresa. | "Empresa nova: Não: contrato anterior de 15/07/2025, dentro dos últimos 3 anos." A unidade `0002-62` da mesma raiz também mostra "Não". | |
+| K-04 (`RF-ORG-004`) | Novo contrato com data de amanhã. | Recusado: "A data do contrato não pode ser futura." | |
+| K-05 (`RF-ORG-004`) | Novo contrato, de novo `CA-2025-07`, mesma empresa, origem ISI SVP, data 01/08/2025. | Recusado: "Já há contrato ativo com este número nesta empresa e origem", com o link do contrato da K-03. Com a origem IST EDI, o mesmo número grava. | |
+| K-06 | Cadastros › Contratos anteriores (lista própria). | Os contratos aparecem com a empresa e a sigla; os filtros por situação, origem, período e empresa funcionam. | |
+
+### 3.4 Contatos
+
+| # | Ação | Esperado | Resultado |
+| --- | --- | --- | --- |
+| N-01 (`RD-04`) | Como `coord.teste`: Cadastros › Contatos › Novo. Nome "Contato Fictício Um", e-mail `contato.um@exemplo.invalid`, sem finalidade. Salvar. | Recusado: "Escolha a finalidade do tratamento." O formulário mostra o aviso fixo de que CPF, documentos pessoais e dados de signatário não entram no cadastro. | |
+| N-02 (`RD-04`) | Escolha a finalidade "Prospecção e relacionamento", apague o e-mail e deixe o telefone vazio. Salvar. | Recusado: "Informe o e-mail ou o telefone: ao menos um." | |
+| N-03 | Volte o e-mail `contato.um@exemplo.invalid`, ligue a empresa ABI com o cargo "Gerente de Inovação" e salve. | Gravado. Na ficha da ABI, a aba Contatos (1) mostra o contato e o cargo. | |
+| N-04 (`RD-04`) | Abra o contato, troque o e-mail para `contato.um.novo@exemplo.invalid` e salve. Na Trilha de auditoria (como `admin.teste`), abra o evento. | A trilha diz que o e-mail mudou, com "[dado pessoal]" no antes e no depois; nenhum dos dois e-mails aparece. | |
+| N-05 | Crie "Contato Fictício Dois", `contato.dois@exemplo.invalid`, telefone `(21) 90000-0001`, finalidade Prospecção e relacionamento, ligado à ABI com o cargo "Diretora". | Gravado; a aba Contatos da ABI mostra (2). | |
+| N-06 (`RF-BAS-002`) | Como `admin.teste`: Empresas, marque a matriz ABI › Excluir definitivamente, com motivo. | Recusado; a tela lista o que depende: os contratos anteriores e os contatos ligados, cada um com o número. | |
+
+### 3.5 Privacidade
+
+Os pedidos são do componente de privacidade do próprio Joomla. O titular confirma cada pedido pelo link do e-mail, que cai no Mailpit.
+
+| # | Ação | Esperado | Resultado |
+| --- | --- | --- | --- |
+| R-01 | Como Super Users: Usuários › Privacidade › Pedidos › Novo: e-mail `contato.um.novo@exemplo.invalid`, tipo Exportação. Salvar. No Mailpit, abra o e-mail e siga o link de confirmação (no site, cole o código se ele pedir). | O pedido passa para Confirmado. | |
+| R-02 (`RS-21`) | Abra o pedido e use Exportar dados. | O arquivo XML traz o grupo "Prometheus: contatos" com nome, e-mail, telefone, finalidade, observações, empresas e cargos do Contato Fictício Um; nada do Contato Fictício Dois. | |
+| R-03 | Novo pedido: e-mail `contato.dois@exemplo.invalid`, tipo Remoção. Confirme pelo Mailpit como na R-01. | Pedido Confirmado. | |
+| R-04 (`RD-04`) | Como `admin.teste`, abra o pedido da R-03 pelo endereço `index.php?option=com_privacy&view=requests` (o item do menu só aparece para o Super Users, PEN-209) e use Excluir dados (Delete Data). | Mensagem "1 contato do Prometheus anonimizado." O contato vira "Contato anonimizado nº <número>", situação Anonimizado, sem e-mail, telefone, observações, finalidade e cargo; abre só para consulta. A ficha da ABI continua listando-o na aba Contatos. A trilha registra a anonimização, quem fez e o motivo "Pedido de privacidade nº <número>". | |
+| R-05 | Contatos › marque o Contato Fictício Um › Anonimizar. | Pede motivo e avisa que não se desfaz. Cancele: o passo só confere o diálogo (o contato fica para a 3.7). | |
+
+### 3.6 Colaboradores e filas
+
+| # | Ação | Esperado | Resultado |
+| --- | --- | --- | --- |
+| L-01 (`RF-ORG-003`) | Como `admin.teste`: Cadastros › Colaboradores › Novo. Sem conta de acesso, nome "Colaborador Fictício Sem Conta", área principal IA Cognitiva, marque "Apto a conduzir prospecções". Salvar. | Recusado: "Quem é apto precisa de conta de acesso para aceitar a delegação." Desmarcando a aptidão, grava. | |
+| L-02 | Novo colaborador com a conta `lider1.teste`, área principal IA Cognitiva, apto a conduzir. Salvar. Depois Filas por área › IA Cognitiva, fila de condução. | O nome vem da conta. A carga aparece como "— de 20". A fila de condução de IA Cognitiva tem o Líder Fictício Um na posição 1. | |
+| L-03 | Novo colaborador com a conta `lider2.teste`, área principal Modelagem e Simulação, apto a conduzir. Salvar. | Entra na posição 1 da fila de condução de Modelagem e Simulação; a fila de IA Cognitiva não muda. | |
+| L-04 (`RN-37`) | Abra o Líder Fictício Dois e acrescente a área de apoio IA Cognitiva. Salvar. | Ele entra no fim da fila de condução de IA Cognitiva (posição 2). A ficha mostra a posição dele em cada fila. A trilha registra a entrada na fila. | |
+| L-05 (`RN-37`) | Inative o Líder Fictício Um, com motivo. | Ele sai da fila de IA Cognitiva e o Líder Fictício Dois sobe para a posição 1. A trilha registra a saída. Reative o Líder Fictício Um: ele volta no fim (posição 2). | |
+| L-06 | Como `coord.teste`, abra Colaboradores › Novo e tente escolher a conta de acesso. | O campo Conta de acesso fica só leitura (só o Administrador liga). | |
+| L-07 (`RN-37`) | Duas sessões. Sessão 1 (`coord.teste`): Filas por área › IA Cognitiva, condução › Reordenar; use Descer no primeiro, sem salvar. Sessão 2 (`admin.teste`): abra a mesma fila. | A sessão 2 vê "Em reordenação por <nome do `coord.teste`> desde <hora>". | |
+| L-08 (`RN-37`) | Sessão 2: Auditoria › Bloqueios ativos › encerre a reserva da fila, com motivo. Abra a fila › Reordenar › mude a ordem › Salvar nova ordem, com motivo › Concluir. Sessão 1: Salvar nova ordem, com motivo. | Sessão 1 recusada: "A fila mudou desde que você a abriu: nada foi gravado." A fila fica na ordem da sessão 2. | |
+| L-09 (`RN-37`) | Sessão 1: feche, abra Reordenar de novo, mude a ordem e Salvar nova ordem com o motivo "Teste de reordenação". | Pede o motivo; grava; a trilha mostra a ordem antes e depois e o motivo. "Voltar à ordem automática" devolve a ordem pela entrada ou pela última designação. | |
+| L-10 | Enquanto a sessão 1 está em Reordenar, a sessão 2 abre o Líder Fictício Dois e tira a área de apoio IA Cognitiva. Salvar. | Recusado: a fila está sendo reordenada por outra pessoa; nada foi gravado. | |
+
+### 3.7 Permissões
+
+| # | Ação | Esperado | Resultado |
+| --- | --- | --- | --- |
+| A-01 (`RF-ACL-006`) | Como `leitor.teste`: Cadastros › Empresas; abra uma empresa pela lista. | Consulta a lista e a ficha; não há Novo, Editar, Inativar nem Excluir definitivamente. | |
+| A-02 (`RF-ACL-006`) | Ainda como Leitor, abra o endereço `index.php?option=com_prometheus_empresas&task=empresa.edit&id=<número da ABI>`. | Recusado: volta para a lista com o aviso de permissão; nada abre para edição. | |
+| A-03 (`RF-ACL-006`) | Entre na administração como `empresa.teste`. | Não entra: o perfil Empresa / Parceiro convidado não acessa a administração nem nenhum cadastro. | |
+| A-04 | Como `coord.teste`: Contatos, marque o Contato Fictício Um. | Não há Anonimizar (só o Administrador). Inativar e Reativar, com motivo, funcionam. | |
+
+### 3.8 Celular
+
+| # | Ação | Esperado | Resultado |
+| --- | --- | --- | --- |
+| M-01 (`RI-10`) | Em 360 px: Empresas (lista e ficha da ABI, com as abas Dados, Unidades, Contratos anteriores e Contatos), Nova empresa, Contratos anteriores, Contatos (lista, ficha e o contato anonimizado), Colaboradores (lista e ficha), Filas por área e Reordenar, e o pedido de privacidade. | Nenhuma tela rola na horizontal; as listas próprias viram cartões; as abas da ficha viram sanfona; o diálogo do motivo cabe na tela. | |
+| M-02 (`RI-10`) | Em 360 px, repita o C-04 (aviso "Matriz encontrada") e o L-07 (Subir e Descer). | O aviso e os botões cabem na tela, sem rolagem horizontal. | |
+
+## 4. Conferido pelo agente
+
+| Critério | Como foi conferido |
+| --- | --- |
+| `RR-03`, ponto de atenção 6 (Joomla descartável) | Num Joomla 6.2.2 descartável com MariaDB 11.8, em 05/12/2026: pacote 1.0.0 montado do commit `ba5737a` (o `main` da entrega 1, antes do PR #35) instalado; criados um domínio com três valores (um inativo), uma vigência nova de `bloqueio.expira_minutos` e permissões alteradas nas Opções de Configuração e de Regras; atualizado para o 1.1.0 deste ramo. Uma foto do banco antes e depois (domínios e valores, parâmetros e vigências, `params` e permissões dos componentes da Base, grupos, usuários e grupos, módulo do menu, níveis de acesso, moedas e termos) não mudou em nenhuma linha. Os três componentes novos e o plugin de privacidade se instalaram, ligados, com as 14 tabelas, os 11 domínios (1.332 subclasses da CNAE, 21 seções, 27 UF; porte, natureza e área protegidos), os 3 parâmetros novos, a ACL da especificação e o `core.admin` no `com_privacy` para o Administrador; o menu Prometheus ganhou o grupo Cadastros. Os arquivos da Base foram trocados pela versão nova (os componentes da Base continuam em 1.0.0: nenhum banco deles mudou). Comparação do núcleo com o pacote oficial 6.2.2: saída 0, sem arquivo alterado, faltando ou sobrando; as pastas ignoradas são só as do Prometheus e o pt-BR de teste. |
+| Telas da entrega 1 com a biblioteca 1.1.0 | No mesmo Joomla, como Administrador, a 1280 e a 360 px: lista e ficha de Domínios e lista de Valores sem rolagem horizontal; a ficha não tem "Salvar como cópia" e a tarefa enviada à mão responde 403 sem criar domínio; Fechar devolve a posse (`checked_out` vazio); inativar com motivo grava e audita, e o título do diálogo mostra "Alfa $& $1 teste" como foi digitado (correção do `motivo.js`); a reordenação dos valores grava a ordem nova e audita. |
+| `RR-03` na AL_XAVIER | Em 04/12/2026, 21h48 (Brasília), pelo Remote Control: Joomla 6.2.0 com o pacote 1.0.0 da entrega 1; cópia do banco e dos arquivos em `C:\Projetos\Prometheus-Joomla-copias\2026-12-04_2148` (dump completo, arquivo lido de volta sem erro); pacote 1.1.0 montado do commit `708de5d`, SHA-256 `66f9edd8f71aa8164f5143b946d9b952228b6e2349cbedebf65c38dc5b13a6b9`, instalado como www-data com `umask 022`. Ficaram ativos os três componentes novos e o plugin de privacidade; a Base continua em 1.0.0; `configuration.php` sem mudança; 11 domínios novos com 1.402 valores (1.332 subclasses da CNAE); tabelas de negócio novas vazias. Comparação do núcleo com o pacote oficial 6.2.0 (soma da API do GitHub): nenhum arquivo alterado, faltando ou sobrando, saída 0. |
+| `RQ-MAN-07` | O Deptrac roda com `--fail-on-uncovered` em todo PR; Contatos e Colaboradores só usam Empresas pelo serviço público. |
+
+## 5. Decisões pendentes
+
+Pendências abertas desta entrega (e a última da entrega 1) em `docs/requisitos/pendencias.md`. Responda quando quiser; nenhuma bloqueia este roteiro.
+
+- **PEN-204** (entrega 1): dispensa de requisito da transição — quem concede, por quanto tempo e se se inativa.
+- **PEN-205**: a ficha de um valor de domínio aberta antes de uma reordenação grava de volta a ordem antiga.
+- **PEN-206**: registro inativo dos Cadastros — ficha só leitura como no manual 7.4, ou o manual passa a descrever a recusa atual.
+- **PEN-207**: o cargo do contato é dado pessoal para a auditoria? Hoje aparece em claro na trilha.
+- **PEN-208**: a contagem de contatos a anonimizar só aparece depois do clique no pedido de remoção.
+- **PEN-209**: o item "Pedidos de privacidade" do menu só aparece para o Super Users.
+
+Escolhas do agente que você pode corrigir (estão na especificação, "Escolhas do agente"):
+
+- CNPJ alfanumérico aceito (IN RFB 2.229/2024), com os dígitos pelo módulo 11.
+- Sigla de razão social sem duas letras usa letras e algarismos da primeira palavra ("3M" dá "3M").
+- A aba Contatos da empresa conta só os ativos; o nome do anonimizado é um texto de idioma (a busca não o acha pelo texto).
+- `core.admin` no `com_privacy` (só nele) para o Administrador, sem o qual o componente dá 403.
+- O colaborador não tem campo de dado pessoal na auditoria (nome e formação são dado funcional da equipe).
+
+## 6. Ao terminar
+
+Responda na conversa com os números que falharam e o que viu. Os que passaram viram testes no PR da tarefa 2.7.
