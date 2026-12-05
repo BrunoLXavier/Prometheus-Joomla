@@ -13,7 +13,7 @@ use Prometheus\Biblioteca\Joomla\Idioma;
 
 /**
  * Seleção de um valor de domínio (RD-19): só os ativos, na ordem do domínio; o valor inativo já gravado no registro
- * continua aparecendo, com a marca "inativo", para não se perder ao gravar.
+ * continua aparecendo, com a marca "inativo", para não se perder ao gravar. Aceita multiple="true".
  *
  * <field name="porte" type="Dominio" dominio="porte" addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
  */
@@ -46,9 +46,10 @@ class DominioField extends ListField
             $opcoes[]  = HTMLHelper::_('select.option', $valor->codigo(), $fonte->rotulo($dominio, $valor->codigo()));
         }
 
-        $atual = (string) $this->value;
+        // No campo multiple (multiple="true"), o valor é a lista dos códigos gravados.
+        $atuais = array_filter(array_map('strval', (array) $this->value), fn (string $c) => $c !== '');
 
-        if ($atual !== '' && !\in_array($atual, $codigos, true)) {
+        foreach (array_diff($atuais, $codigos) as $atual) {
             $rotulo   = Text::sprintf('LIB_PROMETHEUS_CAMPO_VALOR_INATIVO', $fonte->rotulo($dominio, $atual));
             $opcoes[] = HTMLHelper::_('select.option', $atual, $rotulo);
         }

@@ -35,11 +35,9 @@ final class ValoresDosDominios
         $fonte = Fontes::dosCampos();
 
         foreach ($campos as $campo) {
-            $nome   = (string) $campo['name'];
-            $codigo = (string) ($dados[$nome] ?? '');
-            $antes  = $gravado !== null && isset($gravado->$nome) ? (string) $gravado->$nome : '';
+            $codigo = self::codigoNovo($dados, (string) $campo['name'], $gravado);
 
-            if ($codigo === '' || $codigo === $antes) {
+            if ($codigo === null) {
                 continue;
             }
 
@@ -50,6 +48,26 @@ final class ValoresDosDominios
         }
 
         return null;
+    }
+
+    /**
+     * @param   array<string, mixed>  $dados  Dados validados.
+     *
+     * @return  string|null  O código do campo, se mudou; null se vazio, igual ao gravado ou uma lista (campo
+     *                       multiple: a lista não é coluna do registro; o caso de uso do componente confere cada
+     *                       código).
+     */
+    private static function codigoNovo(array $dados, string $nome, ?object $gravado): ?string
+    {
+        $valor = $dados[$nome] ?? '';
+
+        if (\is_array($valor)) {
+            return null;
+        }
+
+        $antes = $gravado !== null && isset($gravado->$nome) ? (string) $gravado->$nome : '';
+
+        return (string) $valor === '' || (string) $valor === $antes ? null : (string) $valor;
     }
 
     private static function ativo(FonteDosCampos $fonte, string $dominio, string $codigo): bool

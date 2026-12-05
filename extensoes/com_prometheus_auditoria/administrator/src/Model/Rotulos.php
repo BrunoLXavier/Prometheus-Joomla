@@ -38,6 +38,9 @@ final class Rotulos
         AcaoAuditada::PERMISSAO                => 'COM_PROMETHEUS_AUDITORIA_ACAO_PERMISSAO',
         AcaoAuditada::VIGENCIA                 => 'COM_PROMETHEUS_AUDITORIA_ACAO_VIGENCIA',
         AcaoAuditada::ANONIMIZACAO             => 'COM_PROMETHEUS_AUDITORIA_ACAO_ANONIMIZACAO',
+        AcaoAuditada::ENTRADA_NA_FILA          => 'COM_PROMETHEUS_AUDITORIA_ACAO_ENTRADA_NA_FILA',
+        AcaoAuditada::SAIDA_DA_FILA            => 'COM_PROMETHEUS_AUDITORIA_ACAO_SAIDA_DA_FILA',
+        AcaoAuditada::REORDENACAO_DA_FILA      => 'COM_PROMETHEUS_AUDITORIA_ACAO_REORDENACAO_DA_FILA',
     ];
 
     /**

@@ -17,6 +17,9 @@ final class AcaoAuditada
     public const PERMISSAO                = 'permissao';
     public const VIGENCIA                 = 'vigencia';
     public const ANONIMIZACAO             = 'anonimizacao';
+    public const ENTRADA_NA_FILA          = 'entrada_na_fila';
+    public const SAIDA_DA_FILA            = 'saida_da_fila';
+    public const REORDENACAO_DA_FILA      = 'reordenacao_da_fila';
 
     /**
      * @return  list<string>
