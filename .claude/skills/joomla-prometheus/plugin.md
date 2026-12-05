@@ -141,6 +141,8 @@ final class Auditoria extends CMSPlugin implements SubscriberInterface
 | Privacidade (`plg_privacy_prometheus`) | `onPrivacyCanRemoveData`, `onPrivacyRemoveData`, `onPrivacyExportRequest` (sobre o `PrivacyPlugin` do `com_privacy`) | RD-04, RS-21; os contatos pelo e-mail do pedido, só pelo `ContatosService` (`porEmail()`, `exportar()`, `impedimentoParaAnonimizar()`, `anonimizar()`); motivo é o número do pedido, nunca dado pessoal; quem conclui o pedido precisa poder anonimizar (só o Administrador) |
 | Tarefas | grupo `task`, no agendador (`com_scheduler`) | alertas e prazos (RN-23, 45, 50, 59, 70, 75) |
 
+Evento `onPrometheusCargaDoColaborador` (`CargaDoColaboradorEvent`, na `lib_prometheus`, desde a tarefa 2.5): o `com_prometheus_colaboradores` pergunta a carga de uma lista de colaboradores (`getIds()`) a quem guarda prospecções e projetos, acima dos Cadastros. Cada ouvinte responde com `addResult([id => ['conducao' => n, 'execucao' => m]])`, só com o que conta (conducao: prospecções abertas, a partir de Apresentação, em que é Líder; execucao: projetos em execução de que é Responsável); `cargas()` junta as respostas, e o que ninguém contou fica `null` ("—" na tela). Falha: se um ouvinte lança exceção, o `CargaPorEvento` grava no log (categoria `prometheus`) e toda a carga pedida fica sem dado (`null`); a tela não cai. Até a entrega 3 ninguém ouve; o componente que for responder entra na ponte (`plg_system_prometheusficha`), como os outros eventos entre componentes.
+
 A lista completa dos 8 plugins está na especificação do plano (`docs/especificacoes/2026-12-02-plano-de-desenvolvimento-joomla.md`, seção 2).
 
 ## Regra das transições e ponte entre componentes (ADR 0005 e ADR 0012)
