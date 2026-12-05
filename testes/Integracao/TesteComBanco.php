@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prometheus\Testes\Integracao;
 
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Extension\ComponentInterface;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
@@ -27,6 +28,8 @@ abstract class TesteComBanco extends TestCase
     protected function tearDown(): void
     {
         $this->db->transactionRollback();
+        // O núcleo guarda os grupos de cada usuário; o grupo posto pelo teste saiu com a transação.
+        Access::clearStatics();
     }
 
     protected static function admin(): int
@@ -48,6 +51,17 @@ abstract class TesteComBanco extends TestCase
         $componente = Factory::getApplication()->bootComponent((string) \constant($classe . '::OPCAO'));
 
         return $componente instanceof $classe ? $componente : throw new \LogicException("{$classe} não carregou.");
+    }
+
+    /**
+     * Põe o Super User também no grupo Administrador do Prometheus, só dentro da transação do teste: as ações só do
+     * Administrador (anonimizar, excluir definitivamente) conferem o grupo, não o core.admin.
+     */
+    protected function comoAdministradorDoPrometheus(int $grupo): void
+    {
+        $ligacao = (object) ['user_id' => self::admin(), 'group_id' => $grupo];
+        $this->db->insertObject('#__user_usergroup_map', $ligacao);
+        Access::clearStatics();
     }
 
     protected static function agora(string $deslocamento = 'now'): string
