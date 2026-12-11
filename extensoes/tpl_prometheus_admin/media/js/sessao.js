@@ -53,6 +53,7 @@
   let conferidoPara = null;
   let conferindo = false;
   let ultimaConferencia = 0;
+  let alertaDeErro = null;
 
   const receber = (prazos) => {
     estado.ultimoUso = Math.max(estado.ultimoUso, prazos.ultimoUso);
@@ -70,10 +71,11 @@
     window.location.href = opcoes.entrada;
   };
 
-  // Só a recusa do servidor ou a resposta que diz que a sessão terminou levam à entrada: com format=json, o com_ajax
-  // recusa quem a conferência já tirou com 200 e success false (401 e 403 ficam para outra recusa); erro passageiro
-  // (5xx, resposta estranha, sem rede) mantém a contagem e a aba pergunta de novo. Devolve os prazos, ou null.
-  const pedir = (tarefa, corpo) => fetch(`${opcoes.pedido}&tarefa=${tarefa}`, {
+  // O com_ajax (format=json) responde success false a quem não é mais usuário, mas também a uma falha fora do plugin:
+  // só a segunda recusa seguida, numa nova consulta, leva à entrada. A falha que o plugin relata (`erro`: token
+  // recusado, erro interno) aparece na tela; erro passageiro (5xx, resposta estranha, sem rede) mantém a contagem e a
+  // aba pergunta de novo. Devolve os prazos, ou null.
+  const pedir = (tarefa, corpo, confirmando = false) => fetch(`${opcoes.pedido}&tarefa=${tarefa}`, {
     method: corpo ? 'POST' : 'GET', body: corpo, credentials: 'same-origin', headers: { Accept: 'application/json' },
   }).then((resposta) => {
     if (resposta.status === 401 || resposta.status === 403) {
@@ -84,9 +86,25 @@
 
     return resposta.ok ? resposta.json() : null;
   }).then((json) => {
+    if (json && json.success === false) {
+      if (confirmando) {
+        irParaEntrada();
+
+        return null;
+      }
+
+      return pedir('prazos', undefined, true).then(() => null);
+    }
+
     const prazos = json && json.success && Array.isArray(json.data) ? json.data[0] : null;
 
-    if ((json && json.success === false) || (prazos && prazos.encerrada)) {
+    if (prazos && prazos.erro) {
+      alertaDeErro = Aviso.erro(Aviso.lugar(), prazos.erro, alertaDeErro);
+
+      return null;
+    }
+
+    if (prazos && prazos.encerrada) {
       irParaEntrada();
 
       return null;
@@ -97,6 +115,11 @@
       estado.ultimoUso = prazos.ultimoUso;
       estado.fimDoDia = prazos.fimDoDia;
       publicar(prazos);
+
+      if (alertaDeErro) {
+        alertaDeErro.remove();
+        alertaDeErro = null;
+      }
     }
 
     return prazos;

@@ -69,6 +69,34 @@ window.PrometheusSessaoAviso = (() => {
     return { elemento: alerta, frase, local, peloDia };
   };
 
+  /** A falha que o servidor relatou (token recusado, erro interno), num alerta próprio; o já aberto só troca o texto. */
+  const erro = (local, mensagem, atual) => {
+    if (atual && atual.isConnected) {
+      atual.querySelector('.alert-message').textContent = mensagem;
+
+      return atual;
+    }
+
+    if (!local) {
+      return null;
+    }
+
+    const alerta = local.ownerDocument.createElement('joomla-alert');
+    alerta.setAttribute('type', 'danger');
+    alerta.setAttribute('close-text', texto('JCLOSE'));
+    alerta.setAttribute('dismiss', 'true');
+    const envoltorio = local.ownerDocument.createElement('div');
+    envoltorio.className = 'alert-wrapper';
+    const corpo = local.ownerDocument.createElement('div');
+    corpo.className = 'alert-message';
+    corpo.textContent = mensagem;
+    envoltorio.append(corpo);
+    alerta.append(envoltorio);
+    local.prepend(alerta);
+
+    return alerta;
+  };
+
   const minutos = (restante) => {
     const quantos = Math.max(1, Math.ceil(restante / 60000));
 
@@ -100,5 +128,5 @@ window.PrometheusSessaoAviso = (() => {
     return limite.replace('%s', horaDoFim(prazo.instante, opcoes.fuso));
   };
 
-  return { lugar, montar, frase };
+  return { lugar, montar, frase, erro };
 })();
