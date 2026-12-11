@@ -61,7 +61,7 @@ final class ConferenciaDosRequisitos
             $semConferencia = [...$semConferencia, ...$evento->semConferencia()];
 
             foreach ($evento->pendentes() as $requisito) {
-                $this->avisarPendencia($id, $requisito);
+                $this->avisarPendencia(\count($pks) > 1 ? $id : 0, $requisito);
                 $aprovada = false;
             }
         }
@@ -178,6 +178,9 @@ final class ConferenciaDosRequisitos
         );
     }
 
+    /**
+     * @param   int  $id  O registro, só na transição de vários (no lote); 0 na de um só, que a pessoa já sabe qual é.
+     */
     private function avisarPendencia(int $id, RequisitoDaTransicao $requisito): void
     {
         $descricao = htmlspecialchars($requisito->descricao, ENT_QUOTES, 'UTF-8');
@@ -188,7 +191,9 @@ final class ConferenciaDosRequisitos
         }
 
         $this->app->enqueueMessage(
-            Text::sprintf('PLG_WORKFLOW_PROMETHEUS_REQUISITO_PENDENTE', $id, $descricao),
+            $id > 0
+                ? Text::sprintf('PLG_WORKFLOW_PROMETHEUS_REQUISITO_PENDENTE_NO_REGISTRO', $id, $descricao)
+                : Text::sprintf('PLG_WORKFLOW_PROMETHEUS_REQUISITO_PENDENTE', $descricao),
             'error'
         );
     }

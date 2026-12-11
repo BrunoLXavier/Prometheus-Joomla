@@ -62,18 +62,14 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
             return false;
         }
 
-        // A relação sem escolha chega vazia, e a coluna inteira só aceita nulo.
-        if ((int) $this->agente_negocios_id <= 0) {
-            $this->agente_negocios_id = null;
-        }
-
+        $agente = $this->agenteOuNulo();
         $apoio = array_filter(explode(',', (string) $this->areas_apoio));
 
         if (
             !$this->id || (int) $this->lider_id <= 0 || (int) $this->empresa_id <= 0
             || mb_strlen((string) $this->justificativa_aderencia) > self::TEXTO
             || ((string) $this->area !== '' && \in_array((string) $this->area, $apoio, true))
-            || ($this->agente_negocios_id !== null && (int) $this->agente_negocios_id === (int) $this->lider_id)
+            || $agente === (int) $this->lider_id
         ) {
             $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_CAMPOS'));
 
@@ -81,6 +77,19 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
         }
 
         return true;
+    }
+
+    /**
+     * A relação sem escolha chega vazia, e a coluna inteira só aceita nulo.
+     *
+     * @return  int  O Agente de negócios escolhido; 0 se nenhum.
+     */
+    private function agenteOuNulo(): int
+    {
+        $agente                   = (int) $this->agente_negocios_id;
+        $this->agente_negocios_id = $agente > 0 ? $agente : null;
+
+        return $agente;
     }
 
     public function store($updateNulls = true)

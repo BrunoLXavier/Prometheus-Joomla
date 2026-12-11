@@ -18,8 +18,9 @@ use Prometheus\Biblioteca\Bloqueio\Posse;
 /**
  * A faixa no alto da ficha (mockup da entrega 1, "Registro em edição por outro"): para quem tem a posse, o aviso de que
  * o registro está bloqueado para ele e o sinal de vida da tela; para quem não tem, "Em edição por <nome> desde <hora>",
- * com quem, desde quando e o último sinal, e a barra só com Tentar de novo, Encerrar bloqueio (quem pode encerrar, nos
- * Bloqueios ativos) e Fechar. Todo texto que veio de usuário sai escapado; datas em UTC, exibidas no fuso de quem vê.
+ * com quem, desde quando e o último sinal, e a barra só com Tentar de novo (na janela, que não tem barra, o botão vai
+ * na faixa), Encerrar bloqueio (quem pode encerrar, nos Bloqueios ativos) e Fechar. Todo texto que veio de usuário
+ * sai escapado; datas em UTC, exibidas no fuso de quem vê.
  */
 final class FaixaDaFicha
 {
@@ -80,9 +81,37 @@ final class FaixaDaFicha
                 'PLG_SYSTEM_PROMETHEUSBLOQUEIO_ULTIMO_SINAL',
                 $this->data($posse->ultimoSinal, 'PLG_SYSTEM_PROMETHEUSBLOQUEIO_SEM_SINAL')
             )
-            . '</dl></div>'
+            . '</dl>' . $this->tentarDeNovoNaJanela() . '</div>'
         );
         $this->barraDeQuemConsulta();
+    }
+
+    /**
+     * Na janela (tmpl=component) não há barra: o Tentar de novo vai na faixa e reabre a mesma tela, na janela.
+     */
+    private function tentarDeNovoNaJanela(): string
+    {
+        $entrada = $this->app->getInput();
+
+        if ($entrada->getCmd('tmpl', '') !== 'component') {
+            return '';
+        }
+
+        $secao = $entrada->getCmd('secao', '');
+        $url   = Route::_(
+            $this->editar() . '&layout=' . $entrada->getCmd('layout', 'edit') . '&tmpl=component'
+            . ($secao !== '' ? '&secao=' . $secao : ''),
+            false
+        );
+
+        return '<p class="mb-0 mt-2"><a class="btn btn-primary btn-sm" href="' . $this->escapar($url) . '">'
+            . '<span class="icon-refresh" aria-hidden="true"></span> '
+            . Text::_('PLG_SYSTEM_PROMETHEUSBLOQUEIO_TENTAR_DE_NOVO') . '</a></p>';
+    }
+
+    private function editar(): string
+    {
+        return 'index.php?option=' . $this->tela->opcao . '&task=' . $this->tela->ficha . '.edit&id=' . $this->tela->id;
     }
 
     private function barraDeQuemConsulta(): void
@@ -90,11 +119,7 @@ final class FaixaDaFicha
         $barra = $this->documento->getToolbar();
         $barra->setItems([]);
         $barra->linkButton('tentar-de-novo', 'PLG_SYSTEM_PROMETHEUSBLOQUEIO_TENTAR_DE_NOVO')
-            ->url(Route::_(
-                'index.php?option=' . $this->tela->opcao . '&task=' . $this->tela->ficha . '.edit&id='
-                . $this->tela->id,
-                false
-            ))
+            ->url(Route::_($this->editar(), false))
             ->icon('icon-refresh')
             ->buttonClass('btn btn-primary');
 
