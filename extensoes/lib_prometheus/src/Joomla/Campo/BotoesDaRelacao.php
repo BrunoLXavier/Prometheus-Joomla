@@ -17,7 +17,8 @@ use Prometheus\Biblioteca\Joomla\Idioma;
  * O "Consultar" e o "Novo" do campo de relação (RelacaoField) e o que o script deles (lib_prometheus.relacao) precisa:
  * o endereço da leitura do escolhido (visão leitura do dono, sem check-out) e o do cadastro novo (tarefa <entidade>.add
  * do dono com relacao=1, que o ControladorDeFicha leva até a gravação e troca, salvo, pela leitura que devolve o
- * registro ao campo). Consultar pede core.manage no dono; Novo, core.create: o dono confere as duas de novo.
+ * registro ao campo). Consultar pede core.manage no dono; Novo, core.create: o dono confere as duas de novo. Consultar
+ * aparece com um escolhido; Novo, quando a busca não acha (o script mostra e esconde os dois).
  */
 final class BotoesDaRelacao
 {
@@ -29,8 +30,16 @@ final class BotoesDaRelacao
         'novo'      => ['LIB_PROMETHEUS_RELACAO_NOVO', 'LIB_PROMETHEUS_RELACAO_NOVO_DICA'],
     ];
 
-    public function __construct(private readonly string $componente, private readonly string $entidade)
-    {
+    /**
+     * @param   string  $componente  O componente dono do cadastro.
+     * @param   string  $entidade    A ficha do cadastro no dono.
+     * @param   bool    $escolhido   Se o campo já vem com um registro escolhido.
+     */
+    public function __construct(
+        private readonly string $componente,
+        private readonly string $entidade,
+        private readonly bool $escolhido
+    ) {
     }
 
     /**
@@ -59,18 +68,20 @@ final class BotoesDaRelacao
             Text::script($chave);
         }
 
-        $botoes = ($consultar ? $this->botao('consultar', $this->leitura()) : '')
-            . ($novo ? $this->botao('novo', $this->cadastroNovo()) : '');
+        $botoes = ($consultar ? $this->botao('consultar', $this->leitura(), !$this->escolhido) : '')
+            . ($novo ? $this->botao('novo', $this->cadastroNovo(), true) : '');
 
-        return '<div data-prometheus-relacao data-prometheus-relacao-entidade="' . $this->entidade . '">' . $campo
-            . '<div class="d-flex flex-wrap gap-2 mt-2">' . $botoes . '</div></div>';
+        // Acima do campo: abaixo, a lista aberta da busca ("sem resultado") cobriria o Novo.
+        return '<div data-prometheus-relacao data-prometheus-relacao-entidade="' . $this->entidade . '">'
+            . '<div class="d-flex flex-wrap justify-content-end gap-2 mb-1">' . $botoes . '</div>' . $campo . '</div>';
     }
 
-    private function botao(string $acao, string $url): string
+    private function botao(string $acao, string $url, bool $escondido): string
     {
         [$texto, $dica] = self::ROTULOS[$acao];
 
-        return '<button type="button" class="btn btn-sm btn-outline-secondary" data-prometheus-relacao-acao="' . $acao
+        return '<button type="button" class="btn btn-sm btn-outline-secondary' . ($escondido ? ' d-none' : '')
+            . '" data-prometheus-relacao-acao="' . $acao
             . '" data-prometheus-relacao-url="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '"'
             . ' title="' . htmlspecialchars(Text::_($dica), ENT_QUOTES, 'UTF-8') . '">'
             . htmlspecialchars(Text::_($texto), ENT_QUOTES, 'UTF-8') . '</button>';

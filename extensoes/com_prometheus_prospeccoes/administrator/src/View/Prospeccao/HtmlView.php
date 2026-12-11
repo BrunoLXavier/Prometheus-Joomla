@@ -56,6 +56,14 @@ class HtmlView extends BaseHtmlView
         $this->setLayout('secao');
         $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
 
+        // O contato novo, criado pelo Novo do campo de relação, já vem ligado à empresa da prospecção.
+        if ($this->secao === 'pessoas' && (int) ($this->item->empresa_id ?? 0) > 0) {
+            $this->getDocument()->addScriptOptions(
+                'prometheus.relacao.novo',
+                ['contato' => ['empresa' => (int) $this->item->empresa_id]]
+            );
+        }
+
         parent::display($tpl);
     }
 }

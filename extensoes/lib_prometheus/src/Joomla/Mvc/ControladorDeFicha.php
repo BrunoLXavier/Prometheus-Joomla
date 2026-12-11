@@ -97,7 +97,26 @@ abstract class ControladorDeFicha extends FormController
      */
     protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
     {
-        return parent::getRedirectToItemAppend($recordId, $urlVar) . ($this->pedidoDaRelacao() ? '&relacao=1' : '');
+        return parent::getRedirectToItemAppend($recordId, $urlVar)
+            . ($this->pedidoDaRelacao() ? '&relacao=1' . $this->preenchidos() : '');
+    }
+
+    /**
+     * Os campos que a tela pediu já preenchidos no cadastro novo aberto pelo Novo (preencher[campo]=id), levados do add
+     * ao formulário; o modelo do cadastro decide se os usa.
+     */
+    private function preenchidos(): string
+    {
+        $pedidos = $this->getTask() === 'add' ? (array) $this->input->get('preencher', [], 'array') : [];
+        $url     = '';
+
+        foreach ($pedidos as $campo => $valor) {
+            if (\is_string($campo) && preg_match('/^[a-z_]+$/', $campo) && (int) $valor > 0) {
+                $url .= '&preencher[' . $campo . ']=' . (int) $valor;
+            }
+        }
+
+        return $url;
     }
 
     /**

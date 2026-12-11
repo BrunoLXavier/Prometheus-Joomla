@@ -75,7 +75,20 @@ class ContatoModel extends ModeloDeFicha
             ? $app->getUserState(self::OPCAO . '.edit.contato.data', [])
             : [];
 
-        return $dados ?: $this->getItem();
+        if ($dados) {
+            return $dados;
+        }
+
+        $item = $this->getItem();
+
+        // O Novo do campo de relação numa tela que já tem a empresa (a seção Pessoas da prospecção) a pede preenchida.
+        $empresa = $app->getInput()->get('preencher', [], 'array')['empresa'] ?? 0;
+
+        if ($item !== false && (int) $item->id === 0 && (int) $empresa > 0) {
+            $item->empresas = ['empresas0' => ['empresa_id' => (int) $empresa, 'cargo' => '']];
+        }
+
+        return $item;
     }
 
     /**

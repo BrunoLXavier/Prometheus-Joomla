@@ -3,8 +3,10 @@
  * Consultar abre a leitura do escolhido na janela do Joomla; Novo abre o cadastro do componente dono na janela, com
  * Salvar e Cancelar no pé (a página do cadastro, em tmpl=component, não tem a barra de botões). Salvo, o cadastro vai
  * à leitura com escolhido=1: esta mesma página, dentro da janela, avisa a página de origem, que põe o registro no
- * campo e fecha a janela. Os botões ficam numa caixa por campo, por isso valem também nas linhas novas de um
- * subformulário.
+ * campo e fecha a janela. Consultar aparece com um escolhido e Novo quando a busca não acha (a lista da busca diz
+ * "sem resultado"). A tela pode pedir campos já preenchidos no cadastro novo pela opção prometheus.relacao.novo
+ * (entidade => {campo: valor}), que vão como preencher[campo]. Os botões ficam numa caixa por campo, por isso valem
+ * também nas linhas novas de um subformulário.
  */
 ((document, Joomla) => {
   const MENSAGEM = 'prometheus-relacao';
@@ -20,6 +22,42 @@
   }
 
   const Janela = () => customElements.get('joomla-dialog');
+
+  const mostrar = (caixa, acao, visivel) => {
+    caixa.querySelector(`[data-prometheus-relacao-acao="${acao}"]`)?.classList.toggle('d-none', !visivel);
+  };
+
+  const aoEscolher = (caixa) => {
+    const select = caixa.querySelector('select');
+
+    mostrar(caixa, 'consultar', Boolean(select && parseInt(select.value, 10) > 0));
+    mostrar(caixa, 'novo', false);
+  };
+
+  // A lista da busca muda a cada tecla e quando chega a resposta da busca remota: "sem resultado" mostra o Novo, e
+  // opções na lista o escondem.
+  const aoMudarALista = (caixa) => {
+    const lista = caixa.querySelector('.choices__list--dropdown');
+
+    if (!lista) {
+      return;
+    }
+
+    if (lista.querySelector('.has-no-results')) {
+      mostrar(caixa, 'novo', true);
+    } else if (lista.querySelector('.choices__item--choice:not(.has-no-choices)')) {
+      mostrar(caixa, 'novo', false);
+    }
+  };
+
+  const comPreenchidos = (url, entidade) => {
+    const preencher = Joomla.getOptions('prometheus.relacao.novo', {})[entidade] || {};
+
+    return Object.entries(preencher).reduce(
+      (endereco, [campo, valor]) => `${endereco}&preencher[${encodeURIComponent(campo)}]=${encodeURIComponent(valor)}`,
+      url,
+    );
+  };
 
   const escolher = (caixa, id, rotulo) => {
     const select = caixa.querySelector('select');
@@ -80,12 +118,12 @@
   };
 
   const novo = (caixa, botao) => {
+    const entidade = caixa.dataset.prometheusRelacaoEntidade;
     const janela = new (Janela())({
       popupType: 'iframe',
-      src: botao.dataset.prometheusRelacaoUrl,
+      src: comPreenchidos(botao.dataset.prometheusRelacaoUrl, entidade),
       textHeader: botao.textContent.trim(),
     });
-    const entidade = caixa.dataset.prometheusRelacaoEntidade;
     const quadro = () => janela.getBodyContent();
 
     janela.popupButtons = [
@@ -118,6 +156,19 @@
     });
     janela.show();
   };
+
+  document.addEventListener('change', (evento) => {
+    const caixa = evento.target.closest('[data-prometheus-relacao]');
+
+    if (caixa && evento.target.matches('select')) {
+      aoEscolher(caixa);
+    }
+  });
+
+  new MutationObserver((mudancas) => {
+    new Set(mudancas.map((mudanca) => mudanca.target.closest?.('[data-prometheus-relacao]')).filter(Boolean))
+      .forEach(aoMudarALista);
+  }).observe(document.body, { childList: true, subtree: true });
 
   document.addEventListener('click', (evento) => {
     const botao = evento.target.closest('[data-prometheus-relacao-acao]');
