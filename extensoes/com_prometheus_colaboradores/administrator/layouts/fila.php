@@ -14,8 +14,8 @@ use Prometheus\Component\Colaboradores\Administrator\View\TextoDaCarga;
 
 /**
  * Uma fila na tela "Filas por área", só leitura: posição, colaborador (o nome abre a ficha na aba Carga e filas),
- * última designação ("nunca" sem nenhuma), carga contra o limite (— até a entrega 3) e "Disponível" ou "Ajuste
- * manual"; "Reordenar" para quem pode, ou quem a reordena agora.
+ * última designação ("nunca" sem nenhuma), carga contra o limite (prospecções conduzidas a partir da Apresentação e
+ * delegações pendentes) e "Carga cheia", "Ajuste manual" ou "Disponível"; "Reordenar" para quem pode, ou quem a reordena agora.
  *
  * @var array{fila: ?\stdClass, usuario: int, podeEditar: bool, podeReordenar: bool} $displayData
  * @var \Joomla\CMS\Layout\FileLayout $this
@@ -62,11 +62,14 @@ $colunas   = [
                         ? Text::_('COM_PROMETHEUS_COLABORADORES_NUNCA')
                         : HTMLHelper::_('date', $membro->ultima_designacao, Text::_('DATE_FORMAT_LC4')),
                     $this->escape(TextoDaCarga::de($membro->carga, $fila->limite)),
-                    (int) $membro->ajuste_manual === 1
+                    $membro->carga !== null && $fila->limite !== null && $membro->carga >= (int) $fila->limite
+                        ? '<span class="badge bg-danger">'
+                            . Text::_('COM_PROMETHEUS_COLABORADORES_CARGA_CHEIA') . '</span>'
+                        : ((int) $membro->ajuste_manual === 1
                         ? '<span class="badge bg-warning text-dark">'
                             . Text::_('COM_PROMETHEUS_COLABORADORES_AJUSTE_MANUAL') . '</span>'
                         : '<span class="badge bg-success">'
-                            . Text::_('COM_PROMETHEUS_COLABORADORES_DISPONIVEL') . '</span>',
+                            . Text::_('COM_PROMETHEUS_COLABORADORES_DISPONIVEL') . '</span>'),
                 ];
                 ?>
                 <tr class="d-block d-md-table-row">

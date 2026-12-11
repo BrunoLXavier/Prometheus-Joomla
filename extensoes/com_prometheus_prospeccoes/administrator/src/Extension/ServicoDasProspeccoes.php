@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
+use Prometheus\Biblioteca\Evento\QualificacaoGravadaEvent;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\NovaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
@@ -67,11 +68,17 @@ trait ServicoDasProspeccoes
             ))->comTrlInicial(isset($resultado['trl_inicial']) ? (int) $resultado['trl_inicial'] : null),
             $this->usuario()
         ));
+
+        // Só o questionário grava por aqui: quem ouve (o redirecionamento da Delegação) age na mesma transação.
+        $evento = new QualificacaoGravadaEvent($id);
+        Factory::getApplication()->getDispatcher()->dispatch($evento->getName(), $evento);
     }
 
     public function prospeccao(int $id): ?array
     {
-        return $this->consulta()->prospeccao($id);
+        $prospeccao = $this->consulta()->prospeccao($id);
+
+        return $prospeccao === null ? null : $prospeccao + ['encerrada' => Etapas::final($prospeccao['status'])];
     }
 
     public function trocarLider(int $id, int $colaboradorId): void

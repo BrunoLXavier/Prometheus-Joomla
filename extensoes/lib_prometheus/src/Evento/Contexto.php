@@ -52,4 +52,6 @@ final class Contexto
     public const COLABORADORES_FILA        = 'com_prometheus_colaboradores.fila';
 
     public const PROSPECCOES_PROSPECCAO = 'com_prometheus_prospeccoes.prospeccao';
+
+    public const DELEGACAO_DELEGACAO = 'com_prometheus_delegacao.delegacao';
 }

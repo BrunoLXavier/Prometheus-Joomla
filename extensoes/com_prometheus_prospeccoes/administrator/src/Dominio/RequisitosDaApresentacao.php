@@ -14,11 +14,11 @@ final class RequisitosDaApresentacao
     public const LIDER_DESIGNADO         = 'lider_designado';
     public const TEMPERATURA_CALCULADA   = 'temperatura_calculada';
 
-    /** Código => seção da ficha onde se preenche. */
+    /** Código => seção da ficha onde se preenche; o Líder (lider) se escolhe pela delegação. */
     public const SECOES = [
         self::APRESENTACAO_REGISTRADA => 'apresentacao',
         self::PASTA_E_CANAL           => 'pasta',
-        self::LIDER_DESIGNADO         => 'pessoas',
+        self::LIDER_DESIGNADO         => 'lider',
         self::TEMPERATURA_CALCULADA   => 'temperatura',
     ];
 

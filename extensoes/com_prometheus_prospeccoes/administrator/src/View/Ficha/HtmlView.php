@@ -2,6 +2,7 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\View\Ficha;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -45,6 +46,15 @@ class HtmlView extends BaseHtmlView
      * @var list<AbaDaFicha>  O que outros componentes devolvem, como ação do cabeçalho que abre uma janela.
      */
     public array $abas = [];
+
+    /**
+     * @var list<AbaDaFicha>  O que outros componentes devolvem com a chave aviso_*: sai no alto da ficha, como o
+     *                        redirecionamento da condução (RF-DEL-009).
+     */
+    public array $avisos = [];
+
+    /** A tela Delegar a condução, para quem delega (com_prometheus_delegacao); vazio sem ela. */
+    public string $delegar = '';
 
     /** A prospecção como o modelo da edição a lê (com as pessoas e as empresas). */
     public \stdClass $item;
@@ -94,8 +104,12 @@ class HtmlView extends BaseHtmlView
         if ($this->getLayout() !== 'default') {
             $this->prepararJanela();
         } else {
-            $this->quadro = $componente->quadro($id, $prospeccao['status']);
-            $this->abas   = $this->abasDasOutrasExtensoes($id);
+            $this->quadro  = $componente->quadro($id, $prospeccao['status']);
+            $abas          = $this->abasDasOutrasExtensoes($id);
+            $aviso         = fn (AbaDaFicha $aba) => str_starts_with($aba->chave, 'aviso_');
+            $this->avisos  = array_values(array_filter($abas, $aviso));
+            $this->abas    = array_values(array_filter($abas, fn (AbaDaFicha $aba) => !$aviso($aba)));
+            $this->delegar = $this->telaDeDelegar($id);
             $this->addToolbar();
         }
 
@@ -205,6 +219,20 @@ class HtmlView extends BaseHtmlView
         return $evento->abas();
     }
 
+    /**
+     * A condução se delega na Delegação, enquanto a prospecção não se encerra; o mesmo endereço serve ao "Escolher" do
+     * Líder no quadro. A tela confere a permissão de novo.
+     */
+    private function telaDeDelegar(int $id): string
+    {
+        $delegacao = 'com_prometheus_delegacao';
+        $pode      = ComponentHelper::isEnabled($delegacao)
+            && $this->getCurrentUser()->authorise('prometheus.delegar', $delegacao);
+
+        return $pode && !$this->encerrada()
+            ? 'index.php?option=' . $delegacao . '&view=delegar&prospeccao=' . $id : '';
+    }
+
     private function addToolbar(): void
     {
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
@@ -219,6 +247,12 @@ class HtmlView extends BaseHtmlView
             $this->escape($this->prospeccao['identificacao'] . ($empresa === '' ? '' : ' · ' . $empresa)),
             'compass'
         );
+        if ($this->delegar !== '') {
+            $documento->getToolbar()->linkButton('delegar', 'COM_PROMETHEUS_PROSPECCOES_DELEGAR_CONDUCAO')
+                ->url(Route::_($this->delegar, false))
+                ->icon('icon-users');
+        }
+
         $documento->getToolbar()->linkButton('fechar', 'JTOOLBAR_CLOSE')
             ->url(Route::_('index.php?option=' . ProspeccoesComponent::OPCAO . '&view=prospeccoes', false))
             ->icon('icon-times');

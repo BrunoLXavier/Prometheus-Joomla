@@ -22,7 +22,8 @@ interface ProspeccoesService
     public function criar(array $dados): int;
 
     /**
-     * Grava o resultado do questionário de qualificação (RF-DEM-014).
+     * Grava o resultado do questionário de qualificação (RF-DEM-014) e avisa quem ouve onPrometheusQualificacaoGravada
+     * (o redirecionamento da condução, RF-DEL-009).
      *
      * @param   array<string, mixed>  $resultado  resultado_aderencia, area, areas_apoio (lista), natureza e
      *                                            trl_inicial (int ou null; só entra se a prospecção não tem).
@@ -33,7 +34,8 @@ interface ProspeccoesService
 
     /**
      * @return  array{id: int, codigo: string, identificacao: string, empresaId: int, liderId: int, status: string,
-     *                etapa: string, area: string, temperatura: string, abertura: string, situacao: string}|null
+     *                etapa: string, area: string, temperatura: string, abertura: string, situacao: string,
+     *                encerrada: bool}|null  encerrada: num status final.
      */
     public function prospeccao(int $id): ?array;
 

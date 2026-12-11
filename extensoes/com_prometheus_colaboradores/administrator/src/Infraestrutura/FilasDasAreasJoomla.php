@@ -44,6 +44,22 @@ final class FilasDasAreasJoomla implements FilasDasAreas
         return $id === 0 ? null : $this->porId($id);
     }
 
+    /**
+     * Tranca a linha da fila até o fim da transação de quem chama (a designação); sem a fila, nada.
+     */
+    public function travar(ChaveDaFila $chave): void
+    {
+        $id = $this->idDa($chave);
+
+        if ($id > 0) {
+            $db = $this->db;
+            $db->setQuery(
+                'SELECT ' . $db->quoteName('id') . ' FROM ' . $db->quoteName(Tabelas::FILAS) . ' WHERE '
+                . $db->quoteName('id') . ' = ' . $id . ' FOR UPDATE'
+            )->execute();
+        }
+    }
+
     public function porId(int $id): Fila
     {
         $db    = $this->db;
