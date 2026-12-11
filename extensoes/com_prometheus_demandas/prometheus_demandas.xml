@@ -28,7 +28,8 @@
 
     <administration>
         <!-- Sem submenu: o menu "Prometheus" (preset da Configuração) leva às telas. O item leva ao registro quem
-             pode registrar e às versões o Administrador (DisplayController). -->
+             tem core.create (inclusive o Super User) e às versões quem não tem, como o Administrador do
+             Prometheus (DisplayController). -->
         <menu link="option=com_prometheus_demandas">COM_PROMETHEUS_DEMANDAS</menu>
         <files folder="administrator">
             <filename>access.xml</filename>

@@ -51,7 +51,10 @@ interface EmpresasService
      * @param   string  $raiz  As 8 primeiras posições do CNPJ.
      *
      * @return  array{nova: bool, contrato: string|null, anos: int}|null  O contrato que a faz não ser nova (AAAA-MM-DD;
-     *          null se não há); null sem o parâmetro cliente.anos_cliente_novo vigente.
+     *          null se não há); null só quando o período da empresa nova não tem valor vigente nos parâmetros (as
+     *          outras recusas do cálculo saem como exceção, com a mensagem delas).
+     *
+     * @throws  \DomainException  Outra recusa do cálculo.
      */
     public function empresaNova(string $raiz): ?array;
 }

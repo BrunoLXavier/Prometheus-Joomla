@@ -8,7 +8,7 @@ namespace Prometheus\Component\Empresas\Administrator\Aplicacao\Porta;
 interface AnosDeClienteNovo
 {
     /**
-     * @throws  \DomainException  Parâmetro sem vigência.
+     * @throws  ParametroSemVigencia  Parâmetro sem vigência.
      */
     public function anos(): int;
 }

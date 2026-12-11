@@ -63,16 +63,22 @@ final class EmpresaDaDemanda
         return [
             'uf'          => self::rotulo('uf', $empresa['uf']),
             'porte'       => self::rotulo('porte', $empresa['porte']),
-            'nova'        => self::nova($empresas->empresaNova($empresa['raiz'])),
+            'nova'        => self::nova($empresas, $empresa['raiz']),
             'prospeccoes' => $prospeccoes,
         ];
     }
 
     /**
-     * @param   array{nova: bool, contrato: string|null, anos: int}|null  $nova
+     * A empresa nova (RN-25) em uma frase; a recusa do cálculo, com a mensagem dela.
      */
-    private static function nova(?array $nova): string
+    private static function nova(EmpresasService $empresas, string $raiz): string
     {
+        try {
+            $nova = $empresas->empresaNova($raiz);
+        } catch (\DomainException $e) {
+            return $e->getMessage();
+        }
+
         if ($nova === null) {
             return Text::_('COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA_SEM_PARAMETRO');
         }

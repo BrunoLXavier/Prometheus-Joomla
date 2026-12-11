@@ -18,6 +18,7 @@ use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\CasosDeUsoComuns;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
+use Prometheus\Component\Empresas\Administrator\Aplicacao\Porta\ParametroSemVigencia;
 use Prometheus\Component\Empresas\Administrator\Dominio\Cnpj;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\ConsultaDasEmpresas;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\DivisoesDaCnae;
@@ -155,7 +156,7 @@ class EmpresasComponent extends MVCComponent implements
     {
         try {
             $resultado = $this->casos()->consultarEmpresaNova()->executar($raiz);
-        } catch (\DomainException) {
+        } catch (ParametroSemVigencia) {
             return null;
         }
 
