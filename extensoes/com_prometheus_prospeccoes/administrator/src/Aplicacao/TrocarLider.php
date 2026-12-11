@@ -1,0 +1,47 @@
+<?php
+
+namespace Prometheus\Component\Prospeccoes\Administrator\Aplicacao;
+
+use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
+use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Biblioteca\Bloqueio\Bloqueio;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
+
+/**
+ * Troca o Líder (RN-02, RF-DEL-008): só pelo aceite da delegação, que chama pelo serviço; a edição da ficha não o
+ * troca. Exige o bloqueio de quem grava. Um Líder por prospecção, com auditoria do anterior e do novo.
+ */
+final class TrocarLider
+{
+    public function __construct(private readonly PortasDaProspeccao $portas, private readonly Bloqueio $bloqueio)
+    {
+    }
+
+    /**
+     * @throws  ProspeccaoRecusada  Prospecção inexistente ou encerrada, ou colaborador inválido.
+     */
+    public function executar(int $id, int $colaboradorId, int $usuarioId): void
+    {
+        if ($colaboradorId <= 0) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::SEM_LIDER);
+        }
+
+        $this->bloqueio->exigir($this->portas->contexto, $id, $usuarioId);
+
+        $this->portas->transacao->executar(function () use ($id, $colaboradorId, $usuarioId): void {
+            $status = $this->portas->prospeccoes->travar($id)
+                ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
+
+            if (Etapas::final($status)) {
+                throw new ProspeccaoRecusada(ProspeccaoRecusada::JA_ENCERRADA);
+            }
+
+            $anterior = $this->portas->prospeccoes->trocarLider($id, $colaboradorId);
+            $this->portas->auditoria->registrar(
+                (new EventoDeAuditoria($this->portas->contexto, $id, AcaoAuditada::ALTERACAO, $usuarioId))
+                    ->comValores(['lider_id' => $anterior], ['lider_id' => $colaboradorId])
+            );
+        });
+    }
+}

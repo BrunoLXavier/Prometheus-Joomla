@@ -14,6 +14,7 @@ final class AcaoAuditada
     public const EXCLUSAO_DEFINITIVA      = 'exclusao_definitiva';
     public const ENCERRAMENTO_DE_BLOQUEIO = 'encerramento_de_bloqueio';
     public const MUDANCA_DE_STATUS        = 'mudanca_de_status';
+    public const EXCECAO_DE_STATUS        = 'excecao_de_status';
     public const PERMISSAO                = 'permissao';
     public const VIGENCIA                 = 'vigencia';
     public const ANONIMIZACAO             = 'anonimizacao';

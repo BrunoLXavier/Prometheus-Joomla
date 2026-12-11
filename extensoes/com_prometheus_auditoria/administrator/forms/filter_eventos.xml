@@ -47,6 +47,7 @@
             <option value="exclusao_definitiva">COM_PROMETHEUS_AUDITORIA_ACAO_EXCLUSAO_DEFINITIVA</option>
             <option value="encerramento_de_bloqueio">COM_PROMETHEUS_AUDITORIA_ACAO_ENCERRAMENTO_DE_BLOQUEIO</option>
             <option value="mudanca_de_status">COM_PROMETHEUS_AUDITORIA_ACAO_MUDANCA_DE_STATUS</option>
+            <option value="excecao_de_status">COM_PROMETHEUS_AUDITORIA_ACAO_EXCECAO_DE_STATUS</option>
             <option value="permissao">COM_PROMETHEUS_AUDITORIA_ACAO_PERMISSAO</option>
             <option value="vigencia">COM_PROMETHEUS_AUDITORIA_ACAO_VIGENCIA</option>
             <option value="anonimizacao">COM_PROMETHEUS_AUDITORIA_ACAO_ANONIMIZACAO</option>

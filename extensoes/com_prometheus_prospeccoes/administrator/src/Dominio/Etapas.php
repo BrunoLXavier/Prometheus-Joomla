@@ -1,0 +1,79 @@
+<?php
+
+namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
+
+/**
+ * As 7 etapas da prospecção (manual, seção 7.4) e o status de cada uma: as seis primeiras têm um status cada; a
+ * etapa 7, "Encerramento", junta os quatro status finais. Os nomes saem do domínio etapa_prospeccao, pelo código.
+ */
+final class Etapas
+{
+    public const TRIAGEM                = 'triagem';
+    public const APRESENTACAO           = 'apresentacao';
+    public const DEMANDAS_IDENTIFICADAS = 'demandas_identificadas';
+    public const DEFINIR_FOMENTO        = 'definir_fomento';
+    public const PROPOSTA_EM_ELABORACAO = 'proposta_em_elaboracao';
+    public const EM_AVALIACAO           = 'em_avaliacao';
+    public const ENCERRAMENTO           = 'encerramento';
+
+    public const ACEITA       = 'aceita';
+    public const RECUSADA     = 'recusada';
+    public const DESISTENCIA  = 'desistencia';
+    public const NAO_ADERENTE = 'nao_aderente';
+
+    /** As etapas na ordem da régua. */
+    public const ORDEM = [
+        self::TRIAGEM, self::APRESENTACAO, self::DEMANDAS_IDENTIFICADAS, self::DEFINIR_FOMENTO,
+        self::PROPOSTA_EM_ELABORACAO, self::EM_AVALIACAO, self::ENCERRAMENTO,
+    ];
+
+    /** Os status finais, todos na etapa Encerramento. */
+    public const FINAIS = [self::ACEITA, self::RECUSADA, self::DESISTENCIA, self::NAO_ADERENTE];
+
+    /** Todos os status, na ordem dos estágios do fluxo. */
+    public const STATUS = [
+        self::TRIAGEM, self::APRESENTACAO, self::DEMANDAS_IDENTIFICADAS, self::DEFINIR_FOMENTO,
+        self::PROPOSTA_EM_ELABORACAO, self::EM_AVALIACAO, ...self::FINAIS,
+    ];
+
+    /**
+     * @return  string  Código da etapa do status.
+     *
+     * @throws  \InvalidArgumentException  Status desconhecido.
+     */
+    public static function etapa(string $status): string
+    {
+        if (\in_array($status, self::FINAIS, true)) {
+            return self::ENCERRAMENTO;
+        }
+
+        if (!\in_array($status, self::ORDEM, true)) {
+            throw new \InvalidArgumentException('status: ' . $status);
+        }
+
+        return $status;
+    }
+
+    /**
+     * @return  int  Posição da etapa do status na régua, de 1 a 7.
+     */
+    public static function numero(string $status): int
+    {
+        return (int) array_search(self::etapa($status), self::ORDEM, true) + 1;
+    }
+
+    /**
+     * @return  string|null  O status da etapa seguinte; null nos finais e em Em avaliação, que sai por encerramento.
+     */
+    public static function proximo(string $status): ?string
+    {
+        $numero = self::numero($status);
+
+        return $numero >= 6 ? null : self::ORDEM[$numero];
+    }
+
+    public static function final(string $status): bool
+    {
+        return \in_array($status, self::FINAIS, true);
+    }
+}
