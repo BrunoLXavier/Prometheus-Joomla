@@ -35,11 +35,11 @@ $acao  = 'index.php?option=com_prometheus_configuracao&view=' . $displayData['fi
             Text::_('COM_PROMETHEUS_CONFIGURACAO_ABA_DADOS')
         ); ?>
         <div class="row">
-            <div class="col-lg-9">
+            <div class="col-12">
                 <?php echo $visao->form->renderFieldset('dados'); ?>
             </div>
             <?php if (!empty($item->id)) : ?>
-                <div class="col-lg-3">
+                <div class="col-12">
                     <?php echo LayoutHelper::render('registro', ['view' => $visao], __DIR__); ?>
                 </div>
             <?php endif; ?>

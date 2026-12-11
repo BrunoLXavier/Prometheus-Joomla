@@ -10,6 +10,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Configuracao\Administrator\View\Valores\HtmlView $this */
 
@@ -30,6 +31,8 @@ if ($this->reordenar) {
 // reordenam, e o ValoresController grava cada posição sob o bloqueio de edição.
 $urlDaOrdem = 'index.php?option=com_prometheus_configuracao&task=valores.saveOrderAjax&tmpl=component&'
     . Session::getFormToken() . '=1';
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_configuracao&view=valores'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -85,9 +88,9 @@ $urlDaOrdem = 'index.php?option=com_prometheus_configuracao&task=valores.saveOrd
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_EN_US'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_ES_ES'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_EN_US'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_ES_ES'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SITUACAO'); ?></th>
                     </tr>
                 </thead>
                 <?php if ($this->reordenar) : ?>

@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Configuracao\Administrator\View\Moedas\HtmlView $this */
 
@@ -19,6 +20,8 @@ $ordem      = $this->escape((string) $this->state->get('list.ordering'));
 $direcao    = $this->escape((string) $this->state->get('list.direction'));
 $ficha      = 'index.php?option=com_prometheus_configuracao&task=moeda.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_configuracao/layouts';
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_configuracao&view=moedas'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -55,9 +58,9 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_configuracao/lay
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SIMBOLO'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_CASAS'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SIMBOLO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_CASAS'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SITUACAO'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
