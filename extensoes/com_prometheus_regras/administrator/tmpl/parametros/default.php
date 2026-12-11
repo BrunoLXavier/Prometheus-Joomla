@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Parametros\HtmlView $this */
 
@@ -19,6 +20,8 @@ $direcao    = $this->escape((string) $this->state->get('list.direction'));
 $ficha      = 'index.php?option=com_prometheus_regras&task=parametro.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_regras/layouts';
 $formato    = Text::_('DATE_FORMAT_LC4');
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_regras&view=parametros'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -52,9 +55,9 @@ $formato    = Text::_('DATE_FORMAT_LC4');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_VALE_HOJE'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_DESDE'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_PROXIMA'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_VALE_HOJE'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_DESDE'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_PROXIMA'); ?></th>
                     </tr>
                 </thead>
                 <tbody>

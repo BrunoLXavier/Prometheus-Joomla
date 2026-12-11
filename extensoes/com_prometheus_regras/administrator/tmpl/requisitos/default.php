@@ -10,6 +10,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Requisitos\HtmlView $this */
 
@@ -20,6 +21,8 @@ $ordem      = $this->escape((string) $this->state->get('list.ordering'));
 $direcao    = $this->escape((string) $this->state->get('list.direction'));
 $ficha      = 'index.php?option=com_prometheus_regras&task=requisito.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_regras/layouts';
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_regras&view=requisitos'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -44,7 +47,7 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_regras/layouts';
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_TRANSICAO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_TRANSICAO'); ?></th>
                         <th scope="col">
                             <?php echo HTMLHelper::_(
                                 'searchtools.sort',
@@ -54,8 +57,8 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_regras/layouts';
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_DISPENSAVEL_POR'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_DISPENSAVEL_POR'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_SITUACAO'); ?></th>
                     </tr>
                 </thead>
                 <tbody>

@@ -26,7 +26,7 @@ class DispensasModel extends ListaDasRegras
     {
         $db = $this->getDatabase();
 
-        $consulta->select($db->quoteName(['a.contexto', 'a.registro_id', 'a.motivo', 'a.created']))
+        $consulta->select($db->quoteName(['a.contexto', 'a.registro_id', 'a.requisito_id', 'a.motivo', 'a.created']))
             ->select($db->quoteName(['r.codigo', 'r.transicao_id'], ['requisito', 'transicao_id']))
             ->select($db->quoteName('q.name', 'quem'))
             ->join(
