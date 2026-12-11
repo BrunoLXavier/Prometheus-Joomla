@@ -27,9 +27,8 @@ class HtmlView extends BaseHtmlView
     public array $itens = [];
 
     /**
-     * Estado da lista (a ordem escolhida) e o formulário das ferramentas de busca, só com a ordem.
-     */
-    /**
+     * Estado da lista (a ordem escolhida); o formulário das ferramentas de busca, abaixo, só tem a ordem.
+     *
      * @var \Joomla\Registry\Registry
      */
     public $state;
