@@ -274,6 +274,8 @@
             type="Dominio"
             dominio="resposta_temperatura_q1"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_QUESTAO_LABEL"
+            dica="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q1_DICA"
+            artigo="COM_PROMETHEUS_PROSPECCOES_ARTIGO_TEMPERATURA"
             filter="string"
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
@@ -283,6 +285,8 @@
             type="Dominio"
             dominio="resposta_temperatura_q2"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_QUESTAO_LABEL"
+            dica="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q2_DICA"
+            artigo="COM_PROMETHEUS_PROSPECCOES_ARTIGO_TEMPERATURA"
             filter="string"
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
@@ -292,6 +296,8 @@
             type="Dominio"
             dominio="resposta_temperatura_q3"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_QUESTAO_LABEL"
+            dica="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q3_DICA"
+            artigo="COM_PROMETHEUS_PROSPECCOES_ARTIGO_TEMPERATURA"
             filter="string"
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
@@ -301,6 +307,8 @@
             type="Dominio"
             dominio="resposta_temperatura_q4"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_QUESTAO_LABEL"
+            dica="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q4_DICA"
+            artigo="COM_PROMETHEUS_PROSPECCOES_ARTIGO_TEMPERATURA"
             filter="string"
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
@@ -310,6 +318,8 @@
             type="Dominio"
             dominio="resposta_temperatura_q5"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_QUESTAO_LABEL"
+            dica="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q5_DICA"
+            artigo="COM_PROMETHEUS_PROSPECCOES_ARTIGO_TEMPERATURA"
             filter="string"
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
@@ -319,6 +329,8 @@
             type="Dominio"
             dominio="resposta_temperatura_q6"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_QUESTAO_LABEL"
+            dica="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q6_DICA"
+            artigo="COM_PROMETHEUS_PROSPECCOES_ARTIGO_TEMPERATURA"
             filter="string"
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>

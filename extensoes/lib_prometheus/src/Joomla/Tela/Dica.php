@@ -3,6 +3,7 @@
 namespace Prometheus\Biblioteca\Joomla\Tela;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Prometheus\Biblioteca\Joomla\Idioma;
@@ -37,6 +38,19 @@ final class Dica
         }
 
         return self::comResumo(Text::_($chave), Text::_($chave . self::SUFIXO));
+    }
+
+    /**
+     * O ícone de um campo, pela chave do rótulo. O campo cujo rótulo vem de um cadastro (o texto de uma questão num
+     * domínio) não tem chave de rótulo: o resumo vem da chave fixa do atributo dica, e o nome do artigo da wiki, da
+     * chave do atributo artigo.
+     */
+    public static function doCampo(FormField $campo): string
+    {
+        $chave = (string) $campo->getAttribute('dica');
+
+        return $chave === '' ? self::html((string) $campo->getAttribute('label'))
+            : self::comResumo(Text::_((string) $campo->getAttribute('artigo')), Text::_($chave));
     }
 
     /**
