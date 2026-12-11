@@ -124,7 +124,11 @@ class ContatosModel extends ModeloDeLista
                 : $fonte->rotulo('finalidade_tratamento', $codigo);
             $item->finalidadeRotulo = $rotulos[$codigo];
             $item->empresas         = array_map(
-                fn (array $l) => ['empresa' => $this->siglaDaEmpresa($l['empresa_id']), 'cargo' => $l['cargo']],
+                fn (array $l) => [
+                    'id'      => (int) $l['empresa_id'],
+                    'empresa' => $this->siglaDaEmpresa($l['empresa_id']),
+                    'cargo'   => $l['cargo'],
+                ],
                 $ligacoes[(int) $item->id] ?? []
             );
         }

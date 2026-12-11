@@ -49,14 +49,12 @@ final class AbaDosContatos
                     'index.php?option=' . ContatosComponent::OPCAO . '&task=contato.edit&id=' . $id
                 ),
                 'novo'     => $ativa && (bool) $usuario?->authorise('core.create', ContatosComponent::OPCAO)
-                    ? self::saida(
+                    ? Route::_(self::saida(
                         $empresaId,
                         'index.php?option=' . ContatosComponent::OPCAO . '&task=contato.add&empresa_id=' . $empresaId
-                    )
+                    ), false)
                     : '',
                 'vincular' => $vincula ? self::vincular($empresaId) : null,
-                // Quem consulta contatos abre a ficha (só leitura para quem não edita).
-                'consulta' => (bool) $usuario?->authorise('core.manage', ContatosComponent::OPCAO),
             ],
             JPATH_ADMINISTRATOR . '/components/' . ContatosComponent::OPCAO . '/layouts'
         );
@@ -70,15 +68,13 @@ final class AbaDosContatos
     }
 
     /**
-     * O link que devolve a ficha da empresa e abre a do contato (EmpresaController::sair, com o token na URL).
+     * O endereço interno que devolve a ficha da empresa e abre a do contato (EmpresaController::sair, com o token na
+     * URL).
      */
     private static function saida(int $empresaId, string $destino): string
     {
-        return Route::_(
-            'index.php?option=com_prometheus_empresas&task=empresa.sair&id=' . $empresaId
-                . '&destino=' . rawurlencode($destino) . '&' . Session::getFormToken() . '=1',
-            false
-        );
+        return 'index.php?option=com_prometheus_empresas&task=empresa.sair&id=' . $empresaId
+            . '&destino=' . rawurlencode($destino) . '&' . Session::getFormToken() . '=1';
     }
 
     /**

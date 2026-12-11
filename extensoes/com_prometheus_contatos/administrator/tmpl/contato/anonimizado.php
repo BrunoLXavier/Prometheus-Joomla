@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 
 /**
@@ -35,20 +36,20 @@ $acao     = 'index.php?option=com_prometheus_contatos&view=contato&layout=edit&i
             ); ?>
         </div>
         <div class="row">
-            <div class="col-12 col-lg-8">
+            <div class="col-12">
                 <dl class="row">
-                    <dt class="col-12 col-md-3"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_NOME_LABEL'); ?></dt>
-                    <dd class="col-12 col-md-9"><?php echo $this->escape($this->nomeAnonimizado()); ?></dd>
-                    <dt class="col-12 col-md-3"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL'); ?></dt>
-                    <dd class="col-12 col-md-9"><?php echo $semValor; ?></dd>
-                    <dt class="col-12 col-md-3">
-                        <?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_TELEFONE_LABEL'); ?>
+                    <dt class="col-12"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_NOME_LABEL'); ?></dt>
+                    <dd class="col-12"><?php echo $this->escape($this->nomeAnonimizado()); ?></dd>
+                    <dt class="col-12"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL'); ?></dt>
+                    <dd class="col-12"><?php echo $semValor; ?></dd>
+                    <dt class="col-12">
+                        <?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_TELEFONE_LABEL'); ?>
                     </dt>
-                    <dd class="col-12 col-md-9"><?php echo $semValor; ?></dd>
-                    <dt class="col-12 col-md-3">
-                        <?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_LABEL'); ?>
+                    <dd class="col-12"><?php echo $semValor; ?></dd>
+                    <dt class="col-12">
+                        <?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_LABEL'); ?>
                     </dt>
-                    <dd class="col-12 col-md-9"><?php echo $semValor; ?></dd>
+                    <dd class="col-12"><?php echo $semValor; ?></dd>
                 </dl>
                 <h2 class="h5"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESAS_LABEL'); ?></h2>
                 <?php if ($item->empresas === []) : ?>
@@ -69,7 +70,7 @@ $acao     = 'index.php?option=com_prometheus_contatos&view=contato&layout=edit&i
                     <?php endforeach; ?>
                 </ul>
             </div>
-            <div class="col-12 col-lg-4">
+            <div class="col-12">
                 <?php echo LayoutHelper::render('registro', ['view' => $this], $layouts); ?>
             </div>
         </div>

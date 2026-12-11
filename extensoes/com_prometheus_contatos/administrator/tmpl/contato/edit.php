@@ -11,8 +11,8 @@ use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /**
- * Ficha do contato (mockup "Ficha do contato"): aba Dados em duas colunas (empilhadas no celular), com o aviso da RN-51
- * e as empresas; o quadro "Registro"; as abas das outras extensões (Histórico). O inativo, só para leitura, tem no
+ * Ficha do contato (mockup "Ficha do contato"): aba Dados em uma coluna (ADR 0016), com o aviso da RN-51 e as
+ * empresas; o quadro "Registro" abaixo; as abas das outras extensões (Histórico). O inativo, só para leitura, tem no
  * alto o aviso de quem o inativou, quando e por quê (decisão 1B).
  *
  * @var \Prometheus\Component\Contatos\Administrator\View\Contato\HtmlView $this
@@ -35,13 +35,13 @@ $acao    = 'index.php?option=com_prometheus_contatos&view=contato&layout=edit&id
 
         <?php echo HTMLHelper::_('uitab.addTab', 'fichaAbas', 'dados', Text::_('COM_PROMETHEUS_CONTATOS_ABA_DADOS')); ?>
         <div class="row">
-            <div class="col-12 col-lg-8">
+            <div class="col-12">
                 <?php echo $form->getInput('id'); ?>
                 <?php echo $form->renderField('nome'); ?>
                 <div class="row">
-                    <div class="col-12 col-md"><?php echo $form->renderField('email'); ?></div>
-                    <div class="col-12 col-md"><?php echo $form->renderField('telefone'); ?></div>
-                    <div class="col-12 col-md"><?php echo $form->renderField('finalidade'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('email'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('telefone'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('finalidade'); ?></div>
                 </div>
                 <div class="alert alert-warning" role="note">
                     <?php echo Text::_('COM_PROMETHEUS_CONTATOS_AVISO_RN51'); ?>
@@ -50,7 +50,7 @@ $acao    = 'index.php?option=com_prometheus_contatos&view=contato&layout=edit&id
                 <?php echo $form->getInput('empresas'); ?>
                 <?php echo $form->renderField('observacoes'); ?>
             </div>
-            <div class="col-12 col-lg-4">
+            <div class="col-12">
                 <?php if (!empty($item->id)) : ?>
                     <?php echo LayoutHelper::render('registro', ['view' => $this], $layouts); ?>
                 <?php endif; ?>

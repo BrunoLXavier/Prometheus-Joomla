@@ -6,14 +6,17 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
+use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 
 /**
  * Aba Contatos da ficha da empresa (mockup "Ficha: contatos"): "Novo contato" e "Vincular contato existente" na empresa
- * ativa, e os contatos ligados, com o cargo na empresa. O anonimizado aparece sem link, sem cargo nem e-mail. No
- * celular cada linha vira um cartão.
+ * ativa, e os contatos ligados, com o cargo na empresa; o nome abre a consulta do contato na janela (ADR 0018), com
+ * "Abrir como página" para a ficha dele. O anonimizado aparece sem link, sem cargo nem e-mail. No celular cada linha
+ * vira um cartão.
  *
  * @var array{contatos: list<array{id: int, nome: string, cargo: string, email: string, situacao: string}>,
- *            abrir: \Closure(int): string, novo: string, consulta: bool,
+ *            abrir: \Closure(int): string, novo: string,
  *            vincular: array{form: \Joomla\CMS\Form\Form, acao: string}|null} $displayData
  */
 $escapar  = fn (string $texto) => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
@@ -47,10 +50,10 @@ $semValor = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
         <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_TITULO'); ?></caption>
         <thead>
             <tr class="d-none d-md-table-row">
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_NOME_LABEL'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_COLUNA_CARGO_NA_EMPRESA'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_COLUNA_SITUACAO'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_NOME_LABEL'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_COLUNA_CARGO_NA_EMPRESA'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_COLUNA_SITUACAO'); ?></th>
             </tr>
         </thead>
         <tbody>
@@ -59,10 +62,15 @@ $semValor = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
             ?>
             <tr class="d-block d-md-table-row">
                 <th scope="row" class="d-block d-md-table-cell">
-                    <?php if (!$anonimizado && $displayData['consulta']) : ?>
-                        <a href="<?php echo $escapar(($displayData['abrir'])($contato['id'])); ?>">
-                            <?php echo $escapar($contato['nome']); ?>
-                        </a>
+                    <?php if (!$anonimizado) : ?>
+                        <?php echo Referencia::link([
+                            'nome'   => $contato['nome'],
+                            'opcao'  => 'com_prometheus_contatos',
+                            'ficha'  => 'contato',
+                            'id'     => $contato['id'],
+                            'janela' => true,
+                            'pagina' => ($displayData['abrir'])($contato['id']),
+                        ]); ?>
                     <?php else : ?>
                         <?php echo $escapar($contato['nome']); ?>
                     <?php endif; ?>
