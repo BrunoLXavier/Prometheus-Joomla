@@ -10,8 +10,9 @@ use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
- * O cabeçalho curto da ficha (RF-PRO-007): empresa, status, Líder, área e temperatura, e as janelas dos dados, das
- * empresas, do que outros componentes devolvem (o Histórico) e, para a Coordenação, a transição fora do quadro.
+ * O cabeçalho curto da ficha (RF-PRO-007): empresa, status, Líder, área e temperatura (que abre a avaliação), e as
+ * janelas dos dados, das empresas, do que outros componentes devolvem (o Histórico) e, para a Coordenação, a
+ * transição fora do quadro.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -37,9 +38,12 @@ $campos   = [
     'COM_PROMETHEUS_PROSPECCOES_CAMPO_AREA_LABEL'        => $this->escape(
         Rotulos::valor('area', $p['area']) ?: $semValor
     ),
-    'COM_PROMETHEUS_PROSPECCOES_CAMPO_TEMPERATURA_LABEL' => $this->escape(
-        Rotulos::valor('temperatura', $p['temperatura']) ?: $semValor
-    ),
+    // A temperatura abre a avaliação (D-28), mesmo vazia: é lá que se responde às questões.
+    'COM_PROMETHEUS_PROSPECCOES_CAMPO_TEMPERATURA_LABEL' => '<button type="button" '
+        . 'class="btn btn-link p-0 align-baseline" ' . $this->janela(
+            $this->pagina('temperatura'),
+            Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_TEMPERATURA', $p['identificacao'])
+        ) . '>' . $this->escape(Rotulos::valor('temperatura', $p['temperatura']) ?: $semValor) . '</button>',
 ];
 $titulo   = $p['identificacao'];
 $empresas = 1 + \count((array) $this->item->empresas);

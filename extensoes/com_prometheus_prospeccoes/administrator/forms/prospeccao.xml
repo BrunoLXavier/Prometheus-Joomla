@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- A prospecção, uma seção por fieldset: a edição abre só os campos da seção pedida (layout=secao). Os códigos, a
-     empresa, a porta, o Líder, a temperatura e o resultado do questionário não se editam aqui (casos de uso). -->
+     empresa, a porta, o Líder, a temperatura e o resultado do questionário não se editam aqui (casos de uso); o
+     instante das percepções e a temperatura saem dos casos de uso que rodam depois da gravação da seção. -->
 <form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
     <field name="id" type="hidden" filter="integer" />
     <fieldset name="empresa" label="COM_PROMETHEUS_PROSPECCOES_SECAO_EMPRESA">
@@ -68,7 +69,150 @@
                     value="1"
                     filter="integer"
                 />
-            </form>
+                <fieldset name="apresentacao" label="COM_PROMETHEUS_PROSPECCOES_SECAO_APRESENTACAO">
+        <field
+            name="formato_apresentacao"
+            type="Dominio"
+            dominio="formato_apresentacao"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_FORMATO_LABEL"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="data_apresentacao"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_LABEL"
+            required="true"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="data_visita"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_VISITA_LABEL"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="ambientes_visitados"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_AMBIENTES_LABEL"
+            rows="2"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="percepcoes_oportunidades"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PERCEPCOES_LABEL"
+            required="true"
+            rows="4"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="data_resumo_cliente"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_RESUMO_LABEL"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+    </fieldset>
+    <fieldset name="pasta" label="COM_PROMETHEUS_PROSPECCOES_SECAO_PASTA">
+        <field
+            name="link_pasta"
+            type="url"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_PASTA_LABEL"
+            required="true"
+            maxlength="500"
+            validate="url"
+            schemes="https"
+            filter="url"
+        />
+        <field
+            name="link_canal"
+            type="url"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_CANAL_LABEL"
+            required="true"
+            maxlength="500"
+            validate="url"
+            schemes="https"
+            filter="url"
+        />
+    </fieldset>
+    <fieldset name="temperatura" label="COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA">
+        <field
+            name="temperatura_q1"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q1_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q1_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q1_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q1_2</option>
+        </field>
+        <field
+            name="temperatura_q2"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q2_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q2_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q2_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q2_2</option>
+        </field>
+        <field
+            name="temperatura_q3"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q3_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q3_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q3_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q3_2</option>
+        </field>
+        <field
+            name="temperatura_q4"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q4_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q4_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q4_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q4_2</option>
+        </field>
+        <field
+            name="temperatura_q5"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q5_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q5_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q5_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q5_2</option>
+        </field>
+        <field
+            name="temperatura_q6"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q6_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q6_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q6_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q6_2</option>
+        </field>
+    </fieldset>
+</form>
         </field>
     </fieldset>
     <fieldset name="empresas" label="COM_PROMETHEUS_PROSPECCOES_SECAO_EMPRESAS">
@@ -107,7 +251,150 @@
                     >
                     <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
                 </field>
-            </form>
+                <fieldset name="apresentacao" label="COM_PROMETHEUS_PROSPECCOES_SECAO_APRESENTACAO">
+        <field
+            name="formato_apresentacao"
+            type="Dominio"
+            dominio="formato_apresentacao"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_FORMATO_LABEL"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="data_apresentacao"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_LABEL"
+            required="true"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="data_visita"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_VISITA_LABEL"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="ambientes_visitados"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_AMBIENTES_LABEL"
+            rows="2"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="percepcoes_oportunidades"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PERCEPCOES_LABEL"
+            required="true"
+            rows="4"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="data_resumo_cliente"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_RESUMO_LABEL"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+    </fieldset>
+    <fieldset name="pasta" label="COM_PROMETHEUS_PROSPECCOES_SECAO_PASTA">
+        <field
+            name="link_pasta"
+            type="url"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_PASTA_LABEL"
+            required="true"
+            maxlength="500"
+            validate="url"
+            schemes="https"
+            filter="url"
+        />
+        <field
+            name="link_canal"
+            type="url"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_CANAL_LABEL"
+            required="true"
+            maxlength="500"
+            validate="url"
+            schemes="https"
+            filter="url"
+        />
+    </fieldset>
+    <fieldset name="temperatura" label="COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA">
+        <field
+            name="temperatura_q1"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q1_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q1_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q1_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q1_2</option>
+        </field>
+        <field
+            name="temperatura_q2"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q2_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q2_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q2_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q2_2</option>
+        </field>
+        <field
+            name="temperatura_q3"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q3_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q3_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q3_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q3_2</option>
+        </field>
+        <field
+            name="temperatura_q4"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q4_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q4_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q4_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q4_2</option>
+        </field>
+        <field
+            name="temperatura_q5"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q5_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q5_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q5_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q5_2</option>
+        </field>
+        <field
+            name="temperatura_q6"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q6_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q6_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q6_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q6_2</option>
+        </field>
+    </fieldset>
+</form>
         </field>
     </fieldset>
     <fieldset name="qualificacao" label="COM_PROMETHEUS_PROSPECCOES_SECAO_QUALIFICACAO">
@@ -190,6 +477,149 @@
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DECISAO_LABEL"
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+    </fieldset>
+    <fieldset name="apresentacao" label="COM_PROMETHEUS_PROSPECCOES_SECAO_APRESENTACAO">
+        <field
+            name="formato_apresentacao"
+            type="Dominio"
+            dominio="formato_apresentacao"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_FORMATO_LABEL"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="data_apresentacao"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_LABEL"
+            required="true"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="data_visita"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_VISITA_LABEL"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="ambientes_visitados"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_AMBIENTES_LABEL"
+            rows="2"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="percepcoes_oportunidades"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PERCEPCOES_LABEL"
+            required="true"
+            rows="4"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="data_resumo_cliente"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_RESUMO_LABEL"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+    </fieldset>
+    <fieldset name="pasta" label="COM_PROMETHEUS_PROSPECCOES_SECAO_PASTA">
+        <field
+            name="link_pasta"
+            type="url"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_PASTA_LABEL"
+            required="true"
+            maxlength="500"
+            validate="url"
+            schemes="https"
+            filter="url"
+        />
+        <field
+            name="link_canal"
+            type="url"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_CANAL_LABEL"
+            required="true"
+            maxlength="500"
+            validate="url"
+            schemes="https"
+            filter="url"
+        />
+    </fieldset>
+    <fieldset name="temperatura" label="COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA">
+        <field
+            name="temperatura_q1"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q1_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q1_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q1_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q1_2</option>
+        </field>
+        <field
+            name="temperatura_q2"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q2_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q2_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q2_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q2_2</option>
+        </field>
+        <field
+            name="temperatura_q3"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q3_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q3_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q3_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q3_2</option>
+        </field>
+        <field
+            name="temperatura_q4"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q4_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q4_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q4_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q4_2</option>
+        </field>
+        <field
+            name="temperatura_q5"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q5_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q5_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q5_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q5_2</option>
+        </field>
+        <field
+            name="temperatura_q6"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_Q6_LABEL"
+            filter="string"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+            <option value="0">COM_PROMETHEUS_PROSPECCOES_Q6_0</option>
+            <option value="1">COM_PROMETHEUS_PROSPECCOES_Q6_1</option>
+            <option value="2">COM_PROMETHEUS_PROSPECCOES_Q6_2</option>
         </field>
     </fieldset>
 </form>

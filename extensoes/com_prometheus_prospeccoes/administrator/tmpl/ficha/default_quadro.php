@@ -14,7 +14,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 /**
  * O quadro da etapa atual (RF-PRO-014): "Para chegar a <próxima etapa>", com o ⓘ de como a etapa funciona, quantos
  * feitos e a barra; cada pendência com
- * o ⓘ da regra, o "Preencher" (ou "Escolher", para as pessoas) da seção e, para o grupo de dispensa, o
+ * o ⓘ da regra, o "Preencher" (ou "Escolher", para as pessoas, "Registrar a apresentação" e "Avaliar a
+ * temperatura", que abre a avaliação) da seção e, para o grupo de dispensa, o
  * "Dispensar"; os feitos recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as
  * outras transições (a que leva a um status final abre antes a janela de confirmação).
  *
@@ -25,7 +26,13 @@ $proximo   = $quadro['proximo'] ? Rotulos::status($quadro['proximo']) : '';
 $feitos    = array_filter($quadro['itens'], fn (array $i) => $i['cumprido'] || $i['dispensado']);
 $pendentes = array_filter($quadro['itens'], fn (array $i) => !$i['cumprido'] && !$i['dispensado']);
 $total     = \count($quadro['itens']);
-$botoes    = ['pessoas' => 'COM_PROMETHEUS_PROSPECCOES_ESCOLHER'];
+$botoes    = [
+    'pessoas'      => 'COM_PROMETHEUS_PROSPECCOES_ESCOLHER',
+    'apresentacao' => 'COM_PROMETHEUS_PROSPECCOES_REGISTRAR_APRESENTACAO',
+    'temperatura'  => 'COM_PROMETHEUS_PROSPECCOES_AVALIAR_TEMPERATURA',
+];
+// A temperatura abre a avaliação, onde se responde às questões; as outras seções abrem os campos delas.
+$abrir     = fn (string $secao) => $secao === 'temperatura' ? $this->pagina('temperatura') : $this->secao($secao);
 // O questionário se responde nas Demandas, com a permissão de registrar demanda.
 $responde     = $this->getCurrentUser()->authorise('core.create', 'com_prometheus_demandas');
 $questionario = 'index.php?option=com_prometheus_demandas&view=questionario&prospeccao=' . $this->prospeccao['id'];
@@ -73,7 +80,7 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                         </button>
                     <?php elseif ($this->edita && $secao !== '') : ?>
                         <button type="button" class="btn btn-sm btn-primary"
-                            <?php echo $this->janela($this->secao($secao), $titulo); ?>><?php echo $rotulo; ?></button>
+                            <?php echo $this->janela($abrir($secao), $titulo); ?>><?php echo $rotulo; ?></button>
                     <?php endif; ?>
                     <?php if ($item['podeDispensar']) : ?>
                         <button type="button" class="btn btn-sm btn-outline-secondary"
@@ -94,6 +101,15 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                         <li id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
                             <span class="icon-check text-success" aria-hidden="true"></span>
                             <?php echo $this->escape($item['descricao']); ?>
+                            <?php if ($item['secao'] === 'temperatura' && !$item['dispensado']) : ?>
+                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
+                                    <?php echo $this->janela(
+                                        $this->pagina('temperatura'),
+                                        Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA')
+                                    ); ?>>
+                                    <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_AVALIACAO'); ?>
+                                </button>
+                            <?php endif; ?>
                             <?php if ($item['dispensado']) : ?>
                                 <span class="badge bg-secondary">
                                     <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSADO'); ?>
