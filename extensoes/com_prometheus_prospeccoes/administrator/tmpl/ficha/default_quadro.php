@@ -12,7 +12,8 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
- * O quadro da etapa atual (RF-PRO-014): "Para chegar a <próxima etapa>", quantos feitos e a barra; cada pendência com
+ * O quadro da etapa atual (RF-PRO-014): "Para chegar a <próxima etapa>", com o ⓘ de como a etapa funciona, quantos
+ * feitos e a barra; cada pendência com
  * o ⓘ da regra, o "Preencher" (ou "Escolher", para as pessoas) da seção e, para o grupo de dispensa, o
  * "Dispensar"; os feitos recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as
  * outras transições (a que leva a um status final abre antes a janela de confirmação).
@@ -34,6 +35,7 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
             <?php echo $proximo === ''
                 ? Text::_('COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_PROXIMA')
                 : Text::sprintf('COM_PROMETHEUS_PROSPECCOES_QUADRO_PARA_CHEGAR', $this->escape($proximo)); ?>
+            <?php echo Dica::html('COM_PROMETHEUS_PROSPECCOES_QUADRO_COMO_FUNCIONA'); ?>
         </h2>
         <?php if ($total > 0) : ?>
             <p class="small mb-1">

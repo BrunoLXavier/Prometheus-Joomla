@@ -136,7 +136,8 @@ class ProspeccaoController extends ControladorDeFicha
     }
 
     /**
-     * O save() do núcleo, com as tags novas já criadas; a recusa dele, depois de criadas, desfaz a transação.
+     * O save() do núcleo, com as tags novas já criadas; a recusa dele, depois de criadas, desfaz a transação. A seção
+     * reabre com o digitado (o texto da tag nova), não com o código que a transação desfeita apaga.
      *
      * @param   array<string, mixed>  $dados  O que veio do formulário.
      *
@@ -145,13 +146,15 @@ class ProspeccaoController extends ControladorDeFicha
     private function gravarSecao(?string $key, ?string $urlVar, array $dados, bool $novas): bool
     {
         if ($novas) {
-            $dados['tags'] = TagsNovas::emCodigos((array) $dados['tags']);
-            $this->input->post->set('jform', $dados);
+            $this->input->post->set('jform', ['tags' => TagsNovas::emCodigos((array) $dados['tags'])] + $dados);
         }
 
         $gravou = parent::save($key, $urlVar);
 
         if (!$gravou && $novas) {
+            $this->input->post->set('jform', $dados);
+            $this->app->setUserState($this->option . '.edit.' . $this->context . '.data', $dados);
+
             throw new GravacaoDesfeita();
         }
 

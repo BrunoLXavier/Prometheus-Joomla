@@ -62,6 +62,10 @@ final class ConferenciaDosRequisitos
             $semConferencia = [...$semConferencia, ...$evento->semConferencia()];
 
             foreach ($evento->pendentes() as $requisito) {
+                if ($aprovada) {
+                    $this->explicarEtapa();
+                }
+
                 $this->avisarPendencia(\count($pks) > 1 ? $id : 0, $requisito);
                 $aprovada = false;
             }
@@ -175,6 +179,20 @@ final class ConferenciaDosRequisitos
     {
         $this->app->enqueueMessage(
             Text::sprintf('PLG_WORKFLOW_PROMETHEUS_SEM_CONFERENCIA', NomeDoComponente::de($opcao)),
+            'error'
+        );
+    }
+
+    /**
+     * Antes das pendências, uma vez: o ⓘ geral do que a etapa pede.
+     */
+    private function explicarEtapa(): void
+    {
+        $chave = 'PLG_WORKFLOW_PROMETHEUS_ETAPA_PEDE';
+        $dica  = Dica::comResumo(Text::_($chave), Text::_($chave . Dica::SUFIXO), 'prometheus-dica-recusa-');
+
+        $this->app->enqueueMessage(
+            Text::_('PLG_WORKFLOW_PROMETHEUS_PENDENCIAS') . $dica,
             'error'
         );
     }

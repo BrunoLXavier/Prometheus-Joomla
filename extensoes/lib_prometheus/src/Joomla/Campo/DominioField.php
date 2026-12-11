@@ -68,10 +68,22 @@ class DominioField extends ListField
         $atuais = array_filter(array_map('strval', (array) $this->value), fn (string $c) => $c !== '');
 
         foreach (array_diff($atuais, $codigos) as $atual) {
-            $rotulo   = Text::sprintf('LIB_PROMETHEUS_CAMPO_VALOR_INATIVO', $fonte->rotulo($dominio, $atual));
-            $opcoes[] = HTMLHelper::_('select.option', $atual, $rotulo);
+            $opcoes[] = HTMLHelper::_('select.option', $atual, $this->rotuloDoAtual($dominio, $atual, $fonte));
         }
 
         return $opcoes;
+    }
+
+    /**
+     * O valor gravado que não está entre os ativos: o inativo, marcado; o texto novo de uma gravação recusada, que
+     * volta ao formulário como foi digitado.
+     */
+    private function rotuloDoAtual(string $dominio, string $atual, FonteDosCampos $fonte): string
+    {
+        if ((string) $this->element['incluir'] === 'true' && str_starts_with($atual, self::PREFIXO_DO_NOVO)) {
+            return substr($atual, \strlen(self::PREFIXO_DO_NOVO));
+        }
+
+        return Text::sprintf('LIB_PROMETHEUS_CAMPO_VALOR_INATIVO', $fonte->rotulo($dominio, $atual));
     }
 }
