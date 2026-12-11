@@ -13,8 +13,8 @@ use Prometheus\Component\Auditoria\Administrator\Aplicacao\Porta\HistoricoDeStat
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Grava em #__prometheus_auditoria_status_historico, com a hora do relógio em UTC. Só insere: nenhuma tela nem
- * classe edita ou apaga o histórico (RN-73).
+ * Grava em #__prometheus_auditoria_status_historico, com a hora do relógio em UTC, e lê o de um registro. Só insere:
+ * nenhuma tela nem classe edita ou apaga o histórico (RN-73).
  */
 final class HistoricoDeStatusJoomla implements HistoricoDeStatus
 {
@@ -54,5 +54,30 @@ final class HistoricoDeStatusJoomla implements HistoricoDeStatus
                 ->bind(':usuario', $usuario, ParameterType::INTEGER)
                 ->bind(':criado', $criado)
         )->execute();
+    }
+
+    /**
+     * @return  list<array{de: int|null, para: int, usuario: int, criado: string}>
+     */
+    public function doRegistro(string $contexto, int $registroId): array
+    {
+        $db     = $this->db;
+        $linhas = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['de_estagio_id', 'para_estagio_id', 'usuario_id', 'criado']))
+                ->from($db->quoteName(self::TABELA))
+                ->where($db->quoteName('contexto') . ' = :contexto')
+                ->where($db->quoteName('registro_id') . ' = :registro')
+                ->bind(':contexto', $contexto)
+                ->bind(':registro', $registroId, ParameterType::INTEGER)
+                ->order($db->quoteName(['criado', 'id']))
+        )->loadObjectList();
+
+        return array_map(fn (object $l): array => [
+            'de'      => $l->de_estagio_id === null ? null : (int) $l->de_estagio_id,
+            'para'    => (int) $l->para_estagio_id,
+            'usuario' => (int) $l->usuario_id,
+            'criado'  => (string) $l->criado,
+        ], $linhas);
     }
 }

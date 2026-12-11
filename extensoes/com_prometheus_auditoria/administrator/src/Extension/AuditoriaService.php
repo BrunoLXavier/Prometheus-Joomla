@@ -37,4 +37,12 @@ interface AuditoriaService
      * plg_workflow_prometheus, depois da transição.
      */
     public function registrarMudancaDeStatus(MudancaDeStatus $mudanca): void;
+
+    /**
+     * As transições já feitas de um registro, das mais antigas às mais novas (para a régua e as etapas de uma ficha).
+     *
+     * @return  list<array{de: int|null, para: int, usuario: int, criado: string}>  Estágios de saída e de chegada,
+     *          quem fez e quando, em UTC (AAAA-MM-DD hh:mm:ss).
+     */
+    public function historicoDeStatus(string $contexto, int $registroId): array;
 }

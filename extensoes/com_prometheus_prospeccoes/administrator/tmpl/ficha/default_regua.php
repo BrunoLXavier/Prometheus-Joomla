@@ -11,7 +11,7 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
  * A régua das 7 etapas (RI-52, RI-10): no computador, uma faixa que quebra o texto e nunca rola; no celular, "Etapa N
- * de 7" com o nome e a barra. A etapa já feita abre na janela o que se registrou nela.
+ * de 7" com o nome, desde quando está nela e a barra. A etapa já feita abre na janela o que se registrou nela.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -27,6 +27,11 @@ $total  = \count($etapas);
             $total,
             $this->escape(Rotulos::etapa($etapas[$atual]))
         ); ?>
+        <?php if ($this->desde() !== '') : ?>
+            <span class="small">
+                · <?php echo Text::sprintf('COM_PROMETHEUS_PROSPECCOES_ETAPA_DESDE', $this->desde()); ?>
+            </span>
+        <?php endif; ?>
     </p>
     <progress class="d-md-none w-100" max="<?php echo $total; ?>" value="<?php echo $atual + 1; ?>"></progress>
     <ol class="d-none d-md-flex list-unstyled gap-1 mb-0">

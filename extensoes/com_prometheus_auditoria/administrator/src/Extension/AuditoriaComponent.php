@@ -15,6 +15,7 @@ use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\EncerrarBloqueio;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudanca;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudancaDeStatus;
+use Prometheus\Component\Auditoria\Administrator\Infraestrutura\HistoricoDeStatusJoomla;
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\MapaDosBloqueios;
 use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 use Psr\Container\ContainerInterface;
@@ -82,6 +83,11 @@ class AuditoriaComponent extends MVCComponent implements
     public function registrarMudancaDeStatus(MudancaDeStatus $mudanca): void
     {
         $this->container->get(RegistrarMudancaDeStatus::class)->executar($mudanca);
+    }
+
+    public function historicoDeStatus(string $contexto, int $registroId): array
+    {
+        return $this->container->get(HistoricoDeStatusJoomla::class)->doRegistro($contexto, $registroId);
     }
 
     public function contextoDaTabela(string $tabela): ?string

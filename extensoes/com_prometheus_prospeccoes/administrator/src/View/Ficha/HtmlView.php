@@ -4,12 +4,15 @@ namespace Prometheus\Component\Prospeccoes\Administrator\View\Ficha;
 
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Joomla\CMS\User\UserFactoryInterface;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\DatasDasEtapas;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 
@@ -46,6 +49,11 @@ class HtmlView extends BaseHtmlView
     /** A prospecção como o modelo da edição a lê (com as pessoas e as empresas). */
     public \stdClass $item;
 
+    /**
+     * @var array{saidas: array<string, array{quando: string, usuario: int}>, entrada: string|null}  Do histórico.
+     */
+    public array $datas = ['saidas' => [], 'entrada' => null];
+
     /** Se quem vê edita as seções (o Editar e o Preencher). */
     public bool $edita = false;
 
@@ -80,6 +88,7 @@ class HtmlView extends BaseHtmlView
         $this->transita   = $usuario->authorise('core.execute.transition', ProspeccoesComponent::OPCAO);
         $this->excecao    = $usuario->authorise('prometheus.transicao_excecao', ProspeccoesComponent::OPCAO)
             && $componente->destinosDaExcecao($prospeccao['status']) !== [];
+        $this->datas      = DatasDasEtapas::daProspeccao($componente, $id, $prospeccao['etapa']);
         $this->getDocument()->getWebAssetManager()->useScript('joomla.dialog-autocreate');
 
         if ($this->getLayout() !== 'default') {
@@ -111,6 +120,44 @@ class HtmlView extends BaseHtmlView
 
         return 'data-joomla-dialog="' . $this->escape($opcoes) . '" data-close-on-message data-reload-on-close'
             . ' data-checkin-url="' . $this->escape(Route::_($liberar, false)) . '"';
+    }
+
+    /**
+     * @return  string  Desde quando a prospecção está na etapa atual (a chegada, ou a abertura), em America/Sao_Paulo.
+     */
+    public function desde(): string
+    {
+        $formato = Text::_('DATE_FORMAT_LC4');
+
+        // A chegada é hora em UTC; a abertura é só a data, sem fuso para converter.
+        if ($this->datas['entrada'] !== null) {
+            return HTMLHelper::_('date', $this->datas['entrada'], $formato);
+        }
+
+        return $this->prospeccao['abertura'] === ''
+            ? '' : HTMLHelper::_('date', $this->prospeccao['abertura'], $formato, null);
+    }
+
+    /**
+     * @return  string  "Saiu de <etapa> em <data> às <hora>, por <pessoa>.", ou vazio sem o histórico dessa saída.
+     */
+    public function saida(string $etapa, string $nome): string
+    {
+        $saida = $this->datas['saidas'][$etapa] ?? null;
+
+        if ($saida === null) {
+            return '';
+        }
+
+        $quem = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($saida['usuario'])->name;
+
+        return Text::sprintf(
+            'COM_PROMETHEUS_PROSPECCOES_ETAPA_SAIU',
+            $nome,
+            HTMLHelper::_('date', $saida['quando'], Text::_('DATE_FORMAT_LC4')),
+            HTMLHelper::_('date', $saida['quando'], 'H:i'),
+            (string) $quem
+        );
     }
 
     /**
