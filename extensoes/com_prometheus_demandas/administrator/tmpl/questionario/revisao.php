@@ -78,7 +78,7 @@ $respostas = json_encode(
             <?php elseif ($revisao['faltam'] !== []) : ?>
                 <p class="mb-0 text-danger">
                     <?php echo Text::sprintf('COM_PROMETHEUS_DEMANDAS_FALTAM', implode(', ', $revisao['faltam'])); ?>
-                    <a href="<?php echo $this->escape($primeira); ?>">
+                    <a href="<?php echo $this->escape($primeira); ?>" data-prometheus-ir="">
                         <?php echo Text::_('COM_PROMETHEUS_DEMANDAS_IR'); ?>
                     </a>
                 </p>

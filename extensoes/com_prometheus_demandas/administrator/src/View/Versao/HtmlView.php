@@ -49,7 +49,7 @@ class HtmlView extends BaseHtmlView
     {
         /** @var \Prometheus\Component\Demandas\Administrator\Model\VersaoModel $model */
         $model    = $this->getModel();
-        $this->id = Factory::getApplication()->getInput()->getInt('id');
+        $this->id = Factory::getApplication()->getInput()->getInt('id', 0);
         $versao   = $model->versao($this->id);
 
         if ($versao === null) {

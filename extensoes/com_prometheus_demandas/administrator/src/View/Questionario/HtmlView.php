@@ -56,7 +56,7 @@ class HtmlView extends BaseHtmlView
     public function display($tpl = null): void
     {
         $app              = Factory::getApplication();
-        $this->prospeccao = $app->getInput()->getInt('prospeccao');
+        $this->prospeccao = $app->getInput()->getInt('prospeccao', 0);
         /** @var DemandasComponent $componente */
         $componente     = $app->bootComponent(DemandasComponent::OPCAO);
         $tela           = $componente->naTela();

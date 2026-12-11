@@ -23,7 +23,7 @@
       ? Joomla.Text._('COM_PROMETHEUS_DEMANDAS_FALTAM').replace('%s', faltam.map((p) => p.dataset.prometheusPergunta).join(', '))
       : '';
     formulario.querySelector('progress').value = respondidas;
-    ir.hidden = !faltam.length;
+    ir.classList.toggle('d-none', !faltam.length);
     ir.dataset.alvo = faltam.length ? faltam[0].id : '';
   };
 

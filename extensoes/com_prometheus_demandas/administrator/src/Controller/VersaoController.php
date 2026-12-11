@@ -64,7 +64,7 @@ class VersaoController extends ControladorDeFicha
         $this->checkToken();
         $this->exigirPermissao();
 
-        $id = $this->input->getInt('id');
+        $id = $this->input->getInt('id', 0);
 
         if (!$this->gravar($id)) {
             return false;
@@ -92,7 +92,7 @@ class VersaoController extends ControladorDeFicha
         $this->checkToken();
         $this->exigirPermissao();
 
-        $id = $this->input->getInt('id');
+        $id = $this->input->getInt('id', 0);
 
         if (!$this->gravar($id)) {
             return false;

@@ -50,7 +50,7 @@ class DisplayController extends BaseController
     {
         $view   = strtolower((string) $this->input->get('view', $this->default_view));
         $layout = $this->input->getCmd('layout', 'default');
-        $id     = $this->input->getInt('id');
+        $id     = $this->input->getInt('id', 0);
 
         if (!$this->app->getIdentity()->authorise(self::PERMISSOES[$view] ?? 'core.admin', $this->option)) {
             throw new \Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);

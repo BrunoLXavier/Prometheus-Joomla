@@ -28,7 +28,7 @@ $opcao = 'index.php?option=com_prometheus_demandas';
     <div class="sticky-top bg-body border-bottom py-2 mb-3" data-prometheus-progresso>
         <strong data-prometheus-contagem></strong>
         <span class="small" data-prometheus-faltam></span>
-        <a href="#" class="ms-1" data-prometheus-ir hidden><?php echo Text::_('COM_PROMETHEUS_DEMANDAS_IR'); ?></a>
+        <a href="#" class="ms-1 d-none" data-prometheus-ir><?php echo Text::_('COM_PROMETHEUS_DEMANDAS_IR'); ?></a>
         <progress class="w-100 mt-1" max="<?php echo \count($this->versao->perguntas); ?>" value="0"></progress>
     </div>
     <?php foreach (array_keys($this->versao->perguntas) as $i) : ?>

@@ -42,7 +42,7 @@ class QuestionarioController extends BaseController
         }
 
         $this->web()->setUserState($this->chave(), [
-            'versao'   => $this->input->post->getInt('versao'),
+            'versao'   => $this->input->post->getInt('versao', 0),
             'escolhas' => $escolhas,
         ]);
         $this->setRedirect($this->tela('revisao'));
@@ -55,7 +55,7 @@ class QuestionarioController extends BaseController
         $this->checkToken();
         $this->exigirPermissao();
 
-        $prospeccao = $this->input->getInt('prospeccao');
+        $prospeccao = $this->input->getInt('prospeccao', 0);
         $guardadas  = (array) $this->web()->getUserState($this->chave(), []);
 
         try {
@@ -102,14 +102,14 @@ class QuestionarioController extends BaseController
      */
     private function chave(): string
     {
-        $prospeccao = $this->input->getInt('prospeccao');
+        $prospeccao = $this->input->getInt('prospeccao', 0);
 
         return $this->option . '.questionario.' . ($prospeccao > 0 ? $prospeccao : 'registro');
     }
 
     private function tela(string $layout): string
     {
-        $prospeccao = $this->input->getInt('prospeccao');
+        $prospeccao = $this->input->getInt('prospeccao', 0);
         $destino    = $prospeccao > 0 ? '&prospeccao=' . $prospeccao : '&registro=1';
 
         return Route::_(
