@@ -17,6 +17,8 @@ use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComp
  * @var \Prometheus\Component\Colaboradores\Administrator\View\Filas\HtmlView $this
  */
 $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_colaboradores/layouts';
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_colaboradores&view=filas'); ?>"
     method="post" name="adminForm" id="adminForm">

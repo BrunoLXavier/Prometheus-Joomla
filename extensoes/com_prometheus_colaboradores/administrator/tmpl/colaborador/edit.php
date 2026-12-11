@@ -11,8 +11,8 @@ use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /**
- * Ficha do colaborador (mockup "Ficha do colaborador" e "Ficha: carga e filas"): aba "Dados e perfil" em duas colunas
- * (empilhadas no celular), com o quadro "Registro"; aba "Carga e filas", só leitura; as abas das outras extensões
+ * Ficha do colaborador (mockup "Ficha do colaborador" e "Ficha: carga e filas"): aba "Dados e perfil" em uma coluna
+ * (ADR 0016), com o quadro "Registro" abaixo; aba "Carga e filas", só leitura; as abas das outras extensões
  * (Histórico).
  *
  * @var \Prometheus\Component\Colaboradores\Administrator\View\Colaborador\HtmlView $this
@@ -37,17 +37,17 @@ $acao    = 'index.php?option=com_prometheus_colaboradores&view=colaborador&layou
             Text::_('COM_PROMETHEUS_COLABORADORES_ABA_DADOS')
         ); ?>
         <div class="row">
-            <div class="col-12 col-lg-8">
+            <div class="col-12">
                 <?php echo $form->getInput('id'); ?>
                 <div class="row">
-                    <div class="col-12 col-md"><?php echo $form->renderField('usuario_id'); ?></div>
-                    <div class="col-12 col-md"><?php echo $form->renderField('nome'); ?></div>
-                    <div class="col-12 col-md"><?php echo $form->renderField('cargo'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('usuario_id'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('nome'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('cargo'); ?></div>
                 </div>
                 <div class="row">
-                    <div class="col-12 col-md"><?php echo $form->renderField('trilha'); ?></div>
-                    <div class="col-12 col-md"><?php echo $form->renderField('apto_conduzir'); ?></div>
-                    <div class="col-12 col-md"><?php echo $form->renderField('apto_executar'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('trilha'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('apto_conduzir'); ?></div>
+                    <div class="col-12"><?php echo $form->renderField('apto_executar'); ?></div>
                 </div>
                 <h2 class="h5"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_CAMPO_AREAS_LABEL'); ?></h2>
                 <p class="small text-body-secondary">
@@ -58,7 +58,7 @@ $acao    = 'index.php?option=com_prometheus_colaboradores&view=colaborador&layou
                 <?php echo $form->renderField('competencias'); ?>
                 <?php echo $form->renderField('setores'); ?>
             </div>
-            <div class="col-12 col-lg-4">
+            <div class="col-12">
                 <?php echo LayoutHelper::render('registro', ['view' => $this], $layouts); ?>
             </div>
         </div>

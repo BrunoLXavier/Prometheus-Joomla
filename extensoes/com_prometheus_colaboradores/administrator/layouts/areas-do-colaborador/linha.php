@@ -16,9 +16,9 @@ $form = $displayData['form'];
 <div class="subform-repeatable-group row align-items-end border-bottom mb-3"
     data-base-name="<?php echo htmlspecialchars($displayData['basegroup']); ?>"
     data-group="<?php echo htmlspecialchars($displayData['group']); ?>">
-    <div class="col-12 col-md-7"><?php echo $form->renderField('area'); ?></div>
-    <div class="col-12 col-md-4" data-prometheus-principal><?php echo $form->renderField('principal'); ?></div>
-    <div class="col-12 col-md-1 mb-3 text-md-end">
+    <div class="col-12"><?php echo $form->renderField('area'); ?></div>
+    <div class="col-12" data-prometheus-principal><?php echo $form->renderField('principal'); ?></div>
+    <div class="col-12 mb-3">
         <button type="button" class="group-remove btn btn-outline-danger btn-sm"
             aria-label="<?php echo Text::_('COM_PROMETHEUS_COLABORADORES_TIRAR_AREA'); ?>">
             <span class="icon-minus" aria-hidden="true"></span>

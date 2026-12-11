@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComponent;
 use Prometheus\Component\Colaboradores\Administrator\View\TextoDaCarga;
 
@@ -27,6 +28,8 @@ $colunas    = [
     'COM_PROMETHEUS_COLABORADORES_COLUNA_PROJETOS',
     'COM_PROMETHEUS_COLABORADORES_COLUNA_SITUACAO',
 ];
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_colaboradores&view=colaboradores'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -40,7 +43,9 @@ $colunas    = [
                 <thead>
                     <tr class="d-none d-md-table-row">
                         <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_COLABORADOR'); ?></th>
+                        <th scope="col">
+                            <?php echo Dica::coluna('COM_PROMETHEUS_COLABORADORES_COLUNA_COLABORADOR'); ?>
+                        </th>
                         <?php foreach ($colunas as $coluna) : ?>
                             <th scope="col"><?php echo Text::_($coluna); ?></th>
                         <?php endforeach; ?>

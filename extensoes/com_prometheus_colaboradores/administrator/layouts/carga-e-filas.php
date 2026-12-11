@@ -6,6 +6,7 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
  * Aba "Carga e filas" da ficha do colaborador (RN-34, RN-35, RN-37), só leitura: a carga contra os limites (— até a
@@ -39,9 +40,11 @@ $quadros  = [
         <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_ABA_CARGA'); ?></caption>
         <thead>
             <tr class="d-none d-md-table-row">
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_FILA'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_POSICAO'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_ULTIMA_DESIGNACAO'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_COLABORADORES_COLUNA_FILA'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_COLABORADORES_COLUNA_POSICAO'); ?></th>
+                <th scope="col">
+                    <?php echo Dica::coluna('COM_PROMETHEUS_COLABORADORES_COLUNA_ULTIMA_DESIGNACAO'); ?>
+                </th>
             </tr>
         </thead>
         <tbody>
