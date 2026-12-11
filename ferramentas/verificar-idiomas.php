@@ -5,16 +5,18 @@
 
 /**
  * Uso: php ferramentas/verificar-idiomas.php
- *
  * Para cada extensão de extensoes/ (AGENTS.md, seção 7; RI-30), falha (saída 1) com a lista quando:
  * - um arquivo .ini ou .sys.ini não existe nos três idiomas, ou os três não têm as mesmas chaves;
  * - uma chave usada em PHP ou XML da extensão não está nos arquivos dela nem no en-GB do Joomla 6.2.2;
  * - uma chave dos arquivos dela não é usada (as que o Joomla monta sozinho a partir da opção contam como usadas);
  * - Text::_() e afins recebem um literal (nem chave do padrão nem do en-GB do núcleo), ou tmpl com texto fora do PHP.
+ * - um rótulo de campo ou de coluna não tem o resumo do ícone ⓘ (_DICA; ferramentas/dicas-dos-rotulos.php).
  * O en-GB do núcleo vem de vendor/joomla/joomla-cms (composer install).
  */
 
 declare(strict_types=1);
+
+require __DIR__ . '/dicas-dos-rotulos.php';
 
 const IDIOMAS      = ['pt-BR', 'en-US', 'es-ES'];
 // DATE_FORMAT_* são formatos de data do núcleo; PROMETHEUS_* é o <name> de um template, que vira chave sem prefixo.
@@ -193,13 +195,12 @@ function ehChamadaDeTraducao(array $antes): bool
  */
 function textosDoXml(string $arquivo): array
 {
-    $xml = simplexml_load_file($arquivo);
+    $xml    = simplexml_load_file($arquivo);
+    $textos = [];
 
     if ($xml === false) {
         return [];
     }
-
-    $textos = [];
 
     foreach ($xml->xpath('//@* | //text()') ?: [] as $no) {
         $textos[] = trim((string) $no);
@@ -213,7 +214,7 @@ function textosDoXml(string $arquivo): array
 }
 
 /**
- * Chaves montadas de uma usada: plural (_1, _MORE), rotina do agendador (_TITLE, _DESC), diálogo do motivo (_ALERTA).
+ * Chaves montadas de uma usada: plural (_1, _MORE), rotina do agendador (_TITLE, _DESC), motivo (_ALERTA), ⓘ.
  * @param   array<string, true>  $usadas    Usadas no PHP e no XML.
  * @param   array<string, true>  $proprias  Dos arquivos da extensão.
  * @return  array<string, true>
@@ -221,7 +222,7 @@ function textosDoXml(string $arquivo): array
 function chavesDerivadas(array $usadas, array $proprias): array
 {
     foreach (array_keys($proprias) as $chave) {
-        $base = preg_replace('/_(?:[0-9]+|MORE|TITULO|TITULO_VARIOS|EXPLICACAO|ALERTA)$/', '', $chave);
+        $base = preg_replace('/_(?:[0-9]+|MORE|TITULO|TITULO_VARIOS|EXPLICACAO|ALERTA|DICA)$/', '', $chave);
         $usadas[$chave] ??= isset($usadas[$base]) ? true : null;
     }
 
@@ -276,7 +277,7 @@ function verificarExtensao(string $pasta, array $nucleo): array
         }
     }
 
-    return $erros;
+    return array_merge($erros, verificarDicas($pasta, $proprias));
 }
 
 $raiz   = dirname(__DIR__);
@@ -293,8 +294,5 @@ foreach (glob($raiz . '/extensoes/*', GLOB_ONLYDIR) ?: [] as $pasta) {
     $falhou = $falhou || $erros !== [];
 }
 
-if ($falhou) {
-    exit(1);
-}
-
-echo 'Idiomas: chaves completas nos três idiomas, nenhuma sobrando e nenhum texto literal.' . PHP_EOL;
+echo $falhou ? '' : 'Idiomas: chaves completas nos três idiomas, nenhuma sobrando e nenhum texto literal.' . PHP_EOL;
+exit($falhou ? 1 : 0);

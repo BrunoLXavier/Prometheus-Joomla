@@ -10,7 +10,9 @@
  * - atributo style=, cor literal (#rgb, #rrggbb, rgb(), hsl()) ou controle de formulário escrito à mão
  *   (select, textarea, input que não seja hidden): campo vem do formulário do Joomla (renderField);
  * - classe fora das que o Atum, o Bootstrap e as telas da administração do Joomla 6.2.2 usam
- *   (lidas de vendor/joomla/joomla-cms); classe montada em PHP não é conferida.
+ *   (lidas de vendor/joomla/joomla-cms); classe montada em PHP não é conferida;
+ * - código de requisito ou da documentação (RN-, RF-, RI-, RD-, C01, D-1, E-1, M0 a M5) no texto da tela (ADR 0016):
+ *   nos layouts, no HTML e nos textos entre aspas, não nos comentários; nos .ini e .sys.ini, nos valores.
  * Linha listada em ferramentas/excecoes-de-telas.txt, com o comentário do motivo logo acima, não falha. A lista só
  * diminui: falha se tiver entrada que a <ref-base> não tem ou se uma entrada não corresponder mais a nenhuma linha.
  */
@@ -28,6 +30,9 @@ const FONTES_TELAS = [
     'administrator/templates/atum' => '/\.php$/',
     'layouts/joomla'               => '/\.php$/',
 ];
+
+/** Código que só a documentação usa: nunca aparece na tela (ADR 0016). */
+const CODIGO_DA_DOCUMENTACAO = '/\\b(?:RN|RF|RI|RD)-|\\bC\\d\\d\\b|\\b[DE]-\\d|\\bM[0-5]\\b/';
 
 const HEXADECIMAL = '#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b';
 
@@ -156,6 +161,56 @@ function verificarArquivo(string $relativo, string $conteudo, array $padrao, arr
 }
 
 /**
+ * @return  array<int, string>  Por linha (a partir de 1), o texto que a tela mostra: num arquivo PHP, o HTML e os
+ *                              textos entre aspas, sem os comentários; num .ini, a linha sem os comentários.
+ */
+function textosDaTela(string $arquivo, string $conteudo): array
+{
+    if (str_ends_with($arquivo, '.ini')) {
+        $linhas = explode("\n", $conteudo);
+
+        $semComentario = array_map(fn ($l) => str_starts_with(ltrim($l), ';') ? '' : $l, $linhas);
+
+        return array_combine(range(1, \count($linhas)), $semComentario);
+    }
+
+    $textos = [];
+
+    foreach (token_get_all($conteudo) as $token) {
+        if (\is_array($token) && \in_array($token[0], [T_INLINE_HTML, T_CONSTANT_ENCAPSED_STRING], true)) {
+            $textos[$token[2]] = ($textos[$token[2]] ?? '') . ' ' . $token[1];
+        }
+    }
+
+    return $textos;
+}
+
+/**
+ * @param   array<string, bool>  $excecoes  Entradas da lista; true até corresponder a uma linha, aí false.
+ *
+ * @return  list<string>  Linhas com código da documentação no texto da tela.
+ */
+function verificarCodigos(string $relativo, string $conteudo, array &$excecoes): array
+{
+    $erros  = [];
+    $linhas = explode("\n", $conteudo);
+
+    foreach (textosDaTela($relativo, $conteudo) as $numero => $texto) {
+        $chave = $relativo . SEPARADOR . trim($linhas[$numero - 1] ?? '');
+
+        if (!preg_match(CODIGO_DA_DOCUMENTACAO, $texto)) {
+            continue;
+        } elseif (isset($excecoes[$chave])) {
+            $excecoes[$chave] = false;
+        } else {
+            $erros[] = $relativo . ':' . $numero . ': código da documentação no texto da tela';
+        }
+    }
+
+    return $erros;
+}
+
+/**
  * @param   list<string>  $lista  Entradas atuais da lista.
  *
  * @return  list<string>  Entradas que não estão na lista da base: a lista só diminui.
@@ -209,6 +264,11 @@ foreach (arquivos($raiz . '/extensoes', '#/(tmpl|layouts)/.*\.php$#') as $arquiv
     array_push($erros, ...verificarArquivo($relativo, (string) file_get_contents($arquivo), $padrao, $excecoes));
 }
 
+foreach (arquivos($raiz . '/extensoes', '#(?:/(?:tmpl|layouts)/.*\.php|\.ini)$#') as $arquivo) {
+    $relativo = substr($arquivo, strlen($raiz) + 1);
+    array_push($erros, ...verificarCodigos($relativo, (string) file_get_contents($arquivo), $excecoes));
+}
+
 foreach (array_keys(array_filter($excecoes)) as $sobra) {
     $erros[] = 'exceção que não corresponde mais a nenhuma linha (tire da lista): ' . $sobra;
 }
@@ -218,4 +278,5 @@ if ($erros !== []) {
     exit(1);
 }
 
-echo 'Telas: nenhum estilo, cor, controle ou classe fora do padrão; exceções registradas: ', \count($lista), PHP_EOL;
+echo 'Telas: nenhum estilo, cor, controle, classe fora do padrão ou código da documentação; exceções registradas: ',
+    \count($lista), PHP_EOL;
