@@ -71,7 +71,10 @@ class HtmlView extends BaseHtmlView
         }
 
         if ($this->versao !== null && $this->getLayout() === 'revisao') {
-            $this->revisao = $tela->revisar((int) ($guardadas['versao'] ?? 0), $this->escolhas);
+            // Sem nenhuma resposta guardada (a revisão aberta direto), não há versão a comparar: a revisão diz o que
+            // falta, não que a versão mudou.
+            $versao        = $this->escolhas === [] ? $this->versao->id : (int) ($guardadas['versao'] ?? 0);
+            $this->revisao = $tela->revisar($versao, $this->escolhas);
             $this->lider   = $tela->lider($this->prospeccao, (int) $app->getIdentity()->id);
         }
 
