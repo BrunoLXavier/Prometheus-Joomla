@@ -5,8 +5,8 @@
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Campos da ficha em linhas, como no mockup: cada linha divide a largura entre os campos dela no computador e os
- * empilha no celular. Os campos ocultos do grupo vão junto, fora das linhas.
+ * Campos da ficha em uma coluna (ADR 0016), na ordem das linhas dadas. Os campos ocultos do grupo vão junto, fora
+ * das linhas.
  *
  * @var array{form: \Joomla\CMS\Form\Form, linhas: list<list<string>>} $displayData
  */
@@ -20,7 +20,7 @@ $form = $displayData['form'];
 <?php foreach ($displayData['linhas'] as $linha) : ?>
     <div class="row">
         <?php foreach ($linha as $nome) : ?>
-            <div class="col-12 col-md"><?php echo $form->renderField($nome); ?></div>
+            <div class="col-12"><?php echo $form->renderField($nome); ?></div>
         <?php endforeach; ?>
     </div>
 <?php endforeach; ?>

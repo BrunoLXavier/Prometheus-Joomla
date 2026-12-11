@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\Extension\Mascara;
 use Prometheus\Component\Empresas\Administrator\View\Rotulos;
@@ -23,6 +24,8 @@ $ordem      = $this->escape((string) $this->state->get('list.ordering'));
 $direcao    = $this->escape((string) $this->state->get('list.direction'));
 $ficha      = 'index.php?option=com_prometheus_empresas&task=empresa.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts';
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_empresas&view=empresas'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -58,11 +61,11 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_SIGLA_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_UF_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_PORTE_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_SEGMENTO_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_SIGLA_LABEL'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_UF_LABEL'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_PORTE_LABEL'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_SEGMENTO_LABEL'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO'); ?></th>
                     </tr>
                 </thead>
                 <tbody>

@@ -8,6 +8,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\View\Rotulos;
 
@@ -28,11 +29,11 @@ $abre   = Factory::getApplication()->getIdentity()->authorise('core.manage', Emp
         <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CONTRATOS_TITULO'); ?></caption>
         <thead>
             <tr class="d-none d-md-table-row">
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_NUMERO_LABEL'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_LABEL'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_NATUREZA_LABEL'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_NUMERO_LABEL'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_LABEL'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_NATUREZA_LABEL'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO'); ?></th>
             </tr>
         </thead>
         <tbody>

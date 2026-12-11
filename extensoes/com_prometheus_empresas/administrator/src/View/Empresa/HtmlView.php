@@ -128,9 +128,15 @@ class HtmlView extends FichaDoCadastro
      */
     public function linkDeSaida(string $tarefa, int $alvo): string
     {
-        return Route::_(
-            'index.php?option=' . EmpresasComponent::OPCAO . '&task=empresa.' . $tarefa . '&id=' . (int) $this->item->id
-                . '&alvo=' . $alvo . '&' . Session::getFormToken() . '=1'
-        );
+        return Route::_($this->enderecoDeSaida($tarefa, $alvo));
+    }
+
+    /**
+     * O mesmo link, como endereço interno (index.php?...), para o layout prometheus.registro.link da biblioteca.
+     */
+    public function enderecoDeSaida(string $tarefa, int $alvo): string
+    {
+        return 'index.php?option=' . EmpresasComponent::OPCAO . '&task=empresa.' . $tarefa . '&id='
+            . (int) $this->item->id . '&alvo=' . $alvo . '&' . Session::getFormToken() . '=1';
     }
 }
