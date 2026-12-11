@@ -33,6 +33,8 @@
             maxlength="30"
             filter="string"
         />
+        <!-- Só o botão "Buscar na PTAX": em cotação nova, com base BRL e a integração ligada (PtaxField). -->
+        <field name="ptax" type="Ptax" addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
         <field
             name="fonte"
             type="text"

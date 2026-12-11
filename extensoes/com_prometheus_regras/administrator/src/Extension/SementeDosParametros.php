@@ -34,6 +34,11 @@ final class SementeDosParametros
     private const PARAMETROS = [
         'bloqueio.expira_minutos' => ['minutos', '15', 'RF-BAS-005', 'COM_PROMETHEUS_REGRAS_PARAMETRO_BLOQUEIO'],
         'moeda_base'              => ['texto', 'BRL', 'RD-15', 'COM_PROMETHEUS_REGRAS_PARAMETRO_MOEDA_BASE'],
+        'cotacao.ptax_ligada'     => ['inteiro', '1', 'RD-16', 'COM_PROMETHEUS_REGRAS_PARAMETRO_PTAX_LIGADA'],
+        'cotacao.ptax_url'        => [
+            'texto', 'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata', 'RD-16',
+            'COM_PROMETHEUS_REGRAS_PARAMETRO_PTAX_URL',
+        ],
         'sessao.horas_maximas'    => ['inteiro', '16', 'RS-03', 'COM_PROMETHEUS_REGRAS_PARAMETRO_SESSAO_HORAS'],
         'sessao.minutos_aviso'    => ['minutos', '5', 'RS-03', 'COM_PROMETHEUS_REGRAS_PARAMETRO_SESSAO_AVISO'],
     ];

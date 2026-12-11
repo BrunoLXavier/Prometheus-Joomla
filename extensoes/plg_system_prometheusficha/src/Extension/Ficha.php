@@ -3,6 +3,7 @@
 namespace Prometheus\Plugin\System\Ficha\Extension;
 
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -19,6 +20,7 @@ use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
+use Prometheus\Biblioteca\Joomla\Cotacao\BuscaDaPtax;
 use Prometheus\Biblioteca\Joomla\NomeDoComponente;
 use Prometheus\Biblioteca\Joomla\Saude\AvisoDeSaude;
 
@@ -57,12 +59,26 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
         return [
             'onAfterInitialise'               => 'carregarPlugins',
             'onAfterRoute'                    => 'depoisDaRota',
+            'onAjaxPrometheusficha'           => 'responderAoAjax',
             AbasDaFichaEvent::NOME            => 'abasDaFicha',
             RequisitosDaTransicaoEvent::NOME  => 'requisitosDaTransicao',
             UsoDoValorEvent::NOME             => 'usoDoValor',
             DinheiroEmOutraMoedaEvent::NOME   => 'dinheiroEmOutraMoeda',
             DependenciasDoRegistroEvent::NOME => 'dependenciasDoRegistro',
         ];
+    }
+
+    /**
+     * index.php?option=com_ajax&group=system&plugin=prometheusficha&format=json&tarefa=ptax (POST, com token): o
+     * "Buscar na PTAX" dos formulários. A falha inesperada volta como `erro`, nunca como exceção do PHP na tela.
+     */
+    public function responderAoAjax(AjaxEvent $event): void
+    {
+        $app = $this->getApplication();
+
+        if ($app->getInput()->getCmd('tarefa', '') === BuscaDaPtax::TAREFA) {
+            $event->addResult((new BuscaDaPtax())->responderSemExcecao($app));
+        }
     }
 
     /**
