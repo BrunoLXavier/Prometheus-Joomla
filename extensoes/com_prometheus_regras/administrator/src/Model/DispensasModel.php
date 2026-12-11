@@ -78,7 +78,7 @@ class DispensasModel extends ModeloDeLista
         $transicoes = $this->transicoes();
         $linhas     = $db->setQuery(
             $db->createQuery()
-                ->select('DISTINCT ' . $db->quoteName(['r.id', 'r.codigo', 'r.transicao_id']))
+                ->select('DISTINCT ' . implode(', ', $db->quoteName(['r.id', 'r.codigo', 'r.transicao_id'])))
                 ->from($db->quoteName(self::TABELA, 'a'))
                 ->join('INNER', $db->quoteName('#__prometheus_regras_requisito_transicao', 'r'), $db->quoteName('r.id')
                     . ' = ' . $db->quoteName('a.requisito_id'))

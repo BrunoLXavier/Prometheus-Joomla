@@ -20,6 +20,7 @@ $fonte  = Fontes::dosCampos();
 $rotulo = $fonte === null ? (string) $item->situacao : $fonte->rotulo('situacao_dispensa', (string) $item->situacao);
 $ativa  = $item->situacao === DispensasModel::ATIVA;
 ?>
+<div>
 <span class="badge <?php echo $ativa ? 'bg-success' : 'bg-secondary'; ?>">
     <?php echo htmlspecialchars($rotulo, ENT_QUOTES, 'UTF-8'); ?>
 </span>
@@ -35,3 +36,4 @@ $ativa  = $item->situacao === DispensasModel::ATIVA;
             : htmlspecialchars((string) $item->motivo_encerramento, ENT_QUOTES, 'UTF-8'); ?>
     </div>
 <?php endif; ?>
+</div>
