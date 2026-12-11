@@ -2,6 +2,7 @@
 
 namespace Prometheus\Biblioteca\Joomla\Campo;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Router\Route;
@@ -14,9 +15,12 @@ use Joomla\CMS\Session\Session;
 /**
  * Relação com um registro de outro componente, escolhido por busca de texto (a seleção do núcleo com busca remota).
  * O rótulo do registro já escolhido vem do componente dono (FonteDeRelacao); a busca, da tarefa <entidade>.buscar dele.
+ * Com consultar="true", o "Consultar" abre a leitura do escolhido na janela (visão leitura do dono); com novo="true", o
+ * "Novo" abre o cadastro do dono na janela e, salvo, o registro volta escolhido (BotoesDaRelacao). Os dois só aparecem
+ * para quem tem a permissão no dono, que o servidor dele confere de novo.
  *
- * <field name="empresa_id" type="Relacao" componente="com_prometheus_empresas" entidade="empresa"
- *     addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
+ * <field name="empresa_id" type="Relacao" componente="com_prometheus_empresas" entidade="empresa" novo="true"
+ *     consultar="true" addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
  */
 class RelacaoField extends ListField
 {
@@ -50,7 +54,19 @@ class RelacaoField extends ListField
         $busca = ' remote-search url="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" term-key="busca"'
             . ' min-term-length="' . self::MINIMO_DA_BUSCA . '"';
 
-        return (string) preg_replace('/<joomla-field-fancy-select\b/', '$0' . $busca, parent::getInput(), 1);
+        $campo = (string) preg_replace('/<joomla-field-fancy-select\b/', '$0' . $busca, parent::getInput(), 1);
+
+        return (new BotoesDaRelacao($this->componente(), $this->entidade()))->em(
+            $campo,
+            $this->sim('consultar'),
+            $this->sim('novo') && !$this->readonly && !$this->disabled,
+            Factory::getApplication()->getIdentity()
+        );
+    }
+
+    private function sim(string $atributo): bool
+    {
+        return \in_array((string) $this->element[$atributo], ['true', '1'], true);
     }
 
     /**

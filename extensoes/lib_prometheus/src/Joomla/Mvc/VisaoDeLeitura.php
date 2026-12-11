@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\MVC\View\HtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Idioma;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -19,7 +20,9 @@ use Prometheus\Biblioteca\Joomla\Idioma;
  * Consulta de um registro só para leitura (ADR 0018), aberta pelo link de outro registro (layout
  * prometheus.registro.link): na janela, a partir de uma ficha, ou como página, a partir de uma lista. O formulário da
  * ficha, com os campos travados, sem bloqueio de edição (não faz check-out) e sem gravar nada; como página, só com o
- * título e o Voltar. Entra só quem entra no componente (o despachante confere core.manage), como na lista.
+ * título e o Voltar. Entra só quem entra no componente (o despachante confere core.manage), como na lista. Com
+ * escolhido=1 (o registro que o "Novo" do campo de relação acabou de gravar), o script da biblioteca o devolve ao campo
+ * da página que abriu a janela.
  */
 abstract class VisaoDeLeitura extends HtmlView
 {
@@ -71,9 +74,21 @@ abstract class VisaoDeLeitura extends HtmlView
 
         if ($entrada->getCmd('tmpl') !== 'component') {
             $this->barraDaPagina($item);
+        } elseif ($entrada->getInt('escolhido') === 1) {
+            $this->devolverAoCampo($ficha, $id);
         }
 
         parent::display($tpl);
+    }
+
+    private function devolverAoCampo(string $ficha, int $id): void
+    {
+        $rotulo    = Fontes::daRelacao(static::OPCAO)?->rotulo($ficha, $id);
+        $documento = $this->getDocument();
+        $documento->addScriptOptions('prometheus.relacao.escolhido', ['id' => $id, 'rotulo' => $rotulo ?? '#' . $id]);
+        $ativos = $documento->getWebAssetManager();
+        $ativos->getRegistry()->addExtensionRegistryFile('lib_prometheus');
+        $ativos->useScript('lib_prometheus.relacao');
     }
 
     private function barraDaPagina(\stdClass $item): void

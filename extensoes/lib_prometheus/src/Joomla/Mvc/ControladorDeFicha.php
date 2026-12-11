@@ -5,6 +5,8 @@ namespace Prometheus\Biblioteca\Joomla\Mvc;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
+use Joomla\CMS\MVC\Model\BaseDatabaseModel;
+use Joomla\CMS\Router\Route;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -16,6 +18,8 @@ use Joomla\CMS\MVC\Controller\FormController;
  * namespace (com_<capacidade>, sem o prefixo prometheus_). O bloqueio de edição da ficha vem do PosseDaFicha; o
  * registro que só se consulta abre sem ele (abreSoParaLeitura(), FichaSoLeitura).
  * Nenhuma ficha tem lote: o batchWorkflowStage() do núcleo mudaria o estágio sem a regra das transições.
+ * O cadastro aberto pelo "Novo" do campo de relação (relacao=1 na janela) leva o pedido até a gravação e, salvo, vai à
+ * leitura do registro com escolhido=1, que o devolve ao campo (BotoesDaRelacao, VisaoDeLeitura).
  */
 abstract class ControladorDeFicha extends FormController
 {
@@ -83,6 +87,44 @@ abstract class ControladorDeFicha extends FormController
     protected function abreSoParaLeitura(int $id): bool
     {
         return false;
+    }
+
+    /**
+     * @param   int|null  $recordId  Registro.
+     * @param   string    $urlVar    Nome do id na URL.
+     *
+     * @return  string
+     */
+    protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
+    {
+        return parent::getRedirectToItemAppend($recordId, $urlVar) . ($this->pedidoDaRelacao() ? '&relacao=1' : '');
+    }
+
+    /**
+     * A subclasse que sobrescreve chama este também.
+     *
+     * @param   BaseDatabaseModel     $model      Modelo da ficha.
+     * @param   array<string, mixed>  $validData  Dados validados.
+     *
+     * @return  void
+     */
+    protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
+    {
+        if (!$this->pedidoDaRelacao() || $this->getTask() !== 'save') {
+            return;
+        }
+
+        $id = (int) $model->getState($model->getName() . '.id');
+        $this->setRedirect(Route::_(
+            'index.php?option=' . $this->option . '&view=leitura&ficha=' . $this->view_item . '&id=' . $id
+            . '&tmpl=component&escolhido=1',
+            false
+        ));
+    }
+
+    private function pedidoDaRelacao(): bool
+    {
+        return $this->input->getInt('relacao') === 1 && $this->input->getCmd('tmpl', '') === 'component';
     }
 
     /**

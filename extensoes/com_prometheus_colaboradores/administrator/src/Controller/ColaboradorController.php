@@ -83,6 +83,8 @@ class ColaboradorController extends ControladorDeFicha
      */
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
+        parent::postSaveHook($model, $validData);
+
         if ($this->conferido === null) {
             return;
         }
