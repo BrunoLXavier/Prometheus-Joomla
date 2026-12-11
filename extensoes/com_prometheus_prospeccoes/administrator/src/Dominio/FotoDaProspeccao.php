@@ -8,18 +8,27 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
  */
 final class FotoDaProspeccao
 {
+    public readonly string $porte;
+
+    public readonly string $uf;
+
+    public readonly int $liderId;
+
+    public readonly string $temperatura;
+
     /**
-     * @param   list<array{grupo: string, pontoFocal: bool}>  $pessoas  As pessoas da prospecção.
+     * @param   list<array{grupo: string, pontoFocal: bool}>                          $pessoas       As pessoas.
+     * @param   Qualificacao                                                          $qualificacao  O questionário.
+     * @param   array{porte: string, uf: string, liderId: int, temperatura: string}  $campos        O resto.
      */
     public function __construct(
-        public readonly int $id,
-        public readonly string $status,
-        public readonly string $porte,
-        public readonly string $uf,
         public readonly array $pessoas,
         public readonly Qualificacao $qualificacao,
-        public readonly int $liderId,
-        public readonly string $temperatura
+        array $campos
     ) {
+        $this->porte       = $campos['porte'];
+        $this->uf          = $campos['uf'];
+        $this->liderId     = $campos['liderId'];
+        $this->temperatura = $campos['temperatura'];
     }
 }

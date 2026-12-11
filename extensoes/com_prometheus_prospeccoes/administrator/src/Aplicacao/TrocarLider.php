@@ -27,9 +27,9 @@ final class TrocarLider
             throw new ProspeccaoRecusada(ProspeccaoRecusada::SEM_LIDER);
         }
 
-        $this->bloqueio->exigir($this->portas->contexto, $id, $usuarioId);
+        $this->bloqueio->exigir($this->portas->trilha->contexto, $id, $usuarioId);
 
-        $this->portas->transacao->executar(function () use ($id, $colaboradorId, $usuarioId): void {
+        $this->portas->trilha->transacao->executar(function () use ($id, $colaboradorId, $usuarioId): void {
             $status = $this->portas->prospeccoes->travar($id)
                 ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
 
@@ -38,8 +38,8 @@ final class TrocarLider
             }
 
             $anterior = $this->portas->prospeccoes->trocarLider($id, $colaboradorId);
-            $this->portas->auditoria->registrar(
-                (new EventoDeAuditoria($this->portas->contexto, $id, AcaoAuditada::ALTERACAO, $usuarioId))
+            $this->portas->trilha->auditoria->registrar(
+                (new EventoDeAuditoria($this->portas->trilha->contexto, $id, AcaoAuditada::ALTERACAO, $usuarioId))
                     ->comValores(['lider_id' => $anterior], ['lider_id' => $colaboradorId])
             );
         });

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A prospecção, uma seção por fieldset: a edição abre só os campos da seção pedida (layout=secao). Os códigos, a
+     empresa, a porta, o Líder, a temperatura e o resultado do questionário não se editam aqui (casos de uso). -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <field name="id" type="hidden" filter="integer" />
+    <fieldset name="empresa" label="COM_PROMETHEUS_PROSPECCOES_SECAO_EMPRESA">
+        <field
+            name="papel_principal"
+            type="Dominio"
+            dominio="papel_organizacao"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PAPEL_PRINCIPAL_LABEL"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+    </fieldset>
+    <fieldset name="pessoas" label="COM_PROMETHEUS_PROSPECCOES_SECAO_PESSOAS">
+        <field
+            name="agente_negocios_id"
+            type="Relacao"
+            componente="com_prometheus_colaboradores"
+            entidade="colaborador"
+            consultar="true"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_AGENTE_LABEL"
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="pessoas"
+            type="subform"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PESSOAS_LABEL"
+            multiple="true"
+            min="0"
+            max="50"
+            layout="joomla.form.field.subform.repeatable"
+            buttons="add,remove"
+            >
+            <form>
+                <field
+                    name="colaborador_id"
+                    type="Relacao"
+                    componente="com_prometheus_colaboradores"
+                    entidade="colaborador"
+                    consultar="true"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_COLABORADOR_LABEL"
+                    filter="integer"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+                </field>
+                <field
+                    name="contato_id"
+                    type="Relacao"
+                    componente="com_prometheus_contatos"
+                    entidade="contato"
+                    novo="true"
+                    consultar="true"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_CONTATO_LABEL"
+                    filter="integer"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+                </field>
+                <field
+                    name="ponto_focal"
+                    type="checkbox"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PONTO_FOCAL_LABEL"
+                    value="1"
+                    filter="integer"
+                />
+            </form>
+        </field>
+    </fieldset>
+    <fieldset name="empresas" label="COM_PROMETHEUS_PROSPECCOES_SECAO_EMPRESAS">
+        <field
+            name="empresas"
+            type="subform"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESAS_LABEL"
+            multiple="true"
+            min="0"
+            max="20"
+            layout="joomla.form.field.subform.repeatable"
+            buttons="add,remove"
+            >
+            <form>
+                <field
+                    name="empresa_id"
+                    type="Relacao"
+                    componente="com_prometheus_empresas"
+                    entidade="empresa"
+                    novo="true"
+                    consultar="true"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESA_LABEL"
+                    required="true"
+                    filter="integer"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+                </field>
+                <field
+                    name="papel"
+                    type="Dominio"
+                    dominio="papel_organizacao"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PAPEL_LABEL"
+                    required="true"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+                </field>
+            </form>
+        </field>
+    </fieldset>
+    <fieldset name="qualificacao" label="COM_PROMETHEUS_PROSPECCOES_SECAO_QUALIFICACAO">
+        <field
+            name="resultado_aderencia"
+            type="Dominio"
+            dominio="resultado_aderencia"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_RESULTADO_LABEL"
+            readonly="true"
+            filter="unset"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
+        </field>
+        <field
+            name="area"
+            type="Dominio"
+            dominio="area"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_AREA_LABEL"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="areas_apoio"
+            type="Dominio"
+            dominio="area"
+            multiple="true"
+            layout="joomla.form.field.list-fancy-select"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_AREAS_APOIO_LABEL"
+        />
+        <field
+            name="natureza"
+            type="Dominio"
+            dominio="natureza_servico"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_NATUREZA_LABEL"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+    </fieldset>
+    <fieldset name="enquadramento" label="COM_PROMETHEUS_PROSPECCOES_SECAO_ENQUADRAMENTO">
+        <field
+            name="tags"
+            type="Dominio"
+            dominio="tag"
+            multiple="true"
+            incluir="true"
+            layout="joomla.form.field.list-fancy-select"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_TAGS_LABEL"
+        />
+        <field
+            name="temperatura"
+            type="Dominio"
+            dominio="temperatura"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_TEMPERATURA_LABEL"
+            readonly="true"
+            filter="unset"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_TEMPERATURA</option>
+        </field>
+    </fieldset>
+    <fieldset name="triagem" label="COM_PROMETHEUS_PROSPECCOES_SECAO_TRIAGEM">
+        <field
+            name="justificativa_aderencia"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="decisao_aderencia"
+            type="Dominio"
+            dominio="resultado_aderencia"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DECISAO_LABEL"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+    </fieldset>
+</form>

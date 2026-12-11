@@ -41,8 +41,10 @@ final class GravarLigacoes
             $contato     = (int) ($linha['contato_id'] ?? 0);
             $chave       = $colaborador > 0 ? 'c' . $colaborador : 'p' . $contato;
 
-            if (($colaborador > 0) === ($contato > 0) || isset($vistas[$chave])
-                || \in_array($colaborador, [$cabeca['lider'], $cabeca['agente']], true)) {
+            if (
+                ($colaborador > 0) === ($contato > 0) || isset($vistas[$chave])
+                || \in_array($colaborador, [$cabeca['lider'], $cabeca['agente']], true)
+            ) {
                 throw new ProspeccaoRecusada(ProspeccaoRecusada::PESSOA_INVALIDA);
             }
 
@@ -57,7 +59,7 @@ final class GravarLigacoes
 
         $antes = $this->ligacoes->pessoas($id);
         $this->ligacoes->gravarPessoas($id, $pessoas);
-        $this->auditar($id, 'pessoas', $antes, $pessoas, $usuarioId);
+        $this->auditar($id, $usuarioId, 'pessoas', [$antes, $pessoas]);
     }
 
     /**
@@ -75,11 +77,13 @@ final class GravarLigacoes
         foreach ($linhas as $linha) {
             $empresa = (int) ($linha['empresa_id'] ?? 0);
             $papel   = trim((string) ($linha['papel'] ?? ''));
-            $ativa   = \in_array($empresa, $jaLigadas, true) || ($this->portas->empresas->empresa($empresa)['ativa']
-                ?? false);
+            $ativa   = \in_array($empresa, $jaLigadas, true)
+                || ($this->portas->vizinhos->empresas->empresa($empresa)['ativa'] ?? false);
 
-            if ($empresa <= 0 || $empresa === $principal || $papel === '' || !$ativa
-                || \in_array($empresa, array_column($empresas, 'empresa'), true)) {
+            if (
+                $empresa <= 0 || $empresa === $principal || $papel === '' || !$ativa
+                || \in_array($empresa, array_column($empresas, 'empresa'), true)
+            ) {
                 throw new ProspeccaoRecusada(ProspeccaoRecusada::EMPRESA_INVALIDA);
             }
 
@@ -87,21 +91,22 @@ final class GravarLigacoes
         }
 
         $this->ligacoes->gravarEmpresas($id, $empresas);
-        $this->auditar($id, 'empresas', $antes, $empresas, $usuarioId);
+        $this->auditar($id, $usuarioId, 'empresas', [$antes, $empresas]);
     }
 
     /**
-     * @param   list<array<string, mixed>>  $antes
-     * @param   list<array<string, mixed>>  $depois
+     * @param   array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>}  $mudanca  Antes e depois.
      */
-    private function auditar(int $id, string $campo, array $antes, array $depois, int $usuarioId): void
+    private function auditar(int $id, int $usuarioId, string $campo, array $mudanca): void
     {
+        [$antes, $depois] = $mudanca;
+
         if ($antes == $depois) {
             return;
         }
 
-        $this->portas->auditoria->registrar(
-            (new EventoDeAuditoria($this->portas->contexto, $id, AcaoAuditada::ALTERACAO, $usuarioId))
+        $this->portas->trilha->auditoria->registrar(
+            (new EventoDeAuditoria($this->portas->trilha->contexto, $id, AcaoAuditada::ALTERACAO, $usuarioId))
                 ->comValores(
                     [$campo => json_encode($antes, JSON_UNESCAPED_UNICODE)],
                     [$campo => json_encode($depois, JSON_UNESCAPED_UNICODE)]

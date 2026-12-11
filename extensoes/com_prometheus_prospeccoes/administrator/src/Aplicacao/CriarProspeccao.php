@@ -26,26 +26,26 @@ final class CriarProspeccao
      */
     public function executar(NovaProspeccao $nova, int $usuarioId): int
     {
-        $empresa = $this->portas->empresas->empresa($nova->empresaId);
+        $empresa = $this->portas->vizinhos->empresas->empresa($nova->empresaId);
 
         if ($empresa === null || !$empresa['ativa']) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::EMPRESA_INATIVA);
         }
 
-        $abertura = $this->portas->relogio->agora()->setTimezone(new \DateTimeZone(self::FUSO));
-        $ano      = (int) $abertura->format('Y');
+        $abertura = $this->portas->trilha->relogio->agora()->setTimezone(new \DateTimeZone(self::FUSO));
         $id       = 0;
 
-        $this->portas->transacao->executar(function () use ($nova, $empresa, $abertura, $ano, $usuarioId, &$id): void {
+        $this->portas->trilha->transacao->executar(function () use ($nova, $empresa, $abertura, $usuarioId, &$id) {
             $repositorio    = $this->portas->prospeccoes;
+            $ano            = (int) $abertura->format('Y');
             $nova->abertura = $abertura;
             $nova->codigo   = Identificacao::codigo($ano, $repositorio->proximoSequencial('', $ano));
             $nova->numero   = $repositorio->proximoSequencial($empresa['raiz'], $ano);
             $id             = $repositorio->criar($nova);
 
             $this->portas->fluxo->iniciar($id);
-            $this->portas->auditoria->registrar(
-                (new EventoDeAuditoria($this->portas->contexto, $id, AcaoAuditada::CRIACAO, $usuarioId))
+            $this->portas->trilha->auditoria->registrar(
+                (new EventoDeAuditoria($this->portas->trilha->contexto, $id, AcaoAuditada::CRIACAO, $usuarioId))
                     ->comValores([], [
                         'codigo'        => $nova->codigo,
                         'empresa_id'    => $nova->empresaId,

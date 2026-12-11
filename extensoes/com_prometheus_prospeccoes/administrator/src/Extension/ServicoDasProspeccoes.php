@@ -24,9 +24,9 @@ trait ServicoDasProspeccoes
     {
         return $this->traduzindo(fn () => $this->casos()->criarProspeccao()->executar(
             new NovaProspeccao(
-                (int) ($dados['empresa_id'] ?? 0),
-                (string) ($dados['porta_entrada'] ?? ''),
-                (int) ($dados['lider_id'] ?? 0),
+                $dados['empresa_id'],
+                $dados['porta_entrada'],
+                $dados['lider_id'],
                 (int) ($dados['demanda_id'] ?? 0)
             ),
             $this->usuario()
@@ -59,7 +59,7 @@ trait ServicoDasProspeccoes
 
     public function cargaDeConducao(array $colaboradorIds): array
     {
-        return $this->consulta()->cargaDeConducao(array_values(array_map('intval', $colaboradorIds)));
+        return $this->consulta()->cargaDeConducao($colaboradorIds);
     }
 
     /**

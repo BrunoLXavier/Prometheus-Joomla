@@ -18,12 +18,31 @@ final class Qualificacao
         public readonly string $resultado,
         public readonly string $area,
         public readonly array $areasDeApoio,
-        public readonly string $natureza,
-        public readonly string $decisao = ''
+        public readonly string $natureza
     ) {
-        if (\in_array($area, $areasDeApoio, true) || ($decisao !== '' && $resultado !== self::AVALIAR)) {
+        if (\in_array($area, $areasDeApoio, true)) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::RESULTADO_INVALIDO);
         }
+    }
+
+    /** A decisão da Coordenação (domínio resultado_aderencia); só cabe quando o resultado pede a reunião semanal. */
+    private string $decisao = '';
+
+    public function comDecisao(string $decisao): self
+    {
+        if ($decisao !== '' && !$this->pedeDecisao()) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::RESULTADO_INVALIDO);
+        }
+
+        $copia          = clone $this;
+        $copia->decisao = $decisao;
+
+        return $copia;
+    }
+
+    public function decisao(): string
+    {
+        return $this->decisao;
     }
 
     public function pedeDecisao(): bool

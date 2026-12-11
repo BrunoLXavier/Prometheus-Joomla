@@ -89,8 +89,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
      * das permissões (com_config) e o lote de usuários só carregam os plugins de sistema, e sem isto a mudança de
      * permissão ficaria fora da trilha e sem a recusa da exclusão definitiva; a sessão da administração é conferida
      * a cada requisição (plg_user_prometheussenha).
-     *
-     * @return  void
      */
     public function carregarPlugins(): void
     {
@@ -103,8 +101,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     /**
      * @param   AbasDaFichaEvent  $event  Pedido das abas.
-     *
-     * @return  void
      */
     public function abasDaFicha(AbasDaFichaEvent $event): void
     {
@@ -123,8 +119,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     /**
      * @param   RequisitosDaTransicaoEvent  $event  Pedido dos requisitos.
-     *
-     * @return  void
      */
     public function requisitosDaTransicao(RequisitosDaTransicaoEvent $event): void
     {
@@ -147,8 +141,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     /**
      * @param   UsoDoValorEvent  $event  Pergunta de quem usa um valor de domínio ou uma moeda.
-     *
-     * @return  void
      */
     public function usoDoValor(UsoDoValorEvent $event): void
     {
@@ -159,8 +151,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     /**
      * @param   DinheiroEmOutraMoedaEvent  $event  Pergunta de quem guarda dinheiro fora da moeda base.
-     *
-     * @return  void
      */
     public function dinheiroEmOutraMoeda(DinheiroEmOutraMoedaEvent $event): void
     {
@@ -171,8 +161,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     /**
      * @param   DependenciasDoRegistroEvent  $event  Pergunta de quem cita um registro que se quer excluir.
-     *
-     * @return  void
      */
     public function dependenciasDoRegistro(DependenciasDoRegistroEvent $event): void
     {
@@ -183,8 +171,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     /**
      * @param   ProspeccoesAceitasDaRaizEvent  $event  Pergunta das Empresas pelas prospecções Aceitas de uma raiz.
-     *
-     * @return  void
      */
     public function prospeccoesAceitasDaRaiz(ProspeccoesAceitasDaRaizEvent $event): void
     {
@@ -193,9 +179,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
         }
     }
 
-    /**
-     * @return  void
-     */
     public function depoisDaRota(): void
     {
         $this->carregarIdiomaDoFluxo();
@@ -205,8 +188,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     /**
      * As telas do com_workflow traduzem os títulos do fluxo, dos estágios e das transições sem carregar o idioma da
      * extensão dona; os nossos ficam no .sys.ini do componente.
-     *
-     * @return  void
      */
     private function carregarIdiomaDoFluxo(): void
     {

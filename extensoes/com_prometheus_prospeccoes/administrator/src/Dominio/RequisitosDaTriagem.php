@@ -38,7 +38,7 @@ final class RequisitosDaTriagem
             ) !== [],
             self::QUESTIONARIO_RESPONDIDO => $q->resultado !== '',
             self::AREA_E_NATUREZA         => $q->area !== '' && $q->natureza !== '',
-            self::DECISAO_DA_COORDENACAO  => !$q->pedeDecisao() || $q->decisao !== '',
+            self::DECISAO_DA_COORDENACAO  => !$q->pedeDecisao() || $q->decisao() !== '',
         ];
     }
 }

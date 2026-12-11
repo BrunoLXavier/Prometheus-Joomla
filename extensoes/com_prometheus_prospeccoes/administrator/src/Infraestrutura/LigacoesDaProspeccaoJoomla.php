@@ -82,7 +82,11 @@ final class LigacoesDaProspeccaoJoomla implements LigacoesDaProspeccao
         $this->apagar(Tabelas::EMPRESAS, $id);
 
         foreach ($empresas as $empresa) {
-            $linha = (object) ['prospeccao_id' => $id, 'empresa_id' => $empresa['empresa'], 'papel' => $empresa['papel']];
+            $linha = (object) [
+                'prospeccao_id' => $id,
+                'empresa_id'    => $empresa['empresa'],
+                'papel'         => $empresa['papel'],
+            ];
             $this->db->insertObject(Tabelas::EMPRESAS, $linha);
         }
     }

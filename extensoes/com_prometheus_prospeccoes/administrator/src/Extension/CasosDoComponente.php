@@ -15,7 +15,9 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TransicaoForaDoQuadro;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrilhaDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\VizinhosDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\DispensasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
@@ -84,12 +86,13 @@ final class CasosDoComponente
         return new PortasDaProspeccao(
             $this->repositorio(),
             new FluxoJoomla($this->db),
-            new DispensasJoomla(),
-            new EmpresasJoomla(),
-            new TransacaoJoomla($this->db),
-            new AuditoriaJoomla($this->db, $this->relogio),
-            $this->relogio,
-            Contexto::PROSPECCOES_PROSPECCAO
+            new VizinhosDaProspeccao(new DispensasJoomla(), new EmpresasJoomla()),
+            new TrilhaDaProspeccao(
+                new AuditoriaJoomla($this->db, $this->relogio),
+                new TransacaoJoomla($this->db),
+                $this->relogio,
+                Contexto::PROSPECCOES_PROSPECCAO
+            )
         );
     }
 

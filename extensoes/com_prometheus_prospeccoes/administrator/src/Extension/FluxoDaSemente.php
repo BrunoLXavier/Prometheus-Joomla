@@ -4,6 +4,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\Database\DatabaseDriver;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
@@ -33,7 +34,13 @@ final class FluxoDaSemente
 
     public function __construct(private readonly DatabaseDriver $db)
     {
-        $this->fabrica = Factory::getApplication()->bootComponent('com_workflow')->getMVCFactory();
+        $fluxos = Factory::getApplication()->bootComponent('com_workflow');
+
+        if (!$fluxos instanceof MVCFactoryServiceInterface) {
+            throw new \RuntimeException('com_workflow');
+        }
+
+        $this->fabrica = $fluxos->getMVCFactory();
     }
 
     /**
@@ -49,10 +56,12 @@ final class FluxoDaSemente
 
         $fluxo = $this->fabrica->createTable('Workflow', 'Administrator');
 
-        if (!$fluxo->save([
+        if (
+            !$fluxo->save([
             'title'     => 'COM_PROMETHEUS_PROSPECCOES_FLUXO', 'description' => '', 'extension' => self::contexto(),
             'published' => 1, 'default' => 1,
-        ])) {
+            ])
+        ) {
             throw new \RuntimeException('fluxo');
         }
 
@@ -82,10 +91,12 @@ final class FluxoDaSemente
         foreach (Etapas::STATUS as $status) {
             $estagio = $this->fabrica->createTable('Stage', 'Administrator');
 
-            if (!$estagio->save([
+            if (
+                !$estagio->save([
                 'workflow_id' => $fluxoId, 'title' => FluxoJoomla::PREFIXO_DO_STATUS . strtoupper($status),
                 'description' => '', 'published' => 1, 'default' => $status === Etapas::TRIAGEM ? 1 : 0,
-            ])) {
+                ])
+            ) {
                 throw new \RuntimeException('estágio: ' . $status);
             }
 
@@ -104,10 +115,12 @@ final class FluxoDaSemente
         $transicao   = $this->fabrica->createTable('Transition', 'Administrator');
         $opcoes      = $de === -1 ? '{"' . FluxoJoomla::MARCA_DA_EXCECAO . '":1}' : '{}';
 
-        if (!$transicao->save([
+        if (
+            !$transicao->save([
             'workflow_id' => $fluxoId, 'title' => $titulo, 'description' => '', 'from_stage_id' => $de,
             'to_stage_id' => $para, 'options' => $opcoes, 'published' => 1,
-        ])) {
+            ])
+        ) {
             throw new \RuntimeException('transição: ' . $titulo);
         }
 

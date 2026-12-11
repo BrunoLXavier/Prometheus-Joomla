@@ -24,9 +24,9 @@ final class Qualificar
      */
     public function executar(int $id, Qualificacao $qualificacao, int $usuarioId): void
     {
-        $this->bloqueio->exigir($this->portas->contexto, $id, $usuarioId);
+        $this->bloqueio->exigir($this->portas->trilha->contexto, $id, $usuarioId);
 
-        $this->portas->transacao->executar(function () use ($id, $qualificacao, $usuarioId): void {
+        $this->portas->trilha->transacao->executar(function () use ($id, $qualificacao, $usuarioId): void {
             $status = $this->portas->prospeccoes->travar($id)
                 ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
 
@@ -35,8 +35,8 @@ final class Qualificar
             }
 
             $antes = $this->portas->prospeccoes->gravarQualificacao($id, $qualificacao);
-            $this->portas->auditoria->registrar(
-                (new EventoDeAuditoria($this->portas->contexto, $id, AcaoAuditada::ALTERACAO, $usuarioId))
+            $this->portas->trilha->auditoria->registrar(
+                (new EventoDeAuditoria($this->portas->trilha->contexto, $id, AcaoAuditada::ALTERACAO, $usuarioId))
                     ->comValores($antes, [
                         'resultado_aderencia' => $qualificacao->resultado,
                         'area'                => $qualificacao->area,

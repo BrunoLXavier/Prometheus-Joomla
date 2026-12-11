@@ -99,16 +99,12 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
 
         $empresa = $this->empresas->dados((int) $linha->empresa_id);
 
-        return new FotoDaProspeccao(
-            $id,
-            $status,
-            (string) ($empresa['porte'] ?? ''),
-            (string) ($empresa['uf'] ?? ''),
-            $this->pessoas($id),
-            self::qualificacao($linha),
-            (int) $linha->lider_id,
-            (string) $linha->temperatura
-        );
+        return new FotoDaProspeccao($this->pessoas($id), self::qualificacao($linha), [
+            'porte'       => (string) ($empresa['porte'] ?? ''),
+            'uf'          => (string) ($empresa['uf'] ?? ''),
+            'liderId'     => (int) $linha->lider_id,
+            'temperatura' => (string) $linha->temperatura,
+        ]);
     }
 
     public function gravarQualificacao(int $id, Qualificacao $qualificacao): array
@@ -198,11 +194,12 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
     {
         $apoio = array_values(array_filter(explode(',', (string) $linha->areas_apoio)));
 
-        return new Qualificacao(
+        return (new Qualificacao(
             (string) $linha->resultado_aderencia,
             (string) $linha->area,
             array_values(array_diff($apoio, [(string) $linha->area])),
-            (string) $linha->natureza,
+            (string) $linha->natureza
+        ))->comDecisao(
             (string) $linha->resultado_aderencia === Qualificacao::AVALIAR ? (string) $linha->decisao_aderencia : ''
         );
     }

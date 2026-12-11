@@ -22,9 +22,9 @@ final class MudarDeStatus
      */
     public function executar(int $id, int $transicaoId, int $usuarioId): void
     {
-        $this->bloqueio->exigir($this->portas->contexto, $id, $usuarioId);
+        $this->bloqueio->exigir($this->portas->trilha->contexto, $id, $usuarioId);
 
-        $this->portas->transacao->executar(function () use ($id, $transicaoId): void {
+        $this->portas->trilha->transacao->executar(function () use ($id, $transicaoId): void {
             $status    = $this->portas->prospeccoes->travar($id)
                 ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
             $transicao = $this->portas->fluxo->transicao($transicaoId);
@@ -37,7 +37,7 @@ final class MudarDeStatus
                 throw new ProspeccaoRecusada(ProspeccaoRecusada::TRANSICAO_RECUSADA);
             }
 
-            $this->portas->dispensas->encerrar($id);
+            $this->portas->vizinhos->dispensas->encerrar($id);
         });
     }
 }

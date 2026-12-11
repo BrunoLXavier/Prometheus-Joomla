@@ -144,7 +144,9 @@ final class ConsultaDasProspeccoes
             return 0;
         }
 
-        $ids = $this->quemCita($tabela ?? Tabelas::PROSPECCOES, $tabela === null ? 'id' : 'prospeccao_id', $colunas, $id);
+        $ids = $tabela === null
+            ? $this->quemCita(Tabelas::PROSPECCOES, 'id', $colunas, $id)
+            : $this->quemCita($tabela, 'prospeccao_id', $colunas, $id);
 
         if ($contexto === Contexto::EMPRESAS_EMPRESA) {
             $ids = [...$ids, ...$this->quemCita(Tabelas::EMPRESAS, 'prospeccao_id', ['empresa_id'], $id)];

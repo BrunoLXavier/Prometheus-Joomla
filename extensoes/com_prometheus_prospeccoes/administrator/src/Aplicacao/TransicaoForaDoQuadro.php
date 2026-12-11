@@ -25,9 +25,9 @@ final class TransicaoForaDoQuadro
      */
     public function executar(int $id, string $para, Motivo $motivo, int $usuarioId): void
     {
-        $this->bloqueio->exigir($this->portas->contexto, $id, $usuarioId);
+        $this->bloqueio->exigir($this->portas->trilha->contexto, $id, $usuarioId);
 
-        $this->portas->transacao->executar(function () use ($id, $para, $motivo, $usuarioId): void {
+        $this->portas->trilha->transacao->executar(function () use ($id, $para, $motivo, $usuarioId): void {
             $status = $this->portas->prospeccoes->travar($id)
                 ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
 
@@ -45,9 +45,14 @@ final class TransicaoForaDoQuadro
                 throw new ProspeccaoRecusada(ProspeccaoRecusada::TRANSICAO_RECUSADA);
             }
 
-            $this->portas->dispensas->encerrar($id);
-            $this->portas->auditoria->registrar(
-                (new EventoDeAuditoria($this->portas->contexto, $id, AcaoAuditada::EXCECAO_DE_STATUS, $usuarioId))
+            $this->portas->vizinhos->dispensas->encerrar($id);
+            $this->portas->trilha->auditoria->registrar(
+                (new EventoDeAuditoria(
+                    $this->portas->trilha->contexto,
+                    $id,
+                    AcaoAuditada::EXCECAO_DE_STATUS,
+                    $usuarioId
+                ))
                     ->comValores(['status' => $status], ['status' => $para])
                     ->comMotivo($motivo->texto)
             );

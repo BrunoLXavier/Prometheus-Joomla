@@ -27,9 +27,12 @@ use Prometheus\Biblioteca\Joomla\Campo\FonteDeRelacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 use Psr\Container\ContainerInterface;
@@ -69,7 +72,11 @@ class ProspeccoesComponent extends MVCComponent implements
     /** Código do requisito => seção da ficha onde se cumpre. */
     public const SECOES_DOS_REQUISITOS = RequisitosDaTriagem::SECOES + RequisitosDaApresentacao::SECOES;
 
-    /** Sem categorias, lote nem associações: o fluxo é o único recurso do núcleo em uso. */
+    /**
+     * Sem categorias, lote nem associações: o fluxo é o único recurso do núcleo em uso.
+     *
+     * @var array<string, mixed>
+     */
     protected $supportedFunctionality = [];
 
     private ContainerInterface $container;
@@ -88,6 +95,9 @@ class ProspeccoesComponent extends MVCComponent implements
         return self::TABELAS;
     }
 
+    /**
+     * @return  array<string, string>
+     */
     public function getWorkflowContexts(): array
     {
         return [self::CONTEXTO => Text::_('COM_PROMETHEUS_PROSPECCOES')];
@@ -103,6 +113,14 @@ class ProspeccoesComponent extends MVCComponent implements
         return Tabelas::PROSPECCOES;
     }
 
+    /**
+     * A interface do núcleo declara integer[], mas o núcleo passa as linhas da tabela das transições.
+     *
+     * @param   array<mixed>  $transitions  Transições candidatas.
+     * @param   int           $pk           Estágio atual.
+     *
+     * @return  array<mixed>
+     */
     public function filterTransitions(array $transitions, int $pk): array
     {
         return $transitions;
@@ -196,6 +214,44 @@ class ProspeccoesComponent extends MVCComponent implements
             $regras instanceof RegrasService ? $regras : null,
             new CodigosSemeadosJoomla($this->container->get(DatabaseDriver::class), Tabelas::SEMEADOS)
         ))->semear($transicoes);
+    }
+
+    /**
+     * @return  array{proximo: ?string, principal: int, itens: list<array<string, mixed>>, outras: list<array{id: int,
+     *                titulo: string, para: string}>, semConferencia: list<string>}  O quadro da etapa atual.
+     */
+    public function quadro(int $id, string $status): array
+    {
+        $this->carregarIdioma();
+
+        return QuadroDaEtapa::comRegras($this->container->get(DatabaseDriver::class))->de($id, $status);
+    }
+
+    /**
+     * @return  array<string, mixed>|null  A empresa como o cadastro das Empresas a devolve.
+     */
+    public function empresa(int $empresaId): ?array
+    {
+        return (new EmpresasJoomla())->dados($empresaId);
+    }
+
+    /**
+     * @return  string|null  O código do status pelo título do estágio do com_workflow.
+     */
+    public static function statusDoEstagio(string $titulo): ?string
+    {
+        return FluxoJoomla::statusDoTitulo($titulo);
+    }
+
+    /**
+     * @return  list<string>  Os títulos dos estágios da etapa (a Encerramento junta os finais); vazio sem etapa.
+     */
+    public static function titulosDaEtapa(string $etapa): array
+    {
+        $status = $etapa === Etapas::ENCERRAMENTO ? Etapas::FINAIS
+            : (\in_array($etapa, Etapas::ORDEM, true) ? [$etapa] : []);
+
+        return array_map(fn (string $s) => FluxoJoomla::PREFIXO_DO_STATUS . strtoupper($s), $status);
     }
 
     public function casos(): CasosDoComponente
