@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 
 /** @var \Prometheus\Component\Auditoria\Administrator\View\Eventos\HtmlView $this */
@@ -17,6 +18,8 @@ use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 $ordem   = $this->escape((string) $this->state->get('list.ordering'));
 $direcao = $this->escape((string) $this->state->get('list.direction'));
 $formato = Text::_('DATE_FORMAT_LC5');
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_auditoria&view=eventos'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -40,9 +43,9 @@ $formato = Text::_('DATE_FORMAT_LC5');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
