@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_regras_dispensa` (
   `contexto` VARCHAR(100) NOT NULL,
   `registro_id` INT UNSIGNED NOT NULL,
   `motivo` TEXT NOT NULL,
-  `situacao` VARCHAR(10) NOT NULL DEFAULT 'ativo',
+  `situacao` VARCHAR(10) NOT NULL DEFAULT 'ativa',
   `motivo_inativacao` TEXT NULL,
   `checked_out` INT UNSIGNED NULL,
   `checked_out_time` DATETIME NULL,
@@ -77,9 +77,17 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_regras_dispensa` (
   `created_by` INT UNSIGNED NOT NULL DEFAULT 0,
   `modified` DATETIME NOT NULL,
   `modified_by` INT UNSIGNED NOT NULL DEFAULT 0,
+  `concedida_por` INT UNSIGNED NOT NULL DEFAULT 0,
+  `concedida_em` DATETIME NULL,
+  `encerrada_por` INT UNSIGNED NULL,
+  `encerrada_em` DATETIME NULL,
+  `motivo_encerramento` TEXT NULL,
+  `_ativa` TINYINT GENERATED ALWAYS AS (IF(`situacao` = 'ativa', 1, NULL)) STORED,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_requisito_registro_ativa` (`requisito_id`, `contexto`, `registro_id`, `_ativa`),
   KEY `idx_registro` (`contexto`, `registro_id`),
   KEY `idx_situacao` (`situacao`),
+  KEY `idx_concedida_por` (`concedida_por`),
   CONSTRAINT `fk_prometheus_regras_dispensa_requisito` FOREIGN KEY (`requisito_id`)
     REFERENCES `#__prometheus_regras_requisito_transicao` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

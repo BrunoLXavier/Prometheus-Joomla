@@ -25,15 +25,22 @@ use Prometheus\Biblioteca\Relogio\RelogioDoSistema;
 use Prometheus\Component\Regras\Administrator\Aplicacao\AgendarVigencia;
 use Prometheus\Component\Regras\Administrator\Aplicacao\ConferenciaDaMoeda;
 use Prometheus\Component\Regras\Administrator\Aplicacao\CancelarVigencia;
+use Prometheus\Component\Regras\Administrator\Aplicacao\ConcederDispensa;
+use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensa;
+use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensasDaEtapa;
+use Prometheus\Component\Regras\Administrator\Aplicacao\PortasDaDispensa;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\CadastroDeMoedasJoomla;
+use Prometheus\Component\Regras\Administrator\Infraestrutura\PessoasDaDispensaJoomla;
+use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeDispensasJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeParametrosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeRequisitosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\VerificadorDeDependenciasDoRequisito;
 
 return new class () implements ServiceProviderInterface {
     /**
-     * Registra o MVC, o despachante, os repositórios, os casos de uso das vigências e os comuns do requisito.
+     * Registra o MVC, o despachante, os repositórios e os casos de uso das vigências, das dispensas e os comuns do
+     * requisito.
      *
      * @param   Container  $container  Contêiner do componente.
      *
@@ -55,6 +62,7 @@ return new class () implements ServiceProviderInterface {
         );
 
         $this->registrarVigencias($container);
+        $this->registrarDispensas($container);
         $this->registrarCasosComuns($container);
 
         $container->set(
@@ -93,6 +101,38 @@ return new class () implements ServiceProviderInterface {
                 $c->get(Relogio::class),
                 $this->portas($c, RegrasComponent::CONTEXTO_PARAMETRO)
             )
+        );
+    }
+
+    /**
+     * Conceder e encerrar dispensas (decisão 5B), sem bloqueio de edição: a dispensa não tem ficha, e a concessão vem
+     * da ficha do registro, que já tem o bloqueio dela.
+     *
+     * @param   Container  $container  Contêiner do componente.
+     *
+     * @return  void
+     */
+    private function registrarDispensas(Container $container): void
+    {
+        $repositorio = fn (Container $c) => new RepositorioDeDispensasJoomla($c->get(DatabaseInterface::class));
+        $portas      = fn (Container $c) => new PortasDaDispensa(
+            new AuditoriaJoomla($c->get(DatabaseInterface::class), $c->get(Relogio::class)),
+            new TransacaoJoomla($c->get(DatabaseInterface::class)),
+            $c->get(Relogio::class),
+            RegrasComponent::CONTEXTO_DISPENSA
+        );
+
+        $container->share(
+            ConcederDispensa::class,
+            fn (Container $c) => new ConcederDispensa($repositorio($c), new PessoasDaDispensaJoomla(), $portas($c))
+        );
+        $container->share(
+            EncerrarDispensa::class,
+            fn (Container $c) => new EncerrarDispensa($repositorio($c), new PessoasDaDispensaJoomla(), $portas($c))
+        );
+        $container->share(
+            EncerrarDispensasDaEtapa::class,
+            fn (Container $c) => new EncerrarDispensasDaEtapa($repositorio($c), $portas($c))
         );
     }
 

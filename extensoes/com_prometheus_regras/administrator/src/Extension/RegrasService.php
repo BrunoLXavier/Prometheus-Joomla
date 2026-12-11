@@ -22,9 +22,9 @@ interface RegrasService
     /**
      * @param   int  $transicaoId  Transição do com_workflow (#__workflow_transitions.id).
      *
-     * @return  list<array{codigo: string, componente: string, grupoDispensa: int}>  Os requisitos ativos dela, de
-     *          componentes ligados: o código que o componente confere, o componente e o grupo que pode dispensar (0:
-     *          ninguém).
+     * @return  list<array{id: int, codigo: string, componente: string, grupoDispensa: int}>  Os requisitos ativos dela,
+     *          de componentes ligados: o número do requisito (para dispensar()), o código que o componente confere, o
+     *          componente e o grupo que pode dispensar (0: ninguém).
      */
     public function requisitos(int $transicaoId): array;
 
@@ -34,9 +34,38 @@ interface RegrasService
      * @param   int     $registroId   Registro.
      *
      * @return  list<string>  Códigos dos requisitos ativos da transição que têm dispensa ativa para o registro (RN-71,
-     *          RF-REG-002). Requisito sem grupo que possa dispensar não entra, mesmo com dispensa gravada.
+     *          RF-REG-002). A dispensa vale até encerrar, mesmo que o grupo de dispensa do requisito mude depois.
      */
     public function dispensados(int $transicaoId, string $contexto, int $registroId): array;
+
+    /**
+     * Dispensa o requisito para o registro, em nome de quem está conectado (decisão 5B): só quem está no grupo de
+     * dispensa do requisito, com motivo, e uma dispensa ativa por registro e requisito. Vale até encerrarDaEtapa().
+     *
+     * @param   int     $requisitoId  Requisito da transição (o id de requisitos()).
+     * @param   string  $contexto     Contexto do registro (com_prometheus_<capacidade>.<entidade>).
+     * @param   int     $registroId   Registro.
+     * @param   string  $motivo       Por que dispensa.
+     *
+     * @throws  \DomainException  Recusa (motivo vazio, requisito que não se dispensa, quem não está no grupo,
+     *                            dispensa já ativa), com a mensagem já traduzida para a tela.
+     */
+    public function dispensar(int $requisitoId, string $contexto, int $registroId, string $motivo): void;
+
+    /**
+     * @return  bool  Se quem está conectado pode dispensar o requisito: ele está ativo, tem grupo de dispensa e a
+     *                pessoa está nesse grupo (para mostrar "Dispensar" só a ela; dispensar() confere de novo).
+     */
+    public function podeDispensar(int $requisitoId): bool;
+
+    /**
+     * Encerra as dispensas ativas do registro, que sai da etapa (decisão 5B), em nome de quem está conectado e com a
+     * trilha de cada uma. A transição do componente do registro chama dentro da transação dela.
+     *
+     * @param   string  $contexto    Contexto do registro.
+     * @param   int     $registroId  Registro.
+     */
+    public function encerrarDaEtapa(string $contexto, int $registroId): void;
 
     /**
      * Semente de um parâmetro que outro componente lê (RF-REG-005; cada componente semeia os seus), com vigência
