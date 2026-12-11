@@ -181,7 +181,7 @@ final class ConferenciaDosRequisitos
 
     /**
      * A pendência pelo rótulo, com o ⓘ da regra e o "→ Ir" que leva aonde se cumpre (o destino no title e no
-     * aria-label; um link, porque o Joomla tira da mensagem o title de um botão).
+     * aria-label; um link, porque o Joomla tira da mensagem o title de um botão e o atributo sem valor).
      *
      * @param   int  $id  O registro, só na transição de vários (no lote); 0 na de um só, que a pessoa já sabe qual é.
      */
@@ -197,7 +197,7 @@ final class ConferenciaDosRequisitos
                 ENT_QUOTES,
                 'UTF-8'
             );
-            $descricao .= ' <a href="' . $href . '" data-prometheus-ir title="' . $destino . '" aria-label="'
+            $descricao .= ' <a href="' . $href . '" data-prometheus-ir="" title="' . $destino . '" aria-label="'
                 . $destino . '">' . Text::_('PLG_WORKFLOW_PROMETHEUS_IR') . '</a>';
         }
 
