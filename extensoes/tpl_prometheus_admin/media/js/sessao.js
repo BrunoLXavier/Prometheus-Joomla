@@ -4,7 +4,8 @@
  * "Continuar conectado", que renova só a inatividade pela conferência do servidor; pelo limite do dia, sem o botão.
  * Com uma janela aberta, o aviso vai para o alto dela, e só para lá. As abas da mesma pessoa dividem o último uso pelo
  * localStorage (só ele e o limite do dia); antes de avisar ou de encerrar, a aba pergunta os prazos ao servidor, que
- * decide. Ao vencer, a página vai para a entrada, onde o servidor encerra a sessão com a mensagem do motivo.
+ * decide. Ao vencer, a página vai para a entrada, onde o servidor encerra a sessão com a mensagem do motivo. O aviso
+ * na tela (lugar, alerta e frase) fica no sessao-aviso.js.
  */
 (() => {
   'use strict';
@@ -41,7 +42,7 @@
     return;
   }
 
-  const texto = (codigo) => Joomla.Text._(codigo);
+  const Aviso = window.PrometheusSessaoAviso;
   const desvio = opcoes.agora - Date.now();
   const agora = () => Date.now() + desvio;
   const estado = { ultimoUso: opcoes.ultimoUso, fimDoDia: opcoes.fimDoDia, inatividade: opcoes.inatividade };
@@ -69,28 +70,37 @@
     window.location.href = opcoes.entrada;
   };
 
-  // Resposta sem os prazos (a sessão já encerrada recebe a recusa do com_ajax) leva à entrada; sem rede, tenta de novo.
+  // Só a recusa do servidor ou a resposta que diz que a sessão terminou levam à entrada: com format=json, o com_ajax
+  // recusa quem a conferência já tirou com 200 e success false (401 e 403 ficam para outra recusa); erro passageiro
+  // (5xx, resposta estranha, sem rede) mantém a contagem e a aba pergunta de novo. Devolve os prazos, ou null.
   const pedir = (tarefa, corpo) => fetch(`${opcoes.pedido}&tarefa=${tarefa}`, {
-    method: corpo ? 'POST' : 'GET',
-    body: corpo,
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-  }).then((resposta) => resposta.json().catch(() => null)).then((json) => {
-    const prazos = json && json.success && Array.isArray(json.data) ? json.data[0] : null;
-
-    if (!prazos || prazos.encerrada) {
+    method: corpo ? 'POST' : 'GET', body: corpo, credentials: 'same-origin', headers: { Accept: 'application/json' },
+  }).then((resposta) => {
+    if (resposta.status === 401 || resposta.status === 403) {
       irParaEntrada();
 
       return null;
     }
 
-    // O servidor decide: o último uso dele vale mesmo se for anterior ao que esta aba tinha.
-    estado.ultimoUso = prazos.ultimoUso;
-    estado.fimDoDia = prazos.fimDoDia;
-    publicar(prazos);
+    return resposta.ok ? resposta.json() : null;
+  }).then((json) => {
+    const prazos = json && json.success && Array.isArray(json.data) ? json.data[0] : null;
+
+    if ((json && json.success === false) || (prazos && prazos.encerrada)) {
+      irParaEntrada();
+
+      return null;
+    }
+
+    if (prazos) {
+      // O servidor decide: o último uso dele vale mesmo se for anterior ao que esta aba tinha.
+      estado.ultimoUso = prazos.ultimoUso;
+      estado.fimDoDia = prazos.fimDoDia;
+      publicar(prazos);
+    }
 
     return prazos;
-  });
+  }).catch(() => null);
 
   const conferir = () => {
     if (conferindo) {
@@ -99,34 +109,9 @@
 
     conferindo = true;
     ultimaConferencia = Date.now();
-    pedir('prazos').catch(() => {}).finally(() => {
+    pedir('prazos').finally(() => {
       conferindo = false;
     });
-  };
-
-  /** A janela aberta de cima, se houver: a página embutida dela (com a área de mensagens) ou o corpo. */
-  const lugar = () => {
-    const janelas = [...document.querySelectorAll('joomla-dialog')]
-      .filter((janela) => janela.dialog && janela.dialog.open && !janela.hasAttribute('data-prometheus-minimizada'));
-    const janela = janelas[janelas.length - 1];
-
-    if (!janela) {
-      return document.getElementById('system-message-container');
-    }
-
-    const quadro = janela.dialog.querySelector('iframe');
-
-    try {
-      const area = quadro && quadro.contentDocument && quadro.contentDocument.getElementById('system-message-container');
-
-      if (area) {
-        return area;
-      }
-    } catch (erro) {
-      // Página de outra origem: o aviso vai para o corpo da janela.
-    }
-
-    return janela.dialog.querySelector('.joomla-dialog-body') || janela.dialog;
   };
 
   const tirarAviso = () => {
@@ -144,80 +129,10 @@
     pedir('continuarConectado', corpo).then((prazos) => {
       if (prazos) {
         tirarAviso();
-      }
-    }).catch(() => {
-      botao.disabled = false;
-    });
-  };
-
-  const montar = (local, peloDia) => {
-    const documento = local.ownerDocument;
-    const alerta = documento.createElement('joomla-alert');
-    alerta.setAttribute('type', 'warning');
-    alerta.setAttribute('close-text', texto('JCLOSE'));
-    alerta.setAttribute('dismiss', 'true');
-    alerta.setAttribute('data-prometheus-sessao', peloDia ? 'dia' : 'inatividade');
-    const envoltorio = documento.createElement('div');
-    envoltorio.className = 'alert-wrapper';
-    const mensagem = documento.createElement('div');
-    mensagem.className = 'alert-message';
-    const frase = documento.createElement('span');
-    mensagem.append(frase);
-
-    if (!peloDia) {
-      const botao = documento.createElement('button');
-      botao.type = 'button';
-      botao.className = 'btn btn-primary';
-      botao.textContent = texto('TPL_PROMETHEUS_ADMIN_SESSAO_CONTINUAR');
-      botao.addEventListener('click', () => continuar(botao));
-      botao.addEventListener('focus', () => { focoNoBotao = true; });
-      botao.addEventListener('blur', () => {
-        focoNoBotao = false;
-        focoSaiuEm = Date.now();
-      });
-      mensagem.append(' ', botao);
-    }
-
-    envoltorio.append(mensagem);
-    alerta.append(envoltorio);
-    alerta.addEventListener('joomla.alert.closed', () => {
-      if (aviso && aviso.elemento === alerta) {
-        dispensadoPara = aviso.para;
-        aviso = null;
+      } else {
+        botao.disabled = false;
       }
     });
-    local.prepend(alerta);
-
-    return { elemento: alerta, frase, local, peloDia };
-  };
-
-  const minutos = (restante) => {
-    const quantos = Math.max(1, Math.ceil(restante / 60000));
-
-    return quantos === 1 ? texto('TPL_PROMETHEUS_ADMIN_SESSAO_1_MINUTO')
-      : texto('TPL_PROMETHEUS_ADMIN_SESSAO_N_MINUTOS').replace('%d', quantos);
-  };
-
-  const horaDoFim = (instante) => {
-    const formato = { hour: '2-digit', minute: '2-digit' };
-
-    try {
-      return new Intl.DateTimeFormat(document.documentElement.lang || undefined, { ...formato, timeZone: opcoes.fuso })
-        .format(new Date(instante));
-    } catch (erro) {
-      return new Intl.DateTimeFormat(document.documentElement.lang || undefined, formato).format(new Date(instante));
-    }
-  };
-
-  const frase = (prazo, restante) => {
-    if (!prazo.peloDia) {
-      return texto('TPL_PROMETHEUS_ADMIN_SESSAO_SEM_USO').replace('%s', minutos(restante));
-    }
-
-    const limite = opcoes.horas === 1 ? texto('TPL_PROMETHEUS_ADMIN_SESSAO_DIA_1')
-      : texto('TPL_PROMETHEUS_ADMIN_SESSAO_DIA').replace('%d', opcoes.horas);
-
-    return limite.replace('%s', horaDoFim(prazo.instante));
   };
 
   /** Mostra ou atualiza o aviso; ao trocar de lugar, o foco no botão vai junto e o aviso é anunciado de novo. */
@@ -228,7 +143,7 @@
       return;
     }
 
-    const local = lugar();
+    const local = Aviso.lugar();
 
     if (!local) {
       return;
@@ -244,11 +159,24 @@
     }
 
     if (!aviso) {
-      aviso = montar(local, prazo.peloDia);
+      aviso = Aviso.montar(local, prazo.peloDia, {
+        continuar,
+        focar: () => { focoNoBotao = true; },
+        desfocar: () => {
+          focoNoBotao = false;
+          focoSaiuEm = Date.now();
+        },
+        fechado: (alerta) => {
+          if (aviso && aviso.elemento === alerta) {
+            dispensadoPara = aviso.para;
+            aviso = null;
+          }
+        },
+      });
     }
 
     aviso.para = para;
-    const novaFrase = frase(prazo, restante);
+    const novaFrase = Aviso.frase(prazo, restante, opcoes);
 
     if (aviso.frase.textContent !== novaFrase) {
       aviso.frase.textContent = novaFrase;
@@ -294,7 +222,7 @@
     avisar(prazo, restante);
   };
 
-  window.PrometheusSessao = { receber: (prazos) => receber(prazos) };
+  window.PrometheusSessao = { receber };
   publicar(opcoes);
   window.addEventListener('storage', (evento) => {
     if (evento.key === chave && evento.newValue) {
