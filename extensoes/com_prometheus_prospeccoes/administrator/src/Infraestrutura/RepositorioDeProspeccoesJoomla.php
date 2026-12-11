@@ -8,8 +8,11 @@ use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\NovaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\RepositorioDeProspeccoes;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\AvaliacaoDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\FotoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Qualificacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Temperatura;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -109,7 +112,75 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
             'uf'          => (string) ($empresa['uf'] ?? ''),
             'liderId'     => (int) $linha->lider_id,
             'temperatura' => (string) $linha->temperatura,
-        ]);
+            'linkPasta'   => trim((string) $linha->link_pasta),
+            'linkCanal'   => trim((string) $linha->link_canal),
+        ], self::registroDaApresentacao($linha));
+    }
+
+    public function apresentacao(int $id): ?RegistroDaApresentacao
+    {
+        $linha = $this->linha($id);
+
+        return $linha === null ? null : self::registroDaApresentacao($linha);
+    }
+
+    public function marcarPercepcoes(int $id, \DateTimeImmutable $quando): ?string
+    {
+        $anterior = $this->linha($id)->percepcoes_registradas_em ?? null;
+        $linha    = (object) [
+            'id'                        => $id,
+            'percepcoes_registradas_em' => $quando->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+        ];
+
+        $this->db->updateObject(Tabelas::PROSPECCOES, $linha, 'id');
+
+        return $anterior === null ? null : (string) $anterior;
+    }
+
+    public function respostasDaTemperatura(int $id): ?array
+    {
+        $linha = $this->linha($id);
+
+        if ($linha === null) {
+            return null;
+        }
+
+        $respostas = [];
+
+        foreach (Temperatura::QUESTOES as $questao) {
+            $valor               = $linha->{'temperatura_' . $questao};
+            $respostas[$questao] = $valor === null ? null : (int) $valor;
+        }
+
+        return ['respostas' => $respostas, 'abertura' => (string) $linha->data_abertura];
+    }
+
+    public function gravarTemperatura(
+        int $id,
+        ?AvaliacaoDaTemperatura $avaliacao,
+        string $momento,
+        \DateTimeImmutable $quando
+    ): array {
+        $atual = $this->linha($id);
+        $antes = [
+            'temperatura'        => ($atual->temperatura ?? '') === '' ? null : (string) $atual->temperatura,
+            'temperatura_pontos' => ($atual->temperatura_pontos ?? null) === null
+                ? null : (string) $atual->temperatura_pontos,
+        ];
+        $linha = (object) [
+            'id'                      => $id,
+            'temperatura'             => $avaliacao?->temperatura(),
+            'temperatura_soma'        => $avaliacao?->soma,
+            'temperatura_fator'       => $avaliacao?->fator,
+            'temperatura_pontos'      => $avaliacao?->pontos,
+            'temperatura_corte'       => $avaliacao?->minimoQuente,
+            'temperatura_avaliada_em' => $quando->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            'temperatura_momento'     => $momento,
+        ];
+
+        $this->db->updateObject(Tabelas::PROSPECCOES, $linha, 'id', true);
+
+        return $antes;
     }
 
     public function gravarQualificacao(int $id, Qualificacao $qualificacao): array
@@ -207,5 +278,18 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
         ))->comDecisao(
             (string) $linha->resultado_aderencia === Qualificacao::AVALIAR ? (string) $linha->decisao_aderencia : ''
         );
+    }
+
+    private static function registroDaApresentacao(object $linha): RegistroDaApresentacao
+    {
+        $em = $linha->percepcoes_registradas_em ?? null;
+
+        return new RegistroDaApresentacao([
+            'formato'      => (string) $linha->formato_apresentacao,
+            'data'         => (string) $linha->data_apresentacao,
+            'percepcoes'   => (string) $linha->percepcoes_oportunidades,
+            'percepcoesEm' => $em === null ? null : new \DateTimeImmutable((string) $em, new \DateTimeZone('UTC')),
+            'outrasDatas'  => [(string) $linha->data_visita, (string) $linha->data_resumo_cliente],
+        ]);
     }
 }

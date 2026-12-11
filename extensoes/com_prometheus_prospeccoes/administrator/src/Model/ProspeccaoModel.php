@@ -25,7 +25,10 @@ class ProspeccaoModel extends ModeloDeFicha
 {
     protected const string OPCAO = ProspeccoesComponent::OPCAO;
 
-    public const SECOES = ['empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem'];
+    public const SECOES = [
+        'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
+        'temperatura',
+    ];
 
     /** Campo => ação de que depende. */
     private const CAMPOS_COM_ACAO = [

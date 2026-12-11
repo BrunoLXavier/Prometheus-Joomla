@@ -24,7 +24,16 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
 
     /** O que só os casos de uso gravam. */
     public const FIXOS = ['codigo', 'numero_cliente', 'ano', 'data_abertura', 'empresa_id', 'lider_id', 'demanda_id',
-        'porta_entrada', 'temperatura', 'resultado_aderencia', 'situacao', 'created', 'created_by'];
+        'porta_entrada', 'temperatura', 'resultado_aderencia', 'situacao', 'created', 'created_by',
+        'percepcoes_registradas_em', 'temperatura_soma', 'temperatura_fator', 'temperatura_pontos',
+        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento'];
+
+    /** Os textos longos, até 2000 caracteres. */
+    private const TEXTOS = ['justificativa_aderencia', 'ambientes_visitados', 'percepcoes_oportunidades'];
+
+    /** As respostas da avaliação de temperatura, de 0 a 2 pontos ou vazias. */
+    private const RESPOSTAS = ['temperatura_q1', 'temperatura_q2', 'temperatura_q3', 'temperatura_q4',
+        'temperatura_q5', 'temperatura_q6'];
 
     private const TEXTO = 2000;
 
@@ -66,14 +75,89 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
         $apoio = array_filter(explode(',', (string) $this->areas_apoio));
 
         if (
-            !$this->id || (int) $this->lider_id <= 0 || (int) $this->empresa_id <= 0
-            || mb_strlen((string) $this->justificativa_aderencia) > self::TEXTO
+            !$this->id || (int) $this->lider_id <= 0 || (int) $this->empresa_id <= 0 || !$this->secoesValidas()
             || ((string) $this->area !== '' && \in_array((string) $this->area, $apoio, true))
             || $agente === (int) $this->lider_id
         ) {
             $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_CAMPOS'));
 
             return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Os textos longos, as respostas da temperatura, os links e as datas; cada conferência normaliza o vazio em nulo.
+     */
+    private function secoesValidas(): bool
+    {
+        $textos    = $this->textosNoLimite();
+        $respostas = $this->respostasValidas();
+        $links     = $this->linksSeguros();
+        $datas     = $this->datasValidas();
+
+        return $textos && $respostas && $links && $datas;
+    }
+
+    private function textosNoLimite(): bool
+    {
+        foreach (self::TEXTOS as $campo) {
+            if (mb_strlen((string) $this->$campo) > self::TEXTO) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * A resposta sem escolha chega vazia e se grava nula (sem resposta).
+     */
+    private function respostasValidas(): bool
+    {
+        foreach (self::RESPOSTAS as $campo) {
+            $valor        = $this->$campo;
+            $this->$campo = $valor === null || $valor === '' ? null : $valor;
+
+            if ($this->$campo !== null && !\in_array((string) $this->$campo, ['0', '1', '2'], true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * As datas da apresentação (C16) chegam do calendário como AAAA-MM-DD, com ou sem hora, e se gravam só com o dia;
+     * vazias, nulas. Se não são futuras, o caso de uso confere.
+     */
+    private function datasValidas(): bool
+    {
+        foreach (['data_apresentacao', 'data_visita', 'data_resumo_cliente'] as $campo) {
+            $data = trim((string) $this->$campo);
+
+            if ($data !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}(?:[ T][\d:]+)?$/', $data)) {
+                return false;
+            }
+
+            $this->$campo = $data === '' ? null : substr($data, 0, 10);
+        }
+
+        return true;
+    }
+
+    /**
+     * Os links da pasta e do canal (C15), quando preenchidos, são endereços https.
+     */
+    private function linksSeguros(): bool
+    {
+        foreach (['link_pasta', 'link_canal'] as $campo) {
+            $link = trim((string) $this->$campo);
+
+            if ($link !== '' && !preg_match('#^https://[^\s/]+#i', $link)) {
+                return false;
+            }
         }
 
         return true;
