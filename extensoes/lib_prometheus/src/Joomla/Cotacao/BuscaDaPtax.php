@@ -22,8 +22,8 @@ use Prometheus\Biblioteca\Valor\Moeda;
 /**
  * "Buscar na PTAX" (RD-16, RD-17): o pedido do navegador (POST com token, pelo com_ajax) e a conferência de que a
  * busca vale. Só com a moeda base BRL e cotacao.ptax_ligada. Quem pede precisa poder gravar o registro do formulário
- * (core.edit ou core.create no componente dele) ou, nas Cotações, ter a ação cotacao.criar. A resposta traz a cotação e o dia do
- * boletim, ou o motivo da falha, sem o detalhe técnico, que vai ao log.
+ * (core.edit ou core.create no componente dele) ou, nas Cotações, ter a ação cotacao.criar. A resposta traz a cotação
+ * e o dia do boletim, ou o motivo da falha, sem o detalhe técnico, que vai ao log.
  */
 final class BuscaDaPtax
 {

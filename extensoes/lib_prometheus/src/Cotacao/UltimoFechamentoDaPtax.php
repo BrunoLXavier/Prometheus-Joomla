@@ -50,13 +50,17 @@ final class UltimoFechamentoDaPtax
         $hora  = $boletim['dataHoraCotacao'] ?? null;
         $venda = $boletim['cotacaoVenda'] ?? null;
 
-        if (!\is_string($tipo) || !str_starts_with($tipo, 'Fechamento') || !\is_string($hora)
-            || !preg_match('/^\d{4}-\d{2}-\d{2}/', $hora)) {
+        if (
+            !\is_string($tipo) || !str_starts_with($tipo, 'Fechamento') || !\is_string($hora)
+            || !preg_match('/^\d{4}-\d{2}-\d{2}/', $hora)
+        ) {
             return null;
         }
 
-        if (!\is_string($venda) || !Dinheiro::decimalValido($venda) || Dinheiro::casas($venda) > Cotacao::CASAS
-            || bccomp($venda, '0', Cotacao::CASAS) <= 0) {
+        if (
+            !\is_string($venda) || !Dinheiro::decimalValido($venda) || Dinheiro::casas($venda) > Cotacao::CASAS
+            || bccomp($venda, '0', Cotacao::CASAS) <= 0
+        ) {
             throw new CotacaoExternaFalhou(CotacaoExternaFalhou::RESPOSTA_INVALIDA, 'cotacaoVenda ilegível');
         }
 
