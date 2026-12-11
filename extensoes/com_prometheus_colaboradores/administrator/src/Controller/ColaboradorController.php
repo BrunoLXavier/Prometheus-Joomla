@@ -26,6 +26,7 @@ use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComp
 class ColaboradorController extends ControladorDeFicha
 {
     use RecusasDoColaborador;
+    use BuscaDoColaborador;
 
     protected const string OPCAO = ColaboradoresComponent::OPCAO;
 
@@ -82,6 +83,8 @@ class ColaboradorController extends ControladorDeFicha
      */
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
+        parent::postSaveHook($model, $validData);
+
         if ($this->conferido === null) {
             return;
         }

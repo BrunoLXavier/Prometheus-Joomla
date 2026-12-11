@@ -13,14 +13,18 @@ use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A ficha (view=<ficha>&layout=edit&id=N) de um registro com bloqueio de edição de um componente do Prometheus, aberta
- * agora na administração, e quem tem a posse dele. Fora disso, nada (da() devolve null).
+ * A ficha (view=<ficha>&layout=edit&id=N, ou a edição de uma seção dela na janela, layout=secao) de um registro com
+ * bloqueio de edição de um componente do Prometheus, aberta agora na administração, e quem tem a posse dele. Fora
+ * disso, nada (da() devolve null).
  */
 final class TelaDeEdicao
 {
     private const OPCAO = '/^com_prometheus_[a-z0-9_]+$/';
 
     private const FICHA = '/^[a-z0-9_]+$/';
+
+    /** As telas que escrevem no registro: a ficha inteira e a seção da ficha aberta na janela. */
+    private const LAYOUTS = ['edit', 'secao'];
 
     private ?Posse $posse = null;
 
@@ -50,7 +54,7 @@ final class TelaDeEdicao
 
         if (
             !$app->isClient('administrator') || $usuario <= 0 || $id <= 0 || $entrada->getCmd('task', '') !== ''
-            || $entrada->getCmd('layout') !== 'edit' || !preg_match(self::OPCAO, $opcao)
+            || !\in_array($entrada->getCmd('layout'), self::LAYOUTS, true) || !preg_match(self::OPCAO, $opcao)
             || !preg_match(self::FICHA, $ficha)
         ) {
             return null;

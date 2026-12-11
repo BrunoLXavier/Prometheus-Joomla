@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <fields name="filter">
+        <field
+            name="search"
+            type="text"
+            inputmode="search"
+            label="COM_PROMETHEUS_PROSPECCOES_FILTRO_BUSCA"
+            hint="COM_PROMETHEUS_PROSPECCOES_FILTRO_BUSCA"
+        />
+        <field
+            name="etapa"
+            type="Dominio"
+            dominio="etapa_prospeccao"
+            label="COM_PROMETHEUS_PROSPECCOES_COLUNA_ETAPA"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_FILTRO_ETAPA</option>
+        </field>
+        <field
+            name="lider_id"
+            type="Relacao"
+            componente="com_prometheus_colaboradores"
+            entidade="colaborador"
+            label="COM_PROMETHEUS_PROSPECCOES_COLUNA_LIDER"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_FILTRO_LIDER</option>
+        </field>
+        <field
+            name="area"
+            type="Dominio"
+            dominio="area"
+            label="COM_PROMETHEUS_PROSPECCOES_COLUNA_AREA"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_FILTRO_AREA</option>
+        </field>
+        <field
+            name="temperatura"
+            type="Dominio"
+            dominio="temperatura"
+            label="COM_PROMETHEUS_PROSPECCOES_COLUNA_TEMPERATURA"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_FILTRO_TEMPERATURA</option>
+        </field>
+        <field
+            name="empresa_id"
+            type="Relacao"
+            componente="com_prometheus_empresas"
+            entidade="empresa"
+            label="COM_PROMETHEUS_PROSPECCOES_COLUNA_EMPRESA"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_FILTRO_EMPRESA</option>
+        </field>
+        <field
+            name="porta_entrada"
+            type="Dominio"
+            dominio="porta_entrada"
+            label="COM_PROMETHEUS_PROSPECCOES_FILTRO_PORTA_LABEL"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_FILTRO_PORTA</option>
+        </field>
+        <field
+            name="situacao"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_FILTRO_SITUACAO_LABEL"
+            default="em_andamento"
+            onchange="this.form.submit();"
+            >
+            <option value="em_andamento">COM_PROMETHEUS_PROSPECCOES_FILTRO_EM_ANDAMENTO</option>
+            <option value="encerradas">COM_PROMETHEUS_PROSPECCOES_FILTRO_ENCERRADAS</option>
+            <option value="todas">COM_PROMETHEUS_PROSPECCOES_FILTRO_TODAS</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="a.modified DESC"
+            onchange="this.form.submit();"
+            >
+            <option value="a.codigo ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_CODIGO_ASC</option>
+            <option value="a.codigo DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_CODIGO_DESC</option>
+            <option value="a.empresa_id ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_EMPRESA_ASC</option>
+            <option value="a.empresa_id DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_EMPRESA_DESC</option>
+            <option value="s.ordering ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_ETAPA_ASC</option>
+            <option value="s.ordering DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_ETAPA_DESC</option>
+            <option value="a.lider_id ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_LIDER_ASC</option>
+            <option value="a.lider_id DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_LIDER_DESC</option>
+            <option value="a.temperatura ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_TEMPERATURA_ASC</option>
+            <option value="a.temperatura DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_TEMPERATURA_DESC</option>
+            <option value="a.area ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_AREA_ASC</option>
+            <option value="a.area DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_AREA_DESC</option>
+            <option value="a.modified ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_ATUALIZADA_ASC</option>
+            <option value="a.modified DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_ATUALIZADA_DESC</option>
+        </field>
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>

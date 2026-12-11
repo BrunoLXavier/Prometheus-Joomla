@@ -14,14 +14,14 @@ use Prometheus\Biblioteca\Auditoria\MudancaDeStatus;
 final class AuditoriaTest extends TestCase
 {
     #[Test]
-    #[TestDox('RS-08, RD-04, RN-37: a trilha conhece as ações auditadas da Base, a anonimização do contato e as filas')]
+    #[TestDox('RS-08, RD-04, RN-37: a trilha conhece as ações da Base, do contato, das filas e a exceção de status')]
     public function acoesAuditadas(): void
     {
         self::assertEqualsCanonicalizing(
             [
                 'criacao', 'alteracao', 'inativacao', 'reativacao', 'exclusao_definitiva',
                 'encerramento_de_bloqueio', 'mudanca_de_status', 'permissao', 'vigencia', 'anonimizacao',
-                'entrada_na_fila', 'saida_da_fila', 'reordenacao_da_fila',
+                'entrada_na_fila', 'saida_da_fila', 'reordenacao_da_fila', 'excecao_de_status',
             ],
             AcaoAuditada::todas()
         );

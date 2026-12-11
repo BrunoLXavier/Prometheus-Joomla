@@ -22,4 +22,9 @@ interface ColaboradoresService
      * @return  list<int>  Os colaboradores da fila, na ordem (RN-37); vazia se a fila não existe.
      */
     public function fila(string $area, string $tipo): array;
+
+    /**
+     * @return  list<array{id: int, rotulo: string}>  Os colaboradores ativos com o texto no nome.
+     */
+    public function buscar(string $texto, int $limite): array;
 }

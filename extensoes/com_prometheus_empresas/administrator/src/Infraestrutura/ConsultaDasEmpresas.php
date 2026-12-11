@@ -18,7 +18,7 @@ use Prometheus\Component\Empresas\Administrator\Dominio\Cnpj;
 final class ConsultaDasEmpresas
 {
     private const COLUNAS = ['e.id', 'e.cnpj', 'e.raiz', 'e.ordem', 'e.razao_social', 'e.nome_fantasia', 'e.uf',
-        'e.situacao'];
+        'e.porte', 'e.situacao'];
 
     public function __construct(private readonly DatabaseInterface $db)
     {
@@ -26,7 +26,7 @@ final class ConsultaDasEmpresas
 
     /**
      * @return  array{id: int, cnpj: string, raiz: string, matriz: bool, razaoSocial: string, nomeFantasia: string,
-     *                sigla: string, uf: string, situacao: string}|null
+     *                sigla: string, uf: string, porte: string, situacao: string}|null
      */
     public function empresa(int $id): ?array
     {
@@ -124,7 +124,7 @@ final class ConsultaDasEmpresas
 
     /**
      * @return  array{id: int, cnpj: string, raiz: string, matriz: bool, razaoSocial: string, nomeFantasia: string,
-     *                sigla: string, uf: string, situacao: string}
+     *                sigla: string, uf: string, porte: string, situacao: string}
      */
     private function empresaDaLinha(object $linha): array
     {
@@ -137,6 +137,7 @@ final class ConsultaDasEmpresas
             'nomeFantasia' => (string) $linha->nome_fantasia,
             'sigla'        => (string) $linha->sigla,
             'uf'           => (string) $linha->uf,
+            'porte'        => (string) $linha->porte,
             'situacao'     => (string) $linha->situacao,
         ];
     }

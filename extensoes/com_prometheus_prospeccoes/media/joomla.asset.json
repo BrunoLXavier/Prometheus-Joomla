@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "com_prometheus_prospeccoes",
+  "version": "1.0.0",
+  "license": "Proprietária",
+  "assets": [
+    {
+      "name": "com_prometheus_prospeccoes.fechar",
+      "type": "script",
+      "uri": "com_prometheus_prospeccoes/fechar.js",
+      "attributes": {"defer": true}
+    }
+  ]
+}

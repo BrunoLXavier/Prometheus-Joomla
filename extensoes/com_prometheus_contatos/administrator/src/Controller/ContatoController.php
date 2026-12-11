@@ -119,6 +119,8 @@ class ContatoController extends ControladorDeFicha
      */
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
+        parent::postSaveHook($model, $validData);
+
         if ($this->empresas === null) {
             return;
         }

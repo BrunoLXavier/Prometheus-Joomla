@@ -36,15 +36,29 @@ final class Dica
             return '';
         }
 
+        return self::comResumo(Text::_($chave), Text::_($chave . self::SUFIXO));
+    }
+
+    /**
+     * O ícone com um resumo já traduzido, quando ele não vem de uma chave _DICA desta extensão (o resumo da regra de
+     * um requisito, que o componente dono manda na resposta do evento).
+     *
+     * @param   string  $prefixo  Do id do resumo: a mensagem montada num pedido e mostrada no seguinte usa outro, para
+     *                            não repetir o id de um ícone da página.
+     *
+     * @return  string  O ícone, ou vazio sem resumo.
+     */
+    public static function comResumo(string $rotulo, string $resumo, string $prefixo = 'prometheus-dica-'): string
+    {
+        if (trim($resumo) === '') {
+            return '';
+        }
+
         Idioma::carregar();
 
         return LayoutHelper::render(
             'prometheus.campo.rotulo',
-            [
-                'rotulo' => Text::_($chave),
-                'resumo' => Text::_($chave . self::SUFIXO),
-                'id'     => 'prometheus-dica-' . ++self::$contador,
-            ],
+            ['rotulo' => $rotulo, 'resumo' => $resumo, 'id' => $prefixo . ++self::$contador],
             JPATH_LIBRARIES . '/prometheus/layouts'
         );
     }

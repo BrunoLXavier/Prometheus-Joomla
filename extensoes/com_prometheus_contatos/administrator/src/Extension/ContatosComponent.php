@@ -159,6 +159,11 @@ class ContatosComponent extends MVCComponent implements
         return $this->consulta()->empresasDosContatos($ids);
     }
 
+    public function ativos(array $ids): array
+    {
+        return $ids === [] ? [] : $this->consulta()->ativos($ids);
+    }
+
     /**
      * @param   list<int>  $empresas  Empresas achadas pela busca.
      *

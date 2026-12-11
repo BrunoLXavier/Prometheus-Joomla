@@ -43,6 +43,10 @@ return new class () implements ServiceProviderInterface {
             AuditoriaJoomla::class,
             fn (Container $c) => new AuditoriaJoomla($c->get(DatabaseInterface::class), new RelogioDoSistema())
         );
+        $container->share(
+            HistoricoDeStatusJoomla::class,
+            fn (Container $c) => new HistoricoDeStatusJoomla($c->get(DatabaseInterface::class), new RelogioDoSistema())
+        );
         $container->share(MapaDosBloqueios::class, fn () => new MapaDosBloqueios(Factory::getApplication()));
         $container->share(
             RegistrarMudanca::class,
@@ -54,7 +58,7 @@ return new class () implements ServiceProviderInterface {
                 $db = $c->get(DatabaseInterface::class);
 
                 return new RegistrarMudancaDeStatus(
-                    new HistoricoDeStatusJoomla($db, new RelogioDoSistema()),
+                    $c->get(HistoricoDeStatusJoomla::class),
                     $c->get(AuditoriaJoomla::class),
                     new TransacaoJoomla($db)
                 );

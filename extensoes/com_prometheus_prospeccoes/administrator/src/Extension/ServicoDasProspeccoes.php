@@ -1,0 +1,116 @@
+<?php
+
+namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\NovaProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Qualificacao;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PosseTemporaria;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * O serviço público (ProspeccoesService) da classe do componente: cada chamada age como quem está conectado, com o
+ * bloqueio da prospecção pego e devolvido aqui, e as recusas traduzidas.
+ */
+trait ServicoDasProspeccoes
+{
+    public function criar(array $dados): int
+    {
+        return $this->traduzindo(fn () => $this->casos()->criarProspeccao()->executar(
+            new NovaProspeccao(
+                $dados['empresa_id'],
+                $dados['porta_entrada'],
+                $dados['lider_id'],
+                (int) ($dados['demanda_id'] ?? 0)
+            ),
+            $this->usuario()
+        ));
+    }
+
+    public function qualificar(int $id, array $resultado): void
+    {
+        $this->comPosse($id, fn () => $this->casos()->qualificar()->executar(
+            $id,
+            new Qualificacao(
+                (string) ($resultado['resultado_aderencia'] ?? ''),
+                (string) ($resultado['area'] ?? ''),
+                array_values(array_map('strval', (array) ($resultado['areas_apoio'] ?? []))),
+                (string) ($resultado['natureza'] ?? '')
+            ),
+            $this->usuario()
+        ));
+    }
+
+    public function prospeccao(int $id): ?array
+    {
+        return $this->consulta()->prospeccao($id);
+    }
+
+    public function trocarLider(int $id, int $colaboradorId): void
+    {
+        $this->comPosse($id, fn () => $this->casos()->trocarLider()->executar($id, $colaboradorId, $this->usuario()));
+    }
+
+    public function cargaDeConducao(array $colaboradorIds): array
+    {
+        return $this->consulta()->cargaDeConducao($colaboradorIds);
+    }
+
+    /**
+     * Executa com o bloqueio da prospecção pego e devolvido (a mudança de status do quadro e o serviço).
+     *
+     * @throws  \DomainException  A recusa, traduzida.
+     */
+    public function comPosse(int $id, \Closure $acao): void
+    {
+        $this->traduzindo(fn () => $this->container->get(PosseTemporaria::class)->executar(
+            $id,
+            $this->usuario(),
+            $acao
+        ));
+    }
+
+    /**
+     * @template  T
+     *
+     * @param   \Closure(): T  $acao
+     *
+     * @return  T
+     *
+     * @throws  \DomainException  A recusa do caso de uso, com a mensagem no idioma de quem está conectado.
+     */
+    private function traduzindo(\Closure $acao): mixed
+    {
+        try {
+            return $acao();
+        } catch (ProspeccaoRecusada $e) {
+            $this->carregarIdioma();
+
+            throw new \DomainException(Text::_(ChavesDosTextos::erro($e->codigo)), 0, $e);
+        } catch (SemBloqueio $e) {
+            $this->carregarIdioma();
+
+            throw new \DomainException(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_EM_EDICAO'), 0, $e);
+        }
+    }
+
+    /**
+     * @return  list<int>  Os estágios dos status finais (a etapa Encerramento), para a lista separar as encerradas.
+     */
+    public function estagiosFinais(): array
+    {
+        return $this->estagios()->estagios(Etapas::FINAIS);
+    }
+
+    private function usuario(): int
+    {
+        return (int) Factory::getApplication()->getIdentity()?->id;
+    }
+}

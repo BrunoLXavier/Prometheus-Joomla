@@ -1,0 +1,202 @@
+<?php
+
+namespace Prometheus\Component\Prospeccoes\Administrator\View\Ficha;
+
+use Joomla\CMS\Access\Exception\NotAllowed;
+use Joomla\CMS\Application\CMSApplication;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Field\ListField;
+use Joomla\CMS\Form\Form;
+use Joomla\CMS\Form\FormFactoryInterface;
+use Joomla\CMS\Language\Text;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
+use Prometheus\Component\Prospeccoes\Administrator\View\DadosDaProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * As páginas que a ficha abre na janela (tmpl=component, RI-09): os dados seção por seção, as empresas, a etapa já
+ * feita, o que outro componente devolve (o Histórico da Auditoria), a dispensa de um requisito, a transição fora do
+ * quadro, a confirmação da transição a um status final e a página de "feito", que fecha a janela.
+ */
+trait JanelasDaFicha
+{
+    /** @var array<string, list<array{0: string, 1: string}>>  Seção => [rótulo, valor] dos dados para leitura. */
+    public array $dados = [];
+
+    /** @var list<string>  As seções que a janela mostra. */
+    public array $secoes = [];
+
+    /** A etapa já feita que a janela mostra. */
+    public string $etapa = '';
+
+    /** O formulário da dispensa ou da transição fora do quadro. */
+    public ?Form $form = null;
+
+    /** @var array<string, mixed>  O requisito que se dispensa, como o quadro o lista. */
+    public array $requisito = [];
+
+    /** @var array{id: int, titulo: string, para: string, final: bool}|array{}  A transição a status final. */
+    public array $transicao = [];
+
+    /** O título da janela do componente vizinho, já traduzido. */
+    public string $tituloDaAba = '';
+
+    /** O HTML que o componente vizinho devolveu, já escapado por ele. */
+    public string $htmlDaAba = '';
+
+    private function prepararJanela(): void
+    {
+        $entrada = Factory::getApplication()->getInput();
+
+        match ($this->getLayout()) {
+            'fechar'    => $this->fechar(),
+            'dados'     => $this->comDados(array_keys(DadosDaProspeccao::de($this->item, $this->prospeccao))),
+            'etapa'     => $this->etapaFeita($entrada->getCmd('etapa', '')),
+            'aba'       => $this->abaVizinha($entrada->getCmd('aba', '')),
+            'dispensar' => $this->dispensa($entrada->getInt('requisito')),
+            'excecao'   => $this->foraDoQuadro(),
+            'confirmar' => $this->confirmacao($entrada->getInt('transicao')),
+            'empresas'  => null,
+            default     => throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404),
+        };
+    }
+
+    /**
+     * A página que fecha a janela: as mensagens voltam à sessão depois que a página as mostrou (onAfterRender), para a
+     * ficha recarregada mostrá-las de novo.
+     */
+    private function fechar(): void
+    {
+        $app = Factory::getApplication();
+
+        if ($app instanceof CMSApplication) {
+            $app->getDispatcher()->addListener('onAfterRender', function () use ($app): void {
+                $app->getSession()->set('application.queue', $app->getMessageQueue(true));
+            });
+        }
+
+        $ativos = $this->getDocument()->getWebAssetManager();
+        $ativos->getRegistry()->addExtensionRegistryFile(ProspeccoesComponent::OPCAO);
+        $ativos->useScript('com_prometheus_prospeccoes.fechar');
+    }
+
+    /**
+     * @param   list<string>  $secoes  As seções a mostrar.
+     */
+    private function comDados(array $secoes): void
+    {
+        $this->dados  = DadosDaProspeccao::de($this->item, $this->prospeccao);
+        $this->secoes = $secoes;
+    }
+
+    /**
+     * @throws  \RuntimeException  Etapa que a prospecção ainda não deixou (404).
+     */
+    private function etapaFeita(string $etapa): void
+    {
+        $ordem = array_keys(DadosDaProspeccao::SECOES_DA_ETAPA);
+        $atual = array_search($this->prospeccao['etapa'], $ordem, true);
+        $esta  = array_search($etapa, $ordem, true);
+
+        if ($esta === false || ($atual !== false && $esta >= $atual)) {
+            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+        }
+
+        $this->etapa = $etapa;
+        $this->comDados(DadosDaProspeccao::SECOES_DA_ETAPA[$etapa]);
+    }
+
+    /**
+     * @throws  \RuntimeException  Nenhum componente devolveu essa janela para quem vê (404).
+     */
+    private function abaVizinha(string $chave): void
+    {
+        foreach ($this->abasDasOutrasExtensoes($this->prospeccao['id']) as $aba) {
+            if ($aba->chave === $chave) {
+                $this->tituloDaAba = Text::_($aba->titulo);
+                $this->htmlDaAba   = $aba->html;
+
+                return;
+            }
+        }
+
+        throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+    }
+
+    /**
+     * @throws  \RuntimeException  Requisito que não está pendente no quadro atual (404).
+     */
+    private function dispensa(int $requisito): void
+    {
+        $quadro = $this->componente()->quadro($this->prospeccao['id'], $this->prospeccao['status']);
+
+        foreach ($quadro['itens'] as $item) {
+            if ((int) $item['requisito'] === $requisito && !$item['cumprido'] && !$item['dispensado']) {
+                $this->requisito = $item;
+                $this->form      = $this->formulario('dispensa');
+                $this->form->setValue('requisito', null, $requisito);
+
+                return;
+            }
+        }
+
+        throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+    }
+
+    /**
+     * @throws  NotAllowed  Sem a ação da Coordenação.
+     */
+    private function foraDoQuadro(): void
+    {
+        if (!$this->excecao) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $this->form = $this->formulario('excecao');
+        $campo      = $this->form->getField('para');
+
+        if (!$campo instanceof ListField) {
+            return;
+        }
+
+        foreach ($this->componente()->destinosDaExcecao($this->prospeccao['status']) as $status) {
+            $campo->addOption(Rotulos::status($status), ['value' => $status]);
+        }
+    }
+
+    /**
+     * @throws  NotAllowed         Sem a mudança de status.
+     * @throws  \RuntimeException  Transição que não sai do status atual para um final (404).
+     */
+    private function confirmacao(int $transicao): void
+    {
+        if (!$this->transita) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $quadro = $this->componente()->quadro($this->prospeccao['id'], $this->prospeccao['status']);
+
+        foreach ($quadro['outras'] as $outra) {
+            if ($outra['id'] === $transicao && $outra['final']) {
+                $this->transicao = $outra;
+
+                return;
+            }
+        }
+
+        throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+    }
+
+    private function formulario(string $nome): Form
+    {
+        $form = Factory::getContainer()->get(FormFactoryInterface::class)
+            ->createForm(ProspeccoesComponent::OPCAO . '.' . $nome, ['control' => 'jform']);
+        $form->loadFile(JPATH_ADMINISTRATOR . '/components/' . ProspeccoesComponent::OPCAO . "/forms/$nome.xml");
+
+        return $form;
+    }
+}

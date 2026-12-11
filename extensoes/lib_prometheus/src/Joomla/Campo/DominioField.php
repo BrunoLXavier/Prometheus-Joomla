@@ -13,7 +13,9 @@ use Prometheus\Biblioteca\Joomla\Idioma;
 
 /**
  * Seleção de um valor de domínio (RD-19): só os ativos, na ordem do domínio; o valor inativo já gravado no registro
- * continua aparecendo, com a marca "inativo", para não se perder ao gravar. Aceita multiple="true".
+ * continua aparecendo, com a marca "inativo", para não se perder ao gravar. Aceita multiple="true". Com
+ * incluir="true" (as tags da prospecção), a seleção com busca aceita um texto novo, que chega como "#new#<texto>" e
+ * quem grava o converte num valor do domínio (RD-19).
  *
  * <field name="porte" type="Dominio" dominio="porte" addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
  */
@@ -23,6 +25,21 @@ class DominioField extends ListField
      * @var string
      */
     protected $type = 'Dominio';
+
+    /** Prefixo do texto novo, o mesmo do campo de tags do núcleo. */
+    public const PREFIXO_DO_NOVO = '#new#';
+
+    protected function getInput()
+    {
+        if ((string) $this->element['incluir'] !== 'true' || $this->readonly || $this->disabled) {
+            return parent::getInput();
+        }
+
+        $this->layout = 'joomla.form.field.list-fancy-select';
+        $incluir      = ' allow-custom new-item-prefix="' . self::PREFIXO_DO_NOVO . '"';
+
+        return (string) preg_replace('/<joomla-field-fancy-select\b/', '$0' . $incluir, parent::getInput(), 1);
+    }
 
     /**
      * @return  array<int, object>
@@ -51,10 +68,22 @@ class DominioField extends ListField
         $atuais = array_filter(array_map('strval', (array) $this->value), fn (string $c) => $c !== '');
 
         foreach (array_diff($atuais, $codigos) as $atual) {
-            $rotulo   = Text::sprintf('LIB_PROMETHEUS_CAMPO_VALOR_INATIVO', $fonte->rotulo($dominio, $atual));
-            $opcoes[] = HTMLHelper::_('select.option', $atual, $rotulo);
+            $opcoes[] = HTMLHelper::_('select.option', $atual, $this->rotuloDoAtual($dominio, $atual, $fonte));
         }
 
         return $opcoes;
+    }
+
+    /**
+     * O valor gravado que não está entre os ativos: o inativo, marcado; o texto novo de uma gravação recusada, que
+     * volta ao formulário como foi digitado.
+     */
+    private function rotuloDoAtual(string $dominio, string $atual, FonteDosCampos $fonte): string
+    {
+        if ((string) $this->element['incluir'] === 'true' && str_starts_with($atual, self::PREFIXO_DO_NOVO)) {
+            return substr($atual, \strlen(self::PREFIXO_DO_NOVO));
+        }
+
+        return Text::sprintf('LIB_PROMETHEUS_CAMPO_VALOR_INATIVO', $fonte->rotulo($dominio, $atual));
     }
 }

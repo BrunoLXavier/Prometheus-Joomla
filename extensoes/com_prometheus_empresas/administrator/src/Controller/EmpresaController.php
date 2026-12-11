@@ -131,6 +131,8 @@ class EmpresaController extends FichaDoCadastro
      */
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
+        parent::postSaveHook($model, $validData);
+
         if ((int) ($validData['id'] ?? 0) > 0) {
             return;
         }

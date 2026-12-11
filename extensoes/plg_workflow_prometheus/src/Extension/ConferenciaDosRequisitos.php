@@ -10,6 +10,7 @@ use Joomla\CMS\Workflow\Workflow;
 use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Joomla\NomeDoComponente;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaService;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -61,7 +62,11 @@ final class ConferenciaDosRequisitos
             $semConferencia = [...$semConferencia, ...$evento->semConferencia()];
 
             foreach ($evento->pendentes() as $requisito) {
-                $this->avisarPendencia($id, $requisito);
+                if ($aprovada) {
+                    $this->explicarEtapa();
+                }
+
+                $this->avisarPendencia(\count($pks) > 1 ? $id : 0, $requisito);
                 $aprovada = false;
             }
         }
@@ -178,17 +183,46 @@ final class ConferenciaDosRequisitos
         );
     }
 
+    /**
+     * Antes das pendências, uma vez: o ⓘ geral do que a etapa pede.
+     */
+    private function explicarEtapa(): void
+    {
+        $chave = 'PLG_WORKFLOW_PROMETHEUS_ETAPA_PEDE';
+        $dica  = Dica::comResumo(Text::_($chave), Text::_($chave . Dica::SUFIXO), 'prometheus-dica-recusa-');
+
+        $this->app->enqueueMessage(
+            Text::_('PLG_WORKFLOW_PROMETHEUS_PENDENCIAS') . $dica,
+            'error'
+        );
+    }
+
+    /**
+     * A pendência pelo rótulo, com o ⓘ da regra e o "→ Ir" que leva aonde se cumpre (o destino no title e no
+     * aria-label; um link, porque o Joomla tira da mensagem o title de um botão e o atributo sem valor).
+     *
+     * @param   int  $id  O registro, só na transição de vários (no lote); 0 na de um só, que a pessoa já sabe qual é.
+     */
     private function avisarPendencia(int $id, RequisitoDaTransicao $requisito): void
     {
-        $descricao = htmlspecialchars($requisito->descricao, ENT_QUOTES, 'UTF-8');
+        $descricao = htmlspecialchars($requisito->descricao, ENT_QUOTES, 'UTF-8')
+            . Dica::comResumo($requisito->descricao, $requisito->dica(), 'prometheus-dica-recusa-');
 
         if ($requisito->link !== '') {
             $href      = htmlspecialchars(Route::_($requisito->link, false), ENT_QUOTES, 'UTF-8');
-            $descricao = '<a href="' . $href . '">' . $descricao . '</a>';
+            $destino   = htmlspecialchars(
+                Text::sprintf('PLG_WORKFLOW_PROMETHEUS_IR_PARA', $requisito->descricao),
+                ENT_QUOTES,
+                'UTF-8'
+            );
+            $descricao .= ' <a href="' . $href . '" data-prometheus-ir="" title="' . $destino . '" aria-label="'
+                . $destino . '">' . Text::_('PLG_WORKFLOW_PROMETHEUS_IR') . '</a>';
         }
 
         $this->app->enqueueMessage(
-            Text::sprintf('PLG_WORKFLOW_PROMETHEUS_REQUISITO_PENDENTE', $id, $descricao),
+            $id > 0
+                ? Text::sprintf('PLG_WORKFLOW_PROMETHEUS_REQUISITO_PENDENTE_NO_REGISTRO', $id, $descricao)
+                : Text::sprintf('PLG_WORKFLOW_PROMETHEUS_REQUISITO_PENDENTE', $descricao),
             'error'
         );
     }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sem core.create (a prospecção nasce na Triagem, pelo caso de uso) e sem core.delete (RD-10). A mudança de status
+     pelo quadro é core.execute.transition; o enquadramento, a decisão de aderência e a transição fora do quadro têm
+     ação própria, porque cabem a perfis diferentes de quem edita. -->
+<access component="com_prometheus_prospeccoes">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="JACTION_MANAGE" />
+        <action name="core.edit" title="JACTION_EDIT" />
+        <action name="core.execute.transition" title="JACTION_EXECUTETRANSITION" />
+        <action name="prometheus.enquadrar" title="COM_PROMETHEUS_PROSPECCOES_ACAO_ENQUADRAR" />
+        <action name="prometheus.decidir_aderencia" title="COM_PROMETHEUS_PROSPECCOES_ACAO_DECIDIR_ADERENCIA" />
+        <action name="prometheus.transicao_excecao" title="COM_PROMETHEUS_PROSPECCOES_ACAO_TRANSICAO_EXCECAO" />
+    </section>
+</access>

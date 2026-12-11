@@ -75,4 +75,17 @@ interface ConfiguracaoService extends FonteDosCampos
      * @throws  \RuntimeException  Domínio que não existe ou valor que não gravou.
      */
     public function semearValores(string $dominio, array $valores): void;
+
+    /**
+     * Um valor novo num domínio, criado fora do cadastro por quem grava outro registro (a tag nova da prospecção,
+     * RD-19), com a mesma auditoria da criação pelo cadastro. Quem chama confere a permissão e o bloqueio e o chama
+     * dentro da transação da própria gravação, para o valor sumir se ela for recusada. O código que já existe fica
+     * como está.
+     *
+     * @param   string         $dominio  Código do domínio, que já existe.
+     * @param   ItemDaSemente  $valor    Código e rótulo nos três idiomas.
+     *
+     * @throws  \RuntimeException  Domínio que não existe ou valor que não gravou.
+     */
+    public function criarValor(string $dominio, ItemDaSemente $valor): void;
 }

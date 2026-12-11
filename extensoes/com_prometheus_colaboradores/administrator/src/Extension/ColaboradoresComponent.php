@@ -189,6 +189,11 @@ class ColaboradoresComponent extends MVCComponent implements
         return (new FilasDasAreasJoomla($this->container->get(DatabaseInterface::class)))->porId($filaId)->automatica();
     }
 
+    public function buscar(string $texto, int $limite): array
+    {
+        return $this->consulta()->buscar($texto, $limite);
+    }
+
     public function rotulo(string $entidade, int $id): ?string
     {
         return $entidade === 'colaborador' ? ($this->colaborador($id)['nome'] ?? null) : null;

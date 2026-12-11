@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transição fora do quadro: o novo status (as opções vêm das transições de exceção do fluxo, na visão) e o motivo. -->
+<form>
+    <fieldset name="excecao">
+        <field
+            name="para"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_NOVO_STATUS_LABEL"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="motivo"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_MOTIVO_LABEL"
+            required="true"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
+    </fieldset>
+</form>

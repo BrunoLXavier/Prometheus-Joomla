@@ -2,11 +2,14 @@
 
 namespace Prometheus\Component\Configuracao\Administrator\Extension;
 
+use Joomla\CMS\Event\Model\AfterSaveEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Table\Table;
 use Joomla\CMS\User\CurrentUserInterface;
 use Joomla\CMS\User\User;
+use Prometheus\Biblioteca\Evento\Contexto;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -49,30 +52,77 @@ final class SementeDeDominios
      */
     public function valores(string $dominio, array $valores): void
     {
+        $dono = $this->dono($dominio);
+
+        foreach ($valores as $valor) {
+            $this->gravarValor($dono, $valor);
+        }
+    }
+
+    /**
+     * Um valor criado fora do cadastro (a tag nova digitada numa ficha): grava como a semente e avisa os plugins de
+     * conteúdo como o cadastro avisaria (onContentAfterSave no contexto do valor), para a Auditoria registrar a
+     * criação. O valor que já existe fica como está, sem aviso.
+     *
+     * @throws  \RuntimeException  Domínio que não existe ou valor que não gravou.
+     */
+    public function valorCriado(string $dominio, ItemDaSemente $valor): void
+    {
+        $tabela = $this->gravarValor($this->dono($dominio), $valor);
+
+        if ($tabela === null) {
+            return;
+        }
+
+        PluginHelper::importPlugin('content');
+        $evento = new AfterSaveEvent('onContentAfterSave', [
+            'context' => Contexto::CONFIGURACAO_VALOR,
+            'subject' => $tabela,
+            'isNew'   => true,
+            'data'    => ['codigo' => $valor->codigo] + $valor->colunas('rotulo'),
+        ]);
+        Factory::getApplication()->getDispatcher()->dispatch($evento->getName(), $evento);
+    }
+
+    /**
+     * @throws  \RuntimeException  Domínio que não existe.
+     */
+    private function dono(string $dominio): Table
+    {
         $dono = $this->tabela('Dominio');
 
         if (!$dono->load(['codigo' => $dominio])) {
             throw new \RuntimeException('dominio: ' . $dominio);
         }
 
-        foreach ($valores as $valor) {
-            $tabela = $this->tabela('Valor');
+        return $dono;
+    }
 
-            if ($tabela->load(['dominio_id' => (int) $dono->id, 'codigo' => $valor->codigo])) {
-                continue;
-            }
+    /**
+     * @return  Table|null  A linha criada; null se o código já existia.
+     *
+     * @throws  \RuntimeException  Valor que não gravou.
+     */
+    private function gravarValor(Table $dono, ItemDaSemente $valor): ?Table
+    {
+        $tabela = $this->tabela('Valor');
 
-            $dados = [
-                'dominio_id' => (int) $dono->id,
-                'codigo'     => $valor->codigo,
-                'ordem'      => $valor->ordem,
-                'protegido'  => (int) $valor->protegido,
-            ] + $valor->colunas('rotulo');
-
-            if (!$tabela->save($dados)) {
-                throw new \RuntimeException('valor: ' . $dominio . '.' . $valor->codigo);
-            }
+        if ($tabela->load(['dominio_id' => (int) $dono->id, 'codigo' => $valor->codigo])) {
+            return null;
         }
+
+        $dados = [
+            'dominio_id' => (int) $dono->id,
+            'codigo'     => $valor->codigo,
+            'ordem'      => $valor->ordem,
+            'protegido'  => (int) $valor->protegido,
+        ] + $valor->colunas('rotulo');
+
+        if (!$tabela->save($dados)) {
+            throw new \RuntimeException('valor: ' . $dono->codigo . '.' . $valor->codigo);
+        }
+
+        return $tabela;
     }
 
     private function tabela(string $nome): Table

@@ -11,8 +11,8 @@ interface EmpresasService
 {
     /**
      * @return  array{id: int, cnpj: string, raiz: string, matriz: bool, razaoSocial: string, nomeFantasia: string,
-     *                sigla: string, uf: string, situacao: string}|null  A empresa (CNPJ em 14 posições, UF pelo código
-     *                do domínio); null se não existe.
+     *                sigla: string, uf: string, porte: string, situacao: string}|null  A empresa (CNPJ em 14
+     *                posições, UF e porte pelo código do domínio); null se não existe.
      */
     public function empresa(int $id): ?array;
 
