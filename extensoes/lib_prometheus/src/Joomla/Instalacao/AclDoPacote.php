@@ -80,5 +80,13 @@ final class AclDoPacote
             'prometheus.decidir_aderencia'  => ['coordenacao', 'administrador'],
             'prometheus.transicao_excecao'  => ['coordenacao'],
         ],
+        'com_prometheus_demandas'      => [
+            'core.admin'              => ['administrador'],
+            'core.options'            => ['administrador'],
+            // Sem o Leitor: nada no componente é só de leitura, e o item do menu Componentes leva ao registro.
+            'core.manage'             => [...self::INTERNOS_QUE_EDITAM, 'administrador'],
+            'core.create'             => self::INTERNOS_QUE_EDITAM,
+            'prometheus.questionario' => ['administrador'],
+        ],
     ];
 }

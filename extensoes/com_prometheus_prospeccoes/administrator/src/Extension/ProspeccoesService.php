@@ -9,20 +9,23 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 interface ProspeccoesService
 {
     /**
-     * Cria a prospecção em Triagem (RF-PRO-001, RN-04).
+     * Cria a prospecção em Triagem (RF-PRO-001, RN-04), com as pessoas, se vierem (C02, C09).
      *
-     * @param   array{empresa_id: int, porta_entrada: string, lider_id: int, demanda_id?: int}  $dados
+     * @param   array{empresa_id: int, porta_entrada: string, lider_id: int, demanda_id?: int,
+     *                pessoas?: list<array<string, mixed>>}  $dados  As pessoas como as linhas da seção Pessoas
+     *                                                               (colaborador_id ou contato_id, ponto_focal).
      *
      * @return  int  O id da prospecção.
      *
-     * @throws  \DomainException  Empresa inativa, sem Líder ou sem porta.
+     * @throws  \DomainException  Empresa inativa, sem Líder, sem porta ou pessoa que não pode entrar.
      */
     public function criar(array $dados): int;
 
     /**
      * Grava o resultado do questionário de qualificação (RF-DEM-014).
      *
-     * @param   array<string, mixed>  $resultado  resultado_aderencia, area, areas_apoio (lista) e natureza.
+     * @param   array<string, mixed>  $resultado  resultado_aderencia, area, areas_apoio (lista), natureza e
+     *                                            trl_inicial (int ou null; só entra se a prospecção não tem).
      *
      * @throws  \DomainException  Prospecção encerrada ou aberta por outra pessoa.
      */
@@ -33,6 +36,14 @@ interface ProspeccoesService
      *                etapa: string, area: string, temperatura: string, abertura: string, situacao: string}|null
      */
     public function prospeccao(int $id): ?array;
+
+    /**
+     * As prospecções das empresas da mesma raiz do CNPJ da empresa dada (RF-DEM-007, C36), as mais novas primeiro.
+     *
+     * @return  list<array{id: int, identificacao: string, status: string, nomeDoStatus: string, encerrada: bool,
+     *                abertura: string}>
+     */
+    public function daRaiz(int $empresaId): array;
 
     /**
      * Troca o Líder (o aceite da delegação, RN-02).

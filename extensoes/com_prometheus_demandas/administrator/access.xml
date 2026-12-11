@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Registrar a demanda e responder o questionário são core.create (os internos menos o Leitor); manter as versões do
+     questionário é ação própria, do Administrador. A decisão da Coordenação sobre a aderência fica nas Prospecções
+     (prometheus.decidir_aderencia, seção Triagem). Sem core.edit e core.delete: a demanda não se edita nem se apaga
+     (RD-10); a resposta só se acrescenta. -->
+<access component="com_prometheus_demandas">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="JACTION_MANAGE" />
+        <action name="core.create" title="COM_PROMETHEUS_DEMANDAS_ACAO_REGISTRAR" />
+        <action name="prometheus.questionario" title="COM_PROMETHEUS_DEMANDAS_ACAO_QUESTIONARIO" />
+    </section>
+</access>

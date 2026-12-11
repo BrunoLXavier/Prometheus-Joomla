@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "com_prometheus_demandas",
+  "version": "1.0.0",
+  "license": "Proprietária",
+  "assets": [
+    {
+      "name": "com_prometheus_demandas.questionario",
+      "type": "script",
+      "uri": "com_prometheus_demandas/questionario.js",
+      "dependencies": ["core"],
+      "attributes": {"defer": true}
+    },
+    {
+      "name": "com_prometheus_demandas.registrar",
+      "type": "script",
+      "uri": "com_prometheus_demandas/registrar.js",
+      "attributes": {"defer": true}
+    }
+  ]
+}

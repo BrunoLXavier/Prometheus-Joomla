@@ -73,6 +73,22 @@ final class ConsultaDasEmpresas
     }
 
     /**
+     * @return  list<int>  As empresas da raiz do CNPJ.
+     */
+    public function idsDaRaiz(string $raiz): array
+    {
+        $db = $this->db;
+
+        return array_map('intval', $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName(Tabelas::EMPRESAS))
+                ->where($db->quoteName('raiz') . ' = :raiz')
+                ->bind(':raiz', $raiz)
+        )->loadColumn());
+    }
+
+    /**
      * O quadro "Raiz do CNPJ" da empresa nova: a sigla, o CNPJ da matriz e quantas unidades (fora a matriz) a raiz já
      * tem, de qualquer situação.
      *

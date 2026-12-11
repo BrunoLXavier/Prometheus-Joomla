@@ -5,6 +5,7 @@ namespace Prometheus\Component\Empresas\Administrator\Aplicacao;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Empresas\Administrator\Aplicacao\Porta\AnosDeClienteNovo;
 use Prometheus\Component\Empresas\Administrator\Aplicacao\Porta\ContratosAnteriores;
+use Prometheus\Component\Empresas\Administrator\Aplicacao\Porta\ParametroSemVigencia;
 use Prometheus\Component\Empresas\Administrator\Aplicacao\Porta\ProspeccoesAceitasDaRaiz;
 use Prometheus\Component\Empresas\Administrator\Dominio\DataDoContrato;
 use Prometheus\Component\Empresas\Administrator\Dominio\EmpresaNova;
@@ -25,7 +26,7 @@ final class ConsultarEmpresaNova
     /**
      * @param   string  $raiz  8 posições.
      *
-     * @throws  \DomainException  Parâmetro sem vigência.
+     * @throws  ParametroSemVigencia  Parâmetro sem vigência.
      */
     public function executar(string $raiz): EmpresaNova
     {

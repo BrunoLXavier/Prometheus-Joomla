@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `resultado_aderencia` VARCHAR(100) NULL,
   `justificativa_aderencia` TEXT NULL,
   `decisao_aderencia` VARCHAR(100) NULL,
+  `trl_inicial` TINYINT UNSIGNED NULL,
   `situacao` VARCHAR(12) NOT NULL DEFAULT 'ativo',
   `motivo_inativacao` TEXT NULL,
   `checked_out` INT UNSIGNED NULL,

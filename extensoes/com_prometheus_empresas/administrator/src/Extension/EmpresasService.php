@@ -37,4 +37,24 @@ interface EmpresasService
      * @return  string|null  A sigla da raiz (RF-ORG-006); null se a raiz não tem.
      */
     public function sigla(string $raiz): ?string;
+
+    /**
+     * @param   string  $raiz  As 8 primeiras posições do CNPJ.
+     *
+     * @return  list<int>  As empresas da raiz, ativas e inativas (RF-DEM-007).
+     */
+    public function daRaiz(string $raiz): array;
+
+    /**
+     * Empresa nova (RN-25), para o bloco da empresa no registro da demanda.
+     *
+     * @param   string  $raiz  As 8 primeiras posições do CNPJ.
+     *
+     * @return  array{nova: bool, contrato: string|null, anos: int}|null  O contrato que a faz não ser nova (AAAA-MM-DD;
+     *          null se não há); null só quando o período da empresa nova não tem valor vigente nos parâmetros (as
+     *          outras recusas do cálculo saem como exceção, com a mensagem delas).
+     *
+     * @throws  \DomainException  Outra recusa do cálculo.
+     */
+    public function empresaNova(string $raiz): ?array;
 }

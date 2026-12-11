@@ -25,7 +25,8 @@ final class ConsultaDasProspeccoes
         'temperatura'         => ['temperatura'],
         'papel_organizacao'   => ['papel_principal'],
         'porta_entrada'       => ['porta_entrada'],
-        'resultado_aderencia' => ['resultado_aderencia', 'decisao_aderencia'],
+        'resultado_aderencia' => ['resultado_aderencia'],
+        'decisao_coordenacao' => ['decisao_aderencia'],
         'tag'                 => ['tags'],
     ];
 
@@ -70,6 +71,35 @@ final class ConsultaDasProspeccoes
             'abertura'      => (string) $linha->data_abertura,
             'situacao'      => (string) $linha->situacao,
         ];
+    }
+
+    /**
+     * @return  list<array{id: int, identificacao: string, status: string, abertura: string}>  As da mesma raiz do
+     *          CNPJ, as mais novas primeiro.
+     */
+    public function daRaiz(int $empresaId): array
+    {
+        $empresas = $this->empresas->daMesmaRaiz($empresaId);
+
+        if ($empresas === []) {
+            return [];
+        }
+
+        $db     = $this->db;
+        $linhas = $db->setQuery(
+            $db->createQuery()
+                ->select('*')
+                ->from($db->quoteName(Tabelas::PROSPECCOES))
+                ->whereIn($db->quoteName('empresa_id'), $empresas)
+                ->order($db->quoteName('id') . ' DESC')
+        )->loadObjectList();
+
+        return array_values(array_filter(array_map(fn (object $l) => [
+            'id'            => (int) $l->id,
+            'identificacao' => $this->identificacao($l),
+            'status'        => (string) $this->repositorio->status((int) $l->id),
+            'abertura'      => (string) $l->data_abertura,
+        ], $linhas), fn (array $p) => $p['status'] !== ''));
     }
 
     /**

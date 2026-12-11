@@ -44,6 +44,11 @@ final class SementeDasProspeccoes
             'beneficiario_com_recursos_proprios' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_PAPEL_BENEFICIARIO', true],
             'parceiro_de_pdi'                    => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_PAPEL_PARCEIRO_DE_PDI', false],
         ]],
+        'decisao_coordenacao' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO', [
+            'seguir_com_a_prospeccao'  => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_SEGUIR', false],
+            'fora_do_perfil'           => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_FORA', false],
+            'encaminhar_ou_coexecutar' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_ENCAMINHAR', false],
+        ]],
         'tag'               => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TAG', []],
     ];
 

@@ -14,7 +14,7 @@ use Prometheus\Biblioteca\Joomla\Tela\Dica;
  * alterado; no inativo, a última alteração é a inativação (decisão 1B).
  *
  * @var array{view: \Prometheus\Component\Empresas\Administrator\View\FichaDoCadastro,
- *            empresaNova?: array{nova: bool, contrato: string|null, anos: int}|null} $displayData
+ *            empresaNova?: array{nova: bool, contrato: string|null, anos: int}|null, recusa?: string} $displayData
  */
 $visao  = $displayData['view'];
 $item   = $visao->item;
@@ -31,7 +31,9 @@ $mudou  = $visao->nomeDoUsuario((int) $item->modified_by);
             <?php if (\array_key_exists('empresaNova', $displayData)) : ?>
                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_ROTULO'); ?></dt>
                 <dd>
-                    <?php if ($nova === null) : ?>
+                    <?php if (($displayData['recusa'] ?? '') !== '') : ?>
+                        <?php echo htmlspecialchars($displayData['recusa'], ENT_QUOTES, 'UTF-8'); ?>
+                    <?php elseif ($nova === null) : ?>
                         <?php echo Text::_('COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_SEM_PARAMETRO'); ?>
                     <?php elseif ($nova['nova']) : ?>
                         <?php echo Text::sprintf('COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_SIM', $nova['anos']); ?>
