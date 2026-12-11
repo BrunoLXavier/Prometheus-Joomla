@@ -20,13 +20,25 @@
         </schemas>
     </update>
 
+    <!-- A página que fecha a janela da ficha, pelo Web Asset Manager. -->
+    <media destination="com_prometheus_prospeccoes" folder="media">
+        <filename>joomla.asset.json</filename>
+        <folder>js</folder>
+    </media>
+
     <administration>
+        <!-- Sem submenu: o menu "Prometheus" (preset da Configuração) leva às telas. -->
         <menu link="option=com_prometheus_prospeccoes&amp;view=prospeccoes">COM_PROMETHEUS_PROSPECCOES</menu>
         <files folder="administrator">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
             <folder>forms</folder>
+            <folder>language</folder>
+            <folder>layouts</folder>
             <folder>services</folder>
             <folder>sql</folder>
             <folder>src</folder>
+            <folder>tmpl</folder>
         </files>
     </administration>
 </extension>

@@ -1,0 +1,92 @@
+<?php
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
+use Prometheus\Biblioteca\Joomla\Tela\Referencia;
+use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
+
+/**
+ * O cabeçalho curto da ficha (RF-PRO-007): empresa, status, Líder, área e temperatura, e as janelas dos dados, das
+ * empresas, do que outros componentes devolvem (o Histórico) e, para a Coordenação, a transição fora do quadro.
+ *
+ * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
+ */
+$p        = $this->prospeccao;
+$semValor = Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_VALOR');
+$campos   = [
+    'COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESA_LABEL'     => Referencia::link([
+        'nome'   => Rotulos::nomeDaEmpresa($p['empresaId']) ?: $semValor,
+        'opcao'  => 'com_prometheus_empresas',
+        'ficha'  => 'empresa',
+        'id'     => $p['empresaId'],
+        'janela' => true,
+    ]),
+    'COM_PROMETHEUS_PROSPECCOES_COLUNA_ETAPA'            => '<span class="badge bg-info">'
+        . $this->escape(Rotulos::status($p['status'])) . '</span>',
+    'COM_PROMETHEUS_PROSPECCOES_CAMPO_LIDER_LABEL'       => Referencia::link([
+        'nome'   => Rotulos::colaborador($p['liderId']) ?: $semValor,
+        'opcao'  => 'com_prometheus_colaboradores',
+        'ficha'  => 'colaborador',
+        'id'     => $p['liderId'],
+        'janela' => true,
+    ]),
+    'COM_PROMETHEUS_PROSPECCOES_CAMPO_AREA_LABEL'        => $this->escape(
+        Rotulos::valor('area', $p['area']) ?: $semValor
+    ),
+    'COM_PROMETHEUS_PROSPECCOES_CAMPO_TEMPERATURA_LABEL' => $this->escape(
+        Rotulos::valor('temperatura', $p['temperatura']) ?: $semValor
+    ),
+];
+$titulo   = $p['identificacao'];
+$empresas = 1 + \count((array) $this->item->empresas);
+// Botão => [atributos da janela, rótulo já traduzido e escapado, classe].
+$acoes    = [
+    [
+        $this->janela($this->pagina('dados'), Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_DADOS', $titulo)),
+        Text::_('COM_PROMETHEUS_PROSPECCOES_DADOS'),
+        'btn-secondary',
+    ],
+    [
+        $this->janela($this->pagina('empresas'), Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_EMPRESAS', $titulo)),
+        Text::sprintf('COM_PROMETHEUS_PROSPECCOES_EMPRESAS_N', $empresas),
+        'btn-secondary',
+    ],
+];
+
+foreach ($this->abas as $aba) {
+    $acoes[] = [
+        $this->janela($this->pagina('aba', '&aba=' . $aba->chave), Text::_($aba->titulo) . ' · ' . $titulo),
+        $this->escape(Text::_($aba->titulo)),
+        'btn-secondary',
+    ];
+}
+
+if ($this->excecao) {
+    $acoes[] = [
+        $this->janela($this->pagina('excecao'), Text::_('COM_PROMETHEUS_PROSPECCOES_FORA_DO_QUADRO')),
+        Text::_('COM_PROMETHEUS_PROSPECCOES_FORA_DO_QUADRO'),
+        'btn-outline-secondary',
+    ];
+}
+?>
+<section class="card mb-3">
+    <div class="card-body">
+        <dl class="row mb-2">
+            <?php foreach ($campos as $chave => $valor) : ?>
+                <dt class="col-12 col-md-3"><?php echo Text::_($chave) . Dica::html($chave); ?></dt>
+                <dd class="col-12 col-md-9"><?php echo $valor; ?></dd>
+            <?php endforeach; ?>
+        </dl>
+        <div class="d-flex flex-wrap gap-2">
+            <?php foreach ($acoes as [$atributos, $rotulo, $classe]) : ?>
+                <button type="button" class="btn <?php echo $classe; ?>" <?php echo $atributos; ?>>
+                    <?php echo $rotulo; ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>

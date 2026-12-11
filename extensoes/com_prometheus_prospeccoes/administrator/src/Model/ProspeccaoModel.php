@@ -93,7 +93,8 @@ class ProspeccaoModel extends ModeloDeFicha
             $item->$lista = array_values(array_filter(explode(',', (string) $item->$lista)));
         }
 
-        $item->pessoas  = $this->linhas('pessoa', ['colaborador_id', 'contato_id', 'ponto_focal'], (int) $item->id);
+        $pessoa         = ['colaborador_id', 'contato_id', 'ponto_focal', 'grupo'];
+        $item->pessoas  = $this->linhas('pessoa', $pessoa, (int) $item->id);
         $item->empresas = $this->linhas('empresa', ['empresa_id', 'papel'], (int) $item->id);
 
         return $item;

@@ -1,0 +1,174 @@
+<?php
+
+namespace Prometheus\Component\Prospeccoes\Administrator\Controller;
+
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
+use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Edição de uma seção da prospecção (RF-PRO-013), aberta na janela (tmpl=component): o check-out ao abrir (edit), a
+ * posse viva ao gravar (PosseDaFicha), a gravação da seção e das pessoas ou das empresas dela numa transação só, e a
+ * volta à ficha ao salvar, ao cancelar ou ao fechar a janela pelo × (liberar). As tarefas do quadro (mudar de
+ * status, transição fora do quadro e dispensa) estão em TarefasDoQuadro.
+ */
+class ProspeccaoController extends ControladorDeFicha
+{
+    use TarefasDoQuadro;
+
+    protected const string OPCAO = ProspeccoesComponent::OPCAO;
+
+    protected const string LISTA = 'prospeccoes';
+
+    /**
+     * Grava a seção; as tags novas viram valores do domínio e as linhas de Pessoas ou Empresas se gravam na mesma
+     * transação. Uma recusa desfaz tudo e volta à seção com o que foi digitado.
+     *
+     * @param   string|null  $key     Chave primária.
+     * @param   string|null  $urlVar  Nome do id na URL.
+     *
+     * @return  bool
+     */
+    public function save($key = null, $urlVar = null)
+    {
+        $this->checkToken();
+
+        $id      = $this->input->getInt('id');
+        $secao   = $this->secaoPedida();
+        $dados   = (array) $this->input->post->get('jform', [], 'array');
+        $usuario = (int) $this->app->getIdentity()->id;
+        $gravou  = false;
+
+        try {
+            $this->componente()->casos()->transacao()->executar(
+                function () use ($key, $urlVar, $id, $secao, $dados, $usuario, &$gravou): void {
+                    if (isset($dados['tags'])) {
+                        $dados['tags'] = TagsNovas::emCodigos((array) $dados['tags']);
+                        $this->input->post->set('jform', $dados);
+                    }
+
+                    $gravou = parent::save($key, $urlVar);
+
+                    if ($gravou) {
+                        $this->gravarLigacoes($id, $secao, $dados, $usuario);
+                    }
+                }
+            );
+        } catch (ProspeccaoRecusada $e) {
+            $this->voltarASecao($id, $dados, $e);
+
+            return false;
+        }
+
+        if ($gravou) {
+            $this->setRedirect($this->depoisDaJanela($id));
+        }
+
+        return $gravou;
+    }
+
+    /**
+     * @param   string|null  $key  Chave primária.
+     *
+     * @return  bool
+     */
+    public function cancel($key = null)
+    {
+        $id     = $this->input->getInt('id');
+        $saiu   = parent::cancel($key);
+
+        $this->setRedirect($this->depoisDaJanela($id));
+
+        return $saiu;
+    }
+
+    /**
+     * Fechar a janela da seção pelo × devolve a posse de quem a abriu (o data-checkin-url do botão que a abriu), sem
+     * resposta: a ficha recarrega em seguida.
+     */
+    public function liberar(): void
+    {
+        $this->checkToken();
+
+        $id = $this->input->getInt('id');
+
+        if ($id > 0) {
+            $this->attemptCheckin($this->getModel(), $id, 'id');
+            $this->releaseEditId($this->option . '.edit.' . $this->context, $id);
+        }
+
+        $this->app->close();
+    }
+
+    /**
+     * @param   int     $recordId  Registro.
+     * @param   string  $urlVar    Nome do id na URL.
+     *
+     * @return  string
+     */
+    protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
+    {
+        return parent::getRedirectToItemAppend($recordId, $urlVar) . '&secao=' . $this->secaoPedida();
+    }
+
+    private function secaoPedida(): string
+    {
+        $secao = $this->input->getCmd('secao', '');
+
+        return \in_array($secao, ProspeccaoModel::SECOES, true) ? $secao : ProspeccaoModel::SECOES[0];
+    }
+
+    /**
+     * @param   array<string, mixed>  $dados  O que veio do formulário.
+     *
+     * @throws  ProspeccaoRecusada  Pessoa ou empresa que não pode entrar.
+     */
+    private function gravarLigacoes(int $id, string $secao, array $dados, int $usuario): void
+    {
+        $ligacoes = $this->componente()->casos()->gravarLigacoes();
+
+        if ($secao === 'pessoas') {
+            $ligacoes->pessoas($id, (array) ($dados['pessoas'] ?? []), $usuario);
+        } elseif ($secao === 'empresas') {
+            $ligacoes->empresas($id, (array) ($dados['empresas'] ?? []), $usuario);
+        }
+    }
+
+    /**
+     * A gravação foi desfeita (inclusive o check-in): a seção volta aberta, com o digitado e o motivo.
+     *
+     * @param   array<string, mixed>  $dados  O que veio do formulário.
+     */
+    private function voltarASecao(int $id, array $dados, ProspeccaoRecusada $e): void
+    {
+        $contexto = $this->option . '.edit.' . $this->context;
+
+        $this->holdEditId($contexto, $id);
+        $this->app->setUserState($contexto . '.data', $dados);
+        $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_' . strtoupper($e->codigo)), 'error');
+        $this->setRedirect($this->getRedirectUrlToItem($id, 'id'));
+    }
+
+    /**
+     * Na janela, a página que a fecha e recarrega a ficha; fora dela, a própria ficha.
+     */
+    private function depoisDaJanela(int $id): string
+    {
+        $janela = $this->input->getCmd('tmpl', '') === 'component' ? '&layout=fechar&tmpl=component' : '';
+
+        return Route::_('index.php?option=' . $this->option . '&view=ficha' . $janela . '&id=' . $id, false);
+    }
+
+    private function componente(): ProspeccoesComponent
+    {
+        /** @var ProspeccoesComponent */
+        return $this->app->bootComponent($this->option);
+    }
+}

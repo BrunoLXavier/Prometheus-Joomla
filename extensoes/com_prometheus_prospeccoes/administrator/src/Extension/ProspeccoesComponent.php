@@ -33,6 +33,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 use Psr\Container\ContainerInterface;
@@ -68,6 +69,9 @@ class ProspeccoesComponent extends MVCComponent implements
     public const CONTEXTO = Contexto::PROSPECCOES_PROSPECCAO;
 
     public const TABELAS = [Contexto::PROSPECCOES_PROSPECCAO => Tabelas::PROSPECCOES];
+
+    /** As etapas, na ordem da régua. */
+    public const ETAPAS = Etapas::ORDEM;
 
     /** Código do requisito => seção da ficha onde se cumpre. */
     public const SECOES_DOS_REQUISITOS = RequisitosDaTriagem::SECOES + RequisitosDaApresentacao::SECOES;
@@ -255,6 +259,23 @@ class ProspeccoesComponent extends MVCComponent implements
             : (\in_array($etapa, Etapas::ORDEM, true) ? [$etapa] : []);
 
         return $this->estagios()->estagios($status);
+    }
+
+    /**
+     * @return  list<string>  Os status a que a transição fora do quadro leva a partir deste; nenhum se ele é final.
+     */
+    public function destinosDaExcecao(string $status): array
+    {
+        if (Etapas::final($status)) {
+            return [];
+        }
+
+        $fluxo = new FluxoJoomla($this->container->get(DatabaseDriver::class), $this->estagios());
+
+        return array_values(array_filter(
+            Etapas::STATUS,
+            fn (string $para) => $para !== $status && $fluxo->excecaoPara($para) !== null
+        ));
     }
 
     public function estagios(): EstagiosDoFluxo
