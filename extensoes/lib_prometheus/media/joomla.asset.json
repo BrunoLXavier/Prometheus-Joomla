@@ -16,6 +16,13 @@
       "type": "script",
       "uri": "lib_prometheus/dinheiro.js",
       "attributes": {"defer": true}
+    },
+    {
+      "name": "lib_prometheus.ptax",
+      "type": "script",
+      "uri": "lib_prometheus/ptax.js",
+      "dependencies": ["core"],
+      "attributes": {"defer": true}
     }
   ]
 }

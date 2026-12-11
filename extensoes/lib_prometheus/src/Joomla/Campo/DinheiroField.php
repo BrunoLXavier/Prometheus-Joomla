@@ -10,6 +10,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseAwareInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
+use Prometheus\Biblioteca\Joomla\Cotacao\BotaoDaPtax;
+use Prometheus\Biblioteca\Joomla\Cotacao\BuscaDaPtax;
 use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Biblioteca\Valor\Cotacao;
 use Prometheus\Biblioteca\Valor\Dinheiro;
@@ -78,7 +80,16 @@ class DinheiroField extends FormField
             . '<div class="col-12 row g-2 m-0 p-0" data-prometheus-cotacao>'
             . $this->coluna($this->decimal('cotacao', 'LIB_PROMETHEUS_CAMPO_DINHEIRO_COTACAO', $valor['cotacao'], 0))
             . $this->coluna($this->data($valor['data_cotacao']))
+            . $this->ptax($fonte)
             . '</div></div>';
+    }
+
+    /**
+     * O botão "Buscar na PTAX", ao fim do bloco da cotação, quando a busca vale (base BRL e integração ligada).
+     */
+    private function ptax(FonteDosCampos $fonte): string
+    {
+        return (new BuscaDaPtax())->disponivel($fonte) ? '<div class="col-12">' . BotaoDaPtax::html() . '</div>' : '';
     }
 
     /**
