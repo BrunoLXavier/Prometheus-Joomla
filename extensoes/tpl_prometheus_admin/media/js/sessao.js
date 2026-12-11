@@ -46,6 +46,8 @@
   const agora = () => Date.now() + desvio;
   const estado = { ultimoUso: opcoes.ultimoUso, fimDoDia: opcoes.fimDoDia, inatividade: opcoes.inatividade };
   let aviso = null;
+  let focoNoBotao = false;
+  let focoSaiuEm = 0;
   let dispensadoPara = null;
   let conferidoPara = null;
   let conferindo = false;
@@ -67,12 +69,13 @@
     window.location.href = opcoes.entrada;
   };
 
+  // Resposta sem os prazos (a sessão já encerrada recebe a recusa do com_ajax) leva à entrada; sem rede, tenta de novo.
   const pedir = (tarefa, corpo) => fetch(`${opcoes.pedido}&tarefa=${tarefa}`, {
     method: corpo ? 'POST' : 'GET',
     body: corpo,
     credentials: 'same-origin',
     headers: { Accept: 'application/json' },
-  }).then((resposta) => resposta.json()).then((json) => {
+  }).then((resposta) => resposta.json().catch(() => null)).then((json) => {
     const prazos = json && json.success && Array.isArray(json.data) ? json.data[0] : null;
 
     if (!prazos || prazos.encerrada) {
@@ -130,6 +133,7 @@
     if (aviso) {
       aviso.elemento.remove();
       aviso = null;
+      focoNoBotao = false;
     }
   };
 
@@ -163,9 +167,14 @@
     if (!peloDia) {
       const botao = documento.createElement('button');
       botao.type = 'button';
-      botao.className = 'btn btn-primary btn-sm';
+      botao.className = 'btn btn-primary';
       botao.textContent = texto('TPL_PROMETHEUS_ADMIN_SESSAO_CONTINUAR');
       botao.addEventListener('click', () => continuar(botao));
+      botao.addEventListener('focus', () => { focoNoBotao = true; });
+      botao.addEventListener('blur', () => {
+        focoNoBotao = false;
+        focoSaiuEm = Date.now();
+      });
       mensagem.append(' ', botao);
     }
 
@@ -225,11 +234,13 @@
       return;
     }
 
-    if (aviso && (aviso.local !== local || aviso.peloDia !== prazo.peloDia)) {
-      const botaoComFoco = aviso.elemento.querySelector('button.btn-primary') === aviso.local.ownerDocument.activeElement;
+    let levarFoco = false;
+
+    if (aviso && (aviso.local !== local || !aviso.local.isConnected || aviso.peloDia !== prazo.peloDia)) {
+      // A janela que fecha devolve o foco ao link que a abriu antes de o aviso mudar de lugar: o foco que saiu do
+      // botão há pouco também conta como estando nele.
+      levarFoco = focoNoBotao || Date.now() - focoSaiuEm < 1500;
       tirarAviso();
-      aviso = montar(local, prazo.peloDia);
-      aviso.focoNoBotao = botaoComFoco;
     }
 
     if (!aviso) {
@@ -245,8 +256,7 @@
 
     const botao = aviso.elemento.querySelector('button.btn-primary');
 
-    if (aviso.focoNoBotao && botao) {
-      aviso.focoNoBotao = false;
+    if (levarFoco && botao) {
       botao.focus();
     }
   };
