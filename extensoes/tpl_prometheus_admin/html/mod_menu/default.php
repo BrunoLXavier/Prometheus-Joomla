@@ -6,7 +6,8 @@
 // quem tem core.admin no ativo com_privacy, como o Administrador do Prometheus, recebe de volta o item "Pedidos de
 // privacidade", lido do próprio preset, no grupo dele (Sistema). Do mesmo modo, o item "Dispensas" (grupo Regras), que
 // o núcleo tira de quem não tem core.manage nas Regras, volta para quem está no grupo de dispensa de algum requisito
-// (quem concede encerra a própria). Os outros itens seguem o critério do núcleo. O resto é o original.
+// (quem concede encerra a própria), e o item "Versões do questionário" sai de quem não tem prometheus.questionario.
+// Os outros itens seguem o critério do núcleo. O resto é o original.
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -93,6 +94,29 @@ $recolocar = static function (NodeInterface $fonte, NodeInterface $destino, stri
 
 foreach ($voltam as $link) {
     $recolocar(MenusHelper::loadPreset('prometheus', false), $root, $link);
+}
+
+// As Versões do questionário pedem prometheus.questionario, não só core.manage nas Demandas: sem ela, o item sai, e
+// o grupo dele também, se ficar vazio.
+$versoes = 'index.php?option=com_prometheus_demandas&view=versoes';
+$tirar   = static function (NodeInterface $no) use (&$tirar, $versoes): void {
+    foreach ($no->getChildren() as $item) {
+        $tirar($item);
+
+        $vazio = $item instanceof AdministratorMenuItem && $item->type === 'heading' && !$item->hasChildren();
+
+        if ($vazio || ($item instanceof AdministratorMenuItem && $item->link === $versoes)) {
+            $no->removeChild($item);
+        }
+    }
+};
+
+$semQuestionario = !$usuario?->authorise('prometheus.questionario', 'com_prometheus_demandas');
+
+if ($params->get('preset') === 'prometheus' && $semQuestionario) {
+    foreach ($root->getChildren() as $prometheus) {
+        $tirar($prometheus);
+    }
 }
 
 // Recurse through children of root node if they exist

@@ -80,5 +80,12 @@ final class AclDoPacote
             'prometheus.decidir_aderencia'  => ['coordenacao', 'administrador'],
             'prometheus.transicao_excecao'  => ['coordenacao'],
         ],
+        'com_prometheus_demandas'      => [
+            'core.admin'              => ['administrador'],
+            'core.options'            => ['administrador'],
+            'core.manage'             => ['interno'],
+            'core.create'             => self::INTERNOS_QUE_EDITAM,
+            'prometheus.questionario' => ['administrador'],
+        ],
     ];
 }
