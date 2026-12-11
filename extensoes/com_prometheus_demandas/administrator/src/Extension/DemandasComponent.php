@@ -63,6 +63,11 @@ class DemandasComponent extends MVCComponent implements
         return new RespostasJoomla($this->container->get(DatabaseInterface::class));
     }
 
+    public function naTela(): QuestionarioNaTela
+    {
+        return new QuestionarioNaTela($this->casos());
+    }
+
     public function prospeccoes(): ProspeccoesJoomla
     {
         return new ProspeccoesJoomla();
@@ -79,7 +84,8 @@ class DemandasComponent extends MVCComponent implements
 
         $this->carregarIdioma();
         $id     = $event->getIdDoRegistro();
-        $layout = new FileLayout('questionario-da-ficha', JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts');
+        $pasta  = JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts';
+        $layout = new FileLayout('questionario-da-ficha', $pasta);
         $event->addResult(new AbaDaFicha(
             'questionario',
             'COM_PROMETHEUS_DEMANDAS_ABA_QUESTIONARIO',

@@ -26,6 +26,9 @@ $feitos    = array_filter($quadro['itens'], fn (array $i) => $i['cumprido'] || $
 $pendentes = array_filter($quadro['itens'], fn (array $i) => !$i['cumprido'] && !$i['dispensado']);
 $total     = \count($quadro['itens']);
 $botoes    = ['pessoas' => 'COM_PROMETHEUS_PROSPECCOES_ESCOLHER'];
+// O questionário se responde nas Demandas, com a permissão de registrar demanda.
+$responde     = $this->getCurrentUser()->authorise('core.create', 'com_prometheus_demandas');
+$questionario = 'index.php?option=com_prometheus_demandas&view=questionario&prospeccao=' . $this->prospeccao['id'];
 $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospeccao.mudarStatus&id='
     . $this->prospeccao['id']);
 ?>
@@ -60,7 +63,15 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                 <span class="flex-fill fw-bold"><?php echo $this->escape($item['descricao'])
                     . Dica::comResumo((string) $item['descricao'], (string) $item['dica']); ?></span>
                 <span class="d-flex flex-wrap gap-2">
-                    <?php if ($this->edita && $secao !== '') : ?>
+                    <?php if ($item['codigo'] === 'questionario_respondido' && $responde) : ?>
+                        <button type="button" class="btn btn-sm btn-primary"
+                            <?php echo $this->janela(
+                                $questionario,
+                                Text::_('COM_PROMETHEUS_PROSPECCOES_QUESTIONARIO')
+                            ); ?>>
+                            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_RESPONDER'); ?>
+                        </button>
+                    <?php elseif ($this->edita && $secao !== '') : ?>
                         <button type="button" class="btn btn-sm btn-primary"
                             <?php echo $this->janela($this->secao($secao), $titulo); ?>><?php echo $rotulo; ?></button>
                     <?php endif; ?>

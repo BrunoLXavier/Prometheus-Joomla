@@ -23,26 +23,24 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
  */
 final class SementeDasDemandas
 {
-    private const P = 'COM_PROMETHEUS_DEMANDAS_SEMENTE_';
-
     /** Domínio => [nome, valores (código => [nome, protegido])]. */
     private const DOMINIOS = [
-        'porta_entrada'       => [self::P . 'PORTA', [
-            'porta_1' => [self::P . 'PORTA_1', true],
-            'porta_2' => [self::P . 'PORTA_2', true],
-            'porta_3' => [self::P . 'PORTA_3', true],
-            'porta_4' => [self::P . 'PORTA_4', true],
-            'porta_5' => [self::P . 'PORTA_5', true],
+        'porta_entrada'       => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PORTA', [
+            'porta_1' => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PORTA_1', true],
+            'porta_2' => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PORTA_2', true],
+            'porta_3' => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PORTA_3', true],
+            'porta_4' => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PORTA_4', true],
+            'porta_5' => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PORTA_5', true],
         ]],
-        'resultado_aderencia' => [self::P . 'ADERENCIA', [
-            'dentro_do_perfil'           => [self::P . 'ADERENCIA_DENTRO', true],
-            'fora_do_perfil'             => [self::P . 'ADERENCIA_FORA', false],
-            'encaminhar_ou_coexecutar'   => [self::P . 'ADERENCIA_ENCAMINHAR', false],
-            'avaliar_na_reuniao_semanal' => [self::P . 'ADERENCIA_AVALIAR', true],
+        'resultado_aderencia' => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_ADERENCIA', [
+            'dentro_do_perfil'           => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_ADERENCIA_DENTRO', true],
+            'fora_do_perfil'             => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_ADERENCIA_FORA', false],
+            'encaminhar_ou_coexecutar'   => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_ADERENCIA_ENCAMINHAR', false],
+            'avaliar_na_reuniao_semanal' => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_ADERENCIA_AVALIAR', true],
         ]],
-        RegrasDoQuestionarioJoomla::PAPEL => [self::P . 'PAPEL', [
-            'maturidade_tecnologica' => [self::P . 'PAPEL_TECNOLOGICA', true],
-            'maturidade_mercado'     => [self::P . 'PAPEL_MERCADO', true],
+        RegrasDoQuestionarioJoomla::PAPEL => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PAPEL', [
+            'maturidade_tecnologica' => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PAPEL_TECNOLOGICA', true],
+            'maturidade_mercado'     => ['COM_PROMETHEUS_DEMANDAS_SEMENTE_PAPEL_MERCADO', true],
         ]],
     ];
 

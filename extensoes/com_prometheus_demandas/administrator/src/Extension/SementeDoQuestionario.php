@@ -85,7 +85,11 @@ final class SementeDoQuestionario
                 array_map(fn (array $o) => new Opcao(
                     (string) $o['texto'],
                     array_map(
-                        fn (array $n) => new Ponto((string) $n['dimensao'], (string) $n['resultado'], (int) $n['pontos']),
+                        fn (array $n) => new Ponto(
+                            (string) $n['dimensao'],
+                            (string) $n['resultado'],
+                            (int) $n['pontos']
+                        ),
                         (array) ($o['pontos'] ?? [])
                     ),
                     (string) ($o['sigla'] ?? ''),

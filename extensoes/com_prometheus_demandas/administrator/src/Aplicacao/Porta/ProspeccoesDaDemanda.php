@@ -19,7 +19,8 @@ interface ProspeccoesDaDemanda
     public function criar(array $dados): int;
 
     /**
-     * @param   array{resultado_aderencia: string, area: string, areas_apoio: list<string>, natureza: string}  $resultado
+     * @param   array{resultado_aderencia: string, area: string, areas_apoio: list<string>,
+     *                natureza: string}  $resultado
      */
     public function qualificar(int $id, array $resultado): void;
 

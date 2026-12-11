@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Rascunho de uma versão do questionário (RF-DEM-008): as perguntas, cada uma com as opções e os pontos que cada
+     opção dá a um resultado de cada dimensão (aderência, área, natureza). O caso de uso confere o resto. -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <field name="id" type="hidden" filter="integer" />
+    <fieldset name="perguntas">
+        <field
+            name="perguntas"
+            type="subform"
+            label="COM_PROMETHEUS_DEMANDAS_CAMPO_PERGUNTAS_LABEL"
+            multiple="true"
+            min="0"
+            max="60"
+            layout="joomla.form.field.subform.repeatable"
+            buttons="add,remove,move"
+            >
+            <form>
+                <field
+                    name="enunciado"
+                    type="text"
+                    label="COM_PROMETHEUS_DEMANDAS_CAMPO_ENUNCIADO_LABEL"
+                    maxlength="1000"
+                    required="true"
+                    filter="string"
+                />
+                <field
+                    name="ajuda"
+                    type="textarea"
+                    label="COM_PROMETHEUS_DEMANDAS_CAMPO_AJUDA_LABEL"
+                    description="COM_PROMETHEUS_DEMANDAS_CAMPO_AJUDA_DESC"
+                    rows="2"
+                    maxlength="500"
+                    filter="string"
+                />
+                <field
+                    name="papel"
+                    type="Dominio"
+                    dominio="papel_da_pergunta"
+                    label="COM_PROMETHEUS_DEMANDAS_CAMPO_PAPEL_LABEL"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_DEMANDAS_SEM_PAPEL</option>
+                </field>
+                <field
+                    name="opcoes"
+                    type="subform"
+                    label="COM_PROMETHEUS_DEMANDAS_CAMPO_OPCOES_LABEL"
+                    multiple="true"
+                    min="0"
+                    max="20"
+                    layout="joomla.form.field.subform.repeatable"
+                    buttons="add,remove,move"
+                    formsource="administrator/components/com_prometheus_demandas/forms/opcao.xml"
+                />
+            </form>
+        </field>
+    </fieldset>
+</form>

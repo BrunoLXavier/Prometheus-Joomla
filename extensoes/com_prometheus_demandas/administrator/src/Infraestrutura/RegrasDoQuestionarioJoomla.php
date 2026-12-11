@@ -51,7 +51,8 @@ final class RegrasDoQuestionarioJoomla implements RegrasDoQuestionario
 
     public function aceitaResultado(string $dimensao, string $resultado): bool
     {
-        return isset(Ponto::DOMINIOS[$dimensao]) && \in_array($resultado, $this->ativos(Ponto::DOMINIOS[$dimensao]), true);
+        return isset(Ponto::DOMINIOS[$dimensao])
+            && \in_array($resultado, $this->ativos(Ponto::DOMINIOS[$dimensao]), true);
     }
 
     public function aceitaPapel(string $papel): bool

@@ -79,7 +79,9 @@ final class ResultadoDoQuestionario
             $pa = $posicao((string) $a);
             $pb = $posicao((string) $b);
 
-            return [$pa === false ? \count($ordem) : $pa, (string) $a] <=> [$pb === false ? \count($ordem) : $pb, (string) $b];
+            $fim = \count($ordem);
+
+            return [$pa === false ? $fim : $pa, (string) $a] <=> [$pb === false ? $fim : $pb, (string) $b];
         });
 
         return array_combine(array_map('strval', array_keys($somas)), array_values($somas));

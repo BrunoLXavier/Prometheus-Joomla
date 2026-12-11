@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields name="filter">
+        <field
+            name="search"
+            type="text"
+            inputmode="search"
+            label="COM_PROMETHEUS_DEMANDAS_FILTRO_BUSCA"
+            hint="COM_PROMETHEUS_DEMANDAS_FILTRO_BUSCA"
+        />
+        <field
+            name="situacao"
+            type="list"
+            label="COM_PROMETHEUS_DEMANDAS_COLUNA_SITUACAO"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_DEMANDAS_FILTRO_SITUACAO</option>
+            <option value="rascunho">COM_PROMETHEUS_DEMANDAS_SITUACAO_RASCUNHO</option>
+            <option value="publicada">COM_PROMETHEUS_DEMANDAS_SITUACAO_PUBLICADA</option>
+            <option value="arquivada">COM_PROMETHEUS_DEMANDAS_SITUACAO_ARQUIVADA</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="a.numero DESC"
+            onchange="this.form.submit();"
+            >
+            <option value="a.numero ASC">COM_PROMETHEUS_DEMANDAS_ORDEM_NUMERO_ASC</option>
+            <option value="a.numero DESC">COM_PROMETHEUS_DEMANDAS_ORDEM_NUMERO_DESC</option>
+            <option value="perguntas ASC">COM_PROMETHEUS_DEMANDAS_ORDEM_PERGUNTAS_ASC</option>
+            <option value="perguntas DESC">COM_PROMETHEUS_DEMANDAS_ORDEM_PERGUNTAS_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_DEMANDAS_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_DEMANDAS_ORDEM_SITUACAO_DESC</option>
+            <option value="a.publicada ASC">COM_PROMETHEUS_DEMANDAS_ORDEM_PUBLICADA_ASC</option>
+            <option value="a.publicada DESC">COM_PROMETHEUS_DEMANDAS_ORDEM_PUBLICADA_DESC</option>
+        </field>
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
+    </fields>
+</form>

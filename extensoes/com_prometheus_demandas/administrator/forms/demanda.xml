@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Registrar demanda (RF-PRO-001, RF-DEM-001, 002, 007): a porta, a empresa (com o bloco das prospecções da raiz),
+     a anterior (só na porta 4), a data do contato, a descrição e as pessoas. O Líder é quem registra (só leitura, na
+     tela) e as respostas do questionário chegam da janela, num campo oculto. -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <fieldset name="demanda">
+        <field
+            name="porta_entrada"
+            type="Dominio"
+            dominio="porta_entrada"
+            label="COM_PROMETHEUS_DEMANDAS_CAMPO_PORTA_LABEL"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_DEMANDAS_SELECIONE</option>
+        </field>
+        <field
+            name="data_contato"
+            type="calendar"
+            label="COM_PROMETHEUS_DEMANDAS_CAMPO_DATA_CONTATO_LABEL"
+            description="COM_PROMETHEUS_DEMANDAS_CAMPO_DATA_CONTATO_DESC"
+            format="%d/%m/%Y"
+            filterformat="%Y-%m-%d"
+            translateformat="true"
+            showtime="false"
+            filter="string"
+        />
+        <field
+            name="empresa_id"
+            type="Relacao"
+            componente="com_prometheus_empresas"
+            entidade="empresa"
+            novo="true"
+            consultar="true"
+            label="COM_PROMETHEUS_DEMANDAS_CAMPO_EMPRESA_LABEL"
+            description="COM_PROMETHEUS_DEMANDAS_CAMPO_EMPRESA_DESC"
+            required="true"
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_DEMANDAS_SELECIONE</option>
+        </field>
+        <field
+            name="prospeccao_anterior_id"
+            type="list"
+            label="COM_PROMETHEUS_DEMANDAS_CAMPO_ANTERIOR_LABEL"
+            description="COM_PROMETHEUS_DEMANDAS_CAMPO_ANTERIOR_DESC"
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_DEMANDAS_SELECIONE</option>
+        </field>
+        <field
+            name="descricao"
+            type="textarea"
+            label="COM_PROMETHEUS_DEMANDAS_CAMPO_DESCRICAO_LABEL"
+            rows="4"
+            maxlength="4000"
+            filter="string"
+        />
+    </fieldset>
+    <fieldset name="pessoas" label="COM_PROMETHEUS_DEMANDAS_BLOCO_PESSOAS">
+        <field
+            name="pessoas"
+            type="subform"
+            label="COM_PROMETHEUS_DEMANDAS_CAMPO_PESSOAS_LABEL"
+            multiple="true"
+            min="0"
+            max="50"
+            layout="joomla.form.field.subform.repeatable"
+            buttons="add,remove"
+            >
+            <form>
+                <field
+                    name="colaborador_id"
+                    type="Relacao"
+                    componente="com_prometheus_colaboradores"
+                    entidade="colaborador"
+                    consultar="true"
+                    label="COM_PROMETHEUS_DEMANDAS_CAMPO_COLABORADOR_LABEL"
+                    filter="integer"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_DEMANDAS_SELECIONE</option>
+                </field>
+                <field
+                    name="contato_id"
+                    type="Relacao"
+                    componente="com_prometheus_contatos"
+                    entidade="contato"
+                    novo="true"
+                    consultar="true"
+                    label="COM_PROMETHEUS_DEMANDAS_CAMPO_CONTATO_LABEL"
+                    filter="integer"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_DEMANDAS_SELECIONE</option>
+                </field>
+                <field
+                    name="ponto_focal"
+                    type="checkbox"
+                    label="COM_PROMETHEUS_DEMANDAS_CAMPO_PONTO_FOCAL_LABEL"
+                    value="1"
+                    filter="integer"
+                />
+            </form>
+        </field>
+    </fieldset>
+    <field name="respostas" type="hidden" filter="raw" />
+</form>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Uma opção da pergunta: o texto, a sigla, a ajuda e os pontos de cada dimensão (o resultado e quantos pontos). -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <field name="texto" type="text" label="COM_PROMETHEUS_DEMANDAS_CAMPO_OPCAO_LABEL" maxlength="1000"
+        required="true" filter="string" />
+    <field name="sigla" type="text" label="COM_PROMETHEUS_DEMANDAS_CAMPO_SIGLA_LABEL"
+        description="COM_PROMETHEUS_DEMANDAS_CAMPO_SIGLA_DESC" maxlength="12" filter="string" />
+    <field name="ajuda" type="textarea" label="COM_PROMETHEUS_DEMANDAS_CAMPO_AJUDA_OPCAO_LABEL"
+        description="COM_PROMETHEUS_DEMANDAS_CAMPO_AJUDA_DESC" rows="2" maxlength="500" filter="string" />
+    <field name="aderencia" type="Dominio" dominio="resultado_aderencia"
+        label="COM_PROMETHEUS_DEMANDAS_CAMPO_ADERENCIA_LABEL">
+        <option value="">COM_PROMETHEUS_DEMANDAS_SEM_PONTOS</option>
+    </field>
+    <field name="aderencia_pontos" type="number" label="COM_PROMETHEUS_DEMANDAS_CAMPO_ADERENCIA_PONTOS_LABEL"
+        min="0" max="999" step="1" filter="integer" />
+    <field name="area" type="Dominio" dominio="area" label="COM_PROMETHEUS_DEMANDAS_CAMPO_AREA_LABEL">
+        <option value="">COM_PROMETHEUS_DEMANDAS_SEM_PONTOS</option>
+    </field>
+    <field name="area_pontos" type="number" label="COM_PROMETHEUS_DEMANDAS_CAMPO_AREA_PONTOS_LABEL"
+        min="0" max="999" step="1" filter="integer" />
+    <field name="natureza" type="Dominio" dominio="natureza_servico"
+        label="COM_PROMETHEUS_DEMANDAS_CAMPO_NATUREZA_LABEL">
+        <option value="">COM_PROMETHEUS_DEMANDAS_SEM_PONTOS</option>
+    </field>
+    <field name="natureza_pontos" type="number" label="COM_PROMETHEUS_DEMANDAS_CAMPO_NATUREZA_PONTOS_LABEL"
+        min="0" max="999" step="1" filter="integer" />
+</form>
