@@ -7,6 +7,7 @@
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
  * Os dados da prospecção seção por seção, só para leitura (a janela "Dados da prospecção", a da etapa já feita e a
@@ -30,7 +31,7 @@ foreach ($displayData['secoes'] as $secao) {
     <section class="mb-3">
         <h3 class="h6 d-flex flex-wrap align-items-center gap-2 border-bottom pb-1">
             <span class="flex-fill">
-                <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_' . strtoupper($secao)); ?>
+                <?php echo Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao); ?>
             </span>
             <?php if ($links[$secao] !== '') : ?>
                 <a class="btn btn-sm btn-secondary" href="<?php echo $links[$secao]; ?>">

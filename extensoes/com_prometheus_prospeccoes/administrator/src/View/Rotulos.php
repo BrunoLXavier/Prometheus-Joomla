@@ -7,6 +7,7 @@ use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -84,7 +85,7 @@ final class Rotulos
 
     public static function status(string $status): string
     {
-        return $status === '' ? '' : Text::_('COM_PROMETHEUS_PROSPECCOES_STATUS_' . strtoupper($status));
+        return $status === '' ? '' : Text::_(ChavesDosTextos::STATUS[$status] ?? $status);
     }
 
     public static function etapa(string $etapa): string

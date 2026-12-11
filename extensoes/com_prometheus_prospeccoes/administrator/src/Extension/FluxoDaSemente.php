@@ -75,12 +75,12 @@ final class FluxoDaSemente
         $ids      = [];
 
         foreach (self::TRANSICOES as [$de, $para]) {
-            $titulo                 = 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_' . strtoupper($de . '_' . $para);
+            $titulo                 = ChavesDosTextos::TRANSICOES[$de . '>' . $para];
             $ids[$de . '>' . $para] = $this->transicao((int) $fluxo->id, [$estagios[$de], $estagios[$para]], $titulo);
         }
 
         foreach (array_diff(Etapas::STATUS, [Etapas::ACEITA]) as $para) {
-            $titulo = 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_EXCECAO_' . strtoupper($para);
+            $titulo = ChavesDosTextos::EXCECOES[$para];
             $this->transicao((int) $fluxo->id, [-1, $estagios[$para]], $titulo);
         }
 
@@ -99,7 +99,7 @@ final class FluxoDaSemente
 
             if (
                 !$estagio->save([
-                'workflow_id' => $fluxoId, 'title' => FluxoJoomla::PREFIXO_DO_STATUS . strtoupper($status),
+                'workflow_id' => $fluxoId, 'title' => ChavesDosTextos::STATUS[$status],
                 'description' => '', 'published' => 1, 'default' => $status === Etapas::TRIAGEM ? 1 : 0,
                 ])
             ) {
@@ -181,10 +181,9 @@ final class FluxoDaSemente
         $mapa   = [];
 
         foreach ($linhas as $linha) {
-            $titulo = (string) $linha->title;
-            $status = strtolower(substr($titulo, \strlen(FluxoJoomla::PREFIXO_DO_STATUS)));
+            $status = array_search((string) $linha->title, ChavesDosTextos::STATUS, true);
 
-            if (str_starts_with($titulo, FluxoJoomla::PREFIXO_DO_STATUS) && \in_array($status, Etapas::STATUS, true)) {
+            if (\is_string($status)) {
                 $mapa[$status] = (int) $linha->id;
             }
         }

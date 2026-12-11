@@ -154,7 +154,7 @@ class ProspeccoesComponent extends MVCComponent implements
         foreach ($event->codigosDe(self::OPCAO) as $codigo) {
             $event->addResult(new RequisitoDaTransicao(
                 $codigo,
-                Text::_('COM_PROMETHEUS_PROSPECCOES_REQUISITO_' . strtoupper($codigo)),
+                Text::_(ChavesDosTextos::REQUISITOS[$codigo] ?? $codigo),
                 $cumpridos[$codigo] ?? false,
                 // A recusa leva à pendência no quadro da ficha, onde fica o "Preencher".
                 $ficha . '#prometheus-requisito-' . $codigo

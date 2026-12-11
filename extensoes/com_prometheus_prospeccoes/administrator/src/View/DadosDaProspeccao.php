@@ -6,6 +6,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -23,8 +24,6 @@ final class DadosDaProspeccao
         'apresentacao' => ['pessoas', 'enquadramento'],
     ];
 
-    private const CAMPO = 'COM_PROMETHEUS_PROSPECCOES_CAMPO_';
-
     /**
      * @param   \stdClass             $item        A prospecção como o ProspeccaoModel a lê (com pessoas e empresas).
      * @param   array<string, mixed>  $prospeccao  A prospecção como o serviço a devolve (identificação, status).
@@ -33,29 +32,41 @@ final class DadosDaProspeccao
      */
     public static function de(\stdClass $item, array $prospeccao): array
     {
-        $c = self::CAMPO;
-
         return [
             'empresa'       => self::empresa($item, (string) $prospeccao['abertura']),
             'pessoas'       => [
-                [$c . 'LIDER_LABEL', self::colaborador((int) $item->lider_id)],
-                [$c . 'AGENTE_LABEL', self::colaborador((int) $item->agente_negocios_id)],
-                [$c . 'PESSOAS_LABEL', self::pessoas((array) $item->pessoas)],
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_LIDER_LABEL', self::colaborador((int) $item->lider_id)],
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AGENTE_LABEL', self::colaborador((int) $item->agente_negocios_id)],
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_PESSOAS_LABEL', self::pessoas((array) $item->pessoas)],
             ],
-            'empresas'      => [[$c . 'EMPRESAS_LABEL', self::empresas((array) $item->empresas)]],
+            'empresas'      => [
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESAS_LABEL', self::empresas((array) $item->empresas)],
+            ],
             'qualificacao'  => [
-                [$c . 'RESULTADO_LABEL', self::dominio('resultado_aderencia', $item->resultado_aderencia)],
-                [$c . 'AREA_LABEL', self::dominio('area', $item->area)],
-                [$c . 'AREAS_APOIO_LABEL', self::lista('area', (array) $item->areas_apoio)],
-                [$c . 'NATUREZA_LABEL', self::dominio('natureza_servico', $item->natureza)],
+                [
+                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_RESULTADO_LABEL',
+                    self::dominio('resultado_aderencia', $item->resultado_aderencia),
+                ],
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AREA_LABEL', self::dominio('area', $item->area)],
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AREAS_APOIO_LABEL', self::lista('area', (array) $item->areas_apoio)],
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_NATUREZA_LABEL', self::dominio('natureza_servico', $item->natureza)],
             ],
             'enquadramento' => [
-                [$c . 'TAGS_LABEL', self::lista('tag', (array) $item->tags)],
-                [$c . 'TEMPERATURA_LABEL', self::dominio('temperatura', $item->temperatura)],
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_TAGS_LABEL', self::lista('tag', (array) $item->tags)],
+                [
+                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_TEMPERATURA_LABEL',
+                    self::dominio('temperatura', $item->temperatura),
+                ],
             ],
             'triagem'       => [
-                [$c . 'JUSTIFICATIVA_LABEL', self::texto((string) $item->justificativa_aderencia)],
-                [$c . 'DECISAO_LABEL', self::dominio('resultado_aderencia', $item->decisao_aderencia)],
+                [
+                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL',
+                    self::texto((string) $item->justificativa_aderencia),
+                ],
+                [
+                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_DECISAO_LABEL',
+                    self::dominio('resultado_aderencia', $item->decisao_aderencia),
+                ],
             ],
         ];
     }
@@ -65,18 +76,23 @@ final class DadosDaProspeccao
      */
     private static function empresa(\stdClass $item, string $abertura): array
     {
-        $c       = self::CAMPO;
         $id      = (int) $item->empresa_id;
         $empresa = Rotulos::empresa($id) ?? [];
 
         return [
-            [$c . 'EMPRESA_LABEL', self::link('com_prometheus_empresas', 'empresa', $id)],
-            [$c . 'PORTE_LABEL', self::dominio('porte', $empresa['porte'] ?? '')],
-            [$c . 'UF_LABEL', self::dominio('uf', $empresa['uf'] ?? '')],
-            [$c . 'PAPEL_PRINCIPAL_LABEL', self::dominio('papel_organizacao', $item->papel_principal)],
-            [$c . 'PORTA_LABEL', self::dominio('porta_entrada', $item->porta_entrada)],
-            [$c . 'CODIGO_LABEL', self::texto((string) $item->codigo)],
-            [$c . 'ABERTURA_LABEL', HTMLHelper::_('date', $abertura, Text::_('DATE_FORMAT_LC4'), null)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESA_LABEL', self::link('com_prometheus_empresas', 'empresa', $id)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_PORTE_LABEL', self::dominio('porte', $empresa['porte'] ?? '')],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_UF_LABEL', self::dominio('uf', $empresa['uf'] ?? '')],
+            [
+                'COM_PROMETHEUS_PROSPECCOES_CAMPO_PAPEL_PRINCIPAL_LABEL',
+                self::dominio('papel_organizacao', $item->papel_principal),
+            ],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_PORTA_LABEL', self::dominio('porta_entrada', $item->porta_entrada)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_CODIGO_LABEL', self::texto((string) $item->codigo)],
+            [
+                'COM_PROMETHEUS_PROSPECCOES_CAMPO_ABERTURA_LABEL',
+                HTMLHelper::_('date', $abertura, Text::_('DATE_FORMAT_LC4'), null),
+            ],
         ];
     }
 
@@ -128,8 +144,8 @@ final class DadosDaProspeccao
             $html        = $colaborador > 0
                 ? self::link('com_prometheus_colaboradores', 'colaborador', $colaborador)
                 : self::link('com_prometheus_contatos', 'contato', (int) ($p['contato_id'] ?? 0));
-            $grupo       = strtoupper((string) ($p['grupo'] ?? ''));
-            $html       .= ' · ' . Text::_('COM_PROMETHEUS_PROSPECCOES_GRUPO_' . $grupo);
+            $grupo       = ChavesDosTextos::GRUPOS[(string) ($p['grupo'] ?? '')] ?? '';
+            $html       .= $grupo === '' ? '' : ' · ' . Text::_($grupo);
 
             if (!empty($p['ponto_focal'])) {
                 $html .= ' · ' . Text::_('COM_PROMETHEUS_PROSPECCOES_CAMPO_PONTO_FOCAL_LABEL');

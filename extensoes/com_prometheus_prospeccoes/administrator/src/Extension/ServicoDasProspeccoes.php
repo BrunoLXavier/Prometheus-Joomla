@@ -92,7 +92,7 @@ trait ServicoDasProspeccoes
         } catch (ProspeccaoRecusada $e) {
             $this->carregarIdioma();
 
-            throw new \DomainException(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_' . strtoupper($e->codigo)), 0, $e);
+            throw new \DomainException(Text::_(ChavesDosTextos::erro($e->codigo)), 0, $e);
         } catch (SemBloqueio $e) {
             $this->carregarIdioma();
 

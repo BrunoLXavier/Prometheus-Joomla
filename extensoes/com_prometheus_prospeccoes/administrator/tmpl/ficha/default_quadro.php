@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
  * O quadro da etapa atual (RF-PRO-014): "Para chegar a <próxima etapa>", quantos feitos e a barra; cada pendência com
@@ -46,7 +47,7 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
         <?php foreach ($pendentes as $item) :
             $secao   = (string) $item['secao'];
             $rotulo  = Text::_($botoes[$secao] ?? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER');
-            $titulo  = Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_' . strtoupper($secao));
+            $titulo  = Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
             ?>
             <div class="d-flex flex-wrap gap-2 align-items-start border-top py-2"

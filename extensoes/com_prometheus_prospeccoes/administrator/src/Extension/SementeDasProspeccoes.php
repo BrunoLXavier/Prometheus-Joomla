@@ -24,18 +24,27 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
  */
 final class SementeDasProspeccoes
 {
-    /** Domínio => [valores (código => protegido), onde se usa]. */
+    /** Domínio => [nome, valores (código => [nome, protegido])]. */
     private const DOMINIOS = [
-        'temperatura'       => [['quente' => true, 'fria' => true], 'TEMPERATURA'],
-        'etapa_prospeccao'  => [[
-            Etapas::TRIAGEM => true, Etapas::APRESENTACAO => true, Etapas::DEMANDAS_IDENTIFICADAS => true,
-            Etapas::DEFINIR_FOMENTO => true, Etapas::PROPOSTA_EM_ELABORACAO => true, Etapas::EM_AVALIACAO => true,
-            Etapas::ENCERRAMENTO => true,
-        ], 'ETAPA'],
-        'papel_organizacao' => [[
-            'cliente_pagante' => true, 'beneficiario_com_recursos_proprios' => true, 'parceiro_de_pdi' => false,
-        ], 'PAPEL'],
-        'tag'               => [[], 'TAG'],
+        'temperatura'       => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TEMPERATURA', [
+            'quente' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TEMPERATURA_QUENTE', true],
+            'fria'   => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TEMPERATURA_FRIA', true],
+        ]],
+        'etapa_prospeccao'  => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_ETAPA', [
+            Etapas::TRIAGEM                => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_ETAPA_TRIAGEM', true],
+            Etapas::APRESENTACAO           => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_ETAPA_APRESENTACAO', true],
+            Etapas::DEMANDAS_IDENTIFICADAS => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_ETAPA_DEMANDAS_IDENTIFICADAS', true],
+            Etapas::DEFINIR_FOMENTO        => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_ETAPA_DEFINIR_FOMENTO', true],
+            Etapas::PROPOSTA_EM_ELABORACAO => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_ETAPA_PROPOSTA_EM_ELABORACAO', true],
+            Etapas::EM_AVALIACAO           => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_ETAPA_EM_AVALIACAO', true],
+            Etapas::ENCERRAMENTO           => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_ETAPA_ENCERRAMENTO', true],
+        ]],
+        'papel_organizacao' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_PAPEL', [
+            'cliente_pagante'                    => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_PAPEL_CLIENTE_PAGANTE', true],
+            'beneficiario_com_recursos_proprios' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_PAPEL_BENEFICIARIO', true],
+            'parceiro_de_pdi'                    => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_PAPEL_PARCEIRO_DE_PDI', false],
+        ]],
+        'tag'               => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TAG', []],
     ];
 
     /** Transição => requisitos. */
@@ -63,8 +72,8 @@ final class SementeDasProspeccoes
     {
         $semeados = $this->marcas->todos();
 
-        foreach (self::DOMINIOS as $dominio => [$valores, $sufixo]) {
-            $this->semearDominio($semeados, $dominio, $valores, $sufixo);
+        foreach (self::DOMINIOS as $dominio => [$chave, $valores]) {
+            $this->semearDominio($semeados, $dominio, $chave, $valores);
         }
 
         if ($this->regras === null) {
@@ -92,12 +101,10 @@ final class SementeDasProspeccoes
 
     /**
      * @param   array<string, true>  $semeados
-     * @param   array<string, bool>  $valores   Código => protegido.
+     * @param   array<string, array{0: string, 1: bool}>  $valores   Código => [nome, protegido].
      */
-    private function semearDominio(array $semeados, string $dominio, array $valores, string $sufixo): void
+    private function semearDominio(array $semeados, string $dominio, string $chave, array $valores): void
     {
-        $chave = 'COM_PROMETHEUS_PROSPECCOES_SEMENTE_' . $sufixo;
-
         if (!isset($semeados['dominio:' . $dominio])) {
             $this->configuracao->semearDominio(
                 new ItemDaSemente($dominio, $this->textos($chave)),
@@ -109,13 +116,13 @@ final class SementeDasProspeccoes
         $novos = [];
         $ordem = 0;
 
-        foreach ($valores as $codigo => $protegido) {
+        foreach ($valores as $codigo => [$nome, $protegido]) {
             $ordem++;
 
             if (!isset($semeados['valor:' . $dominio . '.' . $codigo])) {
                 $novos[$codigo] = new ItemDaSemente(
                     $codigo,
-                    $this->textos($chave . '_' . strtoupper($codigo)),
+                    $this->textos($nome),
                     $protegido,
                     $ordem
                 );

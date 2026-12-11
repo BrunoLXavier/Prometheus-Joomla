@@ -19,13 +19,11 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Transicao;
 
 /**
  * O fluxo "Prospecção" no com_workflow. O status de cada estágio sai do mapa gravado pela semente (EstagiosDoFluxo),
- * pelo id: o título do estágio (COM_PROMETHEUS_PROSPECCOES_STATUS_<CÓDIGO>, que a semente grava) o Administrador pode
- * trocar. A transição de exceção tem a marca prometheus_excecao nas opções.
+ * pelo id: o título do estágio (a chave do status, que a semente grava) o Administrador pode trocar. A transição de
+ * exceção tem a marca prometheus_excecao nas opções.
  */
 final class FluxoJoomla implements FluxoDaProspeccao
 {
-    public const PREFIXO_DO_STATUS = 'COM_PROMETHEUS_PROSPECCOES_STATUS_';
-
     public const MARCA_DA_EXCECAO = 'prometheus_excecao';
 
     public function __construct(private readonly DatabaseDriver $db, private readonly EstagiosDoFluxo $estagios)

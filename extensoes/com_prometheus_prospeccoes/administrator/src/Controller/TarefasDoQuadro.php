@@ -6,7 +6,9 @@ use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Idioma;
+use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Valor\Motivo;
+use Prometheus\Biblioteca\Valor\MotivoVazio;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -48,15 +50,15 @@ trait TarefasDoQuadro
         $id    = $this->input->getInt('id');
         $dados = (array) $this->input->post->get('jform', [], 'array');
         $para  = (string) preg_replace('/[^a-z_]/', '', (string) ($dados['para'] ?? ''));
-        $texto = trim((string) ($dados['motivo'] ?? ''));
         $feito = false;
 
-        if ($texto === '') {
+        try {
+            $motivo = new Motivo((string) ($dados['motivo'] ?? ''));
+            $feito  = $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()
+                ->transicaoForaDoQuadro()->executar($id, $para, $motivo, $usuario));
+        } catch (MotivoVazio $e) {
             Idioma::carregar();
-            $this->app->enqueueMessage(Text::_('LIB_PROMETHEUS_ERRO_MOTIVO_VAZIO'), 'error');
-        } else {
-            $feito = $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()
-                ->transicaoForaDoQuadro()->executar($id, $para, new Motivo($texto), $usuario));
+            $this->app->enqueueMessage(MensagemDaRecusa::de($e), 'error');
         }
 
         $this->voltarDoQuadro($id, $feito, 'excecao', 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_FEITA');

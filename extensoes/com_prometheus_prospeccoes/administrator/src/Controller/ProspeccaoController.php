@@ -8,6 +8,7 @@ use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -152,7 +153,7 @@ class ProspeccaoController extends ControladorDeFicha
 
         $this->holdEditId($contexto, $id);
         $this->app->setUserState($contexto . '.data', $dados);
-        $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_' . strtoupper($e->codigo)), 'error');
+        $this->app->enqueueMessage(Text::_(ChavesDosTextos::erro($e->codigo)), 'error');
         $this->setRedirect($this->getRedirectUrlToItem($id, 'id'));
     }
 

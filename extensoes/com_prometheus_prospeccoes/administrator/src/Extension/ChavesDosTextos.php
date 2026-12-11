@@ -1,0 +1,108 @@
+<?php
+
+namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
+
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\GrupoDaPessoa;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada as Recusa;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao as Apresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem as Triagem;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * As chaves de idioma de cada código do domínio, por extenso: a conferência dos idiomas acha cada uma no código.
+ */
+final class ChavesDosTextos
+{
+    /** Status => nome (também o título do estágio no com_workflow). */
+    public const STATUS = [
+        Etapas::TRIAGEM                => 'COM_PROMETHEUS_PROSPECCOES_STATUS_TRIAGEM',
+        Etapas::APRESENTACAO           => 'COM_PROMETHEUS_PROSPECCOES_STATUS_APRESENTACAO',
+        Etapas::DEMANDAS_IDENTIFICADAS => 'COM_PROMETHEUS_PROSPECCOES_STATUS_DEMANDAS_IDENTIFICADAS',
+        Etapas::DEFINIR_FOMENTO        => 'COM_PROMETHEUS_PROSPECCOES_STATUS_DEFINIR_FOMENTO',
+        Etapas::PROPOSTA_EM_ELABORACAO => 'COM_PROMETHEUS_PROSPECCOES_STATUS_PROPOSTA_EM_ELABORACAO',
+        Etapas::EM_AVALIACAO           => 'COM_PROMETHEUS_PROSPECCOES_STATUS_EM_AVALIACAO',
+        Etapas::ACEITA                 => 'COM_PROMETHEUS_PROSPECCOES_STATUS_ACEITA',
+        Etapas::RECUSADA               => 'COM_PROMETHEUS_PROSPECCOES_STATUS_RECUSADA',
+        Etapas::DESISTENCIA            => 'COM_PROMETHEUS_PROSPECCOES_STATUS_DESISTENCIA',
+        Etapas::NAO_ADERENTE           => 'COM_PROMETHEUS_PROSPECCOES_STATUS_NAO_ADERENTE',
+    ];
+
+    /** "de>para" => título da transição do quadro. */
+    public const TRANSICOES = [
+        'triagem>apresentacao'                => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_APRESENTAR',
+        'triagem>nao_aderente'                => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_NAO_ADERENTE',
+        'triagem>desistencia'                 => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
+        'apresentacao>demandas_identificadas' => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DEMANDAS',
+        'apresentacao>desistencia'            => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
+    ];
+
+    /** Status de destino => título da transição fora do quadro. */
+    public const EXCECOES = [
+        Etapas::TRIAGEM                => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_TRIAGEM',
+        Etapas::APRESENTACAO           => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_APRESENTACAO',
+        Etapas::DEMANDAS_IDENTIFICADAS => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_DEMANDAS_IDENTIFICADAS',
+        Etapas::DEFINIR_FOMENTO        => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_DEFINIR_FOMENTO',
+        Etapas::PROPOSTA_EM_ELABORACAO => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_PROPOSTA_EM_ELABORACAO',
+        Etapas::EM_AVALIACAO           => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_EM_AVALIACAO',
+        Etapas::RECUSADA               => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_RECUSADA',
+        Etapas::DESISTENCIA            => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_DESISTENCIA',
+        Etapas::NAO_ADERENTE           => 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_PARA_NAO_ADERENTE',
+    ];
+
+    /** Código da recusa => mensagem. */
+    public const ERROS = [
+        Recusa::INEXISTENTE           => 'COM_PROMETHEUS_PROSPECCOES_ERRO_INEXISTENTE',
+        Recusa::EMPRESA_INATIVA       => 'COM_PROMETHEUS_PROSPECCOES_ERRO_EMPRESA_INATIVA',
+        Recusa::SEM_LIDER             => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SEM_LIDER',
+        Recusa::PORTA_VAZIA           => 'COM_PROMETHEUS_PROSPECCOES_ERRO_PORTA_VAZIA',
+        Recusa::EM_EDICAO             => 'COM_PROMETHEUS_PROSPECCOES_ERRO_EM_EDICAO',
+        Recusa::TRANSICAO_INVALIDA    => 'COM_PROMETHEUS_PROSPECCOES_ERRO_TRANSICAO_INVALIDA',
+        Recusa::TRANSICAO_RECUSADA    => 'COM_PROMETHEUS_PROSPECCOES_ERRO_TRANSICAO_RECUSADA',
+        Recusa::JA_ENCERRADA          => 'COM_PROMETHEUS_PROSPECCOES_ERRO_JA_ENCERRADA',
+        Recusa::EXCECAO_SEM_PERMISSAO => 'COM_PROMETHEUS_PROSPECCOES_ERRO_EXCECAO_SEM_PERMISSAO',
+        Recusa::RESULTADO_INVALIDO    => 'COM_PROMETHEUS_PROSPECCOES_ERRO_RESULTADO_INVALIDO',
+        Recusa::PESSOA_INVALIDA       => 'COM_PROMETHEUS_PROSPECCOES_ERRO_PESSOA_INVALIDA',
+        Recusa::EMPRESA_INVALIDA      => 'COM_PROMETHEUS_PROSPECCOES_ERRO_EMPRESA_INVALIDA',
+    ];
+
+    /** Requisito do quadro => descrição. */
+    public const REQUISITOS = [
+        Triagem::EMPRESA_PORTE_UF           => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_EMPRESA_PORTE_UF',
+        Triagem::PONTO_FOCAL_DA_EMPRESA     => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_PONTO_FOCAL_DA_EMPRESA',
+        Triagem::QUESTIONARIO_RESPONDIDO    => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_QUESTIONARIO_RESPONDIDO',
+        Triagem::AREA_E_NATUREZA            => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_AREA_E_NATUREZA',
+        Triagem::DECISAO_DA_COORDENACAO     => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_DECISAO_DA_COORDENACAO',
+        Apresentacao::LIDER_DESIGNADO       => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_LIDER_DESIGNADO',
+        Apresentacao::TEMPERATURA_CALCULADA => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_TEMPERATURA_CALCULADA',
+    ];
+
+    /** Seção da ficha => título. */
+    public const SECOES = [
+        'empresa'       => 'COM_PROMETHEUS_PROSPECCOES_SECAO_EMPRESA',
+        'pessoas'       => 'COM_PROMETHEUS_PROSPECCOES_SECAO_PESSOAS',
+        'empresas'      => 'COM_PROMETHEUS_PROSPECCOES_SECAO_EMPRESAS',
+        'qualificacao'  => 'COM_PROMETHEUS_PROSPECCOES_SECAO_QUALIFICACAO',
+        'enquadramento' => 'COM_PROMETHEUS_PROSPECCOES_SECAO_ENQUADRAMENTO',
+        'triagem'       => 'COM_PROMETHEUS_PROSPECCOES_SECAO_TRIAGEM',
+    ];
+
+    /** Grupo da pessoa vinculada => nome. */
+    public const GRUPOS = [
+        GrupoDaPessoa::EMPRESA_PARCEIROS => 'COM_PROMETHEUS_PROSPECCOES_GRUPO_EMPRESA_PARCEIROS',
+        GrupoDaPessoa::NEGOCIOS          => 'COM_PROMETHEUS_PROSPECCOES_GRUPO_NEGOCIOS',
+        GrupoDaPessoa::ISI_SVP           => 'COM_PROMETHEUS_PROSPECCOES_GRUPO_ISI_SVP',
+        GrupoDaPessoa::OUTROS            => 'COM_PROMETHEUS_PROSPECCOES_GRUPO_OUTROS',
+    ];
+
+    /**
+     * @return  string  A chave da mensagem da recusa (a genérica, para código sem mensagem própria).
+     */
+    public static function erro(string $codigo): string
+    {
+        return self::ERROS[$codigo] ?? 'COM_PROMETHEUS_PROSPECCOES_ERRO_CAMPOS';
+    }
+}

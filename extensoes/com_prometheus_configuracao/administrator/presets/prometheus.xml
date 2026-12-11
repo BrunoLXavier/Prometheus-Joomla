@@ -10,6 +10,14 @@
     xsi:schemaLocation="urn:joomla.org menu.xsd"
     >
     <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_PROMETHEUS" type="heading" class="class:fire">
+        <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_ENTRADA" type="heading">
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_PROSPECCOES"
+                type="component"
+                element="com_prometheus_prospeccoes"
+                link="index.php?option=com_prometheus_prospeccoes&amp;view=prospeccoes"
+            />
+        </menuitem>
         <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_CADASTROS" type="heading">
             <menuitem
                 title="COM_PROMETHEUS_CONFIGURACAO_MENU_EMPRESAS"
