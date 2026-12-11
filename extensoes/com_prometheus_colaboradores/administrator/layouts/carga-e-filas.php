@@ -20,18 +20,14 @@ $quadros  = [
     'COM_PROMETHEUS_COLABORADORES_PROJETOS_EM_EXECUCAO'   => $visao->carga['execucao'],
 ];
 ?>
-<div class="row">
-    <?php foreach ($quadros as $titulo => $valor) : ?>
-        <div class="col-12 col-md-6 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="card-title h6"><?php echo Text::_($titulo); ?></h2>
-                    <p class="fs-3 fw-bold mb-0"><?php echo $visao->escape($valor); ?></p>
-                </div>
-            </div>
+<?php foreach ($quadros as $titulo => $valor) : ?>
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="card-title h6"><?php echo Text::_($titulo); ?></h2>
+            <p class="fs-3 fw-bold mb-0"><?php echo $visao->escape($valor); ?></p>
         </div>
-    <?php endforeach; ?>
-</div>
+    </div>
+<?php endforeach; ?>
 <p class="small text-body-secondary"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_CARGA_AJUDA'); ?></p>
 <?php if ($visao->filas === []) : ?>
     <div class="alert alert-info"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_EM_NENHUMA_FILA'); ?></div>

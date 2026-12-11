@@ -23,9 +23,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
 <form action="<?php echo Route::_('index.php?option=com_prometheus_colaboradores&view=filas'); ?>"
     method="post" name="adminForm" id="adminForm">
     <div class="main-card p-3">
-        <div class="row">
-            <div class="col-12 col-md-6"><?php echo $this->filterForm?->renderField('area', 'filter'); ?></div>
-        </div>
+        <?php echo $this->filterForm?->renderField('area', 'filter'); ?>
         <?php echo HTMLHelper::_(
             'uitab.startTabSet',
             'filasAbas',

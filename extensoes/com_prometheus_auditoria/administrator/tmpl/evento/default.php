@@ -15,22 +15,22 @@ use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 $evento = $this->evento;
 ?>
 <div class="main-card p-3">
-    <dl class="row mb-0">
-        <dt class="col-sm-3"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_QUANDO'); ?></dt>
-        <dd class="col-sm-9"><?php echo HTMLHelper::_('date', $evento->criado, Text::_('DATE_FORMAT_LC6')); ?></dd>
-        <dt class="col-sm-3"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></dt>
-        <dd class="col-sm-9 text-break">
+    <dl class="mb-0">
+        <dt><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_QUANDO'); ?></dt>
+        <dd><?php echo HTMLHelper::_('date', $evento->criado, Text::_('DATE_FORMAT_LC6')); ?></dd>
+        <dt><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></dt>
+        <dd class="text-break">
             <?php echo $this->escape(Rotulos::quem($evento->quem, (int) $evento->usuario_id)); ?>
         </dd>
-        <dt class="col-sm-3"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></dt>
-        <dd class="col-sm-9"><?php echo $this->escape(Rotulos::acao($evento->acao)); ?></dd>
-        <dt class="col-sm-3"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO'); ?></dt>
-        <dd class="col-sm-9 text-break">
+        <dt><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></dt>
+        <dd><?php echo $this->escape(Rotulos::acao($evento->acao)); ?></dd>
+        <dt><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO'); ?></dt>
+        <dd class="text-break">
             <?php echo $this->escape(Rotulos::registro($evento->contexto, (int) $evento->registro_id)); ?>
             <div class="small text-muted"><?php echo $this->escape($evento->contexto); ?></div>
         </dd>
-        <dt class="col-sm-3"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_MOTIVO'); ?></dt>
-        <dd class="col-sm-9 text-break">
+        <dt><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_MOTIVO'); ?></dt>
+        <dd class="text-break">
             <?php echo $evento->motivo === null || $evento->motivo === ''
                 ? Text::_('COM_PROMETHEUS_AUDITORIA_VAZIO')
                 : nl2br($this->escape($evento->motivo)); ?>
