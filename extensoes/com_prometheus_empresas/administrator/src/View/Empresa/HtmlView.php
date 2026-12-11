@@ -48,6 +48,9 @@ class HtmlView extends FichaDoCadastro
      */
     public ?array $empresaNova = null;
 
+    /** Outra recusa do cálculo da empresa nova (não a falta do parâmetro), com a mensagem dela. */
+    public string $recusaDaEmpresaNova = '';
+
     /**
      * Endereços dos pedidos JSON da ficha (aviso do CNPJ e segmento da CNAE), com o token.
      *
@@ -75,7 +78,12 @@ class HtmlView extends FichaDoCadastro
         $model             = $this->getModel();
         $this->unidades    = $model->empresasDaRaiz((string) $this->item->raiz);
         $this->contratos   = $model->contratosDaRaiz((string) $this->item->raiz);
-        $this->empresaNova = $this->componente()->empresaNova((string) $this->item->raiz);
+
+        try {
+            $this->empresaNova = $this->componente()->empresaNova((string) $this->item->raiz);
+        } catch (\DomainException $e) {
+            $this->recusaDaEmpresaNova = $e->getMessage();
+        }
     }
 
     /**

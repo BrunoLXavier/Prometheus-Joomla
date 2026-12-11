@@ -33,7 +33,7 @@ echo LayoutHelper::render(
         'ficha'    => 'empresa',
         'dados'    => LayoutHelper::render('dados-da-empresa', ['view' => $this], $layouts),
         'abas'     => $abas,
-        'registro' => ['empresaNova' => $this->empresaNova],
+        'registro' => ['empresaNova' => $this->empresaNova, 'recusa' => $this->recusaDaEmpresaNova],
         'lateral'  => LayoutHelper::render('raiz-do-cnpj', [], $layouts),
     ],
     $layouts
