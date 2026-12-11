@@ -1,0 +1,85 @@
+-- Prospecções (C01 a C03, C09 a C12, C37). O código interno PROS-AAAA-NNNN e o número da raiz do CNPJ no ano saem
+-- dos sequenciais e não mudam; a identificação SIGLA-NNN/AAAA se calcula na leitura com a sigla atual da raiz. A
+-- empresa é fixa depois da criação. O status é o estágio no com_workflow. Os códigos de domínio são do valor
+-- (porta_entrada, papel_organizacao, area, natureza_servico, tag, temperatura, resultado_aderencia); áreas de apoio
+-- e tags guardam a lista de códigos separada por vírgula.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `codigo` VARCHAR(20) NOT NULL,
+  `numero_cliente` INT UNSIGNED NOT NULL,
+  `ano` SMALLINT UNSIGNED NOT NULL,
+  `data_abertura` DATE NOT NULL,
+  `empresa_id` INT UNSIGNED NOT NULL,
+  `papel_principal` VARCHAR(100) NULL,
+  `porta_entrada` VARCHAR(100) NOT NULL,
+  `lider_id` INT UNSIGNED NOT NULL,
+  `agente_negocios_id` INT UNSIGNED NULL,
+  `demanda_id` INT UNSIGNED NULL,
+  `area` VARCHAR(100) NULL,
+  `areas_apoio` VARCHAR(1000) NULL,
+  `tags` VARCHAR(2000) NULL,
+  `temperatura` VARCHAR(100) NULL,
+  `natureza` VARCHAR(100) NULL,
+  `resultado_aderencia` VARCHAR(100) NULL,
+  `justificativa_aderencia` TEXT NULL,
+  `decisao_aderencia` VARCHAR(100) NULL,
+  `situacao` VARCHAR(12) NOT NULL DEFAULT 'ativo',
+  `motivo_inativacao` TEXT NULL,
+  `checked_out` INT UNSIGNED NULL,
+  `checked_out_time` DATETIME NULL,
+  `created` DATETIME NOT NULL,
+  `created_by` INT UNSIGNED NOT NULL DEFAULT 0,
+  `modified` DATETIME NOT NULL,
+  `modified_by` INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_codigo` (`codigo`),
+  KEY `idx_empresa` (`empresa_id`),
+  KEY `idx_lider` (`lider_id`),
+  KEY `idx_agente` (`agente_negocios_id`),
+  KEY `idx_checkout` (`checked_out`),
+  KEY `idx_situacao` (`situacao`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Sequenciais por ano: escopo vazio para o código interno, a raiz do CNPJ para o número da empresa no ano.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_sequencia` (
+  `escopo` VARCHAR(8) NOT NULL,
+  `ano` SMALLINT UNSIGNED NOT NULL,
+  `ultimo` INT UNSIGNED NOT NULL,
+  PRIMARY KEY (`escopo`, `ano`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Pessoas da prospecção (C02, C09): um colaborador ou um contato, com o grupo calculado ao gravar e o ponto focal.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_pessoa` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `prospeccao_id` INT UNSIGNED NOT NULL,
+  `colaborador_id` INT UNSIGNED NULL,
+  `contato_id` INT UNSIGNED NULL,
+  `grupo` VARCHAR(30) NOT NULL,
+  `ponto_focal` TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_prospeccao` (`prospeccao_id`),
+  KEY `idx_colaborador` (`colaborador_id`),
+  KEY `idx_contato` (`contato_id`),
+  CONSTRAINT `fk_prometheus_prospeccoes_pessoa` FOREIGN KEY (`prospeccao_id`)
+    REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Empresas vinculadas (C10): as outras empresas, com o papel, nunca a principal.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_empresa` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `prospeccao_id` INT UNSIGNED NOT NULL,
+  `empresa_id` INT UNSIGNED NOT NULL,
+  `papel` VARCHAR(100) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_prospeccao_empresa` (`prospeccao_id`, `empresa_id`),
+  KEY `idx_empresa` (`empresa_id`),
+  CONSTRAINT `fk_prometheus_prospeccoes_empresa` FOREIGN KEY (`prospeccao_id`)
+    REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Códigos que a semente já tratou (domínios, valores e requisitos): o que o Administrador excluiu não volta.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_semeado` (
+  `codigo` VARCHAR(150) NOT NULL,
+  `semeado` DATETIME NOT NULL,
+  PRIMARY KEY (`codigo`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
