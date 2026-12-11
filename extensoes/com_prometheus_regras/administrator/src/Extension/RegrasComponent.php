@@ -4,6 +4,7 @@ namespace Prometheus\Component\Regras\Administrator\Extension;
 
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
+use Joomla\CMS\Factory;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
@@ -14,8 +15,16 @@ use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Biblioteca\Parametro\Parametro;
 use Prometheus\Biblioteca\Parametro\RepositorioDeParametros;
 use Prometheus\Biblioteca\Relogio\Relogio;
+use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 use Prometheus\Component\Regras\Administrator\Aplicacao\AgendarVigencia;
 use Prometheus\Component\Regras\Administrator\Aplicacao\CancelarVigencia;
+use Prometheus\Component\Regras\Administrator\Aplicacao\ConcederDispensa;
+use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensa;
+use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensasDaEtapa;
+use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeDispensa;
+use Prometheus\Component\Regras\Administrator\Controller\MensagemDaRegra;
+use Prometheus\Component\Regras\Administrator\Dominio\RegistroDispensado;
+use Prometheus\Component\Regras\Administrator\Infraestrutura\AcessoAsDispensas;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeParametrosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeRequisitosJoomla;
 use Psr\Container\ContainerInterface;
@@ -47,6 +56,7 @@ class RegrasComponent extends MVCComponent implements
      */
     public const CONTEXTO_PARAMETRO = Contexto::REGRAS_PARAMETRO;
     public const CONTEXTO_REQUISITO = Contexto::REGRAS_REQUISITO;
+    public const CONTEXTO_DISPENSA  = Contexto::REGRAS_DISPENSA;
 
     /**
      * Contextos => tabela, para o bloqueio de edição. Inativar, reativar e excluir valem só para o requisito: o
@@ -88,6 +98,61 @@ class RegrasComponent extends MVCComponent implements
             ->dispensados($transicaoId, $contexto, $registroId);
     }
 
+    public function dispensar(int $requisitoId, string $contexto, int $registroId, string $motivo): void
+    {
+        $pedido = new PedidoDeDispensa(
+            $requisitoId,
+            new RegistroDispensado($contexto, $registroId),
+            $this->quemAge(),
+            $motivo
+        );
+
+        try {
+            $this->container->get(ConcederDispensa::class)->executar($pedido);
+        } catch (\DomainException $e) {
+            // Quem chama é outro componente: o idioma das Regras pode não estar carregado (cai para o pt-BR).
+            $idioma = Factory::getApplication()->getLanguage();
+            $pasta  = JPATH_ADMINISTRATOR . '/components/' . self::OPCAO;
+            $idioma->load(self::OPCAO, $pasta) || $idioma->load(self::OPCAO, $pasta, 'pt-BR');
+
+            throw new \DomainException(MensagemDaRegra::de($e), 0, $e);
+        }
+    }
+
+    public function podeDispensar(int $requisitoId): bool
+    {
+        return $this->container->get(ConcederDispensa::class)->pode($requisitoId, $this->quemAge());
+    }
+
+    public function podeVerAsDispensas(): bool
+    {
+        $usuario = Factory::getApplication()->getIdentity();
+
+        return $usuario !== null && $this->container->get(AcessoAsDispensas::class)->abreALista($usuario, self::OPCAO);
+    }
+
+    /**
+     * @return  bool  Se quem está conectado encerra qualquer dispensa (o Administrador); os outros, só as que
+     *                concederam.
+     */
+    public function encerraQualquerDispensa(): bool
+    {
+        $usuario = Factory::getApplication()->getIdentity();
+
+        return $usuario !== null && $this->container->get(AcessoAsDispensas::class)->encerraQualquer($usuario);
+    }
+
+    public function encerrarDaEtapa(string $contexto, int $registroId): void
+    {
+        $this->container->get(EncerrarDispensasDaEtapa::class)
+            ->executar(new RegistroDispensado($contexto, $registroId), $this->quemAge());
+    }
+
+    public function encerrarDispensa(): EncerrarDispensa
+    {
+        return $this->container->get(EncerrarDispensa::class);
+    }
+
     public function porCodigo(string $codigo): Parametro
     {
         return $this->parametros()->porCodigo($codigo);
@@ -98,9 +163,20 @@ class RegrasComponent extends MVCComponent implements
         $this->parametros()->gravar($p);
     }
 
+    /**
+     * @throws  \RuntimeException  Parâmetro, domínio ou valor que não gravou, ou a Configuração desligada.
+     */
     public function semear(): void
     {
         $this->sementeDosParametros()->semear();
+
+        $configuracao = Factory::getApplication()->bootComponent('com_prometheus_configuracao');
+
+        if (!$configuracao instanceof ConfiguracaoService) {
+            throw new \RuntimeException(self::OPCAO . ': a semente exige a Configuração');
+        }
+
+        (new SementeDaDispensa($configuracao))->semear();
     }
 
     public function semearParametro(string $codigo, array $semente): void
@@ -148,6 +224,11 @@ class RegrasComponent extends MVCComponent implements
         }
 
         return $this->container->get($classe);
+    }
+
+    private function quemAge(): int
+    {
+        return (int) Factory::getApplication()->getIdentity()?->id;
     }
 
     private function sementeDosParametros(): SementeDosParametros

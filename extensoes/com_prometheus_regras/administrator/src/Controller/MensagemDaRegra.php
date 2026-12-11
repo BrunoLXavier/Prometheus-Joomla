@@ -8,6 +8,7 @@ use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
 use Prometheus\Component\Regras\Administrator\Aplicacao\CadastroIndisponivel;
 use Prometheus\Component\Regras\Administrator\Dominio\CancelamentoRecusado;
+use Prometheus\Component\Regras\Administrator\Dominio\DispensaRecusada;
 use Prometheus\Component\Regras\Administrator\Dominio\MoedaRecusada;
 use Prometheus\Component\Regras\Administrator\Dominio\TrocaDaMoedaBaseRecusada;
 use Prometheus\Component\Regras\Administrator\Dominio\ValorRecusado;
@@ -18,8 +19,8 @@ use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Traduz a recusa dos casos de uso das vigências para a mensagem da tela; as comuns (bloqueio, motivo, registro) são
- * da biblioteca (MensagemDaRecusa), que já devolve HTML escapado.
+ * Traduz a recusa dos casos de uso das vigências e das dispensas para a mensagem da tela; as comuns (bloqueio, motivo,
+ * registro) são da biblioteca (MensagemDaRecusa), que já devolve HTML escapado.
  */
 final class MensagemDaRegra
 {
@@ -49,6 +50,15 @@ final class MensagemDaRegra
         MoedaRecusada::CASAS            => 'COM_PROMETHEUS_REGRAS_ERRO_MOEDA_CASAS',
     ];
 
+    private const DISPENSA = [
+        DispensaRecusada::NAO_DISPENSAVEL  => 'COM_PROMETHEUS_REGRAS_ERRO_DISPENSA_NAO_DISPENSAVEL',
+        DispensaRecusada::FORA_DO_GRUPO    => 'COM_PROMETHEUS_REGRAS_ERRO_DISPENSA_FORA_DO_GRUPO',
+        DispensaRecusada::JA_DISPENSADO    => 'COM_PROMETHEUS_REGRAS_ERRO_DISPENSA_JA_DISPENSADO',
+        DispensaRecusada::INEXISTENTE      => 'COM_PROMETHEUS_REGRAS_ERRO_DISPENSA_INEXISTENTE',
+        DispensaRecusada::JA_ENCERRADA     => 'COM_PROMETHEUS_REGRAS_ERRO_DISPENSA_JA_ENCERRADA',
+        DispensaRecusada::SO_QUEM_CONCEDEU => 'COM_PROMETHEUS_REGRAS_ERRO_DISPENSA_SO_QUEM_CONCEDEU',
+    ];
+
     /**
      * @throws  \DomainException  Recusa que nenhum dos dois conhece: segue para quem chamou.
      */
@@ -59,6 +69,7 @@ final class MensagemDaRegra
         return match (true) {
             $e instanceof VigenciaRecusada         => Text::_(self::VIGENCIA[$e->codigo]),
             $e instanceof CancelamentoRecusado     => Text::_(self::CANCELAMENTO[$e->codigo]),
+            $e instanceof DispensaRecusada         => Text::_(self::DISPENSA[$e->codigo]),
             $e instanceof TrocaDaMoedaBaseRecusada => Text::_(self::TROCA_DA_MOEDA_BASE[$e->codigo]),
             $e instanceof MoedaRecusada            => Text::_(self::MOEDA[$e->codigo]),
             $e instanceof CadastroIndisponivel     => Text::_('COM_PROMETHEUS_REGRAS_ERRO_CADASTRO_INDISPONIVEL'),

@@ -39,7 +39,8 @@ class DominioField extends ListField
             return $opcoes;
         }
 
-        $codigos = [];
+        // As opções fixas do XML (como "todas" num filtro) não são valores do domínio nem viram "inativo".
+        $codigos = array_map(fn (object $opcao) => (string) $opcao->value, $opcoes);
 
         foreach ($fonte->valoresAtivos($dominio) as $valor) {
             $codigos[] = $valor->codigo();

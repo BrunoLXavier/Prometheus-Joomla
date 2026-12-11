@@ -6,6 +6,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Valor\Situacao;
+use Prometheus\Component\Regras\Administrator\Dominio\SituacaoDaDispensa;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -26,8 +27,8 @@ final class RepositorioDeRequisitosJoomla
     }
 
     /**
-     * @return  list<array{codigo: string, componente: string, grupoDispensa: int}>  Os requisitos ativos da transição,
-     *          de componentes ligados.
+     * @return  list<array{id: int, codigo: string, componente: string, grupoDispensa: int}>  Os requisitos ativos da
+     *          transição, de componentes ligados.
      */
     public function daTransicao(int $transicaoId): array
     {
@@ -36,7 +37,7 @@ final class RepositorioDeRequisitosJoomla
 
         $linhas = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['codigo', 'componente', 'grupo_dispensa']))
+                ->select($db->quoteName(['id', 'codigo', 'componente', 'grupo_dispensa']))
                 ->from($db->quoteName(self::REQUISITOS))
                 ->where($db->quoteName('transicao_id') . ' = :transicao')
                 ->where($db->quoteName('situacao') . ' = :ativo')
@@ -50,6 +51,7 @@ final class RepositorioDeRequisitosJoomla
         foreach ($linhas as $linha) {
             if (ComponentHelper::isEnabled((string) $linha->componente)) {
                 $requisitos[] = [
+                    'id'            => (int) $linha->id,
                     'codigo'        => (string) $linha->codigo,
                     'componente'    => (string) $linha->componente,
                     'grupoDispensa' => (int) $linha->grupo_dispensa,
@@ -61,14 +63,14 @@ final class RepositorioDeRequisitosJoomla
     }
 
     /**
-     * @return  list<string>  Códigos dos requisitos ativos da transição, dispensáveis por algum grupo, com dispensa
-     *          ativa para o registro.
+     * @return  list<string>  Códigos dos requisitos ativos da transição com dispensa ativa para o registro. A dispensa
+     *          concedida vale até encerrar, mesmo que o grupo de dispensa do requisito mude depois (decisão 5B).
      */
     public function dispensados(int $transicaoId, string $contexto, int $registroId): array
     {
         $db       = $this->db;
         $ativo    = Situacao::Ativo->value;
-        $ninguem  = 0;
+        $ativa    = SituacaoDaDispensa::Ativa->value;
         $consulta = $db->createQuery()
             ->select('DISTINCT ' . $db->quoteName('r.codigo'))
             ->from($db->quoteName(self::DISPENSAS, 'd'))
@@ -76,16 +78,14 @@ final class RepositorioDeRequisitosJoomla
                 . $db->quoteName('d.requisito_id'))
             ->where($db->quoteName('r.transicao_id') . ' = :transicao')
             ->where($db->quoteName('r.situacao') . ' = :ativo')
-            ->where($db->quoteName('r.grupo_dispensa') . ' <> :ninguem')
             ->where($db->quoteName('d.contexto') . ' = :contexto')
             ->where($db->quoteName('d.registro_id') . ' = :registro')
             ->where($db->quoteName('d.situacao') . ' = :ativa')
             ->bind(':transicao', $transicaoId, ParameterType::INTEGER)
             ->bind(':ativo', $ativo)
-            ->bind(':ninguem', $ninguem, ParameterType::INTEGER)
             ->bind(':contexto', $contexto)
             ->bind(':registro', $registroId, ParameterType::INTEGER)
-            ->bind(':ativa', $ativo);
+            ->bind(':ativa', $ativa);
 
         return array_map('strval', $db->setQuery($consulta)->loadColumn());
     }

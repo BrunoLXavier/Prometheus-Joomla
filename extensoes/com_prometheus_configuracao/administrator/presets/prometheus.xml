@@ -70,6 +70,12 @@
                 element="com_prometheus_regras"
                 link="index.php?option=com_prometheus_regras&amp;view=requisitos"
             />
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_DISPENSAS"
+                type="component"
+                element="com_prometheus_regras"
+                link="index.php?option=com_prometheus_regras&amp;view=dispensas"
+            />
         </menuitem>
         <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_AUDITORIA" type="heading">
             <menuitem

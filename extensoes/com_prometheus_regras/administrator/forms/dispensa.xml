@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A dispensa não tem ficha: concede-se na ficha do registro e encerra-se na lista. Este formulário só dá os rótulos
+     dos campos que a trilha de auditoria grava (CamposDoFormulario lê forms/<entidade>.xml do contexto). -->
+<form>
+    <fieldset name="trilha">
+        <field name="requisito_id" type="number" label="COM_PROMETHEUS_REGRAS_CAMPO_REQUISITO_LABEL" />
+        <field name="contexto" type="text" label="COM_PROMETHEUS_REGRAS_CAMPO_CONTEXTO_LABEL" />
+        <field name="registro_id" type="number" label="COM_PROMETHEUS_REGRAS_CAMPO_REGISTRO_LABEL" />
+        <field name="situacao" type="text" label="COM_PROMETHEUS_REGRAS_CAMPO_SITUACAO_DA_DISPENSA_LABEL" />
+    </fieldset>
+</form>

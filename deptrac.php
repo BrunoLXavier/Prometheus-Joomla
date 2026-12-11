@@ -9,10 +9,11 @@
  *
  * Em PHP, e não em YAML, para montar as camadas de cada extensão a partir dos manifestos de extensoes/: cada
  * componente novo entra sozinho, com as mesmas regras, e "componente → classe interna de outro" fica conferido sem
- * repetir à mão as oito camadas de cada um dos componentes.
+ * repetir à mão as camadas de cada um dos componentes.
  *
- * Camadas de cada componente: Dominio, Aplicacao, Infraestrutura, Model, Table, Controller, View e Extension (o
- * serviço público, que bootComponent() devolve). Classe do componente fora delas cai na camada "<ext>/ForaDasCamadas",
+ * Camadas de cada componente: Dominio, Aplicacao, Infraestrutura, Model, Table, Controller, View, Dispatcher (o
+ * despachante do Joomla, que confere o acesso ao componente) e Extension (o serviço público, que bootComponent()
+ * devolve). Classe do componente fora delas cai na camada "<ext>/ForaDasCamadas",
  * que não pode usar nem ser usada por nada: camada nova se decide aqui, com a regra dela. Classe usada que não está em
  * camada nenhuma faz o CI falhar (--fail-on-uncovered).
  *
@@ -53,6 +54,7 @@ const PERMITIDO = [
         'proprio:Dominio', 'proprio:Aplicacao', 'proprio:Model', 'proprio:Table', 'proprio:Extension',
         'joomla', 'servicos',
     ],
+    'Dispatcher'     => ['proprio:Extension', 'joomla', 'servicos'],
     'Extension'      => [
         'proprio:Dominio', 'proprio:Aplicacao', 'proprio:Infraestrutura', 'proprio:Model', 'proprio:Table',
         'proprio:Controller', 'proprio:View', 'joomla', 'servicos', 'eventos',

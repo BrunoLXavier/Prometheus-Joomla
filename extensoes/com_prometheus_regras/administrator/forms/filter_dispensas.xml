@@ -1,32 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<form>
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
     <fields name="filter">
         <field
             name="search"
             type="text"
             inputmode="search"
-            label="COM_PROMETHEUS_REGRAS_FILTRO_BUSCA_LABEL"
+            label="COM_PROMETHEUS_REGRAS_FILTRO_BUSCA_DISPENSA_LABEL"
             hint="JSEARCH_FILTER"
         />
+        <field
+            name="situacao"
+            type="Dominio"
+            dominio="situacao_dispensa"
+            label="COM_PROMETHEUS_REGRAS_FILTRO_SITUACAO_DA_DISPENSA_LABEL"
+            default="ativa"
+            onchange="this.form.submit();"
+            >
+            <option value="*">COM_PROMETHEUS_REGRAS_FILTRO_TODAS_AS_SITUACOES</option>
+        </field>
+        <field
+            name="requisito"
+            type="list"
+            label="COM_PROMETHEUS_REGRAS_FILTRO_REQUISITO_LABEL"
+            filter="integer"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_REGRAS_FILTRO_TODOS_OS_REQUISITOS</option>
+        </field>
+        <field
+            name="concedida_por"
+            type="sql"
+            label="COM_PROMETHEUS_REGRAS_FILTRO_CONCEDIDA_POR_LABEL"
+            query="SELECT DISTINCT u.id AS value, u.name AS text FROM #__prometheus_regras_dispensa AS d INNER JOIN #__users AS u ON u.id = d.concedida_por ORDER BY u.name"
+            key_field="value"
+            value_field="text"
+            filter="integer"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_REGRAS_FILTRO_TODAS_AS_PESSOAS</option>
+        </field>
     </fields>
     <fields name="list">
         <field
             name="fullordering"
             type="list"
             label="JGLOBAL_SORT_BY"
-            default="a.created DESC"
+            default="a.concedida_em DESC"
             onchange="this.form.submit();"
             >
-            <option value="a.created DESC">COM_PROMETHEUS_REGRAS_ORDEM_QUANDO_DESC</option>
-            <option value="a.created ASC">COM_PROMETHEUS_REGRAS_ORDEM_QUANDO_ASC</option>
-            <option value="r.codigo ASC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_ASC</option>
-            <option value="r.codigo DESC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_DESC</option>
+            <option value="a.concedida_em DESC">COM_PROMETHEUS_REGRAS_ORDEM_QUANDO_DESC</option>
+            <option value="a.concedida_em ASC">COM_PROMETHEUS_REGRAS_ORDEM_QUANDO_ASC</option>
             <option value="a.contexto ASC">COM_PROMETHEUS_REGRAS_ORDEM_REGISTRO_ASC</option>
             <option value="a.contexto DESC">COM_PROMETHEUS_REGRAS_ORDEM_REGISTRO_DESC</option>
-            <option value="quem ASC">COM_PROMETHEUS_REGRAS_ORDEM_QUEM_ASC</option>
-            <option value="quem DESC">COM_PROMETHEUS_REGRAS_ORDEM_QUEM_DESC</option>
+            <option value="r.codigo ASC">COM_PROMETHEUS_REGRAS_ORDEM_REQUISITO_ASC</option>
+            <option value="r.codigo DESC">COM_PROMETHEUS_REGRAS_ORDEM_REQUISITO_DESC</option>
+            <option value="quem ASC">COM_PROMETHEUS_REGRAS_ORDEM_CONCEDIDA_POR_ASC</option>
+            <option value="quem DESC">COM_PROMETHEUS_REGRAS_ORDEM_CONCEDIDA_POR_DESC</option>
             <option value="a.motivo ASC">COM_PROMETHEUS_REGRAS_ORDEM_MOTIVO_ASC</option>
             <option value="a.motivo DESC">COM_PROMETHEUS_REGRAS_ORDEM_MOTIVO_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_REGRAS_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_REGRAS_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"
