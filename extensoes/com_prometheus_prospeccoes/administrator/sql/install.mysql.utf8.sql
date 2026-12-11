@@ -3,9 +3,10 @@
 -- empresa é fixa depois da criação. O status é o estágio no com_workflow. Os códigos de domínio são do valor
 -- (porta_entrada, papel_organizacao, area, natureza_servico, tag, temperatura, resultado_aderencia); áreas de apoio
 -- e tags guardam a lista de códigos separada por vírgula. A apresentação (C16): percepcoes_registradas_em é o instante
--- (UTC) em que o servidor gravou as percepções, que dá a marca de atraso. A temperatura (D-28): as seis respostas (0 a
--- 2 pontos), e a última avaliação, com a soma, o fator, os pontos, o mínimo de Quente que valia, quando e em que
--- momento ('respostas', 'registro' ou o código do status a que a prospecção chegou).
+-- (UTC) em que o servidor gravou as percepções, que dá a marca de atraso. A temperatura (D-28): as seis respostas
+-- (código do valor no domínio resposta_temperatura_q1 a _q6), e a última avaliação, com a soma, o fator, os pontos, o
+-- mínimo de Quente que valia, quando e em que momento ('respostas', 'registro' ou o código do status a que a
+-- prospecção chegou).
 CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo` VARCHAR(20) NOT NULL,
@@ -36,13 +37,13 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `percepcoes_oportunidades` TEXT NULL,
   `percepcoes_registradas_em` DATETIME NULL,
   `data_resumo_cliente` DATE NULL,
-  `temperatura_q1` TINYINT UNSIGNED NULL,
-  `temperatura_q2` TINYINT UNSIGNED NULL,
-  `temperatura_q3` TINYINT UNSIGNED NULL,
-  `temperatura_q4` TINYINT UNSIGNED NULL,
-  `temperatura_q5` TINYINT UNSIGNED NULL,
-  `temperatura_q6` TINYINT UNSIGNED NULL,
-  `temperatura_soma` TINYINT UNSIGNED NULL,
+  `temperatura_q1` VARCHAR(20) NULL,
+  `temperatura_q2` VARCHAR(20) NULL,
+  `temperatura_q3` VARCHAR(20) NULL,
+  `temperatura_q4` VARCHAR(20) NULL,
+  `temperatura_q5` VARCHAR(20) NULL,
+  `temperatura_q6` VARCHAR(20) NULL,
+  `temperatura_soma` SMALLINT UNSIGNED NULL,
   `temperatura_fator` DECIMAL(6,3) NULL,
   `temperatura_pontos` DECIMAL(8,3) NULL,
   `temperatura_corte` DECIMAL(8,3) NULL,

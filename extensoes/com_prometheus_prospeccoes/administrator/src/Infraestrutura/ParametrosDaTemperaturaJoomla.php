@@ -20,6 +20,8 @@ final class ParametrosDaTemperaturaJoomla implements ParametrosDaTemperatura
 
     public const FATOR_TEMPO = 'temperatura.fator_tempo';
 
+    public const PONTOS_RESPOSTA = 'temperatura.pontos_resposta';
+
     public function minimoQuente(): string
     {
         return $this->valor(self::MINIMO_QUENTE);
@@ -28,6 +30,11 @@ final class ParametrosDaTemperaturaJoomla implements ParametrosDaTemperatura
     public function fatorDeTempo(): string
     {
         return $this->valor(self::FATOR_TEMPO);
+    }
+
+    public function pontosDasRespostas(): string
+    {
+        return $this->valor(self::PONTOS_RESPOSTA);
     }
 
     /**

@@ -58,7 +58,7 @@ interface RepositorioDeProspeccoes
     public function marcarPercepcoes(int $id, \DateTimeImmutable $quando): ?string;
 
     /**
-     * @return  array{respostas: array<string, int|null>, abertura: string}|null  As respostas da avaliação de
+     * @return  array{respostas: array<string, string|null>, abertura: string}|null  As respostas da avaliação de
      *          temperatura e o dia do registro; null se a prospecção não existe.
      */
     public function respostasDaTemperatura(int $id): ?array;

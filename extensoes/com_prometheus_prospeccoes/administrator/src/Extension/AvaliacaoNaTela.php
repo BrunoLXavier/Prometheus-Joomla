@@ -2,13 +2,17 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\ReguaDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Temperatura;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -22,41 +26,66 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
  */
 final class AvaliacaoNaTela
 {
-    /** Questão => o rótulo dela e o texto de cada resposta, pelos pontos (0, 1 e 2). */
-    private const QUESTOES = [
-        'q1' => ['COM_PROMETHEUS_PROSPECCOES_CAMPO_Q1_LABEL', ['COM_PROMETHEUS_PROSPECCOES_Q1_0',
-            'COM_PROMETHEUS_PROSPECCOES_Q1_1', 'COM_PROMETHEUS_PROSPECCOES_Q1_2']],
-        'q2' => ['COM_PROMETHEUS_PROSPECCOES_CAMPO_Q2_LABEL', ['COM_PROMETHEUS_PROSPECCOES_Q2_0',
-            'COM_PROMETHEUS_PROSPECCOES_Q2_1', 'COM_PROMETHEUS_PROSPECCOES_Q2_2']],
-        'q3' => ['COM_PROMETHEUS_PROSPECCOES_CAMPO_Q3_LABEL', ['COM_PROMETHEUS_PROSPECCOES_Q3_0',
-            'COM_PROMETHEUS_PROSPECCOES_Q3_1', 'COM_PROMETHEUS_PROSPECCOES_Q3_2']],
-        'q4' => ['COM_PROMETHEUS_PROSPECCOES_CAMPO_Q4_LABEL', ['COM_PROMETHEUS_PROSPECCOES_Q4_0',
-            'COM_PROMETHEUS_PROSPECCOES_Q4_1', 'COM_PROMETHEUS_PROSPECCOES_Q4_2']],
-        'q5' => ['COM_PROMETHEUS_PROSPECCOES_CAMPO_Q5_LABEL', ['COM_PROMETHEUS_PROSPECCOES_Q5_0',
-            'COM_PROMETHEUS_PROSPECCOES_Q5_1', 'COM_PROMETHEUS_PROSPECCOES_Q5_2']],
-        'q6' => ['COM_PROMETHEUS_PROSPECCOES_CAMPO_Q6_LABEL', ['COM_PROMETHEUS_PROSPECCOES_Q6_0',
-            'COM_PROMETHEUS_PROSPECCOES_Q6_1', 'COM_PROMETHEUS_PROSPECCOES_Q6_2']],
-    ];
+    /**
+     * O texto de cada questão vem do domínio das questões, no rótulo do campo da resposta dela.
+     */
+    public static function rotularQuestoes(Form $form): void
+    {
+        foreach (Temperatura::QUESTOES as $questao) {
+            if ($form->getField('temperatura_' . $questao) !== false) {
+                $form->setFieldAttribute(
+                    'temperatura_' . $questao,
+                    'label',
+                    Rotulos::valor(Temperatura::DOMINIO_DAS_QUESTOES, $questao)
+                );
+            }
+        }
+    }
 
     /**
-     * @return  list<array{questao: string, resposta: string, pontos: string}>  Uma linha por questão, já traduzida.
+     * @return  list<array{questao: string, resposta: string, pontos: string}>  Uma linha por questão, já traduzida;
+     *          os pontos de cada resposta pelo parâmetro que vale agora (vazios se ele está fora do formato).
      */
     public static function respostas(\stdClass $item): array
     {
+        $regua  = self::regua();
         $linhas = [];
 
         foreach (Temperatura::QUESTOES as $questao) {
-            [$rotulo, $respostas] = self::QUESTOES[$questao];
-            $valor                = $item->{'temperatura_' . $questao} ?? null;
-            $linhas[]             = [
-                'questao'  => Text::_($rotulo),
-                'resposta' => Text::_($valor === null ? 'COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA'
-                    : $respostas[(int) $valor] ?? 'COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA'),
-                'pontos'   => $valor === null ? '' : (string) (int) $valor,
+            $codigo   = (string) ($item->{'temperatura_' . $questao} ?? '');
+            $linhas[] = [
+                'questao'  => Rotulos::valor(Temperatura::DOMINIO_DAS_QUESTOES, $questao),
+                'resposta' => $codigo === '' ? Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA')
+                    : Rotulos::valor(Temperatura::PREFIXO_DAS_RESPOSTAS . $questao, $codigo),
+                'pontos'   => $codigo === '' || $regua === null ? '' : self::pontos($regua, $codigo),
             ];
         }
 
         return $linhas;
+    }
+
+    private static function regua(): ?ReguaDaTemperatura
+    {
+        $parametros = new ParametrosDaTemperaturaJoomla();
+
+        try {
+            return ReguaDaTemperatura::dosParametros([
+                'minimoQuente'       => $parametros->minimoQuente(),
+                'fatorDeTempo'       => $parametros->fatorDeTempo(),
+                'pontosDasRespostas' => $parametros->pontosDasRespostas(),
+            ]);
+        } catch (ProspeccaoRecusada) {
+            return null;
+        }
+    }
+
+    private static function pontos(ReguaDaTemperatura $regua, string $codigo): string
+    {
+        try {
+            return (string) $regua->pontos($codigo);
+        } catch (ProspeccaoRecusada) {
+            return '';
+        }
     }
 
     public static function quente(string $temperatura): bool

@@ -149,7 +149,7 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
 
         foreach (Temperatura::QUESTOES as $questao) {
             $valor               = $linha->{'temperatura_' . $questao};
-            $respostas[$questao] = $valor === null ? null : (int) $valor;
+            $respostas[$questao] = $valor === null ? null : (string) $valor;
         }
 
         return ['respostas' => $respostas, 'abertura' => (string) $linha->data_abertura];

@@ -54,7 +54,11 @@ final class AvaliarTemperatura
         $dados     = $this->portas->prospeccoes->respostasDaTemperatura($id)
             ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
         $parametros = $this->portas->vizinhos->temperatura;
-        $regua     = ReguaDaTemperatura::dosParametros($parametros->minimoQuente(), $parametros->fatorDeTempo());
+        $regua     = ReguaDaTemperatura::dosParametros([
+            'minimoQuente'       => $parametros->minimoQuente(),
+            'fatorDeTempo'       => $parametros->fatorDeTempo(),
+            'pontosDasRespostas' => $parametros->pontosDasRespostas(),
+        ]);
         $agora     = $this->portas->trilha->relogio->agora();
         $avaliacao = Temperatura::avaliar($dados['respostas'], Temperatura::dias($dados['abertura'], $agora), $regua);
         $antes     = $this->portas->prospeccoes->gravarTemperatura($id, $avaliacao, $momento, $agora);

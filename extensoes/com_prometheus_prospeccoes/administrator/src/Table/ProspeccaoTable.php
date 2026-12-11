@@ -92,12 +92,12 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
      */
     private function secoesValidas(): bool
     {
-        $textos    = $this->textosNoLimite();
-        $respostas = $this->respostasValidas();
-        $links     = $this->linksSeguros();
-        $datas     = $this->datasValidas();
+        $this->normalizarRespostas();
+        $textos = $this->textosNoLimite();
+        $links  = $this->linksSeguros();
+        $datas  = $this->datasValidas();
 
-        return $textos && $respostas && $links && $datas;
+        return $textos && $links && $datas;
     }
 
     private function textosNoLimite(): bool
@@ -112,20 +112,15 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     }
 
     /**
-     * A resposta sem escolha chega vazia e se grava nula (sem resposta).
+     * A resposta sem escolha chega vazia e se grava nula (sem resposta); a escolhida é o código de um valor do domínio
+     * das respostas da questão, que o modelo confere (ValoresDosDominios).
      */
-    private function respostasValidas(): bool
+    private function normalizarRespostas(): void
     {
         foreach (self::RESPOSTAS as $campo) {
             $valor        = $this->$campo;
-            $this->$campo = $valor === null || $valor === '' ? null : $valor;
-
-            if ($this->$campo !== null && !\in_array((string) $this->$campo, ['0', '1', '2'], true)) {
-                return false;
-            }
+            $this->$campo = $valor === null || $valor === '' ? null : (string) $valor;
         }
-
-        return true;
     }
 
     /**
