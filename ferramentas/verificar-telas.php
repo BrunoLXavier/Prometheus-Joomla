@@ -11,8 +11,9 @@
  *   (select, textarea, input que não seja hidden): campo vem do formulário do Joomla (renderField);
  * - classe fora das que o Atum, o Bootstrap e as telas da administração do Joomla 6.2.2 usam
  *   (lidas de vendor/joomla/joomla-cms); classe montada em PHP não é conferida;
- * - código de requisito ou da documentação (RN-, RF-, RI-, RD-, C01, D-1, E-1, M0 a M5) no texto da tela (ADR 0016):
- *   nos layouts, no HTML e nos textos entre aspas, não nos comentários; nos .ini e .sys.ini, nos valores.
+ * - código de requisito ou da documentação (RN-, RF-, RI-, RD-, C01, D-1, E-1, M0 a M5, ADR) ou referência ao
+ *   planejamento (entrega, rodada ou decisão com número, nos três idiomas) no texto da tela (ADR 0016): nos layouts,
+ *   no HTML e nos textos entre aspas, não nos comentários; nos .ini e .sys.ini, só no valor, depois do "=".
  * Linha listada em ferramentas/excecoes-de-telas.txt, com o comentário do motivo logo acima, não falha. A lista só
  * diminui: falha se tiver entrada que a <ref-base> não tem ou se uma entrada não corresponder mais a nenhuma linha.
  */
@@ -31,8 +32,11 @@ const FONTES_TELAS = [
     'layouts/joomla'               => '/\.php$/',
 ];
 
-/** Código que só a documentação usa: nunca aparece na tela (ADR 0016). */
-const CODIGO_DA_DOCUMENTACAO = '/\\b(?:RN|RF|RI|RD)-|\\bC\\d\\d\\b|\\b[DE]-\\d|\\bM[0-5]\\b/';
+/** Código da documentação e entrega, rodada ou decisão numerada (os três idiomas): nunca na tela (ADR 0016). */
+const CODIGO_DA_DOCUMENTACAO = [
+    '/\\b(?:RN|RF|RI|RD)-|\\bC\\d\\d\\b|\\b[DE]-\\d|\\bM[0-5]\\b|\\bADRs?\\b/',
+    '/\\b(?:entrega|entregas|rodada|delivery|release|ronda|round|decis(?:ão|ion|ión))\\s+\\d/iu',
+];
 
 const HEXADECIMAL = '#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b';
 
@@ -167,11 +171,13 @@ function verificarArquivo(string $relativo, string $conteudo, array $padrao, arr
 function textosDaTela(string $arquivo, string $conteudo): array
 {
     if (str_ends_with($arquivo, '.ini')) {
-        $linhas = explode("\n", $conteudo);
+        $linhas  = explode("\n", $conteudo);
+        $valores = array_map(
+            fn ($l) => str_starts_with(ltrim($l), ';') || !str_contains($l, '=') ? '' : explode('=', $l, 2)[1],
+            $linhas
+        );
 
-        $semComentario = array_map(fn ($l) => str_starts_with(ltrim($l), ';') ? '' : $l, $linhas);
-
-        return array_combine(range(1, \count($linhas)), $semComentario);
+        return array_combine(range(1, \count($linhas)), $valores);
     }
 
     $textos = [];
@@ -183,6 +189,17 @@ function textosDaTela(string $arquivo, string $conteudo): array
     }
 
     return $textos;
+}
+
+function temCodigoDaDocumentacao(string $texto): bool
+{
+    foreach (CODIGO_DA_DOCUMENTACAO as $expressao) {
+        if (preg_match($expressao, $texto)) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /**
@@ -198,7 +215,7 @@ function verificarCodigos(string $relativo, string $conteudo, array &$excecoes):
     foreach (textosDaTela($relativo, $conteudo) as $numero => $texto) {
         $chave = $relativo . SEPARADOR . trim($linhas[$numero - 1] ?? '');
 
-        if (!preg_match(CODIGO_DA_DOCUMENTACAO, $texto)) {
+        if (!temCodigoDaDocumentacao($texto)) {
             continue;
         } elseif (isset($excecoes[$chave])) {
             $excecoes[$chave] = false;
