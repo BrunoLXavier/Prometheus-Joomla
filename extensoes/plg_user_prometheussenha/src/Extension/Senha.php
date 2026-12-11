@@ -109,14 +109,22 @@ final class Senha extends CMSPlugin implements SubscriberInterface
 
     /**
      * index.php?option=com_ajax&group=user&plugin=prometheussenha&format=json&tarefa=prazos|continuarConectado. Quem
-     * não entrou não chega aqui: o com_ajax da administração recusa o visitante.
+     * não entrou não chega aqui: o com_ajax da administração recusa o visitante, com success false. A falha do plugin
+     * volta como `erro`, para que o navegador não a tome por sessão encerrada.
      */
     public function responderAoAviso(AjaxEvent $event): void
     {
         $app = $this->getApplication();
 
         if ($app instanceof CMSApplication && $app->isClient('administrator')) {
-            $event->addResult((new TempoDaSessao($app))->responder($app->getInput()->getCmd('tarefa', '')));
+            try {
+                $resposta = (new TempoDaSessao($app))->responder($app->getInput()->getCmd('tarefa', ''));
+            } catch (\Throwable $erro) {
+                RegistroNoLog::erro($erro);
+                $resposta = ['erro' => Text::_('PLG_USER_PROMETHEUSSENHA_AVISO_FALHOU')];
+            }
+
+            $event->addResult($resposta);
         }
     }
 }

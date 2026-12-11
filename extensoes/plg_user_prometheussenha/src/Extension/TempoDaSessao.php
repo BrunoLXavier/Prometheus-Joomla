@@ -92,17 +92,16 @@ final class TempoDaSessao
     /**
      * Resposta do aviso: os prazos e, em "Continuar conectado" (POST com o token), a renovação da inatividade, só
      * se a sessão ainda vale. O limite do dia não muda. A sessão vencida já terminou na conferência (conferir()): o
-     * pedido chega aqui só com a sessão valendo.
+     * pedido chega aqui só com a sessão valendo. O token recusado volta como `erro`, não como exceção: no formato
+     * json, o com_ajax responde toda exceção com success false, que o navegador guarda para quem não é mais usuário.
      *
      * @return  array<string, mixed>
-     *
-     * @throws  \RuntimeException  "Continuar conectado" sem POST ou sem o token.
      */
     public function responder(string $tarefa): array
     {
         if ($tarefa === 'continuarConectado') {
             if ($this->app->getInput()->getMethod() !== 'POST' || !Session::checkToken()) {
-                throw new \RuntimeException(Text::_('JINVALID_TOKEN_NOTICE'), 403);
+                return ['erro' => Text::_('JINVALID_TOKEN_NOTICE')];
             }
 
             $this->app->getSession()->set(self::ULTIMO_USO, time());
