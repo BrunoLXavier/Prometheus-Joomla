@@ -18,7 +18,7 @@ As do plano da entrega 2 (`docs/planos/2026-12-04-entrega-2-cadastros.md`, "Rest
 - Nenhum código de requisito ou da documentação (RN, RF, C01 a C37, D-xx, E-xx, M0 a M5, decisão, entrega, rodada) em `.ini`, layout ou mensagem (ADR 0016).
 - Todo campo e toda coluna novos têm a chave do resumo do ⓘ nos três idiomas, com o sufixo `_DICA`.
 - Uma coluna em toda tela; nenhuma tela rola na horizontal a 360 px.
-- Menu: cada tarefa de componente acrescenta os itens dela ao preset `prometheus`, no grupo "Entrada" ou em "Configuração".
+- Menu: cada tarefa de componente acrescenta os itens dela ao preset `prometheus`, no grupo "Entrada", no grupo "Questionário" (Versões do questionário) ou no grupo "Regras" (Dispensas), como no mockup.
 - Dados fictícios com e-mails `@exemplo.invalid`.
 
 ## Pontos de atenção
@@ -65,7 +65,7 @@ As do plano da entrega 2 (`docs/planos/2026-12-04-entrega-2-cadastros.md`, "Rest
 - [ ] Domínio e casos de uso: `ConcederDispensa` (confere o grupo de dispensa do requisito, motivo obrigatório, uma ativa por prospecção e requisito), `EncerrarDispensa` (quem concedeu ou o Administrador, motivo), `EncerrarDispensasDaEtapa` (chamado pela transição: encerra as ativas da prospecção que sai da etapa).
 - [ ] Tabela `#__prometheus_regras_dispensa` (já existe): acrescentar concedida por, concedida em, encerrada por, encerrada em, motivo do encerramento, pelo `sql/updates`.
 - [ ] `RegrasService`: `dispensar(int $requisitoId, string $contexto, int $registroId, string $motivo): void`, `podeDispensar(int $requisitoId): bool`, `encerrarDaEtapa(string $contexto, int $registroId): void`.
-- [ ] Tela Dispensas L (filtros situação, requisito e quem concedeu), diálogo do motivo; item no menu Configuração.
+- [ ] Tela Dispensas L (filtros situação, requisito e quem concedeu), diálogo do motivo; item no menu, no grupo Regras, depois de Requisitos da transição.
 - [ ] Conferir: conceder, a pendência some, encerrar pela transição e à mão; quem não é do grupo recebe recusa pela URL direta.
 
 ### Tarefa 3.5: `com_prometheus_demandas`
