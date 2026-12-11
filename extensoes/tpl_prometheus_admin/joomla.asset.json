@@ -22,6 +22,14 @@
       ]
     },
     {
+      "name": "template.prometheus_admin.janela-e-listas",
+      "type": "style",
+      "uri": "janela-e-listas.css",
+      "dependencies": [
+        "template.prometheus_admin.telas"
+      ]
+    },
+    {
       "name": "template.user",
       "type": "style",
       "uri": "user.css",
@@ -30,7 +38,8 @@
         "template.active",
         "template.active.language",
         "template.prometheus_admin",
-        "template.prometheus_admin.telas"
+        "template.prometheus_admin.telas",
+        "template.prometheus_admin.janela-e-listas"
       ]
     },
     {

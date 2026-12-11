@@ -3,7 +3,8 @@
  * janela vira uma barra no canto, com restaurar e fechar), maximizar (só acima de 768 px) e fechar. Minimizada, a
  * janela deixa de ser modal para a tela de trás voltar a responder; o conteúdo, inclusive o da página embutida, fica.
  * A consulta de outro registro (link data-prometheus-abre-janela, ADR 0018) ganha também "Abrir como página", que leva
- * a página inteira ao endereço do link.
+ * a página inteira ao endereço do link, só quando o link traz data-prometheus-pagina (o endereço que sai da ficha de
+ * origem liberando o bloqueio dela).
  */
 (() => {
   'use strict';
@@ -64,7 +65,7 @@
   const acrescentarPagina = (janela, grupo) => {
     const gatilho = janela.JoomlaDialogTrigger;
 
-    if (!gatilho || !gatilho.hasAttribute('data-prometheus-abre-janela') || !gatilho.href) {
+    if (!gatilho || !gatilho.hasAttribute('data-prometheus-pagina') || !gatilho.href) {
       return;
     }
 
@@ -112,7 +113,10 @@
       desenhar(janela, controles);
     });
     controles[2].addEventListener('click', () => janela.close());
-    window.addEventListener('resize', () => desenhar(janela, controles));
+    // A janela criada pelo link (dialog-autocreate) é destruída ao fechar: o ouvinte sai com ela.
+    const redesenhar = () => desenhar(janela, controles);
+    window.addEventListener('resize', redesenhar);
+    janela.addEventListener('joomla-dialog:close', () => window.removeEventListener('resize', redesenhar));
     desenhar(janela, controles);
   };
 

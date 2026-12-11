@@ -1,6 +1,7 @@
 /*
- * tpl_prometheus_admin: peças comuns das telas (ADR 0016), sobre as cores do prometheus.css. Os elementos são marcados
- * por atributos data-prometheus-*, porque o padrão de telas só aceita nos layouts as classes do Atum e do Bootstrap.
+ * tpl_prometheus_admin: peças comuns das telas (ADR 0016), sobre as cores do prometheus.css; a janela, os links e os
+ * filtros das listas estão em janela-e-listas.css. Os elementos são marcados por atributos data-prometheus-*, porque o
+ * padrão de telas só aceita nos layouts as classes do Atum e do Bootstrap.
  */
 
 /* ---------- Rolagem única: só a página rola na vertical, com a barra sempre à vista (ADR 0018) ---------- */
@@ -44,7 +45,8 @@ html {
     border-color: var(--link-color);
 }
 
-[data-prometheus-dica-resumo] {
+/* Com o ancestral, vence a regra ":focus + [role=tooltip]" do Atum, que punha o resumo em absolute ao lado do botão. */
+[data-prometheus-dica] [data-prometheus-dica-resumo] {
     position: fixed;
     z-index: 1090;
     display: none;
@@ -202,129 +204,4 @@ html {
 
 [data-prometheus-bloco-oculto] {
     display: none !important;
-}
-
-/* ---------- Janela (joomla-dialog): minimizar, maximizar e fechar ---------- */
-
-[data-prometheus-janela] {
-    display: flex;
-    flex: none;
-    gap: 2px;
-    margin-inline-start: auto;
-}
-
-[data-prometheus-janela] button {
-    display: inline-grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    color: var(--prometheus-tinta-2);
-    background: transparent;
-    border: 0;
-    border-radius: 6px;
-}
-
-[data-prometheus-janela] button:hover {
-    background: color-mix(in srgb, currentcolor 12%, transparent);
-}
-
-joomla-dialog .joomla-dialog-header:has([data-prometheus-janela]) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-joomla-dialog[data-prometheus-maximizada] dialog {
-    width: 100vw !important;
-    max-width: none !important;
-    height: 100dvh !important;
-    max-height: none;
-    margin: 0;
-    border-radius: 0;
-}
-
-joomla-dialog[data-prometheus-minimizada] dialog {
-    inset: auto 12px 12px auto;
-    width: min(340px, calc(100vw - 24px)) !important;
-    height: auto !important;
-    margin: 0;
-}
-
-joomla-dialog[data-prometheus-minimizada] .joomla-dialog-container > :not(.joomla-dialog-header) {
-    display: none;
-}
-
-@media (width < 768px) {
-    joomla-dialog:not([data-prometheus-minimizada]) dialog {
-        width: 100vw !important;
-        max-width: none !important;
-        height: 100dvh !important;
-        max-height: none;
-        margin: 0;
-        border-radius: 0;
-    }
-}
-
-/* ---------- Links que abrem numa nova aba ou numa janela: o ícone diz isso (links.js põe o texto) ---------- */
-
-#content a[target="_blank"]::after,
-#content a[data-prometheus-abre-janela]::after,
-.joomla-dialog-body a[target="_blank"]::after {
-    display: inline-block;
-    margin-inline-start: 3px;
-    font-size: .8em;
-    text-decoration: none;
-}
-
-#content a[target="_blank"]::after,
-.joomla-dialog-body a[target="_blank"]::after {
-    content: "↗";
-}
-
-#content a[data-prometheus-abre-janela]::after {
-    content: "⧉";
-}
-
-/* ---------- Listas: filtros abertos no computador; no celular, recolhidos e com uma etiqueta × por filtro ativo ---------- */
-
-@media (width >= 768px) {
-    html .js-stools .js-stools-container-filters {
-        display: flex !important;
-        flex-wrap: wrap;
-    }
-
-    html .js-stools .js-stools-btn-filter,
-    [data-prometheus-filtros-ativos] {
-        display: none !important;
-    }
-
-    /* O seletor de colunas do Joomla (table.columns) tira o d-md-table-cell das células: a célula do cartão volta a
-       ser célula de tabela no computador. */
-    #content table.table > tbody > tr.d-md-table-row > .d-block:not(.d-none) {
-        display: table-cell !important;
-    }
-}
-
-[data-prometheus-filtros-ativos] {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-block: 8px;
-}
-
-[data-prometheus-filtro-ativo] {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 6px 2px 10px;
-    font-size: .8125rem;
-    background: var(--prometheus-selecao);
-    border: 1px solid var(--prometheus-linha);
-    border-radius: 999px;
-}
-
-[data-prometheus-filtro-ativo] .btn-close {
-    width: .6em;
-    height: .6em;
 }
