@@ -26,6 +26,7 @@ use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComp
 class ColaboradorController extends ControladorDeFicha
 {
     use RecusasDoColaborador;
+    use BuscaDoColaborador;
 
     protected const string OPCAO = ColaboradoresComponent::OPCAO;
 

@@ -13,7 +13,9 @@ use Prometheus\Biblioteca\Joomla\Idioma;
 
 /**
  * Seleção de um valor de domínio (RD-19): só os ativos, na ordem do domínio; o valor inativo já gravado no registro
- * continua aparecendo, com a marca "inativo", para não se perder ao gravar. Aceita multiple="true".
+ * continua aparecendo, com a marca "inativo", para não se perder ao gravar. Aceita multiple="true". Com
+ * incluir="true" (as tags da prospecção), a seleção com busca aceita um texto novo, que chega como "#new#<texto>" e
+ * quem grava o converte num valor do domínio (RD-19).
  *
  * <field name="porte" type="Dominio" dominio="porte" addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
  */
@@ -23,6 +25,21 @@ class DominioField extends ListField
      * @var string
      */
     protected $type = 'Dominio';
+
+    /** Prefixo do texto novo, o mesmo do campo de tags do núcleo. */
+    public const PREFIXO_DO_NOVO = '#new#';
+
+    protected function getInput()
+    {
+        if ((string) $this->element['incluir'] !== 'true' || $this->readonly || $this->disabled) {
+            return parent::getInput();
+        }
+
+        $this->layout = 'joomla.form.field.list-fancy-select';
+        $incluir      = ' allow-custom new-item-prefix="' . self::PREFIXO_DO_NOVO . '"';
+
+        return (string) preg_replace('/<joomla-field-fancy-select\b/', '$0' . $incluir, parent::getInput(), 1);
+    }
 
     /**
      * @return  array<int, object>

@@ -49,6 +49,34 @@ final class ConsultaDosColaboradores
     }
 
     /**
+     * @return  list<array{id: int, rotulo: string}>  Os colaboradores ativos com o texto no nome (o campo de relação).
+     */
+    public function buscar(string $texto, int $limite): array
+    {
+        $db     = $this->db;
+        $ativo  = 'ativo';
+        $termo  = '%' . $db->escape(trim($texto), true) . '%';
+        $nome   = 'COALESCE(' . $db->quoteName('u.name') . ', ' . $db->quoteName('c.nome') . ')';
+        $linhas = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('c.id'))
+                ->select($nome . ' AS ' . $db->quoteName('nome'))
+                ->from($db->quoteName(Tabelas::COLABORADORES, 'c'))
+                ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = '
+                    . $db->quoteName('c.usuario_id'))
+                ->where($db->quoteName('c.situacao') . ' = :ativo')
+                ->where($nome . ' LIKE :termo')
+                ->bind(':ativo', $ativo)
+                ->bind(':termo', $termo)
+                ->order($nome),
+            0,
+            $limite
+        )->loadObjectList();
+
+        return array_map(fn (object $l) => ['id' => (int) $l->id, 'rotulo' => (string) $l->nome], $linhas);
+    }
+
+    /**
      * @param   list<int>  $ids  Colaboradores.
      *
      * @return  array<int, list<array{area: string, principal: bool}>>  Colaborador => áreas, a principal primeiro.

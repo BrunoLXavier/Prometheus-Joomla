@@ -67,5 +67,18 @@ final class AclDoPacote
             'prometheus.reativar'       => ['coordenacao'],
             'prometheus.fila_reordenar' => ['coordenacao'],
         ],
+        // Prospecções: consultar, todos os internos; editar as seções e mudar de status, os internos menos o Leitor;
+        // enquadrar e decidir a aderência, a Coordenação e o Administrador; a transição fora do quadro, só a
+        // Coordenação (sem "*": o Administrador não a ganha).
+        'com_prometheus_prospeccoes'   => [
+            'core.admin'                    => ['administrador'],
+            'core.options'                  => ['administrador'],
+            'core.manage'                   => ['interno'],
+            'core.edit'                     => self::INTERNOS_QUE_EDITAM,
+            'core.execute.transition'       => self::INTERNOS_QUE_EDITAM,
+            'prometheus.enquadrar'          => ['coordenacao', 'administrador'],
+            'prometheus.decidir_aderencia'  => ['coordenacao', 'administrador'],
+            'prometheus.transicao_excecao'  => ['coordenacao'],
+        ],
     ];
 }
