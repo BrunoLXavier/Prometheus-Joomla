@@ -7,7 +7,7 @@
 use Joomla\CMS\Layout\LayoutHelper;
 
 /**
- * Consulta só para leitura do registro, na janela (ADR 0018): o layout comum da biblioteca.
+ * Consulta só para leitura do registro (ADR 0018): o layout comum da biblioteca.
  *
  * @var \Prometheus\Biblioteca\Joomla\Mvc\VisaoDeLeitura $this
  */

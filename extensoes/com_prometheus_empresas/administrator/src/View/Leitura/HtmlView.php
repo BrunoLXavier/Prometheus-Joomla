@@ -10,11 +10,13 @@ use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Consulta só para leitura do registro, aberta na janela a partir de outra ficha (ADR 0018).
+ * Consulta só para leitura do registro, aberta pela referência de outra lista ou ficha (ADR 0018).
  */
 class HtmlView extends VisaoDeLeitura
 {
     protected const string OPCAO = EmpresasComponent::OPCAO;
 
     protected const array FICHAS = ['empresa'];
+
+    protected const string CAMPO_DO_NOME = 'razao_social';
 }

@@ -10,9 +10,11 @@ use Joomla\CMS\Router\Route;
 
 /**
  * Referência a um registro numa tela (ADR 0016 e 0018): link para consultá-lo quando quem vê pode entrar no componente
- * dono; senão, só o nome. Na lista e no menu, o link leva à página do registro; de dentro de uma ficha ou formulário
- * (janela), abre a consulta só para leitura dele na janela do Joomla (joomla-dialog), com "Abrir como página" para a
- * página do registro (script janela.js do tpl_prometheus_admin). O componente dono continua conferindo a permissão.
+ * dono; senão, só o nome. Na lista e no menu, o link leva à consulta só para leitura como página (visão leitura, sem
+ * check-out: editar continua pela ação de editar da lista dona). De dentro de uma ficha ou formulário (janela), abre a
+ * mesma consulta na janela do Joomla (joomla-dialog); "Abrir como página" só aparece com `pagina`, o endereço que sai
+ * da ficha de origem liberando o bloqueio dela (script janela.js do tpl_prometheus_admin). O componente dono continua
+ * conferindo a permissão.
  *
  * @var array{nome: string, opcao: string, ficha: string, id: int, janela?: bool, pagina?: string} $displayData
  */
@@ -28,9 +30,8 @@ if ($id <= 0 || $quem === null || !$quem->authorise('core.manage', $opcao)) {
     return;
 }
 
-$pagina = $displayData['pagina']
-    ?? 'index.php?option=' . $opcao . '&task=' . $displayData['ficha'] . '.edit&id=' . $id;
-$href   = htmlspecialchars(Route::_($pagina, false), ENT_QUOTES, 'UTF-8');
+$leitura = 'index.php?option=' . $opcao . '&view=leitura&ficha=' . $displayData['ficha'] . '&id=' . $id;
+$href    = htmlspecialchars(Route::_($displayData['pagina'] ?? $leitura, false), ENT_QUOTES, 'UTF-8');
 
 if (empty($displayData['janela'])) {
     echo '<a href="' . $href . '">' . $nome . '</a>';
@@ -44,13 +45,10 @@ if ($app instanceof CMSWebApplicationInterface) {
 
 $janela = json_encode([
     'popupType'  => 'iframe',
-    'src'        => Route::_(
-        'index.php?option=' . $opcao . '&view=leitura&ficha=' . $displayData['ficha'] . '&id=' . $id
-            . '&tmpl=component',
-        false
-    ),
+    'src'        => Route::_($leitura . '&tmpl=component', false),
     'textHeader' => $displayData['nome'],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+$comPagina = isset($displayData['pagina']) ? ' data-prometheus-pagina' : '';
 ?>
-<a href="<?php echo $href; ?>" data-prometheus-abre-janela
+<a href="<?php echo $href; ?>" data-prometheus-abre-janela<?php echo $comPagina; ?>
     data-joomla-dialog="<?php echo htmlspecialchars($janela, ENT_QUOTES, 'UTF-8'); ?>"><?php echo $nome; ?></a>
