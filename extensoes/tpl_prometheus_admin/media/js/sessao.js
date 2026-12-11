@@ -1,0 +1,260 @@
+/**
+ * Aviso do fim da sessão: conta no navegador os prazos que o servidor manda em cada página (plg_user_prometheussenha,
+ * opção prometheus.sessao) e, minutos antes do fim, põe o aviso na área de mensagens: pela inatividade, com
+ * "Continuar conectado", que renova só a inatividade pela conferência do servidor; pelo limite do dia, sem o botão.
+ * Com uma janela aberta, o aviso vai para o alto dela, e só para lá. As abas da mesma pessoa dividem o último uso pelo
+ * localStorage (só ele e o limite do dia); antes de avisar ou de encerrar, a aba pergunta os prazos ao servidor, que
+ * decide. Ao vencer, a página vai para a entrada, onde o servidor encerra a sessão com a mensagem do motivo. O aviso
+ * na tela (lugar, alerta e frase) fica no sessao-aviso.js.
+ */
+(() => {
+  'use strict';
+
+  const opcoes = Joomla.getOptions('prometheus.sessao');
+
+  if (!opcoes || !opcoes.usuario) {
+    return;
+  }
+
+  const chave = `prometheus.sessao.${opcoes.usuario}`;
+
+  // A página dentro de uma janela só repassa os prazos que recebeu: quem conta e avisa é a página de fora.
+  const daPaginaDeFora = () => {
+    try {
+      return window.parent !== window && Boolean(window.parent.PrometheusSessao);
+    } catch (erro) {
+      return false;
+    }
+  };
+
+  const publicar = (prazos) => {
+    try {
+      localStorage.setItem(chave, JSON.stringify({ ultimoUso: prazos.ultimoUso, fimDoDia: prazos.fimDoDia }));
+    } catch (erro) {
+      // Sem localStorage, cada aba segue o servidor quando pergunta.
+    }
+  };
+
+  if (daPaginaDeFora()) {
+    publicar(opcoes);
+    window.parent.PrometheusSessao.receber(opcoes);
+
+    return;
+  }
+
+  const Aviso = window.PrometheusSessaoAviso;
+  const desvio = opcoes.agora - Date.now();
+  const agora = () => Date.now() + desvio;
+  const estado = { ultimoUso: opcoes.ultimoUso, fimDoDia: opcoes.fimDoDia, inatividade: opcoes.inatividade };
+  let aviso = null;
+  let focoNoBotao = false;
+  let focoSaiuEm = 0;
+  let dispensadoPara = null;
+  let conferidoPara = null;
+  let conferindo = false;
+  let ultimaConferencia = 0;
+  let alertaDeErro = null;
+
+  const receber = (prazos) => {
+    estado.ultimoUso = Math.max(estado.ultimoUso, prazos.ultimoUso);
+    estado.fimDoDia = prazos.fimDoDia;
+  };
+
+  const fim = () => {
+    const fimDaInatividade = estado.ultimoUso + estado.inatividade;
+    const peloDia = estado.fimDoDia !== null && estado.fimDoDia <= fimDaInatividade;
+
+    return { instante: peloDia ? estado.fimDoDia : fimDaInatividade, peloDia };
+  };
+
+  const irParaEntrada = () => {
+    window.location.href = opcoes.entrada;
+  };
+
+  // O com_ajax (format=json) responde success false a quem não é mais usuário, mas também a uma falha fora do plugin:
+  // só a segunda recusa seguida, numa nova consulta, leva à entrada. A falha que o plugin relata (`erro`: token
+  // recusado, erro interno) aparece na tela; erro passageiro (5xx, resposta estranha, sem rede) mantém a contagem e a
+  // aba pergunta de novo. Devolve os prazos, ou null.
+  const pedir = (tarefa, corpo, confirmando = false) => fetch(`${opcoes.pedido}&tarefa=${tarefa}`, {
+    method: corpo ? 'POST' : 'GET', body: corpo, credentials: 'same-origin', headers: { Accept: 'application/json' },
+  }).then((resposta) => {
+    if (resposta.status === 401 || resposta.status === 403) {
+      irParaEntrada();
+
+      return null;
+    }
+
+    return resposta.ok ? resposta.json() : null;
+  }).then((json) => {
+    if (json && json.success === false) {
+      if (confirmando) {
+        irParaEntrada();
+
+        return null;
+      }
+
+      return pedir('prazos', undefined, true).then(() => null);
+    }
+
+    const prazos = json && json.success && Array.isArray(json.data) ? json.data[0] : null;
+
+    if (prazos && prazos.erro) {
+      alertaDeErro = Aviso.erro(Aviso.lugar(), prazos.erro, alertaDeErro);
+
+      return null;
+    }
+
+    if (prazos && prazos.encerrada) {
+      irParaEntrada();
+
+      return null;
+    }
+
+    if (prazos) {
+      // O servidor decide: o último uso dele vale mesmo se for anterior ao que esta aba tinha.
+      estado.ultimoUso = prazos.ultimoUso;
+      estado.fimDoDia = prazos.fimDoDia;
+      publicar(prazos);
+
+      if (alertaDeErro) {
+        alertaDeErro.remove();
+        alertaDeErro = null;
+      }
+    }
+
+    return prazos;
+  }).catch(() => null);
+
+  const conferir = () => {
+    if (conferindo) {
+      return;
+    }
+
+    conferindo = true;
+    ultimaConferencia = Date.now();
+    pedir('prazos').finally(() => {
+      conferindo = false;
+    });
+  };
+
+  const tirarAviso = () => {
+    if (aviso) {
+      aviso.elemento.remove();
+      aviso = null;
+      focoNoBotao = false;
+    }
+  };
+
+  const continuar = (botao) => {
+    const corpo = new FormData();
+    corpo.append(opcoes.token, '1');
+    botao.disabled = true;
+    pedir('continuarConectado', corpo).then((prazos) => {
+      if (prazos) {
+        tirarAviso();
+      } else {
+        botao.disabled = false;
+      }
+    });
+  };
+
+  /** Mostra ou atualiza o aviso; ao trocar de lugar, o foco no botão vai junto e o aviso é anunciado de novo. */
+  const avisar = (prazo, restante) => {
+    const para = `${prazo.peloDia}:${prazo.instante}`;
+
+    if (dispensadoPara === para) {
+      return;
+    }
+
+    const local = Aviso.lugar();
+
+    if (!local) {
+      return;
+    }
+
+    let levarFoco = false;
+
+    if (aviso && (aviso.local !== local || !aviso.local.isConnected || aviso.peloDia !== prazo.peloDia)) {
+      // A janela que fecha devolve o foco ao link que a abriu antes de o aviso mudar de lugar: o foco que saiu do
+      // botão há pouco também conta como estando nele.
+      levarFoco = focoNoBotao || Date.now() - focoSaiuEm < 1500;
+      tirarAviso();
+    }
+
+    if (!aviso) {
+      aviso = Aviso.montar(local, prazo.peloDia, {
+        continuar,
+        focar: () => { focoNoBotao = true; },
+        desfocar: () => {
+          focoNoBotao = false;
+          focoSaiuEm = Date.now();
+        },
+        fechado: (alerta) => {
+          if (aviso && aviso.elemento === alerta) {
+            dispensadoPara = aviso.para;
+            aviso = null;
+          }
+        },
+      });
+    }
+
+    aviso.para = para;
+    const novaFrase = Aviso.frase(prazo, restante, opcoes);
+
+    if (aviso.frase.textContent !== novaFrase) {
+      aviso.frase.textContent = novaFrase;
+    }
+
+    const botao = aviso.elemento.querySelector('button.btn-primary');
+
+    if (levarFoco && botao) {
+      botao.focus();
+    }
+  };
+
+  const contar = () => {
+    const prazo = fim();
+    const restante = prazo.instante - agora();
+
+    if (restante <= 0) {
+      if (Date.now() - ultimaConferencia > 10000) {
+        conferir();
+      }
+
+      return;
+    }
+
+    if (!opcoes.aviso || restante > opcoes.aviso) {
+      tirarAviso();
+
+      return;
+    }
+
+    if (conferindo) {
+      return;
+    }
+
+    // Antes do primeiro aviso de cada prazo, o servidor confirma: outra aba pode ter renovado a sessão.
+    if (conferidoPara !== prazo.instante) {
+      conferidoPara = prazo.instante;
+      conferir();
+
+      return;
+    }
+
+    avisar(prazo, restante);
+  };
+
+  window.PrometheusSessao = { receber };
+  publicar(opcoes);
+  window.addEventListener('storage', (evento) => {
+    if (evento.key === chave && evento.newValue) {
+      try {
+        receber(JSON.parse(evento.newValue));
+      } catch (erro) {
+        // Valor estranho na chave: a conferência com o servidor corrige.
+      }
+    }
+  });
+  window.setInterval(contar, 1000);
+})();

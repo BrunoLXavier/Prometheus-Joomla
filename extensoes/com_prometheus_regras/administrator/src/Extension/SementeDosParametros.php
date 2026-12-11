@@ -28,13 +28,14 @@ use Prometheus\Component\Regras\Administrator\Table\ParametroTable;
 final class SementeDosParametros
 {
     /**
-     * Código => tipo, valor, regra de origem e a chave do nome. sessao.horas_maximas: 16 h, do manual
-     * (docs/processo/07-artefatos-e-ferramentas.md, "Tempo da sessão").
+     * Código => tipo, valor, regra de origem e a chave do nome. sessao.horas_maximas (16 h) e sessao.minutos_aviso
+     * (5 min), do manual (docs/processo/07-artefatos-e-ferramentas.md, "Tempo da sessão").
      */
     private const PARAMETROS = [
         'bloqueio.expira_minutos' => ['minutos', '15', 'RF-BAS-005', 'COM_PROMETHEUS_REGRAS_PARAMETRO_BLOQUEIO'],
         'moeda_base'              => ['texto', 'BRL', 'RD-15', 'COM_PROMETHEUS_REGRAS_PARAMETRO_MOEDA_BASE'],
         'sessao.horas_maximas'    => ['inteiro', '16', 'RS-03', 'COM_PROMETHEUS_REGRAS_PARAMETRO_SESSAO_HORAS'],
+        'sessao.minutos_aviso'    => ['minutos', '5', 'RS-03', 'COM_PROMETHEUS_REGRAS_PARAMETRO_SESSAO_AVISO'],
     ];
 
     public function __construct(
