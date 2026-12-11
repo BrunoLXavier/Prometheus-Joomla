@@ -88,5 +88,14 @@ final class AclDoPacote
             'core.create'             => self::INTERNOS_QUE_EDITAM,
             'prometheus.questionario' => ['administrador'],
         ],
+        'com_prometheus_delegacao'     => [
+            'core.admin'           => ['administrador'],
+            'core.options'         => ['administrador'],
+            'core.manage'          => [...self::INTERNOS_QUE_EDITAM, 'administrador'],
+            // Delegar, registrar a fila esgotada e cancelar a delegação de outro (RF-DEL-001 a 006).
+            'prometheus.delegar'   => ['coordenacao', 'administrador'],
+            // Responder a delegação e assumir o redirecionamento: a identidade fecha a ação (só o designado).
+            'prometheus.responder' => self::INTERNOS_QUE_EDITAM,
+        ],
     ];
 }

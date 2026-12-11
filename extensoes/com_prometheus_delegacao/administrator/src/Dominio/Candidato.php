@@ -14,7 +14,6 @@ final class Candidato
      */
     public function __construct(
         public readonly int $colaboradorId,
-        public readonly string $nome,
         public readonly int $posicao,
         public readonly int $carga,
         public readonly bool $principal

@@ -68,7 +68,7 @@ final class AvisoDoRedirecionamento
         );
 
         return array_column(
-            array_map(fn (Candidato $c) => [$c->colaboradorId, $c->nome], $livres),
+            array_map(fn (Candidato $c) => [$c->colaboradorId, $fila->nomes[$c->colaboradorId] ?? ''], $livres),
             1,
             0
         );

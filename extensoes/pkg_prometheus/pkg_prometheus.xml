@@ -29,6 +29,7 @@
         <file type="component" id="com_prometheus_colaboradores">com_prometheus_colaboradores.zip</file>
         <file type="component" id="com_prometheus_prospeccoes">com_prometheus_prospeccoes.zip</file>
         <file type="component" id="com_prometheus_demandas">com_prometheus_demandas.zip</file>
+        <file type="component" id="com_prometheus_delegacao">com_prometheus_delegacao.zip</file>
         <file type="plugin" id="prometheusficha" group="system">plg_system_prometheusficha.zip</file>
         <file type="plugin" id="prometheus" group="workflow">plg_workflow_prometheus.zip</file>
         <file type="plugin" id="prometheusauditoria" group="content">plg_content_prometheusauditoria.zip</file>

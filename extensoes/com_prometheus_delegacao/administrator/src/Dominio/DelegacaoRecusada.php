@@ -23,7 +23,7 @@ final class DelegacaoRecusada extends \DomainException
     public const DECISAO_INVALIDA     = 'DECISAO_INVALIDA';
     public const SUGESTAO_ENCERRADA   = 'SUGESTAO_ENCERRADA';
     public const NAO_APTO             = 'NAO_APTO';
-    public const JA_E_LIDER           = 'JA_E_LIDER';
+    public const JA_E_LIDER           = 'LIDER_JA';
     public const CARGA_CHEIA          = 'CARGA_CHEIA';
 
     /**

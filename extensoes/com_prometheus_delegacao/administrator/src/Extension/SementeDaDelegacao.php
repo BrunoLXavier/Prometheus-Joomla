@@ -39,11 +39,20 @@ final class SementeDaDelegacao
         ]],
     ];
 
-    /** Modelo => sufixo das chaves do assunto e do corpo (COM_PROMETHEUS_DELEGACAO_EMAIL_<sufixo>_SUBJECT/_BODY). */
+    /** Modelo => chaves do assunto e do corpo. */
     private const MODELOS = [
-        AvisosPorEmail::RECEBIDA  => 'RECEBIDA',
-        AvisosPorEmail::RECUSADA  => 'RECUSADA',
-        AvisosPorEmail::CANCELADA => 'CANCELADA',
+        AvisosPorEmail::RECEBIDA  => [
+            'COM_PROMETHEUS_DELEGACAO_EMAIL_RECEBIDA_SUBJECT',
+            'COM_PROMETHEUS_DELEGACAO_EMAIL_RECEBIDA_BODY',
+        ],
+        AvisosPorEmail::RECUSADA  => [
+            'COM_PROMETHEUS_DELEGACAO_EMAIL_RECUSADA_SUBJECT',
+            'COM_PROMETHEUS_DELEGACAO_EMAIL_RECUSADA_BODY',
+        ],
+        AvisosPorEmail::CANCELADA => [
+            'COM_PROMETHEUS_DELEGACAO_EMAIL_CANCELADA_SUBJECT',
+            'COM_PROMETHEUS_DELEGACAO_EMAIL_CANCELADA_BODY',
+        ],
     ];
 
     /** @var array<string, Language> */
@@ -76,9 +85,9 @@ final class SementeDaDelegacao
             $this->valores($dominio, $valores);
         }
 
-        foreach (self::MODELOS as $modelo => $sufixo) {
+        foreach (self::MODELOS as $modelo => $chaves) {
             if (!isset($this->semeados['email:' . $modelo])) {
-                $this->modelo($modelo, $sufixo);
+                $this->modelo($modelo, $chaves);
                 $this->marcas->marcar(['email:' . $modelo]);
             }
         }
@@ -86,8 +95,10 @@ final class SementeDaDelegacao
 
     /**
      * O modelo padrão (sem idioma), com as chaves do .ini: o com_mails as traduz no idioma de quem recebe.
+     *
+     * @param   array{0: string, 1: string}  $chaves  Assunto e corpo.
      */
-    private function modelo(string $modelo, string $sufixo): void
+    private function modelo(string $modelo, array $chaves): void
     {
         $db     = $this->db;
         $existe = (int) $db->setQuery(
@@ -106,8 +117,8 @@ final class SementeDaDelegacao
             'template_id' => $modelo,
             'extension'   => DelegacaoComponent::OPCAO,
             'language'    => '',
-            'subject'     => 'COM_PROMETHEUS_DELEGACAO_EMAIL_' . $sufixo . '_SUBJECT',
-            'body'        => 'COM_PROMETHEUS_DELEGACAO_EMAIL_' . $sufixo . '_BODY',
+            'subject'     => $chaves[0],
+            'body'        => $chaves[1],
             'htmlbody'    => '',
             'attachments' => '',
             'params'      => json_encode(['tags' => AvisosPorEmail::MARCAS[$modelo]]),

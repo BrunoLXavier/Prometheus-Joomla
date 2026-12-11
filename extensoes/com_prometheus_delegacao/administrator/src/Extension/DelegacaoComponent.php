@@ -47,6 +47,9 @@ class DelegacaoComponent extends MVCComponent implements
 
     public const LIDER_COM_DELEGACAO_ACEITA = 'lider_com_delegacao_aceita';
 
+    /** Onde o controlador guarda o que foi digitado em Delegar, para a tela o devolver depois de uma recusa. */
+    public const DIGITADO = self::OPCAO . '.delegar.digitado';
+
     private ContainerInterface $container;
 
     public function boot(ContainerInterface $container): void
@@ -57,6 +60,11 @@ class DelegacaoComponent extends MVCComponent implements
     public function casos(): CasosDoComponente
     {
         return $this->container->get(CasosDoComponente::class);
+    }
+
+    public function tela(): TelaDaDelegacao
+    {
+        return new TelaDaDelegacao($this->casos());
     }
 
     /**

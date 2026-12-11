@@ -10,10 +10,14 @@ namespace Prometheus\Component\Delegacao\Administrator\Dominio;
 final class SugestaoDaFila
 {
     /**
-     * @param   list<Candidato>  $candidatos  Na ordem da fila.
+     * @param   list<Candidato>     $candidatos  Na ordem da fila.
+     * @param   array<int, string>  $nomes       Colaborador => nome, para as telas.
      */
-    public function __construct(public readonly array $candidatos, public readonly int $limite)
-    {
+    public function __construct(
+        public readonly array $candidatos,
+        public readonly int $limite,
+        public readonly array $nomes = []
+    ) {
     }
 
     public function sugerido(): ?Candidato

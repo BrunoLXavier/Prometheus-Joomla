@@ -26,14 +26,15 @@ final class FilaDaArea
         $ids        = $vizinhos->colaboradores->fila($area);
         $cargas     = $this->cargas($ids);
         $candidatos = [];
+        $nomes      = [];
 
         foreach ($ids as $indice => $id) {
             $colaborador = $vizinhos->colaboradores->colaborador($id);
 
             if ($colaborador !== null && $colaborador['situacao'] === 'ativo' && $colaborador['aptoConduzir']) {
+                $nomes[$id]   = $colaborador['nome'];
                 $candidatos[] = new Candidato(
                     $id,
-                    $colaborador['nome'],
                     $indice + 1,
                     $cargas[$id] ?? 0,
                     $colaborador['area'] === $area
@@ -41,7 +42,7 @@ final class FilaDaArea
             }
         }
 
-        return new SugestaoDaFila($candidatos, $limite);
+        return new SugestaoDaFila($candidatos, $limite, $nomes);
     }
 
     /**

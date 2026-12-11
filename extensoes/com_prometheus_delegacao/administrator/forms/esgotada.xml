@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fila esgotada: a decisão da gestão (domínio decisao_fila_esgotada) e a justificativa, as duas obrigatórias. -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
+    <field
+        name="decisao"
+        type="Dominio"
+        dominio="decisao_fila_esgotada"
+        label="COM_PROMETHEUS_DELEGACAO_CAMPO_DECISAO"
+        required="true"
+    />
+    <field
+        name="justificativa"
+        type="textarea"
+        label="COM_PROMETHEUS_DELEGACAO_CAMPO_JUSTIFICATIVA"
+        rows="3"
+        maxlength="2000"
+        required="true"
+    />
+</form>
