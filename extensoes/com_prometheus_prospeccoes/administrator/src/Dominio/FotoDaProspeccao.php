@@ -16,19 +16,25 @@ final class FotoDaProspeccao
 
     public readonly string $temperatura;
 
+    public readonly bool $pastaECanal;
+
     /**
-     * @param   list<array{grupo: string, pontoFocal: bool}>                          $pessoas       As pessoas.
-     * @param   Qualificacao                                                          $qualificacao  O questionário.
-     * @param   array{porte: string, uf: string, liderId: int, temperatura: string}  $campos        O resto.
+     * @param   list<array{grupo: string, pontoFocal: bool}>  $pessoas       As pessoas.
+     * @param   Qualificacao                                  $qualificacao  O questionário.
+     * @param   array{porte: string, uf: string, liderId: int, temperatura: string, linkPasta: string,
+     *                linkCanal: string}                      $campos        O resto.
+     * @param   RegistroDaApresentacao                        $apresentacao  O registro da apresentação.
      */
     public function __construct(
         public readonly array $pessoas,
         public readonly Qualificacao $qualificacao,
-        array $campos
+        array $campos,
+        public readonly RegistroDaApresentacao $apresentacao
     ) {
         $this->porte       = $campos['porte'];
         $this->uf          = $campos['uf'];
         $this->liderId     = $campos['liderId'];
         $this->temperatura = $campos['temperatura'];
+        $this->pastaECanal = $campos['linkPasta'] !== '' && $campos['linkCanal'] !== '';
     }
 }

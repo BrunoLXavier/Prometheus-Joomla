@@ -3,8 +3,10 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta;
 
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\NovaProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\AvaliacaoDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\FotoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Qualificacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentacao;
 
 /**
  * As prospecções gravadas. Os métodos que escrevem rodam dentro da transação de quem chama.
@@ -42,4 +44,34 @@ interface RepositorioDeProspeccoes
      * @return  int  O Líder anterior.
      */
     public function trocarLider(int $id, int $colaboradorId): int;
+
+    /**
+     * @return  RegistroDaApresentacao|null  Como está gravado agora; null se a prospecção não existe.
+     */
+    public function apresentacao(int $id): ?RegistroDaApresentacao;
+
+    /**
+     * Grava o instante em que as percepções da apresentação foram gravadas.
+     *
+     * @return  string|null  O instante anterior (AAAA-MM-DD hh:mm:ss, UTC), para a auditoria.
+     */
+    public function marcarPercepcoes(int $id, \DateTimeImmutable $quando): ?string;
+
+    /**
+     * @return  array{respostas: array<string, int|null>, abertura: string}|null  As respostas da avaliação de
+     *          temperatura e o dia do registro; null se a prospecção não existe.
+     */
+    public function respostasDaTemperatura(int $id): ?array;
+
+    /**
+     * Grava a avaliação (null: sem as seis respostas, a temperatura fica vazia), quando e em que momento.
+     *
+     * @return  array{temperatura: string|null, temperatura_pontos: string|null}  Como estava, para a auditoria.
+     */
+    public function gravarTemperatura(
+        int $id,
+        ?AvaliacaoDaTemperatura $avaliacao,
+        string $momento,
+        \DateTimeImmutable $quando
+    ): array;
 }

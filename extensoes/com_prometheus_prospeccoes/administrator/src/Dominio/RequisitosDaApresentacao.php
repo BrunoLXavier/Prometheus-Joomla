@@ -3,19 +3,23 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
 
 /**
- * O que a prospecção precisa para sair da Apresentação para Demanda(s) Identificada(s) (manual, seção 7.4) e que se lê
- * dos campos da ficha: o Líder designado e a temperatura calculada. A apresentação registrada e os links da pasta e
- * do canal vêm com o registro da apresentação.
+ * O que a prospecção precisa para sair da Apresentação para Demanda(s) Identificada(s) (manual, seção 7.4): a
+ * apresentação ou visita registrada (C16), os links da pasta e do canal (C15), o Líder designado e a temperatura
+ * calculada.
  */
 final class RequisitosDaApresentacao
 {
-    public const LIDER_DESIGNADO       = 'lider_designado';
-    public const TEMPERATURA_CALCULADA = 'temperatura_calculada';
+    public const APRESENTACAO_REGISTRADA = 'apresentacao_registrada';
+    public const PASTA_E_CANAL           = 'pasta_e_canal';
+    public const LIDER_DESIGNADO         = 'lider_designado';
+    public const TEMPERATURA_CALCULADA   = 'temperatura_calculada';
 
     /** Código => seção da ficha onde se preenche. */
     public const SECOES = [
-        self::LIDER_DESIGNADO       => 'pessoas',
-        self::TEMPERATURA_CALCULADA => 'enquadramento',
+        self::APRESENTACAO_REGISTRADA => 'apresentacao',
+        self::PASTA_E_CANAL           => 'pasta',
+        self::LIDER_DESIGNADO         => 'pessoas',
+        self::TEMPERATURA_CALCULADA   => 'temperatura',
     ];
 
     /**
@@ -24,8 +28,10 @@ final class RequisitosDaApresentacao
     public static function cumpridos(FotoDaProspeccao $foto): array
     {
         return [
-            self::LIDER_DESIGNADO       => $foto->liderId > 0,
-            self::TEMPERATURA_CALCULADA => $foto->temperatura !== '',
+            self::APRESENTACAO_REGISTRADA => $foto->apresentacao->completo(),
+            self::PASTA_E_CANAL           => $foto->pastaECanal,
+            self::LIDER_DESIGNADO         => $foto->liderId > 0,
+            self::TEMPERATURA_CALCULADA   => $foto->temperatura !== '',
         ];
     }
 }

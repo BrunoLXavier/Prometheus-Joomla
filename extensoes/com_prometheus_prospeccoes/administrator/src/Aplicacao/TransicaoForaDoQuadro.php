@@ -12,12 +12,15 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 /**
  * Transição fora do quadro (RF-PRO-012): leva a prospecção a outro status sem a regra da etapa, só por quem a
  * Coordenação autoriza (o controlador confere a ação prometheus.transicao_excecao), com motivo, e fica no histórico
- * como exceção. Prospecção encerrada não volta por aqui.
+ * como exceção, com a temperatura recalculada (RN-70). Prospecção encerrada não volta por aqui.
  */
 final class TransicaoForaDoQuadro
 {
-    public function __construct(private readonly PortasDaProspeccao $portas, private readonly Bloqueio $bloqueio)
-    {
+    public function __construct(
+        private readonly PortasDaProspeccao $portas,
+        private readonly Bloqueio $bloqueio,
+        private readonly AvaliarTemperatura $temperatura
+    ) {
     }
 
     /**
@@ -46,6 +49,7 @@ final class TransicaoForaDoQuadro
             }
 
             $this->portas->vizinhos->dispensas->encerrar($id);
+            $this->temperatura->executar($id, $para, $usuarioId);
             $this->portas->trilha->auditoria->registrar(
                 (new EventoDeAuditoria(
                     $this->portas->trilha->contexto,
