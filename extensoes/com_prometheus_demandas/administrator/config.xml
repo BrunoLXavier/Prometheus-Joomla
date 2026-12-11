@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Só as Permissões: o mínimo das áreas de apoio é parâmetro com vigência (questionario.minimo_apoio). -->
+<config>
+    <fieldset
+        name="permissions"
+        label="JCONFIG_PERMISSIONS_LABEL"
+        description="JCONFIG_PERMISSIONS_DESC"
+        >
+        <field
+            name="rules"
+            type="rules"
+            label="JCONFIG_PERMISSIONS_LABEL"
+            validate="rules"
+            filter="rules"
+            component="com_prometheus_demandas"
+            section="component"
+        />
+    </fieldset>
+</config>

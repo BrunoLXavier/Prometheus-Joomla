@@ -75,6 +75,35 @@ final class ConsultaDasProspeccoes
     /**
      * SIGLA-NNN/AAAA com a sigla atual da raiz da empresa.
      */
+    /**
+     * @return  list<array{id: int, identificacao: string, status: string, abertura: string}>  As da mesma raiz do
+     *          CNPJ, as mais novas primeiro.
+     */
+    public function daRaiz(int $empresaId): array
+    {
+        $empresas = $this->empresas->daMesmaRaiz($empresaId);
+
+        if ($empresas === []) {
+            return [];
+        }
+
+        $db     = $this->db;
+        $linhas = $db->setQuery(
+            $db->createQuery()
+                ->select('*')
+                ->from($db->quoteName(Tabelas::PROSPECCOES))
+                ->whereIn($db->quoteName('empresa_id'), $empresas)
+                ->order($db->quoteName('id') . ' DESC')
+        )->loadObjectList();
+
+        return array_values(array_filter(array_map(fn (object $l) => [
+            'id'            => (int) $l->id,
+            'identificacao' => $this->identificacao($l),
+            'status'        => (string) $this->repositorio->status((int) $l->id),
+            'abertura'      => (string) $l->data_abertura,
+        ], $linhas), fn (array $p) => $p['status'] !== ''));
+    }
+
     public function identificacao(object $linha): string
     {
         $empresa = $this->empresas->dados((int) $linha->empresa_id);

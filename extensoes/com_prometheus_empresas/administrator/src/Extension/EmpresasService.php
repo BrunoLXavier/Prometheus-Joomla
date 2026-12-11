@@ -37,4 +37,11 @@ interface EmpresasService
      * @return  string|null  A sigla da raiz (RF-ORG-006); null se a raiz não tem.
      */
     public function sigla(string $raiz): ?string;
+
+    /**
+     * @param   string  $raiz  As 8 primeiras posições do CNPJ.
+     *
+     * @return  list<int>  As empresas da raiz, ativas e inativas (RF-DEM-007).
+     */
+    public function daRaiz(string $raiz): array;
 }

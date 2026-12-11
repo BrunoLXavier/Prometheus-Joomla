@@ -44,6 +44,16 @@ final class EmpresasJoomla implements EmpresasDaProspeccao
         return (string) $this->servico()?->sigla($raiz);
     }
 
+    /**
+     * @return  list<int>  As empresas da mesma raiz do CNPJ da empresa dada, ela inclusive; vazia sem as Empresas.
+     */
+    public function daMesmaRaiz(int $id): array
+    {
+        $empresa = $this->dados($id);
+
+        return $empresa === null ? [] : (array) $this->servico()?->daRaiz($empresa['raiz']);
+    }
+
     private function servico(): ?EmpresasService
     {
         if (!ComponentHelper::isEnabled(self::OPCAO)) {

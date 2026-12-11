@@ -11,9 +11,15 @@ interface ColaboradoresService
 {
     /**
      * @return  array{id: int, nome: string, usuarioId: int, situacao: string, aptoConduzir: bool,
-     *                aptoExecutar: bool}|null  O colaborador (usuarioId 0: sem conta de acesso); null se não existe.
+     *                aptoExecutar: bool, area: string}|null  O colaborador (usuarioId 0: sem conta de acesso; area: o
+     *                código da área principal, vazio sem ela); null se não existe.
      */
     public function colaborador(int $id): ?array;
+
+    /**
+     * @return  int  O colaborador ligado à conta de acesso; 0 se a conta não é de um colaborador.
+     */
+    public function doUsuario(int $usuarioId): int;
 
     /**
      * @param   string  $area  Código da área de enquadramento.

@@ -172,6 +172,11 @@ class ColaboradoresComponent extends MVCComponent implements
         return $this->consulta()->colaborador($id);
     }
 
+    public function doUsuario(int $usuarioId): int
+    {
+        return $this->consulta()->doUsuario($usuarioId);
+    }
+
     public function fila(string $area, string $tipo): array
     {
         $fila = $this->consulta()->fila($area, $tipo);

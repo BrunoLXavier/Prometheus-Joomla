@@ -21,7 +21,7 @@ final class ConsultaDosColaboradores
 
     /**
      * @return  array{id: int, nome: string, usuarioId: int, situacao: string, aptoConduzir: bool,
-     *                aptoExecutar: bool}|null  O nome é o da conta, se há conta.
+     *                aptoExecutar: bool, area: string}|null  O nome é o da conta, se há conta; a área é a principal.
      */
     public function colaborador(int $id): ?array
     {
@@ -31,9 +31,12 @@ final class ConsultaDosColaboradores
                 ->select($db->quoteName(['c.id', 'c.usuario_id', 'c.situacao', 'c.apto_conduzir', 'c.apto_executar']))
                 ->select('COALESCE(' . $db->quoteName('u.name') . ', ' . $db->quoteName('c.nome') . ') AS '
                     . $db->quoteName('nome'))
+                ->select($db->quoteName('a.area'))
                 ->from($db->quoteName(Tabelas::COLABORADORES, 'c'))
                 ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = '
                     . $db->quoteName('c.usuario_id'))
+                ->join('LEFT', $db->quoteName(Tabelas::AREAS, 'a'), $db->quoteName('a.colaborador_id') . ' = '
+                    . $db->quoteName('c.id') . ' AND ' . $db->quoteName('a.principal') . ' = 1')
                 ->where($db->quoteName('c.id') . ' = :id')
                 ->bind(':id', $id, ParameterType::INTEGER)
         )->loadObject();
@@ -45,7 +48,21 @@ final class ConsultaDosColaboradores
             'situacao'     => (string) $linha->situacao,
             'aptoConduzir' => (int) $linha->apto_conduzir === 1,
             'aptoExecutar' => (int) $linha->apto_executar === 1,
+            'area'         => (string) $linha->area,
         ] : null;
+    }
+
+    public function doUsuario(int $usuarioId): int
+    {
+        $db = $this->db;
+
+        return $usuarioId <= 0 ? 0 : (int) $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName(Tabelas::COLABORADORES))
+                ->where($db->quoteName('usuario_id') . ' = :usuario')
+                ->bind(':usuario', $usuarioId, ParameterType::INTEGER)
+        )->loadResult();
     }
 
     /**

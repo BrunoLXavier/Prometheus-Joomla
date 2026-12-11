@@ -117,6 +117,11 @@ class EmpresasComponent extends MVCComponent implements
         return $this->casos()->siglas(0)->daRaiz($raiz);
     }
 
+    public function daRaiz(string $raiz): array
+    {
+        return $this->consulta()->idsDaRaiz($raiz);
+    }
+
     /**
      * @return  array{sigla: string|null, matriz: string|null, unidades: int}  O quadro "Raiz do CNPJ" da empresa nova.
      */

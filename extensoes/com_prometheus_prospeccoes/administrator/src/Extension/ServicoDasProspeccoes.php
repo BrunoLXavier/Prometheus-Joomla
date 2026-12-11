@@ -23,7 +23,7 @@ trait ServicoDasProspeccoes
 {
     public function criar(array $dados): int
     {
-        return $this->traduzindo(fn () => $this->casos()->criarProspeccao()->executar(
+        $id = $this->traduzindo(fn () => $this->casos()->criarProspeccao()->executar(
             new NovaProspeccao(
                 $dados['empresa_id'],
                 $dados['porta_entrada'],
@@ -32,6 +32,27 @@ trait ServicoDasProspeccoes
             ),
             $this->usuario()
         ));
+
+        // Na transação de quem chama (o registro da demanda): pessoa recusada desfaz também a prospecção.
+        if (!empty($dados['pessoas'])) {
+            $this->comPosse($id, fn () => $this->casos()->gravarLigacoes()->pessoas(
+                $id,
+                $dados['pessoas'],
+                $this->usuario()
+            ));
+        }
+
+        return $id;
+    }
+
+    public function daRaiz(int $empresaId): array
+    {
+        $this->carregarIdioma();
+
+        return array_map(fn (array $p) => $p + [
+            'nomeDoStatus' => Text::_(ChavesDosTextos::STATUS[$p['status']] ?? $p['status']),
+            'encerrada'    => Etapas::final($p['status']),
+        ], $this->consulta()->daRaiz($empresaId));
     }
 
     public function qualificar(int $id, array $resultado): void
