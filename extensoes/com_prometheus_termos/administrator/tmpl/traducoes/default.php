@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Termos\Administrator\View\Traducoes\HtmlView $this */
 
@@ -18,6 +19,8 @@ $origens = [
     'moeda'   => ['COM_PROMETHEUS_TERMOS_ORIGEM_MOEDA_DE', 'COM_PROMETHEUS_TERMOS_TRADUZIR_MOEDA'],
     'email'   => ['COM_PROMETHEUS_TERMOS_ORIGEM_EMAIL_DE', 'COM_PROMETHEUS_TERMOS_TRADUZIR_EMAIL'],
 ];
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_termos&view=traducoes'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -42,10 +45,10 @@ $origens = [
                 </caption>
                 <thead>
                     <tr class="d-none d-md-table-row">
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_TEXTO'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_ORIGEM'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_PENDENCIA'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_ONDE_TRADUZIR'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_COLUNA_TEXTO'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_COLUNA_ORIGEM'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_COLUNA_PENDENCIA'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_COLUNA_ONDE_TRADUZIR'); ?></th>
                     </tr>
                 </thead>
                 <tbody>

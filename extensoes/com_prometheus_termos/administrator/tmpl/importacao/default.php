@@ -15,7 +15,7 @@ $previa = $this->previa;
 ?>
 <div class="row">
     <?php if ($this->podeExportar) : ?>
-        <div class="col-lg-6 mb-3">
+        <div class="col-12 mb-3">
             <form action="<?php echo $acao; ?>" method="post" name="formExportar" id="formExportar">
                 <div class="card">
                     <div class="card-body">
@@ -34,7 +34,7 @@ $previa = $this->previa;
         </div>
     <?php endif; ?>
     <?php if ($this->podeImportar) : ?>
-        <div class="col-lg-6 mb-3">
+        <div class="col-12 mb-3">
             <div class="card">
                 <div class="card-body">
                     <h2 class="card-title h4"><?php echo Text::_('COM_PROMETHEUS_TERMOS_IMPORTAR'); ?></h2>
