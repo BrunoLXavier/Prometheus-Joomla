@@ -33,9 +33,6 @@ final class TempoDaSessao
     /** Instante do último uso (timestamp Unix): a requisição de quem usa o sistema, não os sinais automáticos. */
     private const ULTIMO_USO = 'prometheus.sessao.ultimo_uso';
 
-    /** Cookie com o prazo que venceu ('dia' ou 'inatividade'), para a mensagem na página de entrada. */
-    private const MOTIVO_DO_FIM = 'prometheus_sessao_fim';
-
     /** Marca na sessão: a falta de um parâmetro já foi para o log nesta sessão. */
     private const FALHA_REGISTRADA = 'prometheus.sessao.falha_registrada';
 
@@ -56,20 +53,19 @@ final class TempoDaSessao
     }
 
     /**
-     * A cada requisição da administração. A sessão aberta antes de o plugin contar começa a contar agora. O pedido do
-     * aviso confere a sessão na resposta, sem encerrá-la aqui: quem a encerra, com a mensagem, é a página que o aviso
-     * abre ao vencer.
+     * A cada requisição da administração, sem exceção: também o pedido do aviso passa pela conferência, e só não conta
+     * como uso. A sessão aberta antes de o plugin contar começa a contar agora.
      */
     public function conferir(): void
     {
         $usuario = (int) $this->app->getIdentity()?->id;
 
-        if (!$this->app->isClient('administrator') || $this->ajaxDe(self::PLUGIN_DO_AVISO)) {
+        if (!$this->app->isClient('administrator')) {
             return;
         }
 
         if ($usuario === 0) {
-            $this->mostrarMotivoDoFim();
+            (new MotivoDoFim($this->app))->mostrar(fn () => $this->parametro(self::HORAS_MAXIMAS));
 
             return;
         }
@@ -95,7 +91,8 @@ final class TempoDaSessao
 
     /**
      * Resposta do aviso: os prazos e, em "Continuar conectado" (POST com o token), a renovação da inatividade, só
-     * se a sessão ainda vale. O limite do dia não muda. Quem encerra a sessão vencida é a página que o aviso abre.
+     * se a sessão ainda vale. O limite do dia não muda. A sessão vencida já terminou na conferência (conferir()): o
+     * pedido chega aqui só com a sessão valendo.
      *
      * @return  array<string, mixed>
      *
@@ -108,16 +105,7 @@ final class TempoDaSessao
                 throw new \RuntimeException(Text::_('JINVALID_TOKEN_NOTICE'), 403);
             }
 
-            if ($this->fim() === null) {
-                $this->app->getSession()->set(self::ULTIMO_USO, time());
-            }
-        }
-
-        $fim = $this->fim();
-
-        // A página que o aviso abre ao vencer leva o motivo, mesmo se um sinal automático encerrar a sessão antes dela.
-        if ($fim !== null) {
-            $this->cookieDoMotivo($fim, time() + 3600);
+            $this->app->getSession()->set(self::ULTIMO_USO, time());
         }
 
         return $this->prazos();
@@ -194,14 +182,13 @@ final class TempoDaSessao
     }
 
     /**
-     * O motivo vai num cookie, não na sessão: o sinal automático que acha o prazo vencido corre junto com outros
-     * pedidos da mesma página, e a sessão de visitante criada por um deles substitui a do outro no navegador. O cookie
-     * só diz qual prazo venceu; quem o forjar só vê a mensagem.
+     * O motivo segue para a página de entrada (MotivoDoFim), também quando quem achou o prazo vencido foi um sinal
+     * automático, que não redireciona.
      */
     private function encerrar(int $usuario, string $fim): void
     {
         $this->app->logout($usuario);
-        $this->cookieDoMotivo($fim, time() + 3600);
+        (new MotivoDoFim($this->app))->gravar($fim);
 
         if (!$this->sinalSemUso()) {
             $this->app->redirect(Route::_('index.php', false));
@@ -209,42 +196,7 @@ final class TempoDaSessao
     }
 
     /**
-     * Na primeira página aberta depois do fim. Nem o pedido da Ajax nem o redirecionamento que um fetch segue (o do
-     * keepalive vencido vai à página de entrada) a mostram, porque a resposta deles consumiria a mensagem.
-     */
-    private function mostrarMotivoDoFim(): void
-    {
-        $entrada = $this->app->getInput();
-        $fim     = $entrada->cookie->getCmd(self::MOTIVO_DO_FIM, '');
-        $pagina  = $entrada->server->getString('HTTP_SEC_FETCH_DEST', 'document') === 'document'
-            && $entrada->getCmd('option', '') !== 'com_ajax';
-
-        if (!$pagina || !\in_array($fim, ['dia', 'inatividade'], true)) {
-            return;
-        }
-
-        $this->cookieDoMotivo('', 1);
-        $minutos  = intdiv($this->app->getSession()->getExpire(), 60);
-        $mensagem = $fim === 'dia'
-            ? Text::plural('PLG_USER_PROMETHEUSSENHA_N_HORAS_ENCERRADA', (int) $this->parametro(self::HORAS_MAXIMAS))
-            : Text::plural('PLG_USER_PROMETHEUSSENHA_N_MINUTOS_SEM_USO', $minutos);
-        $this->app->enqueueMessage($mensagem, 'warning');
-    }
-
-    private function cookieDoMotivo(string $fim, int $validade): void
-    {
-        $this->app->getInput()->cookie->set(self::MOTIVO_DO_FIM, $fim, [
-            'expires'  => $validade,
-            'path'     => $this->app->get('cookie_path') ?: '/',
-            'domain'   => $this->app->get('cookie_domain', ''),
-            'secure'   => $this->app->isHttpsForced(),
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
-    }
-
-    /**
-     * O keepalive nativo (com_ajax sem plugin, módulo nem template) e o sinal de vida do bloqueio.
+     * O keepalive nativo (com_ajax sem plugin, módulo nem template), o sinal de vida do bloqueio e o pedido do aviso.
      */
     private function sinalSemUso(): bool
     {
@@ -257,14 +209,18 @@ final class TempoDaSessao
         $semAlvo = $entrada->getCmd('plugin', '') === '' && $entrada->getCmd('module', '') === ''
             && $entrada->getCmd('template', '') === '';
 
-        return $semAlvo || $this->ajaxDe(self::SINAL_DO_BLOQUEIO);
+        return $semAlvo || $this->ajaxDe(self::SINAL_DO_BLOQUEIO) || $this->ajaxDe(self::PLUGIN_DO_AVISO);
     }
 
+    /**
+     * No com_ajax, módulo e template vêm antes do plugin: com um deles no pedido, o plugin não é quem responde.
+     */
     private function ajaxDe(string $plugin): bool
     {
         $entrada = $this->app->getInput();
 
-        return $entrada->getCmd('option', '') === 'com_ajax' && strtolower($entrada->getCmd('plugin', '')) === $plugin;
+        return $entrada->getCmd('module', '') === '' && $entrada->getCmd('template', '') === ''
+            && strtolower($entrada->getCmd('plugin', '')) === $plugin;
     }
 
     /**
