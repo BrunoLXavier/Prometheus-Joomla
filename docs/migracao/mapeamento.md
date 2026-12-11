@@ -51,7 +51,7 @@ Outros pontos conferidos: o núcleo não tem proteção contra tentativas repeti
 | Ligar e desligar extensões; atualização por servidor de atualização do pacote | `base/modulos` | RF-TEM-003, RO-04 | F20 | verificado |
 | Componente de privacidade (pedidos de exportação e remoção, plugins por extensão) | não havia | RS-21 (base) | F15 | verificado |
 | Datas em UTC (tempo universal coordenado), exibidas no fuso do usuário ou do site | código próprio | RD-06 | F29 | verificado |
-| Tours guiados, também para extensões de terceiros | tutoriais da wiki | RT-06 (apoio) | F11 | verificado |
+| Tours guiados, também para extensões de terceiros | tours guiados nativos do Prometheus (boas-vindas e "Tour" fixo no menu do usuário) e tutoriais da wiki (ADR 0018) | RT-06, RI-59 | F11 | verificado |
 | Artigos, categorias e busca inteligente (`com_finder`) | `wiki` (parte) | RF-WIK-001, 003 | F22 | palpite (caber a wiki neles; decisão 5B) |
 
 ## 5. Requisitos funcionais por capacidade
