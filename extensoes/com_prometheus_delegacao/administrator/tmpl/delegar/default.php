@@ -49,7 +49,7 @@ $colunas = [
                         <th scope="row" class="d-inline-block d-md-table-cell">
                             <?php echo $this->escape($linha['nome']); ?>
                             <?php if ($linha['id'] === $fila['sugerido']) : ?>
-                                <span class="badge bg-info text-dark">
+                                <span class="badge bg-primary">
                                     <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_SUGERIDO'); ?>
                                 </span>
                             <?php endif; ?>

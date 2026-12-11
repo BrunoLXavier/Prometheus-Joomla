@@ -69,7 +69,7 @@ trait ServicoDasProspeccoes
             $this->usuario()
         ));
 
-        // Só o questionário grava por aqui: quem ouve (o redirecionamento da Delegação) age na mesma transação.
+        // Só o questionário grava por aqui; quem ouve (o redirecionamento da Delegação) age depois da gravação.
         $evento = new QualificacaoGravadaEvent($id);
         Factory::getApplication()->getDispatcher()->dispatch($evento->getName(), $evento);
     }

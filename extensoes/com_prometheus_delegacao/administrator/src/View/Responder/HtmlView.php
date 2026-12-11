@@ -40,6 +40,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->resumo = $resumo;
+        $this->getDocument()->getWebAssetManager()->useScript('form.validate');
         $this->addToolbar();
 
         parent::display($tpl);

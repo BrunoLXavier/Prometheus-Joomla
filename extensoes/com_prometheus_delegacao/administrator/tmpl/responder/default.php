@@ -54,5 +54,6 @@ $linhas = [
     </div>
     <input type="hidden" name="task" value="">
     <?php echo HTMLHelper::_('form.token'); ?>
-    <?php echo DialogoDeMotivo::html(['recusar' => 'COM_PROMETHEUS_DELEGACAO_RECUSAR']); ?>
 </form>
+<?php // Fora do formulário: o motivo vazio e obrigatório barraria o Aceitar; ele vai junto pelo atributo form. ?>
+<?php echo DialogoDeMotivo::html(['recusar' => 'COM_PROMETHEUS_DELEGACAO_RECUSAR']); ?>
