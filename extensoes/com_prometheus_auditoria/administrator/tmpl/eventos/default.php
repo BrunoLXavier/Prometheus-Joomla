@@ -17,6 +17,8 @@ use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 $ordem   = $this->escape((string) $this->state->get('list.ordering'));
 $direcao = $this->escape((string) $this->state->get('list.direction'));
 $formato = Text::_('DATE_FORMAT_LC5');
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_auditoria&view=eventos'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -40,9 +42,33 @@ $formato = Text::_('DATE_FORMAT_LC5');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM',
+                                'quem',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO',
+                                'a.acao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO',
+                                'a.contexto',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

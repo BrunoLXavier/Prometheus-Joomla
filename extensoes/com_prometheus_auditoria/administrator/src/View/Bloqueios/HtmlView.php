@@ -27,6 +27,23 @@ class HtmlView extends BaseHtmlView
     public array $itens = [];
 
     /**
+     * Estado da lista (a ordem escolhida); o formulário das ferramentas de busca, abaixo, só tem a ordem.
+     *
+     * @var \Joomla\Registry\Registry
+     */
+    public $state;
+
+    /**
+     * @var \Joomla\CMS\Form\Form|null
+     */
+    public $filterForm;
+
+    /**
+     * @var array<string, mixed>
+     */
+    public $activeFilters = [];
+
+    /**
      * Minutos sem sinal até o bloqueio se encerrar; null sem as Regras.
      */
     public ?int $expiraMinutos = null;
@@ -51,6 +68,9 @@ class HtmlView extends BaseHtmlView
         /** @var AuditoriaComponent $auditoria */
         $auditoria = $app->bootComponent(AuditoriaComponent::OPCAO);
 
+        $this->state         = $model->getState();
+        $this->filterForm    = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters();
         $this->itens         = $model->itens($auditoria);
         $this->expiraMinutos = $model->expiraMinutos();
         $this->podeEncerrar  = $app->getIdentity()

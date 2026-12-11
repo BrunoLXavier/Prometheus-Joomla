@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bloqueios ativos: sem busca nem filtros (a lista é curta e vem de várias tabelas), só a ordem de cada coluna. -->
+<form>
+    <fields name="list">
+        <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="desde ASC"
+            onchange="this.form.submit();"
+            >
+            <option value="nome ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_REGISTRO_ASC</option>
+            <option value="nome DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_REGISTRO_DESC</option>
+            <option value="quem ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_COM_ASC</option>
+            <option value="quem DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_COM_DESC</option>
+            <option value="desde ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_DESDE_ASC</option>
+            <option value="desde DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_DESDE_DESC</option>
+            <option value="ultimo_sinal ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_ULTIMO_SINAL_ASC</option>
+            <option value="ultimo_sinal DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_ULTIMO_SINAL_DESC</option>
+        </field>
+    </fields>
+</form>

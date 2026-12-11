@@ -7,7 +7,7 @@
 use Joomla\CMS\Layout\LayoutHelper;
 
 /**
- * Campos da empresa nas linhas do mockup. Na empresa nova, o CNPJ vem primeiro, com o aviso ao lado (RF-ORG-001,
+ * Campos da empresa nas linhas do mockup. Na empresa nova, o CNPJ vem primeiro, com o aviso logo abaixo (RF-ORG-001,
  * 005): o script da ficha pergunta ao servidor quando o CNPJ digitado fica completo e mostra o aviso sem bloquear a
  * digitação, e preenche o quadro "Raiz do CNPJ"; também atualiza o segmento quando a CNAE muda (RF-ORG-007).
  *
@@ -24,8 +24,8 @@ $linhas = $novo
 ?>
 <?php if ($novo) : ?>
     <div class="row">
-        <div class="col-12 col-md-4"><?php echo $visao->form->renderField('cnpj'); ?></div>
-        <div class="col-12 col-md-8">
+        <div class="col-12"><?php echo $visao->form->renderField('cnpj'); ?></div>
+        <div class="col-12">
             <div class="alert alert-info" role="status" hidden
                 data-prometheus-aviso="<?php echo $visao->escape($visao->pedidos['aviso']); ?>"></div>
         </div>

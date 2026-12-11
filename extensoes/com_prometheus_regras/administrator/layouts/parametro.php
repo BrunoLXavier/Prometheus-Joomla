@@ -6,6 +6,7 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
 
 /**
@@ -20,13 +21,13 @@ $item  = $visao->item;
     <div class="card-body">
         <h2 class="card-title h5"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_PARAMETRO'); ?></h2>
         <dl>
-            <dt><?php echo Text::_('COM_PROMETHEUS_REGRAS_CODIGO'); ?></dt>
+            <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_CODIGO'); ?></dt>
             <dd class="text-break"><?php echo $visao->escape($item->codigo); ?></dd>
-            <dt><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_REGRA'); ?></dt>
+            <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_REGRA'); ?></dt>
             <dd><?php echo $visao->escape($item->regra); ?></dd>
-            <dt><?php echo Text::_('COM_PROMETHEUS_REGRAS_TIPO'); ?></dt>
+            <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_TIPO'); ?></dt>
             <dd><?php echo Text::_(ParametroModel::TIPOS[(string) $item->tipo][0] ?? ''); ?></dd>
-            <dt><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_VALE_HOJE'); ?></dt>
+            <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_VALE_HOJE'); ?></dt>
             <dd>
                 <?php echo LayoutHelper::render(
                     'valor',

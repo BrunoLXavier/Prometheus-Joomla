@@ -22,7 +22,7 @@ class ColaboradoresModel extends ModeloDeLista
 {
     protected const string OPCAO = ColaboradoresComponent::OPCAO;
 
-    private const ORDENAVEIS = ['nome', 'a.created'];
+    private const ORDENAVEIS = ['nome', 'a.created', 'area_principal', 'aptidao', 'a.situacao'];
 
     /** Situação do filtro => situações que a lista mostra. */
     private const SITUACOES = [
@@ -86,6 +86,13 @@ class ColaboradoresModel extends ModeloDeLista
             ->select($db->quoteName(['a.situacao', 'a.checked_out', 'a.checked_out_time']))
             ->select($db->quoteName(['u.username', 'e.name'], ['usuario', 'editor']))
             ->select($nome . ' AS ' . $db->quoteName('nome'))
+            // A área principal pelo código e a aptidão como número (conduzir vale 2, executar 1), para ordenar.
+            ->select('(SELECT MIN(' . $db->quoteName('p.area') . ') FROM '
+                . $db->quoteName('#__prometheus_colaboradores_colaborador_area', 'p') . ' WHERE '
+                . $db->quoteName('p.colaborador_id') . ' = ' . $db->quoteName('a.id') . ' AND '
+                . $db->quoteName('p.principal') . ' = 1) AS ' . $db->quoteName('area_principal'))
+            ->select('(2 * ' . $db->quoteName('a.apto_conduzir') . ' + ' . $db->quoteName('a.apto_executar') . ') AS '
+                . $db->quoteName('aptidao'))
             ->from($db->quoteName('#__prometheus_colaboradores_colaborador', 'a'))
             ->join(
                 'LEFT',

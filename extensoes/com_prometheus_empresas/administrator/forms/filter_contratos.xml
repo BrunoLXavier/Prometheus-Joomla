@@ -65,6 +65,12 @@
             <option value="a.data ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_DATA_ASC</option>
             <option value="a.numero ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_NUMERO_ASC</option>
             <option value="e.razao_social ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_NOME_ASC</option>
+            <option value="a.natureza ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_NATUREZA_ASC</option>
+            <option value="a.natureza DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_NATUREZA_DESC</option>
+            <option value="a.origem ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_ORIGEM_ASC</option>
+            <option value="a.origem DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_ORIGEM_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"

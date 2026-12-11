@@ -11,8 +11,8 @@ use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /**
- * Ficha das Empresas em duas colunas, como no mockup (empilhadas no celular): aba Dados com o formulário (o HTML que
- * a tela da ficha monta, ou os campos nas linhas dadas) e, ao lado, o quadro "Registro" (ou o lateral do registro
+ * Ficha das Empresas em uma coluna (ADR 0016): aba Dados com o formulário (o HTML que a tela da ficha monta, ou os
+ * campos na ordem dada) e, abaixo, o quadro "Registro" (ou o lateral do registro
  * novo); as abas próprias da ficha e as que as outras extensões acrescentam. O inativo, só para leitura, tem no alto o
  * aviso de quem o inativou, quando e por quê. Com Inativar ou Reativar na barra, o registro vai como o cid[] marcado da
  * lista e o diálogo pede o motivo; o diálogo fica fora do formulário, senão o motivo obrigatório e vazio barra a
@@ -41,14 +41,14 @@ $acao  = 'index.php?option=com_prometheus_empresas&view=' . $displayData['ficha'
 
         <?php echo HTMLHelper::_('uitab.addTab', 'fichaAbas', 'dados', Text::_('COM_PROMETHEUS_EMPRESAS_ABA_DADOS')); ?>
         <div class="row">
-            <div class="col-12 col-lg-8">
+            <div class="col-12">
                 <?php echo $displayData['dados'] ?? LayoutHelper::render(
                     'campos',
                     ['form' => $visao->form, 'linhas' => $displayData['linhas'] ?? []],
                     __DIR__
                 ); ?>
             </div>
-            <div class="col-12 col-lg-4">
+            <div class="col-12">
                 <?php if (!empty($item->id)) : ?>
                     <?php echo LayoutHelper::render(
                         'registro',

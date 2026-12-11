@@ -21,9 +21,9 @@ $situacao = $servico instanceof EmpresasService ? ($servico->empresa($empresa)['
 <div class="subform-repeatable-group row align-items-end border-bottom mb-3"
     data-base-name="<?php echo htmlspecialchars($displayData['basegroup']); ?>"
     data-group="<?php echo htmlspecialchars($displayData['group']); ?>">
-    <div class="col-12 col-md-6"><?php echo $form->renderField('empresa_id'); ?></div>
-    <div class="col-12 col-md-4"><?php echo $form->renderField('cargo'); ?></div>
-    <div class="col-12 col-md-2 mb-3">
+    <div class="col-12"><?php echo $form->renderField('empresa_id'); ?></div>
+    <div class="col-12"><?php echo $form->renderField('cargo'); ?></div>
+    <div class="col-12 mb-3">
         <?php if ($situacao !== null) : ?>
             <span class="badge <?php echo $situacao === 'ativo' ? 'bg-success' : 'bg-secondary'; ?>">
                 <?php echo Text::_($situacao === 'ativo'

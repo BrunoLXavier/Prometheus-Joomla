@@ -18,7 +18,7 @@ class MoedasModel extends ListaDoCadastro
 
     protected const BUSCA = ['a.codigo', 'a.nome_pt_br', 'a.nome_en_us', 'a.nome_es_es'];
 
-    protected const ORDENAVEIS = ['a.codigo', 'nome'];
+    protected const ORDENAVEIS = ['a.codigo', 'nome', 'a.simbolo', 'a.casas', 'a.situacao'];
 
     protected function ampliar(QueryInterface $consulta): void
     {

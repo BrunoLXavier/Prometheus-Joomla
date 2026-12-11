@@ -10,6 +10,7 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Configuracao\Administrator\Model\CotacaoModel;
 
 /** @var \Prometheus\Component\Configuracao\Administrator\View\Cotacoes\HtmlView $this */
@@ -23,6 +24,8 @@ $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_configuracao/layout
 $valorEm = $this->base === ''
     ? Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_VALOR_NA_BASE')
     : Text::sprintf('COM_PROMETHEUS_CONFIGURACAO_COLUNA_VALOR_EM', $this->escape($this->base));
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_configuracao&view=cotacoes'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -61,9 +64,29 @@ $valorEm = $this->base === ''
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col" class="text-md-end"><?php echo $valorEm; ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_FONTE'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_COLUNA_REGISTRADA_POR'); ?></th>
+                        <th scope="col" class="text-md-end">
+                            <?php // O título muda com a moeda base: o ícone vem da chave fixa da coluna. ?>
+                            <?php echo HTMLHelper::_('searchtools.sort', $valorEm, 'a.valor', $direcao, $ordem); ?>
+                            <?php echo Dica::html('COM_PROMETHEUS_CONFIGURACAO_COLUNA_VALOR_NA_BASE'); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_FONTE',
+                                'a.fonte',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_REGISTRADA_POR',
+                                'registrada_por',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

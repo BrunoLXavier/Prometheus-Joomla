@@ -36,6 +36,22 @@
     </fields>
     <fields name="list">
         <field
+            name="fullordering"
+            type="list"
+            label="JGLOBAL_SORT_BY"
+            default="texto ASC"
+            onchange="this.form.submit();"
+            >
+            <option value="texto ASC">COM_PROMETHEUS_TERMOS_ORDEM_TEXTO_ASC</option>
+            <option value="texto DESC">COM_PROMETHEUS_TERMOS_ORDEM_TEXTO_DESC</option>
+            <option value="origem ASC">COM_PROMETHEUS_TERMOS_ORDEM_ORIGEM_ASC</option>
+            <option value="origem DESC">COM_PROMETHEUS_TERMOS_ORDEM_ORIGEM_DESC</option>
+            <option value="idioma ASC">COM_PROMETHEUS_TERMOS_ORDEM_PENDENCIA_ASC</option>
+            <option value="idioma DESC">COM_PROMETHEUS_TERMOS_ORDEM_PENDENCIA_DESC</option>
+            <option value="onde ASC">COM_PROMETHEUS_TERMOS_ORDEM_ONDE_TRADUZIR_ASC</option>
+            <option value="onde DESC">COM_PROMETHEUS_TERMOS_ORDEM_ONDE_TRADUZIR_DESC</option>
+        </field>
+        <field
             name="limit"
             type="limitbox"
             label="JGLOBAL_LIST_LIMIT"

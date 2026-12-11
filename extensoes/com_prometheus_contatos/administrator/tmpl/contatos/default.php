@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 use Prometheus\Component\Contatos\Administrator\Extension\ServicoDosContatos;
 
@@ -22,6 +23,8 @@ $direcao    = $this->escape((string) $this->state->get('list.direction'));
 $ficha      = 'index.php?option=com_prometheus_contatos&task=contato.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_contatos/layouts';
 $semValor   = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_contatos&view=contatos'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -44,10 +47,42 @@ $semValor   = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESAS_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_CONTATOS_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESAS_LABEL',
+                                'quantas_empresas',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL',
+                                'a.email',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_LABEL',
+                                'a.finalidade',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONTATOS_COLUNA_SITUACAO',
+                                'a.situacao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -63,7 +98,12 @@ $semValor   = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
                     // quem não edita.
                     $abre              = !$podeEditar || $item->situacao !== 'ativo' || !$bloqueadoPorOutro;
                     $empresas          = array_map(
-                        fn (array $e) => $e['empresa'] . ($e['cargo'] === '' ? '' : ' · ' . $e['cargo']),
+                        fn (array $e) => Referencia::link([
+                            'nome'  => $e['empresa'] . ($e['cargo'] === '' ? '' : ' · ' . $e['cargo']),
+                            'opcao' => 'com_prometheus_empresas',
+                            'ficha' => 'empresa',
+                            'id'    => (int) $e['id'],
+                        ]),
                         $item->empresas
                     );
                     ?>
@@ -96,7 +136,7 @@ $semValor   = Text::_('COM_PROMETHEUS_CONTATOS_SEM_VALOR');
                             </span>
                             <?php echo $empresas === []
                                 ? $semValor
-                                : implode('<br>', array_map([$this, 'escape'], $empresas)); ?>
+                                : implode('<br>', $empresas); ?>
                         </td>
                         <td class="d-block d-md-table-cell text-break">
                             <span class="d-md-none fw-bold">

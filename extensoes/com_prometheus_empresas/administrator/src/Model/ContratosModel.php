@@ -19,7 +19,7 @@ class ContratosModel extends ListaDoCadastro
 
     protected const BUSCA = ['a.numero', 'e.razao_social', 's.sigla'];
 
-    protected const ORDENAVEIS = ['a.data', 'a.numero', 'e.razao_social'];
+    protected const ORDENAVEIS = ['a.data', 'a.numero', 'e.razao_social', 'a.natureza', 'a.origem', 'a.situacao'];
 
     protected const string DIRECAO = 'DESC';
 

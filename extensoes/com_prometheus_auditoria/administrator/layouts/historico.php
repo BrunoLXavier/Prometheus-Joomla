@@ -7,6 +7,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 
 /**
@@ -24,10 +25,10 @@ $formato = Text::_('DATE_FORMAT_LC5');
         <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_ABA_HISTORICO'); ?></caption>
         <thead>
             <tr class="d-none d-md-table-row">
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_QUANDO'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_MOTIVO'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_QUANDO'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_MOTIVO'); ?></th>
             </tr>
         </thead>
         <tbody>

@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Dispensas\HtmlView $this */
 
@@ -15,6 +16,8 @@ use Joomla\CMS\Router\Route;
 $ordem   = $this->escape((string) $this->state->get('list.ordering'));
 $direcao = $this->escape((string) $this->state->get('list.direction'));
 $formato = Text::_('DATE_FORMAT_LC5');
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_regras&view=dispensas'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -47,9 +50,33 @@ $formato = Text::_('DATE_FORMAT_LC5');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_REGISTRO'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_QUEM'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_REGISTRO',
+                                'a.contexto',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_QUEM',
+                                'quem',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO',
+                                'a.motivo',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -62,7 +89,12 @@ $formato = Text::_('DATE_FORMAT_LC5');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_REQUISITO'); ?>
                             </span>
-                            <?php echo $this->escape($item->requisito); ?>
+                            <?php echo Referencia::link([
+                                'nome'  => $item->requisito,
+                                'opcao' => 'com_prometheus_regras',
+                                'ficha' => 'requisito',
+                                'id'    => (int) $item->requisito_id,
+                            ]); ?>
                         </td>
                         <td class="d-block d-md-table-cell text-break">
                             <span class="d-md-none fw-bold">

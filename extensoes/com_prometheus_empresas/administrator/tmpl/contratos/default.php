@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\View\Rotulos;
 
@@ -21,6 +22,8 @@ $ordem      = $this->escape((string) $this->state->get('list.ordering'));
 $direcao    = $this->escape((string) $this->state->get('list.direction'));
 $ficha      = 'index.php?option=com_prometheus_empresas&task=contrato.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts';
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_empresas&view=contratos'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -65,9 +68,33 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_NATUREZA_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_CAMPO_NATUREZA_LABEL',
+                                'a.natureza',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL',
+                                'a.origem',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO',
+                                'a.situacao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -106,7 +133,12 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_EMPRESAS_COLUNA_EMPRESA'); ?>
                             </span>
-                            <?php echo $this->escape($item->empresa . $sigla); ?>
+                            <?php echo Referencia::link([
+                                'nome'  => $item->empresa . $sigla,
+                                'opcao' => 'com_prometheus_empresas',
+                                'ficha' => 'empresa',
+                                'id'    => (int) $item->empresa_id,
+                            ]); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">

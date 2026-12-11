@@ -1,8 +1,8 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "prometheus_admin",
-  "version": "1.0.0",
-  "description": "Identidade da Firjan SENAI e camada responsiva sobre o Atum. O index.php herdado do Atum só usa o template.user: redefinido aqui, ele traz o tema do Prometheus antes do user.css do Administrador.",
+  "version": "1.1.0",
+  "description": "Identidade da Firjan SENAI, camada responsiva e peças comuns das telas (ADR 0016) sobre o Atum. O index.php herdado do Atum só usa o template.user: redefinido aqui, ele traz o tema do Prometheus antes do user.css do Administrador. Os scripts das telas entram pela área de mensagens (html/layouts/joomla/system/message.php).",
   "license": "Proprietária",
   "assets": [
     {
@@ -14,6 +14,22 @@
       ]
     },
     {
+      "name": "template.prometheus_admin.telas",
+      "type": "style",
+      "uri": "telas.css",
+      "dependencies": [
+        "template.prometheus_admin"
+      ]
+    },
+    {
+      "name": "template.prometheus_admin.janela-e-listas",
+      "type": "style",
+      "uri": "janela-e-listas.css",
+      "dependencies": [
+        "template.prometheus_admin.telas"
+      ]
+    },
+    {
       "name": "template.user",
       "type": "style",
       "uri": "user.css",
@@ -21,8 +37,111 @@
       "dependencies": [
         "template.active",
         "template.active.language",
-        "template.prometheus_admin"
+        "template.prometheus_admin",
+        "template.prometheus_admin.telas",
+        "template.prometheus_admin.janela-e-listas"
       ]
+    },
+    {
+      "name": "template.prometheus_admin.comum",
+      "type": "script",
+      "uri": "comum.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "template.prometheus_admin.dica",
+      "type": "script",
+      "uri": "dica.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "template.prometheus_admin.barra-de-preenchimento",
+      "type": "script",
+      "uri": "barra-de-preenchimento.js",
+      "dependencies": [
+        "core",
+        "template.prometheus_admin.comum"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "template.prometheus_admin.lista-de-erros",
+      "type": "script",
+      "uri": "lista-de-erros.js",
+      "dependencies": [
+        "core",
+        "template.prometheus_admin.comum"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "template.prometheus_admin.blocos",
+      "type": "script",
+      "uri": "blocos.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "template.prometheus_admin.janela",
+      "type": "script",
+      "uri": "janela.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "template.prometheus_admin.filtros",
+      "type": "script",
+      "uri": "filtros.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "template.prometheus_admin.mensagens",
+      "type": "script",
+      "uri": "mensagens.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "template.prometheus_admin.links",
+      "type": "script",
+      "uri": "links.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      }
     }
   ]
 }

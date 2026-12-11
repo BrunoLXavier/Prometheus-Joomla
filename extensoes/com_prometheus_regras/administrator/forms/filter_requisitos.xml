@@ -40,6 +40,12 @@
             <option value="a.codigo DESC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_DESC</option>
             <option value="a.componente ASC">COM_PROMETHEUS_REGRAS_ORDEM_COMPONENTE_ASC</option>
             <option value="a.componente DESC">COM_PROMETHEUS_REGRAS_ORDEM_COMPONENTE_DESC</option>
+            <option value="a.transicao_id ASC">COM_PROMETHEUS_REGRAS_ORDEM_TRANSICAO_ASC</option>
+            <option value="a.transicao_id DESC">COM_PROMETHEUS_REGRAS_ORDEM_TRANSICAO_DESC</option>
+            <option value="grupo ASC">COM_PROMETHEUS_REGRAS_ORDEM_DISPENSAVEL_POR_ASC</option>
+            <option value="grupo DESC">COM_PROMETHEUS_REGRAS_ORDEM_DISPENSAVEL_POR_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_REGRAS_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_REGRAS_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"

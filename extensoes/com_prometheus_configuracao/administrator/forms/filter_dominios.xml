@@ -31,6 +31,12 @@
             <option value="nome DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_NOME_DESC</option>
             <option value="a.codigo ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_CODIGO_ASC</option>
             <option value="a.codigo DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_CODIGO_DESC</option>
+            <option value="a.usado_em ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_USADO_EM_ASC</option>
+            <option value="a.usado_em DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_USADO_EM_DESC</option>
+            <option value="valores ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_VALORES_ASC</option>
+            <option value="valores DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_VALORES_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"

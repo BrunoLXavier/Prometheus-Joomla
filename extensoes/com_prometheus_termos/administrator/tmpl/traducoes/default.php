@@ -18,6 +18,10 @@ $origens = [
     'moeda'   => ['COM_PROMETHEUS_TERMOS_ORIGEM_MOEDA_DE', 'COM_PROMETHEUS_TERMOS_TRADUZIR_MOEDA'],
     'email'   => ['COM_PROMETHEUS_TERMOS_ORIGEM_EMAIL_DE', 'COM_PROMETHEUS_TERMOS_TRADUZIR_EMAIL'],
 ];
+$ordem   = $this->escape((string) $this->state->get('list.ordering'));
+$direcao = $this->escape((string) $this->state->get('list.direction'));
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_termos&view=traducoes'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -42,10 +46,42 @@ $origens = [
                 </caption>
                 <thead>
                     <tr class="d-none d-md-table-row">
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_TEXTO'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_ORIGEM'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_PENDENCIA'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_ONDE_TRADUZIR'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_TERMOS_COLUNA_TEXTO',
+                                'texto',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_TERMOS_COLUNA_ORIGEM',
+                                'origem',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_TERMOS_COLUNA_PENDENCIA',
+                                'idioma',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_TERMOS_COLUNA_ONDE_TRADUZIR',
+                                'onde',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

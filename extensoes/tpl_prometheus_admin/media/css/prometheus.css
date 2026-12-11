@@ -270,9 +270,22 @@ html .js-stools-container-bar .btn-toolbar .js-stools-btn-clear[disabled] {
     border-color: var(--prometheus-linha-2);
 }
 
-/* A seleção com busca travada (ficha só leitura ou de outra pessoa): o choices do Atum pinta o texto de branco. */
+/* A seleção com busca travada (ficha só leitura, de outra pessoa ou consulta em janela): o choices do Atum pinta o
+   texto de branco e mantém o × e a seta, que parecem clicáveis. Fica com a cara do campo só leitura ao lado. */
 .choices.is-disabled {
     --choices-item-disabled-color: var(--prometheus-tinta);
+}
+
+/* [data-type] vence a regra do tema escuro do Atum, que repõe a seta e o fundo azul. */
+html .choices.is-disabled[data-type] .choices__inner {
+    cursor: default;
+    background: var(--form-control-bg-disabled);
+}
+
+.choices.is-disabled::after,
+.choices.is-disabled .choices__button,
+.choices.is-disabled .choices__button_joomla {
+    display: none;
 }
 
 /* ---------- Tela de entrada: cartão com a linha do destaque sobre a trama ---------- */

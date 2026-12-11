@@ -51,6 +51,14 @@
             <option value="a.nome ASC">COM_PROMETHEUS_CONTATOS_ORDEM_NOME_ASC</option>
             <option value="a.nome DESC">COM_PROMETHEUS_CONTATOS_ORDEM_NOME_DESC</option>
             <option value="a.created DESC">COM_PROMETHEUS_CONTATOS_ORDEM_RECENTES</option>
+            <option value="quantas_empresas ASC">COM_PROMETHEUS_CONTATOS_ORDEM_EMPRESAS_ASC</option>
+            <option value="quantas_empresas DESC">COM_PROMETHEUS_CONTATOS_ORDEM_EMPRESAS_DESC</option>
+            <option value="a.email ASC">COM_PROMETHEUS_CONTATOS_ORDEM_EMAIL_ASC</option>
+            <option value="a.email DESC">COM_PROMETHEUS_CONTATOS_ORDEM_EMAIL_DESC</option>
+            <option value="a.finalidade ASC">COM_PROMETHEUS_CONTATOS_ORDEM_FINALIDADE_ASC</option>
+            <option value="a.finalidade DESC">COM_PROMETHEUS_CONTATOS_ORDEM_FINALIDADE_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_CONTATOS_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_CONTATOS_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"

@@ -21,6 +21,12 @@
             <option value="a.created ASC">COM_PROMETHEUS_REGRAS_ORDEM_QUANDO_ASC</option>
             <option value="r.codigo ASC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_ASC</option>
             <option value="r.codigo DESC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_DESC</option>
+            <option value="a.contexto ASC">COM_PROMETHEUS_REGRAS_ORDEM_REGISTRO_ASC</option>
+            <option value="a.contexto DESC">COM_PROMETHEUS_REGRAS_ORDEM_REGISTRO_DESC</option>
+            <option value="quem ASC">COM_PROMETHEUS_REGRAS_ORDEM_QUEM_ASC</option>
+            <option value="quem DESC">COM_PROMETHEUS_REGRAS_ORDEM_QUEM_DESC</option>
+            <option value="a.motivo ASC">COM_PROMETHEUS_REGRAS_ORDEM_MOTIVO_ASC</option>
+            <option value="a.motivo DESC">COM_PROMETHEUS_REGRAS_ORDEM_MOTIVO_DESC</option>
         </field>
         <field
             name="limit"

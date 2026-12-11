@@ -24,7 +24,7 @@ class ContatosModel extends ModeloDeLista
 {
     protected const string OPCAO = ContatosComponent::OPCAO;
 
-    private const ORDENAVEIS = ['a.nome', 'a.email', 'a.created'];
+    private const ORDENAVEIS = ['a.nome', 'a.email', 'a.created', 'quantas_empresas', 'a.finalidade', 'a.situacao'];
 
     /** Situação do filtro => situações que a lista mostra. */
     private const SITUACOES = [
@@ -86,6 +86,10 @@ class ContatosModel extends ModeloDeLista
         $consulta = $db->createQuery()
             ->select($db->quoteName(['a.id', 'a.nome', 'a.email', 'a.finalidade', 'a.situacao', 'a.checked_out']))
             ->select($db->quoteName(['a.checked_out_time', 'u.name'], ['checked_out_time', 'editor']))
+            // A coluna Empresas mostra os nomes, que são das Empresas (só pelo serviço): ordena pela quantidade.
+            ->select('(SELECT COUNT(*) FROM ' . $db->quoteName('#__prometheus_contatos_contato_empresa', 'v')
+                . ' WHERE ' . $db->quoteName('v.contato_id') . ' = ' . $db->quoteName('a.id') . ') AS '
+                . $db->quoteName('quantas_empresas'))
             ->from($db->quoteName('#__prometheus_contatos_contato', 'a'))
             ->join(
                 'LEFT',
@@ -124,7 +128,11 @@ class ContatosModel extends ModeloDeLista
                 : $fonte->rotulo('finalidade_tratamento', $codigo);
             $item->finalidadeRotulo = $rotulos[$codigo];
             $item->empresas         = array_map(
-                fn (array $l) => ['empresa' => $this->siglaDaEmpresa($l['empresa_id']), 'cargo' => $l['cargo']],
+                fn (array $l) => [
+                    'id'      => (int) $l['empresa_id'],
+                    'empresa' => $this->siglaDaEmpresa($l['empresa_id']),
+                    'cargo'   => $l['cargo'],
+                ],
                 $ligacoes[(int) $item->id] ?? []
             );
         }

@@ -31,6 +31,10 @@
             <option value="a.termo_pt_br DESC">COM_PROMETHEUS_TERMOS_ORDEM_TERMO_DESC</option>
             <option value="a.codigo ASC">COM_PROMETHEUS_TERMOS_ORDEM_CODIGO_ASC</option>
             <option value="a.codigo DESC">COM_PROMETHEUS_TERMOS_ORDEM_CODIGO_DESC</option>
+            <option value="sinonimos ASC">COM_PROMETHEUS_TERMOS_ORDEM_SINONIMOS_ASC</option>
+            <option value="sinonimos DESC">COM_PROMETHEUS_TERMOS_ORDEM_SINONIMOS_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_TERMOS_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_TERMOS_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"

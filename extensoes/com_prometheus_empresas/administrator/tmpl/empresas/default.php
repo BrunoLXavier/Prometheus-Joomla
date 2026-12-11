@@ -23,6 +23,8 @@ $ordem      = $this->escape((string) $this->state->get('list.ordering'));
 $direcao    = $this->escape((string) $this->state->get('list.direction'));
 $ficha      = 'index.php?option=com_prometheus_empresas&task=empresa.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts';
+// Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
+$this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_empresas&view=empresas'); ?>"
     method="post" name="adminForm" id="adminForm">
@@ -58,11 +60,51 @@ $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_empresas/layouts
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_SIGLA_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_UF_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_PORTE_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_SEGMENTO_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_CAMPO_SIGLA_LABEL',
+                                'sigla',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_CAMPO_UF_LABEL',
+                                'a.uf',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_CAMPO_PORTE_LABEL',
+                                'a.porte',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_CAMPO_SEGMENTO_LABEL',
+                                'segmento',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO',
+                                'a.situacao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

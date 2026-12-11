@@ -20,7 +20,7 @@ class ParametrosModel extends ListaDasRegras
 
     protected const BUSCA = ['a.codigo', 'a.regra'];
 
-    protected const ORDENAVEIS = ['a.codigo', 'a.regra'];
+    protected const ORDENAVEIS = ['a.codigo', 'a.regra', 'valor', 'desde', 'proximo_inicio'];
 
     private const VIGENCIAS = '#__prometheus_regras_vigencia';
 

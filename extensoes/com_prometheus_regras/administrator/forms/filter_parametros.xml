@@ -21,6 +21,12 @@
             <option value="a.codigo DESC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_DESC</option>
             <option value="a.regra ASC">COM_PROMETHEUS_REGRAS_ORDEM_REGRA_ASC</option>
             <option value="a.regra DESC">COM_PROMETHEUS_REGRAS_ORDEM_REGRA_DESC</option>
+            <option value="valor ASC">COM_PROMETHEUS_REGRAS_ORDEM_VALE_HOJE_ASC</option>
+            <option value="valor DESC">COM_PROMETHEUS_REGRAS_ORDEM_VALE_HOJE_DESC</option>
+            <option value="desde ASC">COM_PROMETHEUS_REGRAS_ORDEM_DESDE_ASC</option>
+            <option value="desde DESC">COM_PROMETHEUS_REGRAS_ORDEM_DESDE_DESC</option>
+            <option value="proximo_inicio ASC">COM_PROMETHEUS_REGRAS_ORDEM_PROXIMA_ASC</option>
+            <option value="proximo_inicio DESC">COM_PROMETHEUS_REGRAS_ORDEM_PROXIMA_DESC</option>
         </field>
         <field
             name="limit"

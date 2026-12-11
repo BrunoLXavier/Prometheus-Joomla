@@ -5,7 +5,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <description>TPL_PROMETHEUS_ADMIN_XML_DESCRIPTION</description>
     <inheritable>0</inheritable>
     <parent>atum</parent>
@@ -21,6 +21,7 @@
         <folder>css</folder>
         <folder>fonts</folder>
         <folder>images</folder>
+        <folder>js</folder>
     </media>
     <!-- As posições do Atum, que o index.php herdado usa: sem elas, o Gerenciador de Módulos não as oferece. -->
     <positions>

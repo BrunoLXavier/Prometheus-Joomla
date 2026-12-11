@@ -68,6 +68,12 @@
             <option value="nome ASC">COM_PROMETHEUS_COLABORADORES_ORDEM_NOME_ASC</option>
             <option value="nome DESC">COM_PROMETHEUS_COLABORADORES_ORDEM_NOME_DESC</option>
             <option value="a.created DESC">COM_PROMETHEUS_COLABORADORES_ORDEM_RECENTES</option>
+            <option value="area_principal ASC">COM_PROMETHEUS_COLABORADORES_ORDEM_AREA_ASC</option>
+            <option value="area_principal DESC">COM_PROMETHEUS_COLABORADORES_ORDEM_AREA_DESC</option>
+            <option value="aptidao ASC">COM_PROMETHEUS_COLABORADORES_ORDEM_APTO_ASC</option>
+            <option value="aptidao DESC">COM_PROMETHEUS_COLABORADORES_ORDEM_APTO_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_COLABORADORES_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_COLABORADORES_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"

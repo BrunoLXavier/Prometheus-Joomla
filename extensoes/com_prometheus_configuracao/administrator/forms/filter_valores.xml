@@ -33,6 +33,12 @@
             <option value="a.codigo DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_CODIGO_DESC</option>
             <option value="a.rotulo_pt_br ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_ROTULO_ASC</option>
             <option value="a.rotulo_pt_br DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_ROTULO_DESC</option>
+            <option value="a.rotulo_en_us ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_EN_US_ASC</option>
+            <option value="a.rotulo_en_us DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_EN_US_DESC</option>
+            <option value="a.rotulo_es_es ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_ES_ES_ASC</option>
+            <option value="a.rotulo_es_es DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_ES_ES_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"

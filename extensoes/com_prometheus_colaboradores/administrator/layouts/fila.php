@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\UserFactoryInterface;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Colaboradores\Administrator\View\TextoDaCarga;
 
 /**
@@ -47,8 +48,8 @@ $colunas   = [
         <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_FILAS_TITULO'); ?></caption>
         <thead>
             <tr class="d-none d-md-table-row">
-                <th scope="col" class="w-1"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_POS'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_COLABORADOR'); ?></th>
+                <th scope="col" class="w-1"><?php echo Dica::coluna('COM_PROMETHEUS_COLABORADORES_COLUNA_POS'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_COLABORADORES_COLUNA_COLABORADOR'); ?></th>
                 <?php foreach ($colunas as $coluna) : ?>
                     <th scope="col"><?php echo Text::_($coluna); ?></th>
                 <?php endforeach; ?>

@@ -39,6 +39,7 @@ As do plano da entrega 2 (`docs/planos/2026-12-04-entrega-2-cadastros.md`, "Rest
 - [ ] `tpl_prometheus_admin`: scripts `barra-de-preenchimento.js` (lê `[required]` do `form.form-validate`, "N de M obrigatórios preenchidos · Faltam … · → Ir"), `lista-de-erros.js` (transforma a lista de erros do formulário em itens com "→ Ir" que rola e põe o foco), `blocos.js` (recolher e expandir pelo título, `aria-expanded`, escolha no `localStorage` por tela), `janela.js` (minimizar, maximizar só acima de 768 px, fechar, sobre o `joomla-dialog`); CSS da área de mensagens abaixo da barra de botões, com × em cada mensagem, dos filtros abertos no computador e recolhidos no celular, das etiquetas × dos filtros ativos e do "→ Ir" em pílula.
 - [ ] Rolagem única (RI-58): CSS do `tpl_prometheus_admin` com a barra vertical sempre visível e sem rolagem vertical interna em tabela, bloco ou lista.
 - [ ] Consulta de outro registro em janela (RI-09, ADR 0018): `lib_prometheus` com o layout do link para registro (abre a leitura na janela padrão, com "Abrir como página"); visão de leitura em janela (`tmpl=component`) de empresa, contato, colaborador e prospecção; ligar nas referências das telas da 3a e das entregas 1 e 2.
+- [ ] Referências e links (chamados A66 e A77): ícone e texto no link que abre em nova aba ou em janela; toda referência a registro é link para consultá-lo, conforme a ACL.
 - [ ] Escolha de colunas: conferir no código da etiqueta 6.2 do `joomla/joomla-cms` o seletor nativo (`table.columns`); se existir, ligar em todas as listas do Prometheus; se não, script do template com a escolha por usuário e lista.
 - [ ] `ferramentas/verificar-padrao-de-telas`: recusa código de requisito ou da documentação nos `.ini` e nos layouts (expressão para `RN-`, `RF-`, `RI-`, `C\d\d`, `D-\d`, `E-\d`, `M[0-5]\b`), com lista de exceções que só diminui; `verificar-idiomas.php` exige o `_DICA` de todo rótulo de campo e de coluna.
 - [ ] Telas das entregas 1 e 2: trocar os textos que hoje mostram código, acrescentar os `_DICA`, ligar os scripts; sem mudar regra.
@@ -73,6 +74,7 @@ As do plano da entrega 2 (`docs/planos/2026-12-04-entrega-2-cadastros.md`, "Rest
 - [ ] Casos de uso: `RegistrarDemanda` (cria a prospecção pelo `ProspeccoesService::criar()`, da tarefa 3.6, com o Líder igual a quem registra), `ResponderQuestionario` (grava a resposta com o texto da versão e preenche a qualificação pelo `ProspeccoesService::qualificar()`), `PublicarVersao` (arquiva a anterior), `DecidirAderencia` (ação `prometheus.decidir_aderencia`).
 - [ ] Tabelas: `demanda`, `questionario_versao`, `pergunta`, `opcao`, `resposta`, `resposta_item`.
 - [ ] Telas do mockup: Registrar demanda (com o erro), Responder o questionário (janela, progresso fixo, "→ Ir"), Revisar respostas, Versões do questionário L, Editar a versão (rascunho; publicada só leitura).
+- [ ] Escolhida a empresa, em qualquer porta, as prospecções anteriores da mesma raiz aparecem no bloco da empresa, com link (chamado A56, RF-DEM-007).
 - [ ] Semente da versão 2: converter as 16 perguntas de `src/componentes/questionario/semente.ts` da versão congelada (ler por `add_repo` de `BrunoLXavier/Prometheus`, só leitura) num arquivo de semente do componente, idempotente pelo código da versão.
 - [ ] Domínios porta de entrada, resultado da aderência, papel da pergunta e decisão da Coordenação; ACL; pacote e menu.
 - [ ] Conferir: critérios de RF-PRO-001, RF-DEM-008, 012 e 013 no Joomla descartável, a 360 px.
@@ -86,6 +88,8 @@ Esta tarefa depende do `ProspeccoesService` da tarefa 3.6: faça a 3.6 antes, ou
 - [ ] `ProspeccoesService`: `criar(array $dados): int`, `qualificar(int $id, array $resultado): void`, `prospeccao(int $id): ?array`, `trocarLider(int $id, int $colaboradorId): void`, `cargaDeConducao(array $colaboradorIds): array`.
 - [ ] Tabelas: `prospeccao`, `prospeccao_sequencia`, `prospeccao_pessoa` (grupo, ponto focal), `prospeccao_empresa`; o workflow "Prospecção" no `com_workflow` com os 7 estágios e as transições das etapas 1 e 2 e de encerramento, e os requisitos em `#__prometheus_regras_requisito_transicao`.
 - [ ] Telas do mockup: Prospecções L, Ficha (régua, cabeçalho, quadro), janelas Dados da prospecção, Empresas, Histórico, etapa já feita, Preencher (página `layout=secao&secao=<x>&tmpl=component`), Transição recusada.
+- [ ] Campo de relação da `lib_prometheus` (chamados A54 e A55): busca (empresa também por CNPJ), "Novo" em janela que volta com o registro escolhido e "Consultar" em janela, conforme a ACL; usado nas pessoas e na empresa da prospecção e, na 3.5, no Registrar demanda.
+- [ ] Tags da seção Enquadramento aceitam termo novo (chamado A67, RD-19).
 - [ ] Ouvintes por evento: `onPrometheusCargaDoColaborador` (condução, a partir da Apresentação, RN-78, mais as pendentes, pela Delegação), `onPrometheusDependenciasDoRegistro` (empresa, contato e colaborador citados), `onPrometheusProspeccoesAceitasDaRaiz` (evento novo na biblioteca, `ProspeccoesAceitasDaRaizEvent`, que o adaptador da porta `ProspeccoesAceitasDaRaiz` das Empresas passa a disparar; responde zero até a 3b).
 - [ ] Domínios temperatura e etapas; ACL (inclui `prometheus.enquadrar` e `prometheus.transicao_excecao`); pacote e menu.
 - [ ] Conferir: pontos de atenção 1 e 2; critérios de RF-PRO-004, 012, 013, RN-71 (dispensa) e RI-10 (régua a 360 px).
@@ -115,7 +119,7 @@ Esta tarefa depende do `ProspeccoesService` da tarefa 3.6: faça a 3.6 antes, ou
 - [ ] Pacote 1.2.0 com tudo acima; `verificar-atualizacoes-sql.sh` verde.
 - [ ] Conferir no Joomla descartável: instalar 1.1.0, criar dados fictícios das entregas 1 e 2, atualizar para 1.2.0 (ponto de atenção 7).
 - [ ] Instalar na AL_XAVIER pelo Remote Control: cópia do banco e dos arquivos antes, comparação do núcleo depois; falhou, restaura com o ok do Bruno.
-- [ ] Roteiro `docs/verificacao/entrega-3a.md`, um passo por critério de aceite, com dados fictícios, e a lista dos requisitos de componentes ainda não instalados (decisão 8A); entregar ao Bruno.
+- [ ] Roteiro `docs/verificacao/entrega-3a.md` (com um passo em que um usuário de PMO de PDI acha onde cadastrar empresa, chamado do Azure), um passo por critério de aceite, com dados fictícios, e a lista dos requisitos de componentes ainda não instalados (decisão 8A); entregar ao Bruno.
 
 ### Tarefa 3.10: testes (depois da verificação do Bruno)
 

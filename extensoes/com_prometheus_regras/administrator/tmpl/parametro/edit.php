@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Parametro\HtmlView $this */
 
@@ -25,11 +26,11 @@ echo HTMLHelper::_('uitab.startTabSet', 'fichaAbas', ['active' => 'dados', 'reca
 <?php echo HTMLHelper::_('uitab.addTab', 'fichaAbas', 'dados', Text::_('COM_PROMETHEUS_REGRAS_ABA_DADOS')); ?>
 <form action="<?php echo $acao; ?>" method="post" name="adminForm" id="item-form" class="form-validate">
         <div class="row">
-            <div class="col-lg-9">
+            <div class="col-12">
                 <h2 class="h4"><?php echo Text::_('COM_PROMETHEUS_REGRAS_NOVA_VIGENCIA'); ?></h2>
                 <?php echo $this->form->renderFieldset('vigencia'); ?>
             </div>
-            <div class="col-lg-3">
+            <div class="col-12">
                 <?php echo LayoutHelper::render('parametro', ['view' => $this], $layouts); ?>
             </div>
         </div>
@@ -41,10 +42,10 @@ echo HTMLHelper::_('uitab.startTabSet', 'fichaAbas', ['active' => 'dados', 'reca
         <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_REGRAS_VIGENCIAS'); ?></caption>
         <thead>
             <tr class="d-none d-md-table-row">
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_VALOR'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_DE'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_ATE'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_VALOR'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_DE'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_ATE'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO'); ?></th>
             </tr>
         </thead>
         <tbody>

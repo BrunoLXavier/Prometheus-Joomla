@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
  * Ficha do termo: aba Dados com o formulário e o quadro "Registro" (situação, origem, quando foi criado e alterado), e
@@ -29,16 +30,16 @@ $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_termos/layouts';
 
         <?php echo HTMLHelper::_('uitab.addTab', 'fichaAbas', 'dados', Text::_('COM_PROMETHEUS_TERMOS_ABA_DADOS')); ?>
         <div class="row">
-            <div class="col-lg-9">
+            <div class="col-12">
                 <?php echo $this->form->renderFieldset('dados'); ?>
             </div>
             <?php if (!empty($item->id)) : ?>
-                <div class="col-lg-3">
+                <div class="col-12">
                     <div class="card">
                         <div class="card-body">
                             <h2 class="card-title h5"><?php echo Text::_('COM_PROMETHEUS_TERMOS_REGISTRO'); ?></h2>
                             <dl>
-                                <dt><?php echo Text::_('COM_PROMETHEUS_TERMOS_COLUNA_SITUACAO'); ?></dt>
+                                <dt><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_COLUNA_SITUACAO'); ?></dt>
                                 <dd>
                                     <?php echo LayoutHelper::render(
                                         'situacao',
@@ -46,17 +47,17 @@ $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_termos/layouts';
                                         $layouts
                                     ); ?>
                                 </dd>
-                                <dt><?php echo Text::_('COM_PROMETHEUS_TERMOS_ORIGEM'); ?></dt>
+                                <dt><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_ORIGEM'); ?></dt>
                                 <dd>
                                     <?php echo $item->origem === 'arquivo'
                                         ? Text::_('COM_PROMETHEUS_TERMOS_ORIGEM_ARQUIVO_VERSIONADO')
                                         : Text::_('COM_PROMETHEUS_TERMOS_ORIGEM_TELA'); ?>
                                 </dd>
-                                <dt><?php echo Text::_('COM_PROMETHEUS_TERMOS_CRIADO_EM'); ?></dt>
+                                <dt><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_CRIADO_EM'); ?></dt>
                                 <dd>
                                     <?php echo HTMLHelper::_('date', $item->created, Text::_('DATE_FORMAT_LC5')); ?>
                                 </dd>
-                                <dt><?php echo Text::_('COM_PROMETHEUS_TERMOS_ALTERADO_EM'); ?></dt>
+                                <dt><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_ALTERADO_EM'); ?></dt>
                                 <dd>
                                     <?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC5')); ?>
                                 </dd>
