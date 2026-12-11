@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrada (3a): telas da entrega 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: alta fidelidade para o Bruno validar a Base pelas telas
+   IDEA a própria administração do Joomla (Atum) vestida de Firjan SENAI, clicável
+   PICTURE a moldura da tela, grande, trocando entre computador e celular de 360 px
+   COLOUR neutros Firjan, destaque #00ABE5 só como fundo, texto #212529; noite em grafite
+   TYPE a fonte em teste (Figtree, Plus Jakarta Sans ou Manrope) dentro da moldura; Inter na casca
+   LAYOUT casca: barra de escolhas em cima, moldura embaixo; no celular a moldura de 360 px centralizada */
+:root{color-scheme:light dark;--cbg:light-dark(#f3f4f6,#0f1215);--cink:light-dark(#212529,#e9ecef);--cink2:light-dark(#505153,#aeb4bb);--cline:light-dark(#d6d9df,#2c333a);--cpan:light-dark(#fff,#171b20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--cbg);color:var(--cink);font:15px/1.5 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip;margin:0}
+.casca{padding-block:20px 40px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));max-width:1480px;margin:0 auto}
+.casca h1{font-size:26px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.casca .sub{color:var(--cink2);margin:0 0 16px;max-width:75ch}
+.esc{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--cpan);border:1px solid var(--cline);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.esc fieldset{border:0;margin:0;padding:0;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.esc legend{float:left;font-size:13px;color:var(--cink2);margin-right:6px}
+.seg{border:1px solid var(--cline);background:transparent;color:var(--cink);border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
+.seg[aria-pressed=true]{background:#00abe5;border-color:#00abe5;color:#212529;font-weight:600}
+.telas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.telas .g{font-size:12px;color:var(--cink2);align-self:center;margin:0 2px 0 8px}
+.nota{background:var(--cpan);border:1px solid var(--cline);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.nota .req{font-size:13px;color:var(--cink2);white-space:nowrap}
+@media(max-width:700px){.nota{grid-template-columns:1fr}.nota .req{white-space:normal}}
+.palco{display:flex;justify-content:center}
+.palco.pc .fr{width:100%;min-height:760px}
+.palco.cel .fr{width:360px;min-height:740px;border-radius:22px;box-shadow:0 0 0 8px light-dark(#2b2f33,#3a4148)}
+.palco.pc{overflow-x:auto}.palco.pc .fr{min-width:980px}
+
+/* ===== Moldura: tpl_prometheus_admin (filho do Atum) ===== */
+.fr{--bg:#f3f4f6;--sf:#fff;--ink:#212529;--ink2:#505153;--ink3:#6b6c70;--line:#e2e4e9;--line2:#cfd3da;--acc:#00abe5;--onacc:#212529;--link:#00729a;--side:#1d2226;--sideink:#dfe3e8;--sidemut:#9aa3ad;--head:#fff;--ok:#1e7a46;--okbg:#e2f3e8;--avbg:#fff4d6;--avink:#6b4a00;--erbg:#fbe3e1;--erink:#9b1c14;--sel:#e6f7fd;--grid:rgba(0,171,229,.07)}
+.fr.escuro{--bg:#111417;--sf:#1a1f24;--ink:#e9ecef;--ink2:#b4bac1;--ink3:#959ca4;--line:#2c333a;--line2:#3a424b;--acc:#00abe5;--onacc:#0b1a20;--link:#5cc9f2;--side:#0b0e11;--sideink:#dfe3e8;--sidemut:#8b949e;--head:#161a1e;--ok:#6fd49a;--okbg:#173524;--avbg:#3a2f12;--avink:#f3d58a;--erbg:#3d1916;--erink:#ffb4ab;--sel:#0f2b36;--grid:rgba(0,171,229,.09)}
+.fr{background:var(--bg);color:var(--ink);font-family:var(--fonte);font-size:14px;line-height:1.5;border:1px solid var(--line2);overflow:hidden;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto 1fr;position:relative}
+.fr *{font-family:inherit}
+.fr a{color:var(--link)}
+.cab{grid-column:1/3;background:var(--head);border-bottom:2px solid var(--acc);display:flex;align-items:center;gap:14px;padding:0 16px;height:56px;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:12px 12px}
+.marca{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;width:200px}
+.marca svg{flex:none}
+.titulo{font-size:18px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;margin:0}
+.cabd{display:flex;gap:6px;align-items:center;margin-left:auto}
+.ib{width:40px;height:40px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ib:hover{border-color:var(--line2)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--onacc);font-weight:700;font-size:13px;display:grid;place-items:center;border:0;cursor:pointer}
+.hamb{display:none}
+.lado{background:var(--side);color:var(--sideink);padding:12px 0;font-size:14px}
+.lado .gr{display:flex;align-items:center;gap:8px;padding:10px 18px 4px;font-size:12px;color:var(--sidemut);font-weight:600}
+.lado a{display:block;color:var(--sideink);text-decoration:none;padding:7px 18px 7px 30px;border-left:3px solid transparent}
+.lado a:hover{background:rgba(255,255,255,.05)}
+.lado a.at{border-left-color:var(--acc);background:rgba(0,171,229,.12);color:#fff;font-weight:600}
+.lado .pai{padding:8px 18px;display:flex;justify-content:space-between;color:var(--sideink);font-weight:600}
+.lado hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:10px 0}
+.conteudo{display:flex;flex-direction:column;min-height:0}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--line)}
+.b{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:6px;border:1px solid var(--line2);background:var(--sf);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.b:hover{border-color:var(--ink3)}
+.b.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.b.per{color:var(--erink);border-color:color-mix(in srgb,var(--erink) 45%,transparent)}
+.b.dir{margin-left:auto}
+.b:focus-visible,.seg:focus-visible,.ib:focus-visible,.fld:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tbm{display:none}
+.area{padding:18px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.msg{border-radius:8px;padding:10px 14px;display:flex;gap:10px;align-items:flex-start}
+.msg.aviso{background:var(--avbg);color:var(--avink)}
+.msg.erro{background:var(--erbg);color:var(--erink)}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.info{background:var(--sel);color:var(--ink)}
+.busca{display:flex;gap:8px;flex-wrap:wrap}
+.busca .fld{flex:1 1 220px}
+.fld{width:100%;min-height:38px;border:1px solid var(--line2);border-radius:6px;background:var(--sf);color:var(--ink);padding:7px 10px;font-size:14px}
+textarea.fld{min-height:72px;resize:vertical}
+.fld[readonly]{background:var(--bg);color:var(--ink2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:2px 10px;color:var(--ink2)}
+.pl{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pl.ok{background:var(--okbg);color:var(--ok)}
+.pl.in{background:var(--line);color:var(--ink2)}
+.pl.pr{background:var(--avbg);color:var(--avink)}
+.pl.ac{background:var(--acc);color:var(--onacc)}
+.cx{border:1px solid var(--line);border-radius:8px;background:var(--sf)}
+.cxp{padding:14px 16px}
+.lst{width:100%;border-collapse:collapse;font-size:14px;color:var(--ink)}
+.lst th{text-align:left;font-weight:600;color:var(--ink2);font-size:13px;padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.lst td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.lst tr:hover td{background:var(--sel)}
+.lst .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lst .t1{font-weight:600;color:var(--link);text-decoration:none}
+.sm{font-size:13px;color:var(--ink2)}
+.cad{display:inline-flex;gap:4px;align-items:center;color:var(--avink);font-size:12px}
+.rod{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--ink2)}
+.pg{display:flex;gap:4px}.pg span{min-width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:6px}.pg .at{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
+.abas{display:flex;gap:2px;border-bottom:1px solid var(--line2);overflow-x:auto}
+.aba{flex-shrink:0;padding:9px 14px;border:0;background:transparent;color:var(--ink2);font-size:14px;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+.aba.at{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+.cmp{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.cmp label,.cmp .rt{font-size:14px;font-weight:600}
+.cmp .aj{font-size:13px;color:var(--ink2)}
+.ob{color:var(--erink)}
+.lin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.din{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}
+.lado2 h3,.area h2{font-size:15px;margin:0 0 8px;letter-spacing:-.01em}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:13px;margin:0}
+.dl dt{color:var(--ink2)}.dl dd{margin:0;font-weight:500}
+.antes{background:var(--erbg);color:var(--erink);text-decoration:line-through;padding:1px 5px;border-radius:4px}
+.depois{background:var(--okbg);color:var(--ok);padding:1px 5px;border-radius:4px}
+.modal{position:absolute;inset:0;background:rgba(10,14,18,.55);display:grid;place-items:center;padding:16px;z-index:5}
+.mcx{background:var(--sf);color:var(--ink);border-radius:12px;width:min(480px,100%);box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}
+.mcx header{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700;font-size:16px}
+.mcx .mc{padding:16px 18px}
+.mcx footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.menuus{position:absolute;right:12px;top:58px;width:280px;background:var(--sf);border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.25);z-index:6;padding:8px 0;font-size:14px}
+.menuus a,.menuus div{display:block;padding:8px 16px;color:var(--ink);text-decoration:none}
+.menuus .ver{font-size:12px;color:var(--ink2);border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.saude{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.saude div{display:flex;justify-content:space-between;gap:10px}
+.login{grid-column:1/3;display:grid;place-items:center;padding:24px;background:var(--bg);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:14px 14px}
+.lgcx{width:min(380px,100%);background:var(--sf);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:12px;padding:26px}
+
+/* celular (360 px): camada responsiva do template filho */
+.fr.m{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+.fr.m .cab{grid-column:1;height:52px;padding:0 6px 0 4px;gap:6px}
+.fr.m .marca{width:auto}.fr.m .marca span{display:none}
+.fr.m .titulo{font-size:16px}
+.fr.m .hamb{display:grid}
+.fr.m .cabd .ib.sec{display:none}
+.fr.m .lado{display:none}
+.fr.m.menuaberto .lado{display:block;position:absolute;top:52px;left:0;bottom:0;width:86%;z-index:7;overflow:auto;box-shadow:6px 0 30px rgba(0,0,0,.4)}
+.fr.m .tb{padding:8px 12px}
+.fr.m .tb .b.sec{display:none}
+.fr.m .tb .b.dir{display:none}
+.fr.m .tbm{display:inline-flex;margin-left:auto}
+.fr.m .tb.abre .b.sec{display:inline-flex;width:100%;justify-content:flex-start}
+.fr.m .area{padding:12px 12px 24px}
+.fr.m .form{grid-template-columns:1fr}
+.fr.m .lin{grid-template-columns:1fr}
+.fr.m .cards{grid-template-columns:1fr}
+.fr.m .lst.cartao thead{display:none}
+.fr.m .lst.cartao,.fr.m .lst.cartao tbody{display:block}
+.fr.m .lst.cartao tr{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--sf)}
+.fr.m .lst.cartao td{overflow-wrap:anywhere;display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;grid-column:2}
+.fr.m .lst.cartao td:first-child{grid-column:1;grid-row:1/9;padding-top:2px}
+.fr.m .lst.cartao td:nth-child(2){font-size:15px}
+.fr.m .lst.cartao td[data-l]:not(:nth-child(2))::before{content:attr(data-l);color:var(--ink2);font-size:13px}
+.fr.m .lst.cartao td.num{text-align:right}
+.fr.m .lst.cartao tr:hover td{background:none}
+.fr.m .rolar{overflow-x:auto}
+.fr.m .rod{flex-direction:column}
+.fr.m .menuus{top:54px;right:6px;width:calc(100% - 12px)}
+.fr.m .login{grid-column:1}
+</style></head><body>
+<style>
+.regua .rgm{display:none;margin:0 0 6px;font-size:14px}
+.regua ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.regua li{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.3;padding:6px 8px;border-radius:6px;background:var(--sf);border:1px solid var(--line);color:var(--ink2)}
+.regua li .n{font-weight:700}
+.regua li.feita{background:var(--okbg);color:var(--ok);border-color:transparent;cursor:pointer}
+.regua li.at{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:700}
+.cabpro{display:flex;flex-direction:column;gap:12px}
+.cabpro .cpb{display:flex;gap:6px;flex-wrap:wrap}
+.mcx.g{width:min(760px,100%);max-height:calc(100% - 24px);display:flex;flex-direction:column}
+.mcx.g .mc{overflow:auto}
+.secm{border-top:1px solid var(--line);padding:10px 0}.secm:first-child{border-top:0;padding-top:0}
+.secm h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:15px}
+.secm h3 .b{min-height:30px;padding:3px 10px;font-size:13px}
+.fr.m .regua .rgm{display:block}
+.fr.m .regua ol{gap:3px}
+.fr.m .regua li{padding:0;height:6px;border:0;border-radius:99px;font-size:0;background:var(--line)}
+.fr.m .regua li.feita{background:var(--ok)}.fr.m .regua li.at{background:var(--acc)}
+.fr.m .regua li span{display:none}
+.fr.m .modal{padding:0;place-items:stretch}.fr.m .mcx.g{width:100%;max-height:100%;border-radius:0}
+.quadro{border:1px solid var(--line2);border-left:4px solid var(--acc);border-radius:8px;background:var(--sf);padding:14px 16px}
+.quadro h2{margin:0 0 4px}
+.barra{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}.barra i{display:block;height:100%;background:var(--acc)}
+.pend{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.pend .mk{width:18px;height:18px;border:2px solid var(--line2);border-radius:4px;margin-top:2px}
+.pend .mk.ok{background:var(--ok);border-color:var(--ok)}
+.pend .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pend .b{min-height:30px;padding:3px 10px;font-size:13px}
+.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sec h2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sec h2 .b{min-height:30px;padding:3px 10px;font-size:13px}
+.qst{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--sf);margin-bottom:10px}
+.qst.sem{border-style:dashed;border-color:var(--line2)}
+.qst h3{margin:0 0 6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.qst label{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.selo{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:var(--line);color:var(--ink)}
+.ajq{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);font-size:12px;color:var(--ink2);cursor:help}
+.fixa{position:sticky;top:0;z-index:2;background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.faixa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--avbg);color:var(--avink);padding:8px 16px;grid-column:1/3;font-size:14px}
+.fr.m .faixa{grid-column:1}
+.mail{max-width:620px;border:1px solid var(--line2);border-radius:8px;background:var(--sf)}
+.mail .mh{padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.mail .mb{padding:16px 18px}
+.fr.m .secs{grid-template-columns:1fr}
+.qst label,.dl dd,.qst h3{overflow-wrap:anywhere}
+.fr .form,.fr .lin,.fr .secs,.fr .cards{grid-template-columns:minmax(0,1fr)}
+.fr .form{max-width:880px}.fr .lin{gap:0}
+.fr.m .pend{grid-template-columns:22px minmax(0,1fr)}
+.fr.m .pend .ac{grid-column:2;justify-content:flex-start}
+.esc .seg[data-v]{}
+.fr .filtros{margin-top:8px}.fr .filtros summary{cursor:pointer;font-weight:600;font-size:13px;padding:4px 0}
+.fr .fgrid{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:6px}.fr .fsel{display:flex;flex-direction:column;flex:1 1 180px;font-size:12px;color:var(--ink2)}
+.fr .fsel select[data-at]{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.fr .chips{margin-top:8px}.fr .chx{border:0;background:none;color:inherit;cursor:pointer;padding:0 2px;font-size:14px;line-height:1}
+</style>
+<div class="casca">
+  <h1>Prometheus: telas da Entrada (rodada 3a) em alta fidelidade</h1>
+  <p class="sub">Entrega 3, rodada 3a: demandas, questionário, ficha da prospecção até a Apresentação, delegação da condução, e os ajustes da Base pedidos no questionário (PTAX, dispensa e aviso de sessão). Clique nas telas e troque tamanho, tema e estado. A moldura é a administração do Joomla (Atum) com o tema <code>tpl_prometheus_admin</code>. Pessoas e empresas são fictícias.</p>
+  <div class="esc">
+    <fieldset id="f-disp"><legend>Tamanho</legend><button class="seg" data-v="pc">Computador</button><button class="seg" data-v="cel">Celular 360 px</button></fieldset>
+    <fieldset id="f-tema"><legend>Tema</legend><button class="seg" data-v="claro">Claro</button><button class="seg" data-v="escuro">Escuro</button></fieldset>
+    <fieldset id="f-est"><legend>Estado</legend><button class="seg" data-v="normal">Normal</button><button class="seg" data-v="vazio">Vazio</button><button class="seg" data-v="erro">Erro</button><button class="seg" data-v="carregando">Carregando</button><button class="seg" data-v="sem">Sem permissão</button></fieldset>
+  </div>
+  <nav class="telas" id="telas" aria-label="Telas"></nav>
+  <div class="nota" id="nota"></div>
+  <div class="palco" id="palco"></div>
+</div>
+<style>
+.thc{display:inline-flex;align-items:center;gap:4px}
+.ordbt{border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:2px 0;display:inline-flex;gap:4px;align-items:center}
+.ordbt span{font-size:11px;color:var(--ink3)}
+th[aria-sort=ascending] .ordbt span,th[aria-sort=descending] .ordbt span{color:var(--link)}
+.icol{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line2);font-size:11px;font-style:italic;font-weight:700;color:var(--link);cursor:help;position:relative}
+.icol:hover::after,.icol:focus::after{content:attr(data-dica);position:absolute;top:22px;left:-8px;z-index:4;width:240px;background:var(--ink);color:var(--sf);font-size:12px;font-style:normal;font-weight:400;line-height:1.4;padding:8px 10px;border-radius:6px;white-space:normal;text-align:left}
+.colsel{position:relative;display:flex;justify-content:flex-end;margin-bottom:-6px}
+.colpop{position:absolute;right:0;top:40px;z-index:5;padding:8px 12px;min-width:200px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.colpop label{display:flex;gap:8px;align-items:center}
+.ordm{display:none}.fr.m .ordm{display:block;flex:1}.fr.m .colsel{justify-content:flex-start;gap:8px;margin-bottom:0}
+</style>
+<style>
+.prog{margin-bottom:4px}
+.fld.inval,.cx.inval{border-color:var(--erink);box-shadow:0 0 0 2px color-mix(in srgb,var(--erink) 25%,transparent)}
+.erm{font-size:13px;color:var(--erink);font-weight:600}
+.msg.erro a{color:inherit;font-weight:600}
+[tabindex="-1"]:focus{outline:3px solid var(--acc);outline-offset:2px}
+</style><style>
+.fr .msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.fr .msgs .msg{position:relative;padding-right:40px;margin:0}
+.fr .mfx{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer}
+.fr .mfx:hover,.fr .jbt:hover,.fr .rbt:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.fr .comrbt{display:flex;align-items:center;gap:6px}
+.fr .rbt{flex:none;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--ink2);font-size:14px;cursor:pointer;padding:0}
+.fr .recolhido > :not(h2):not(h3){display:none!important}.fr .oc{display:none!important}
+.fr .mcx header{display:flex;align-items:center;gap:8px}.fr .mcx header .jan{margin-left:auto;display:flex;gap:2px;flex:none}
+.fr .jbt{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--ink2);font-size:16px;cursor:pointer}
+.fr .modal.max{padding:0;place-items:stretch}.fr .modal.max .mcx{width:100%;max-width:none;max-height:100%;height:100%;border-radius:0}
+.fr .modal.max .mcx.g .mc{flex:1}
+.fr .modal.min{background:transparent;pointer-events:none;place-items:end;padding:12px}
+.fr .modal.min .mcx{pointer-events:auto;width:min(340px,100%);max-height:none}.fr .modal.min .mcx > :not(header){display:none}
+.fr .modal.min .mcx header{font-size:14px;border-bottom:0;white-space:nowrap}.fr .mcx header .mtt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fr .jbt{display:inline-grid;place-items:center}
+</style><style>
+.fr .secm h3.comrbt{justify-content:flex-start}.fr .secm h3.comrbt .b{margin-left:auto}
+.fr .comrbt .b:first-of-type{margin-left:auto}
+.fr.m .busca .fld{flex-basis:100%}
+.fr.m .lst.cartao td[data-l]::before{flex:0 0 auto;max-width:48%;overflow-wrap:normal}
+.fr.m .lst.cartao.semsel tr{grid-template-columns:minmax(0,1fr)}
+.fr.m .lst.cartao.semsel td,.fr.m .lst.cartao.semsel td:first-child{grid-column:1;grid-row:auto;padding-top:3px}
+.fr.m .lst.cartao.semsel td:first-child{font-weight:600;font-size:15px}
+.fr.m .lst.cartao.semsel td:nth-child(2){font-size:inherit}
+.fr.m .lst.cartao.semsel td[data-l]:nth-child(2)::before{content:attr(data-l);color:var(--ink2);font-size:13px}
+.fr .area:has(.form){max-width:960px}.fr .form{max-width:none}
+</style><style>.fr .wk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--link);color:var(--link);font:italic 700 11px/1 Georgia,serif;text-decoration:none;vertical-align:middle;flex:none}.fr .wk:hover,.fr .wk:focus-visible{background:var(--link);color:var(--sf)}.fr .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style><style>.fr a.b{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}</style>
+<style>.fr .irb{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:2px 10px 2px 8px;margin-left:8px;border:1px solid var(--link);border-radius:999px;background:transparent;color:var(--link);font:inherit;font-size:13px;font-weight:600;cursor:pointer;vertical-align:middle}.fr .irb:hover,.fr .irb:focus-visible{background:var(--link);color:var(--sf)}</style><style>.fr .wk{position:relative;cursor:pointer}
+.fr .wk:hover::after,.fr .wk:focus-visible::after{content:attr(data-dica) " · Clique para abrir a wiki.";position:absolute;top:22px;left:-8px;z-index:6;width:240px;background:var(--ink);color:var(--sf);font:400 12px/1.4 var(--fonte,system-ui);padding:8px 10px;border-radius:6px;white-space:normal;text-align:left;font-style:normal}
+.fr th:nth-last-child(-n+2) .wk:hover::after,.fr th:nth-last-child(-n+2) .wk:focus-visible::after{left:auto;right:-8px}
+.fr dt .wk,.fr .fsel .wk{width:16px;height:16px;font-size:10px;margin-left:2px}</style><script>
+{
+const est={tela:'ficha',disp:'pc',tema:'claro',estado:'normal',menu:false,usuario:false,tbAberta:false};
+try{const s=JSON.parse(localStorage.getItem('pc-est-e3')||'{}');Object.assign(est,s,{menu:false,usuario:false,tbAberta:false,estado:'normal'})}catch(e){}
+const ic={
+ menu:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ cad:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1" fill="none" stroke="currentColor"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor"/></svg>',
+ ia:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l1.7 4.3 4.3 1.7-4.3 1.7L10 14.5l-1.7-4.3L4 8.5l4.3-1.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M15.5 13l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/></svg>',
+ bug:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="6" width="8" height="10" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v10M3 9h3M14 9h3M3 13h3M14 13h3M7 4l1.5 2M13 4l-1.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+ ajuda:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="13.7" r=".9" fill="currentColor"/></svg>',
+ mais:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/></svg>'
+};
+const marca='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#00abe5"/><path d="M13 4.5c2.4 3 4.6 5.4 4.6 9a4.6 4.6 0 0 1-9.2 0c0-1.7.8-3 1.9-4.1.2 1.6 1 2.6 2.1 2.9-.6-2.6.1-5.4.6-7.8z" fill="#212529"/></svg>';
+const pl=(t,k)=>`<span class="pl ${k}">${t}</span>`;
+const ck=n=>`<input type="checkbox" aria-label="Selecionar ${n}">`;
+const b=(t,k='')=>`<button class="b ${k}" type="button">${t}</button>`;
+const cmp=(rot,val,o={})=>`<div class="cmp"><label for="c-${rot.length}${val.length}">${rot}${o.ob?' <span class="ob">*</span>':''}</label>${o.area?`<textarea class="fld" id="c-${rot.length}${val.length}" ${o.ro?'readonly':''}>${val}</textarea>`:`<input class="fld" id="c-${rot.length}${val.length}" value="${val}" ${o.ro?'readonly':''}>`}${o.aj?`<span class="aj">${o.aj}</span>`:''}</div>`;
+function tb(pri,sec,dir){return `<div class="tb${est.tbAberta?' abre':''}">${pri}${sec.map(x=>x.replace('class="b ','class="b sec ')).join('')}${sec.length?`<button class="b tbm" type="button" data-acao="tb" aria-expanded="${est.tbAberta}">${ic.mais} Ações</button>`:''}${dir||''}</div>`}
+const DESC={'Prospecção':'Código SIGLA-NNN/AAAA: sigla da raiz do CNPJ, número da empresa no ano e ano.','Status':'Status atual da prospecção no processo.','Líder':'Líder Responsável: quem registrou, até a primeira delegação aceita.','Área':'Área de enquadramento principal, pelo questionário de qualificação.','Temperatura':'Quente ou Fria, calculada pelas respostas da avaliação de temperatura.','Atualizada':'Última gravação na prospecção; mais de 14 dias sem atualização é prospecção parada.','Carga':'Prospecções conduzidas a partir da Apresentação, mais as delegações pendentes, sobre o limite.','Última designação':'Data da última delegação recebida; ordena a fila.','Pos.':'Posição na fila da área.','Situação':'Ativo, inativo ou estado próprio do registro.','Delegada por':'Quem delegou; pode cancelar enquanto pende.','Desde':'Quando a delegação foi feita.','Versão':'Número da versão do questionário.','Perguntas':'Quantas perguntas a versão tem.','Publicada':'Quando a versão entrou em uso.','Moeda':'Código ISO 4217.','Cotação':'Valor de 1 unidade da moeda na moeda base.','Fonte':'PTAX (venda) do Banco Central ou digitada.','Requisito':'O requisito da transição dispensado.','Concedida por':'Quem concedeu; precisa estar no grupo do requisito.','Motivo':'Motivo informado na concessão.'};
+const ord={};const ocultas=new Set();let colsAberto=false;
+function lista(cols,linhas,cart=true){const k=cols.map(c=>c.t).join('|');const o=ord[k];let ls=linhas.slice();
+ if(o){const txt=v=>String(v).replace(/<[^>]+>/g,'');ls.sort((a,b)=>txt(a[o.i]).localeCompare(txt(b[o.i]),'pt-BR',{numeric:true})*(o.d==='asc'?1:-1))}
+ const vis=cols.map((c,i)=>cart&&ocultas.has(c.t)&&i>0?null:i).filter(i=>i!==null);
+ const th=i=>{const c=cols[i];const at=o&&o.i===i;const seta=at?(o.d==='asc'?'▲':'▼'):'⇅';const d=DESC[c.t];return `<th class="${c.n?'num':''}" aria-sort="${at?(o.d==='asc'?'ascending':'descending'):'none'}">${c.t?`<span class="thc"><button type="button" class="ordbt" data-ord="${k}" data-i="${i}" aria-label="Ordenar por ${c.t}">${c.t} <span aria-hidden="true">${seta}</span></button><a href="#" class="wk" data-dica="${d||'Sobre a coluna '+c.t}" aria-label="Sobre ${c.t}${d?': '+d:''} (abre a wiki numa nova aba)">i</a></span>`:''}</th>`};
+ const sel=cart?`<div class="colsel"><select class="fld ordm" aria-label="Ordenar por"><option>Ordenar por: ${o?cols[o.i].t+(o.d==='asc'?' (crescente)':' (decrescente)'):cols[0].t+' (crescente)'}</option>${cols.filter(c=>c.t).map(c=>`<option>${c.t} (crescente)</option><option>${c.t} (decrescente)</option>`).join('')}</select><button class="b" type="button" data-acao="cols" aria-expanded="${colsAberto}">Colunas (${vis.length} de ${cols.length})</button>${colsAberto?`<div class="colpop cx">${cols.map((c,i)=>`<label class="sm"><input type="checkbox" data-col="${c.t}" ${ocultas.has(c.t)&&i>0?'':'checked'} ${i===0?'disabled':''}> ${c.t}</label>`).join('')}</div>`:''}</div>`:'';
+ return `${sel}<div class="cx"><table class="lst cartao ${cart||!cols[0].t?'':'semsel'}"><thead><tr>${cart?`<th style="width:36px">${ck('todos')}</th>`:''}${vis.map(th).join('')}</tr></thead><tbody>${ls.map(l=>`<tr>${cart?`<td>${ck(String(l[0]).replace(/<[^>]+>/g,''))}</td>`:''}${vis.map(i=>`<td data-l="${cols[i].t}" class="${cols[i].n?'num':''}">${l[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const busca=(ph,fs)=>{const at=fs.filter(f=>f[2]);return `<div class="busca"><input class="fld" type="search" aria-label="Buscar" placeholder="${ph}">${b('Buscar')}${b('Limpar')}</div><details class="filtros"${est.disp==="cel"?"":" open"}><summary>Filtros${at.length?` (${at.length} ${at.length>1?'ativos':'ativo'})`:''}</summary><div class="fgrid">${fs.map(f=>`<label class="fsel"><span>${f[0]}</span><select class="fld"${f[2]?' data-at="1"':''}><option>${f[1]}</option></select></label>`).join('')}</div></details>${at.length?`<div class="chips">${at.map(f=>`<span class="chip">${f[0]}: ${f[1]} <button type="button" class="chx" aria-label="Tirar o filtro ${f[0]}">×</button></span>`).join('')}</div>`:''}`;};
+const rod=(t)=>`<div class="rod"><span>${t}</span><span class="pg"><span>‹</span><span class="at">1</span><span>2</span><span>3</span><span>›</span></span></div>`;
+const bloq='<div class="msg info"><span>'+ic.cad+'</span><span>Este registro está bloqueado para você enquanto a tela estiver aberta. Sem sinal de vida por 15 minutos, o bloqueio se encerra.</span></div>';
+
+const sel=(rot,val,o={})=>`<div class="cmp"><label>${rot}${o.ob?' <span class="ob">*</span>':''}</label><select class="fld" ${o.ro?'disabled':''}><option>${val}</option></select>${o.aj?`<span class="aj">${o.aj}</span>`:''}</div>`;
+const sn=(rot,on,aj)=>`<div class="cmp"><span class="rt">${rot}</span><label class="sm" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${on?'checked':''}> ${on?'Sim':'Não'}</label>${aj?`<span class="aj">${aj}</span>`:''}</div>`;
+const tags=(rot,l,aj)=>`<div class="cmp"><span class="rt">${rot}</span><div class="chips" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;min-height:38px;align-items:center">${l.map(x=>`<span class="chip">${x} ×</span>`).join('')}</div>${aj?`<span class="aj">${aj}</span>`:''}</div>`;
+const abas=(l,a)=>`<div class="abas" role="tablist">${l.map(([id,n])=>`<button class="aba ${id===a?'at':''}" role="tab" aria-selected="${id===a}" ${id!==a&&T[id]?`data-ir="${id}"`:''}>${n}</button>`).join('')}</div>`;
+const irb=(alvo,dest)=>`<button type="button" class="irb" data-foco="${alvo}" title="Ir para ${dest}" aria-label="Ir para ${dest}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Ir</button>`;
+const wk=t=>`<a href="#" class="wk" data-dica="${t}" aria-label="${t} (abre a wiki numa nova aba)">i</a>`;
+const prog=(n,m,faltam,ir)=>`<div class="fixa prog" role="status"><strong>${n} de ${m} obrigatórios preenchidos</strong>${faltam?` · <span class="sm">Faltam: ${faltam}</span> ${irb(ir,'o primeiro que falta')}`:' · <span class="sm">Tudo pronto para salvar.</span>'}<div class="barra" style="margin:8px 0 0"><i style="width:${Math.round(n/m*100)}%"></i></div></div>`;
+const sec=(tit,corpo,ed=true,id='editarsecao')=>`<section class="cx cxp sec"><h2>${tit}${ed?`<button class="b" type="button" data-ir="${id}">Editar</button>`:''}</h2>${corpo}</section>`;
+const dl=l=>`<dl class="dl">${l.map(([a,v])=>`<dt>${a}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const ETAPAS=['Triagem','Apresentação','Demanda(s) Identificada(s)','Definir fomento','Proposta em elaboração','Em Avaliação','Encerramento'];
+const regua=i=>`<div class="regua" aria-label="Etapas da prospecção"><p class="rgm">Etapa ${i+1} de 7 · <strong>${ETAPAS[i]}</strong></p><ol>${ETAPAS.map((e,k)=>`<li class="${k<i?'feita':k===i?'at':''}"${k<i?' data-modal="etapa" title="Ver o que se registrou nesta etapa"':''}><span class="n">${k+1}</span><span class="e">${e}</span></li>`).join('')}</ol></div>`;
+const tbFicha=(dest='Apresentação',ok=false)=>tb(`<button class="b pri" type="button" ${ok?'':'disabled style="opacity:.55"'}>Mudar para ${dest}</button>`,['<button class="b" type="button" data-ir="delegar">Delegar a condução</button>','<button class="b" type="button" data-modal="foraquadro">Transição fora do quadro</button>'],b('Fechar','dir'));
+const cabPro=(o)=>`<section class="cx cxp cabpro"><div class="cpg">${dl([['Empresa',o.emp],['Status',o.st],['Líder',o.lider],['Área',o.area],['Temperatura',o.temp]])}</div><div class="cpb"><button class="b" type="button" data-modal="dados">Dados da prospecção</button><button class="b" type="button" data-modal="empresas">Empresas (1)</button><button class="b" type="button" data-modal="historico">Histórico</button></div></section>`;
+const cabIMA=()=>cabPro({emp:'Indústria Modelo de Autopeças S.A. (IMA) · RJ',st:pl('Triagem','pr'),lider:'Carlos Modelo',area:'IA Cognitiva · PD&I',temp:'—'});
+const cabFA=()=>cabPro({emp:'Fictícia Alimentos Ltda (FA) · SP',st:pl('Apresentação','ac'),lider:'Bia Fictícia',area:'Sistemas Ciberfísicos · PD&I',temp:'<a href="#" data-modal="temperatura">Quente</a>'});
+const quadro=()=>`<section class="quadro" aria-labelledby="qd"><h2 id="qd">Para chegar a Apresentação ${wk('Como funciona esta etapa')}</h2><div class="sm">4 de 6 feitos</div><div class="barra"><i style="width:66%"></i></div>
+ <div class="sm" style="font-weight:600;color:var(--ink)">Dados da ficha</div>
+ ${pend(0,'Ponto focal da empresa','Ao menos uma pessoa do grupo Empresa e parceiros marcada como ponto focal.','<button class="b" type="button" data-modal="secao">Preencher</button><button class="b" type="button" data-modal="dispensa">Dispensar</button>')}
+ ${pend(0,'Decisão da Coordenação','O questionário deu "Avaliar na reunião semanal": a Coordenação registra a decisão e a justificativa.','<button class="b" type="button" data-modal="triagem">Preencher</button>')}
+ <details style="margin-top:8px"><summary class="sm" style="cursor:pointer">Feitos (4)</summary>${pend(1,'Empresa, porte e UF','Lidos do cadastro da empresa.')}${pend(1,'Questionário respondido','Versão 2, em 03/12/2026 por Ana Exemplo. <a href="#" data-ir="revisao">Ver as respostas</a>')}${pend(1,'Área e natureza','IA Cognitiva · PD&I, pelo questionário.')}${pend(1,'Líder com delegação aceita','Carlos Modelo aceitou em 04/12/2026 às 10:12.')}</details>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="b pri" type="button" disabled style="opacity:.55">Mudar para Apresentação</button><button class="b" type="button" data-modal="naoaderente">Não aderente</button><button class="b" type="button">Desistência</button></div></section>`;
+const quadroFA=()=>`<section class="quadro" aria-labelledby="qd"><h2 id="qd">Para chegar a Demanda(s) Identificada(s) ${wk('Como funciona esta etapa')}</h2><div class="sm">2 de 4 feitos</div><div class="barra"><i style="width:50%"></i></div>
+ <div class="sm" style="font-weight:600;color:var(--ink)">Dados da ficha</div>
+ ${pend(0,'Apresentação ou visita registrada','Formato, data, percepções e oportunidades, no mesmo dia da reunião.','<button class="b" type="button" data-modal="apresentacao">Registrar a apresentação</button>')}
+ ${pend(0,'Pasta de trabalho e canal','Os links da pasta e do canal da prospecção.','<button class="b" type="button" data-modal="pasta">Preencher</button>')}
+ <details style="margin-top:8px"><summary class="sm" style="cursor:pointer">Feitos (2)</summary>${pend(1,'Líder designado','Bia Fictícia desde 28/11/2026.')}${pend(1,'Temperatura calculada','Quente, em 28/11/2026. <a href="#" data-modal="temperatura">Ver a avaliação</a>')}</details>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="b pri" type="button" disabled style="opacity:.55">Mudar para Demanda(s) Identificada(s)</button><button class="b" type="button">Desistência</button></div></section>`;
+const pend=(ok,txt,exp,acs)=>`<div class="pend"><span class="mk ${ok?'ok':''}" aria-hidden="true"></span><div><div style="font-weight:${ok?400:600}">${txt}${ok?'':' '+wk('Saiba mais sobre este item')}</div><div class="sm">${exp}</div></div><div class="ac">${acs||''}</div></div>`;
+const regPro=`<aside style="display:flex;flex-direction:column;gap:14px"><section class="cx cxp lado2"><h3>Registro</h3>${dl([['Código','PROS-2026-0012'],['Aberta','03/12/2026 por Ana Exemplo'],['Alterada','05/12/2026 09:40 por Carlos Modelo'],['Etapa do funil','Prospecção']])}</section>
+ <section class="cx cxp lado2"><h3>Condução</h3>${dl([['Líder','Carlos Modelo <span class="sm">desde 04/12/2026</span>'],['Antes','Ana Exemplo <span class="sm">03/12 a 04/12 (registro)</span>']])}</section>
+ <section class="cx cxp lado2"><h3>Mesma demanda</h3><p class="sm" style="margin:0 0 8px">Nenhuma outra prospecção desta demanda.</p>${b('Nova prospecção desta demanda')}</section></aside>`;
+const fichaIMA=()=>`${tbFicha()}<div class="area">${regua(0)}<div class="form"><div style="display:flex;flex-direction:column;gap:14px">${cabIMA()}${quadro()}</div>${regPro}</div></div>`;
+const fichaFA=()=>`${tbFicha('Demanda(s) Identificada(s)')}<div class="area">${regua(1)}<div class="form"><div style="display:flex;flex-direction:column;gap:14px">${cabFA()}${quadroFA()}</div>${regPro}</div></div>`;
+const NOTA_MODAL=' Toda janela tem minimizar (vira uma barra no canto, e a ficha fica livre), maximizar (só no computador; no celular a janela já ocupa a tela) e fechar, por um script do tpl_prometheus_admin sobre a janela nativa do Joomla, sem tocar no núcleo. Cada janela de edição é a página de edição da seção aberta na janela nativa do Joomla (o mesmo formulário, bloqueio e validação da decisão 2B, sem sair da ficha).';
+
+
+const menu=[
+ ['Processo',[['Prospecções',[['prospeccoes','Prospecções'],['registrar','Registrar demanda']]],['Delegação',[['minhas','Minhas delegações (1)']]],['Questionário',[['versoes','Versões do questionário']]]]],
+ ['Cadastros',[['Colaboradores',[['x','Colaboradores'],['filas','Filas por área']]],['Empresas',[['x','Empresas'],['x','Contatos']]]]],
+ ['Base',[['Configuração',[['cotacoes','Moedas e cotações'],['x','Domínios']]],['Regras',[['x','Parâmetros'],['dispensas','Dispensas']]],['Auditoria',[['x','Trilha de auditoria']]]]]
+];
+const pai={registrarerro:'registrar',fichafa:'prospeccoes',dadosm:'prospeccoes',apresentacaom:'prospeccoes',temperaturam:'prospeccoes',etapam:'prospeccoes',historicom:'prospeccoes',questionario:'registrar',revisao:'registrar',ficha:'prospeccoes',editarsecao:'prospeccoes',recusa:'prospeccoes',empresas3:'prospeccoes',apresentacao:'prospeccoes',temperatura:'prospeccoes',historico3:'prospeccoes',redirecionar:'prospeccoes',delegar:'prospeccoes',responder:'minhas',email:'minhas',versao:'versoes',sessao:'prospeccoes',cotacao:'cotacoes'};
+
+const T={
+prospeccoes:{g:'Entrada',n:'Lista de prospecções',t:'Prospecções',r:'RF-PRO-001, 002, RN-04, RN-78',
+ nota:'A tela nunca mostra código de requisito ou da documentação (RN, RF, campo C…); onde o usuário precisa de contexto, há o ícone ⓘ, que leva ao artigo da wiki numa nova aba (o nome do artigo aparece ao passar o mouse e é lido pelo leitor de tela). O mesmo ⓘ está em todo campo (formulário, leitura, filtros) e em toda coluna: ao passar o mouse mostra o resumo, que vem do artigo da wiki do campo, e o clique abre o artigo. Os códigos ficam só nestas notas, para a validação. Padrões de todas as telas: as mensagens (erro, aviso, sucesso, bloqueio, sessão) saem numa área só, logo abaixo da barra de botões, que é a área de mensagens nativa do Joomla (Factory::getApplication()->enqueueMessage); nas janelas, no alto da janela; cada uma fecha no ×. Todo bloco com título expande e retrai no triângulo. Toda lista tem busca e filtros (os filtros nativos do Joomla, pelo filter_*.xml de cada lista): no computador ficam abertos; no celular, fechados atrás de "Filtros (N ativos)"; cada filtro ativo vira uma etiqueta com × para tirá-lo. Lista própria (cartões no celular). A prospecção não tem título: aparece pelo código SIGLA-NNN/AAAA, com a sigla da raiz da empresa e o número dela no ano (RN-04); o código interno PROS-AAAA-NNNN fica no Registro. Clique em IMA-003/2026 para abrir a ficha.',
+ c:()=>`${tb('<button class="b pri" type="button" data-ir="registrar">Registrar demanda</button>',[b('Exportar')],b('Opções','dir'))}<div class="area">${busca('Buscar por código, empresa ou Líder',[['Situação','Abertas',1],['Status','Todos'],['Área','Todas'],['Líder','Todos'],['Temperatura','Todas'],['Porta de entrada','Todas'],['Atualizada','Qualquer data']])}
+ ${lista([{t:'Prospecção'},{t:'Status'},{t:'Líder'},{t:'Área'},{t:'Temperatura'},{t:'Atualizada'}],[
+ ['<a href="#" class="t1" data-ir="ficha">IMA-003/2026</a><div class="sm">Indústria Modelo de Autopeças S.A.</div>',pl('Triagem','pr'),'Carlos Modelo','IA Cognitiva','—','05/12/2026'],
+ ['<a href="#" class="t1" data-ir="fichafa">FA-001/2026</a><div class="sm">Fictícia Alimentos Ltda</div>',pl('Apresentação','ac'),'Bia Fictícia','Sistemas Ciberfísicos','Quente','04/12/2026'],
+ ['<a href="#" class="t1">LEE-002/2026</a><div class="sm">Laboratório Exemplo de Ensaios Ltda</div>',pl('Triagem','pr'),'Ana Exemplo <span class="sm">(registro)</span>','—','—','03/12/2026'],
+ ['<a href="#" class="t1">IMA-002/2026</a><div class="sm">Indústria Modelo de Autopeças S.A.</div>',pl('Não aderente','in'),'Ana Exemplo','—','—','28/11/2026']])}
+ ${rod('4 de 12 prospecções')}</div>`,
+ vazio:()=>`<div class="area"><div class="cx cxp" style="text-align:center"><p>Nenhuma prospecção ainda. Toda demanda entra como prospecção em Triagem.</p><button class="b pri" type="button" data-ir="registrar">Registrar demanda</button></div></div>`},
+registrar:{g:'Entrada',n:'Registrar demanda',t:'Registrar demanda',r:'RF-PRO-001, RF-DEM-001, 002, 007, 009, RN-01, 02, 22, 25',
+ nota:'Uma tela só para registrar: a prospecção nasce em Triagem e quem registra é o Líder até a primeira delegação aceita (RN-02). Empresa nova e UF vêm do cadastro da empresa. Na porta 4, o sistema sugere as prospecções encerradas da mesma raiz. A porta 5 pede a conta-alvo, que só chega com as contas-alvo (entrega 6): até lá, o campo não aparece (decisão 8A). O questionário pode ser respondido aqui ou depois, na ficha.',
+ c:()=>`${tb(b('Registrar','pri'),[b('Registrar e novo')],b('Cancelar','dir'))}<div class="area">${prog(3,4,'Ponto focal da empresa','f-pessoas')}<div class="form"><div>
+ <div class="lin">${sel('Porta de entrada','4 – Reativação ou reformulação de prospecção encerrada',{ob:1})}${cmp('Data do contato realizado '+wk('O que conta como contato realizado'),'02/12/2026',{aj:'Não pode ser futura.'})}</div>
+ <div class="lin">${sel('Empresa','IMA · Indústria Modelo de Autopeças S.A. · Matriz · RJ',{ob:1,aj:'Busca por razão social, nome fantasia, CNPJ ou sigla. <a href="#">Nova empresa</a>'})}${cmp('UF da unidade atendida','RJ',{ro:1,aj:'Da empresa.'})}</div>
+ <div class="msg info"><span>Empresa nova ${wk('O que é empresa nova')}: <strong>Não</strong>. Contrato anterior de 14/03/2025, dentro dos 3 anos.</span></div>
+ <div class="cmp" style="margin-top:14px"><span class="rt">Prospecção anterior <span class="ob">*</span></span><div class="cx">${['IMA-002/2026 · Não aderente · encerrada em 28/11/2026','IMA-001/2025 · Desistência · encerrada em 10/06/2025'].map((x,i)=>`<label class="sm" style="display:flex;gap:8px;padding:8px 12px;border-top:${i?'1px solid var(--line)':'0'}"><input type="radio" name="ant" ${i?'':'checked'}> ${x}</label>`).join('')}</div><span class="aj">Encerradas da mesma raiz do CNPJ que você pode consultar, as mais novas primeiro.</span></div>
+ <h2 id="f-pessoas" tabindex="-1">Pessoas</h2>${lista([{t:'Contato'},{t:'Grupo'},{t:'Ponto focal'}],[['Joana Exemplo · gerente de engenharia','Empresa e parceiros','<input type="checkbox" checked aria-label="Ponto focal">'],['Paulo Fictício · diretor industrial','Empresa e parceiros','<input type="checkbox" aria-label="Ponto focal">']],false)}<p style="margin:8px 0 14px">${b('Adicionar pessoa')} ${b('Novo contato')}</p>
+ <div class="cx cxp"><h2 style="margin:0 0 4px">Questionário de aderência</h2><p class="sm" style="margin:0 0 10px">Opcional no registro. Respondido aqui, a prospecção e a qualificação se gravam juntas, ou nenhuma das duas.</p><button class="b" type="button" data-ir="questionario">Responder o questionário</button></div></div>
+ <aside class="cx cxp lado2"><h3>Ao registrar</h3>${dl([['Status','Triagem'],['Código','IMA-003/2026'],['Líder','Você, até a delegação aceita'],['Mesma demanda','Nova demanda']])}</aside></div></div>`,
+ vazio:()=>`<div class="area"><div class="cx cxp">O registro não tem estado vazio: abre sempre com o formulário. Sem empresa cadastrada, a busca oferece "Nova empresa".</div></div>`},
+registrarerro:{g:'Entrada',n:'Registrar demanda: erro',t:'Registrar demanda',r:'RI-12, RF-DEM-001, RF-DEM-002',
+ nota:'Ao salvar com erro, a mensagem no alto lista cada campo com problema; cada item é um link que rola até o campo e põe o foco nele. O campo fica com a borda de erro e o motivo logo abaixo. O status do preenchimento no alto mostra o que falta antes mesmo de salvar.',
+ c:()=>`${tb(b('Registrar','pri'),[b('Registrar e novo')],b('Cancelar','dir'))}<div class="area"><div class="msg erro" role="alert"><span><strong>A demanda não foi registrada.</strong> Corrija 2 campos:<br>• <a href="#" data-foco="f-empresa">Empresa: escolha uma empresa ativa</a><br>• <a href="#" data-foco="f-anterior">Prospecção anterior: obrigatória na porta 4</a></span></div>${prog(2,4,'Empresa e Prospecção anterior','f-empresa')}<div class="form"><div>
+ ${sel('Porta de entrada','4 – Reativação ou reformulação de prospecção encerrada',{ob:1})}
+ <div class="cmp"><label for="f-empresa">Empresa <span class="ob">*</span></label><select class="fld inval" id="f-empresa" aria-invalid="true" aria-describedby="e-emp"><option>Escolha a empresa</option></select><span class="erm" id="e-emp">Escolha uma empresa ativa.</span></div>
+ <div class="cmp"><span class="rt">Prospecção anterior <span class="ob">*</span></span><div class="cx inval" id="f-anterior" tabindex="-1" aria-invalid="true"><p class="sm" style="margin:0;padding:10px 12px">Escolha a empresa para ver as prospecções encerradas da raiz.</p></div><span class="erm">Obrigatória na porta 4.</span></div></div></div></div>`},
+questionario:{g:'Entrada',n:'Responder o questionário',t:'Questionário de aderência · versão 2',r:'RF-DEM-009, 011, 012, D-23',
+ nota:'O questionário da versão publicada (decisão 4A: semeado com as 16 perguntas da versão congelada). No alto, fixo ao rolar, o progresso e o atalho para a primeira sem resposta. A pergunta sem resposta fica tracejada. O "?" mostra a ajuda; a sigla da opção aparece como selo.',
+ c:()=>`${tb('<button class="b pri" type="button" data-ir="revisao">Revisar respostas</button>',[],b('Cancelar','dir'))}<div class="area">
+ <div class="fixa"><strong>13 de 16 respondidas</strong> · <span class="sm">Faltam 3: 13, 15 e 16</span> ${irb('q13','a pergunta 13')}<div class="barra" style="margin:8px 0 0"><i style="width:81%"></i></div></div>
+ <div class="qst"><h3>1. Qual é o principal resultado esperado pela empresa? <span class="ajq" title="Ajuda da pergunta">?</span></h3>${['Integrar sensores, automação ou protótipo físico a sistemas digitais','Modelo de IA, visão computacional ou análise avançada de dados industriais','Simulação, gêmeo digital, realidade estendida ou modelagem computacional','Software unicamente digital, sem relação com processo ou ativo físico'].map((o,i)=>`<label><input type="radio" name="q1" ${i===1?'checked':''}> ${o}</label>`).join('')}<span class="sm">e mais 2 opções</span></div>
+ <div class="qst"><h3>4. Qual é a maturidade tecnológica da solução (TRL)? <span class="ajq">?</span></h3>${['Prova de conceito','Validado em laboratório','Validado em ambiente relevante'].map((o,i)=>`<label><input type="radio" name="q4" ${i===1?'checked':''}> <span class="selo">TRL ${i+3}</span> ${o} <span class="ajq">?</span></label>`).join('')}<span class="sm">TRL 1 a 9</span></div>
+ <div class="qst sem" id="q13" tabindex="-1"><h3>13. A solução precisa também integrar sensores, automação ou equipamentos? <span class="pl pr">Sem resposta</span></h3>${['Sim, é parte central','Sim, como apoio','Não'].map(o=>`<label><input type="radio" name="q13"> ${o}</label>`).join('')}</div></div>`,
+ vazio:()=>`<div class="area"><div class="msg aviso"><span>Não há versão publicada do questionário. O Administrador publica uma em Versões do questionário.</span></div></div>`},
+revisao:{g:'Entrada',n:'Revisar respostas',t:'Revisar respostas',r:'RF-DEM-013, RN-60, RN-33',
+ nota:'O resumo antes de gravar, na mesma tela. No registro da demanda, "Usar estas respostas" leva as respostas ao formulário; na ficha, o botão é "Gravar respostas". O aviso de área aparece quando a área principal não é a do Líder: ao gravar, abre o redirecionamento (RF-DEL-009).',
+ c:()=>`${tb('<button class="b pri" type="button" data-ir="registrar">Usar estas respostas</button>',['<button class="b" type="button" data-ir="questionario">Voltar às perguntas</button>'],'')}<div class="area">
+ <div class="cx cxp"><p style="margin:0 0 8px">16 de 16 respondidas · versão 2</p>${dl([['Aderência',pl('Dentro do perfil','ok')],['Área principal','IA Cognitiva'],['Áreas de apoio','Modelagem e Simulação'],['Natureza','PD&I'],['Maturidade','TRL 4 e CRL 3']])}</div>
+ <div class="msg aviso"><span>A área principal (IA Cognitiva) não é a do Líder, Ana Exemplo (Sistemas Ciberfísicos). Ao gravar, o sistema sugere o redirecionamento aos aptos da área.</span></div>
+ ${lista([{t:'Pergunta'},{t:'Resposta'},{t:''}],[['1. Principal resultado esperado','Modelo de IA, visão computacional ou análise avançada de dados industriais','<a href="#" data-ir="questionario">Alterar</a>'],['4. Maturidade tecnológica','<span class="selo">TRL 4</span> Validado em laboratório','<a href="#" data-ir="questionario">Alterar</a>'],['14. IA ou análise de dados','Sim, é parte central','<a href="#" data-ir="questionario">Alterar</a>']],false)}</div>`},
+ficha:{g:'Ficha',n:'Ficha: etapa atual (Triagem)',t:'IMA-003/2026 · Indústria Modelo de Autopeças',r:'RF-PRO-002, 003, 004, 007, 013, 014, RN-71, RN-02',
+ nota:'Sem abas: a ficha mostra a régua das etapas, um cabeçalho curto e o quadro da etapa atual. Cada ação do quadro abre uma janela: "Preencher" abre só os campos daquela pendência; "Dados da prospecção", "Empresas" e "Histórico" abrem em janela; uma etapa já feita, clicada na régua, mostra o que se registrou nela. A régua não rola: no computador as etapas quebram a linha; no celular vira "Etapa 1 de 7" com a barra.'+NOTA_MODAL,
+ c:fichaIMA},
+dadosm:{g:'Ficha',n:'Janela: Dados da prospecção',t:'IMA-003/2026 · Indústria Modelo de Autopeças',r:'RF-PRO-013, RF-DEM-014, C02, C03, C11, C12, C37',
+ nota:'O que era a aba Resumo, numa janela só de leitura, seção por seção; cada seção tem o seu Editar, que troca a janela pelos campos daquela seção. A Qualificação mostra o selo do questionário e "Ver as respostas".'+NOTA_MODAL,
+ c:fichaIMA, modal:'dados'},
+editarsecao:{g:'Ficha',n:'Janela: Preencher (Pessoas)',t:'IMA-003/2026 · Indústria Modelo de Autopeças',r:'RF-PRO-013, RF-BAS-003 a 005, C02, C09',
+ nota:'"Preencher" na pendência do ponto focal abre os campos da seção Pessoas. Salvar grava só esta seção, fecha a janela e o quadro se atualiza. O Líder não se troca aqui: muda só pelo aceite da delegação (RF-DEL-008).'+NOTA_MODAL,
+ c:fichaIMA, modal:'secao'},
+recusa:{g:'Ficha',n:'Transição recusada',t:'IMA-003/2026 · Indústria Modelo de Autopeças',r:'RF-PRO-004, RN-71, RI-12',
+ nota:'Se alguém tentar mudar o status com algo faltando (outra janela aberta, ou pela lista), a recusa lista cada pendência com o ID do campo e a regra; o "Preencher" de cada uma está no quadro logo abaixo. Componentes ainda não instalados (NDA, Canvas, propostas) não somam requisitos até chegarem (decisão 8A).',
+ c:()=>fichaIMA().replace('<div class="area">','<div class="area"><div class="msg erro"><span><strong>A prospecção não mudou para Apresentação.</strong> Falta: '+wk('Entenda o que esta etapa pede')+'<br>• Ponto focal da empresa.<br>• Decisão da Coordenação.</span></div>')},
+fichafa:{g:'Ficha',n:'Ficha: etapa atual (Apresentação)',t:'FA-001/2026 · Fictícia Alimentos',r:'RF-APR-001, RN-53, RF-PRO-010, C15, C16',
+ nota:'Na etapa 2, o quadro pede o registro da apresentação e os links da pasta e do canal. "Registrar a apresentação" abre a janela com esses campos; a temperatura, no cabeçalho, abre a avaliação D-28. A etapa 1, clicada na régua, mostra o que se registrou na Triagem.',
+ c:fichaFA},
+apresentacaom:{g:'Ficha',n:'Janela: Registrar a apresentação',t:'FA-001/2026 · Fictícia Alimentos',r:'RF-APR-001, RN-53, C16',
+ nota:'As percepções gravadas depois do dia da reunião ganham a marca de atraso (RN-53), que fica no registro.'+NOTA_MODAL,
+ c:fichaFA, modal:'apresentacao'},
+temperaturam:{g:'Ficha',n:'Janela: Temperatura',t:'FA-001/2026 · Fictícia Alimentos',r:'RF-PRO-010, RN-70, D-28',
+ nota:'A temperatura é calculada pelas respostas da avaliação de temperatura, nunca escolhida: ao completar o registro e a cada mudança de etapa. Quente com 7 ou mais pontos depois do fator de tempo (parâmetro).',
+ c:fichaFA, modal:'temperatura'},
+etapam:{g:'Ficha',n:'Janela: etapa já feita',t:'FA-001/2026 · Fictícia Alimentos',r:'RF-PRO-006, RN-73',
+ nota:'Clicar numa etapa já feita da régua mostra, só para leitura, os campos dela e quando a prospecção saiu dela; quem pode editar acha o Editar de cada seção, como na janela dos dados.',
+ c:fichaFA, modal:'etapa'},
+historicom:{g:'Ficha',n:'Janela: Histórico',t:'IMA-003/2026 · Indústria Modelo de Autopeças',r:'RF-PRO-006, RN-73, C14',
+ nota:'O histórico de status não se edita (RN-73) e mostra também a exceção da Coordenação, a dispensa e as delegações; abaixo, a auditoria campo a campo.',
+ c:fichaIMA, modal:'historico'},
+
+delegar:{g:'Delegação',n:'Delegar a condução',t:'Delegar a condução · IMA-003/2026',r:'RF-DEL-001 a 006, 008, RN-34, 36 a 38, RN-78',
+ nota:'A fila de condução da área principal, com a carga de cada um (prospecções a partir da Apresentação, mais as delegações pendentes, RN-34 e RN-78). O sistema sugere o primeiro da fila com carga abaixo do limite. Escolher alguém com carga cheia exige justificativa. Ao delegar, o designado vai para o fim da fila e recebe o aviso por e-mail (decisão 3B); o Líder só muda quando ele aceita.',
+ c:()=>`${tb(b('Delegar','pri'),[],'<button class="b dir" type="button" data-ir="ficha">Cancelar</button>')}<div class="area">
+ <div class="lin">${sel('Área '+wk('Como funciona a fila da área'),'IA Cognitiva (área principal da qualificação)')}</div>
+ ${lista([{t:''},{t:'Pos.',n:1},{t:'Colaborador'},{t:'Carga',n:1},{t:'Alinhamento ao tema'}],[
+ ['<input type="radio" name="d" aria-label="Elisa">','1','Elisa Fictícia','20 de 20 '+pl('Cheia','pr'),'Área principal'],
+ ['<input type="radio" name="d" checked aria-label="Carlos">','2','Carlos Modelo '+pl('Sugerido','ac'),'7 de 20','Área principal · visão computacional'],
+ ['<input type="radio" name="d" aria-label="Gabi">','3','Gabi Modelo','3 de 20','Área de apoio']],false)}
+ ${prog(1,1,'')}${cmp('Justificativa','',{area:1,aj:'Obrigatória só para quem está com a carga cheia.'})}
+ <p class="sm">Ninguém disponível? <a href="#" data-modal="esgotada">Registrar a fila esgotada</a> (decisão da gestão).</p></div>`},
+minhas:{g:'Delegação',n:'Minhas delegações',t:'Minhas delegações',r:'RF-DEL-008, C14',
+ nota:'O que outros delegaram a você, aguardando resposta, e o histórico. O número de pendentes aparece no menu. Quem delegou e a Coordenação podem cancelar a pendente.',
+ c:()=>`${tb(b('Opções','dir'),[])}<div class="area">${abas([['minhas','Aguardando você (1)'],['x','Respondidas']],'minhas')}${busca('Buscar por prospecção ou empresa',[['Tipo','Todos'],['Delegada por','Todos'],['Desde','Qualquer data']])}
+ ${lista([{t:'Prospecção'},{t:'O quê'},{t:'Delegada por'},{t:'Desde'},{t:''}],[['<a href="#" class="t1" data-ir="ficha">IMA-003/2026</a><div class="sm">Indústria Modelo de Autopeças</div>','Condução','Ana Exemplo','03/12/2026 16:30','<button class="b pri" type="button" data-ir="responder">Responder</button>']])}</div>`,
+ vazio:()=>`<div class="area"><div class="cx cxp" style="text-align:center">Nenhuma delegação aguardando você.</div></div>`},
+responder:{g:'Delegação',n:'Responder a delegação',t:'Responder: condução de IMA-003/2026',r:'RF-DEL-008, RN-02, RN-34',
+ nota:'Aceitar torna você o Líder e marca a data da delegação. Recusar exige motivo e devolve a decisão a quem delegou; você continua no fim da fila. O resumo ajuda a decidir sem abrir a ficha.',
+ c:()=>`${tb(b('Aceitar','pri'),['<button class="b" type="button" data-modal="recusar">Recusar</button>'],b('Fechar','dir'))}<div class="area"><div class="form"><div class="cx cxp">${dl([['Empresa','Indústria Modelo de Autopeças S.A. (IMA)'],['Status','Triagem'],['Qualificação',pl('Avaliar na reunião semanal','pr')+' · IA Cognitiva · PD&I'],['Delegada por','Ana Exemplo, 03/12/2026 16:30'],['Sua carga','7 de 20, com esta']])}</div></div></div>`},
+email:{g:'Delegação',n:'E-mail do aviso (3B)',t:'Mailpit: e-mail recebido',r:'RF-DEL-008, decisão 3B',
+ nota:'O aviso usa um modelo de e-mail nativo do Joomla (Sistema › Modelos de e-mail), nos três idiomas, editável pelo Administrador sem código; vai no idioma de quem recebe. Na AL_XAVIER, todo e-mail cai no Mailpit. Há modelos também para recusa e cancelamento, para quem delegou.',
+ c:()=>`<div class="area"><div class="mail"><div class="mh">De: Prometheus &lt;nao-responda@exemplo.invalid&gt;<br>Para: carlos.modelo@exemplo.invalid<br>Assunto: Condução da prospecção IMA-003/2026 aguarda sua resposta</div><div class="mb"><p>Olá, Carlos Modelo.</p><p>Ana Exemplo delegou a você a condução da prospecção IMA-003/2026 (Indústria Modelo de Autopeças S.A.), da área IA Cognitiva.</p><p>A delegação vale quando você aceitar. Para responder: <a href="#" data-ir="responder">abrir Minhas delegações</a>.</p><p class="sm">Prometheus · ISI SVP</p></div></div></div>`,
+ vazio:()=>`<div class="area"><div class="cx cxp">O e-mail não tem estado vazio.</div></div>`},
+redirecionar:{g:'Delegação',n:'Redirecionamento na ficha',t:'LEE-002/2026 · Laboratório Exemplo',r:'RF-DEL-009, RN-33, RN-34',
+ nota:'Quando a área principal da qualificação não é a do Líder, a ficha sugere o redirecionamento aos aptos da área; o primeiro que assumir, com carga abaixo do limite, vira Líder. Trocar a área à mão fecha a sugestão aberta.',
+ c:()=>`${tbFicha()}<div class="area"><div class="msg aviso" style="justify-content:space-between;flex-wrap:wrap"><span>A área principal (Modelagem e Simulação) não é a do Líder, Ana Exemplo. Sugerido o redirecionamento a Davi Exemplo, Gabi Modelo e Hugo Fictício: o primeiro que assumir vira Líder.</span><button class="b pri" type="button">Assumir a condução</button></div>${regua(0)}${cabPro({emp:'Laboratório Exemplo de Ensaios Ltda (LEE) · RJ',st:pl('Triagem','pr'),lider:'Ana Exemplo (registro)',area:'Modelagem e Simulação · Serviço tecnológico',temp:'—'})}</div>`},
+versoes:{g:'Questionário',n:'Versões do questionário',t:'Versões do questionário',r:'RF-DEM-008',
+ nota:'O Administrador mantém o questionário em versões: só o rascunho muda; publicar uma versão a põe em uso e arquiva a anterior. As respostas já gravadas guardam o texto da versão em que foram dadas. A versão 2 vem semeada pelo pacote (decisão 4A).',
+ c:()=>`${tb(b('Nova versão','pri'),[b('Publicar')],b('Opções','dir'))}<div class="area">${busca('Buscar por versão',[['Situação','Todas'],['Publicada','Qualquer data']])}${lista([{t:'Versão'},{t:'Perguntas',n:1},{t:'Situação'},{t:'Publicada'}],[['<a href="#" class="t1" data-ir="versao">Versão 3</a>','16',pl('Rascunho','pr'),'—'],['<a href="#" class="t1">Versão 2</a>','16',pl('Em uso','ok'),'05/12/2026 (semente do pacote)']])}</div>`},
+versao:{g:'Questionário',n:'Editar a versão (rascunho)',t:'Versão 3 · rascunho',r:'RF-DEM-008, 011, RN-26, RN-60',
+ nota:'Perguntas e opções do rascunho: enunciado, ajuda do "?" (até 500 caracteres), papel opcional (um por versão), sigla da opção (até 12) e os pontos de cada opção em cada dimensão (aderência, área, natureza). A versão publicada abre só para leitura.',
+ c:()=>`${tb(b('Salvar','pri'),[b('Publicar esta versão'),b('Nova pergunta')],b('Fechar','dir'))}<div class="area">${prog(15,16,'pergunta 16 sem opções','f-q16')}${bloq}<div class="qst"><div class="lin">${cmp('4. Enunciado','Qual é a maturidade tecnológica da solução (TRL)?',{ob:1})}${sel('Papel','Maturidade tecnológica')}</div>${cmp('Ajuda (?)','TRL mede o quanto a solução já foi provada, de 1 a 9…',{area:1,aj:'Até 500 caracteres.'})}
+ ${lista([{t:'Sigla'},{t:'Opção'},{t:'Pontos'}],[['TRL 3','Prova de conceito','—'],['TRL 4','Validado em laboratório','—'],['TRL 5','Validado em ambiente relevante','—']],false)}</div>
+ <div class="qst"><h3>1. Qual é o principal resultado esperado pela empresa?</h3>${lista([{t:'Opção'},{t:'Pontos'}],[['Modelo de IA, visão computacional ou análise avançada de dados industriais','Aderência: Dentro do perfil 1 · Área: IA Cognitiva 10'],['Software unicamente digital, sem relação com processo ou ativo físico','Aderência: Fora do perfil 150']],false)}</div></div>`},
+
+filas:{g:'Cadastros e Base',n:'Filas com carga',t:'Filas por área',r:'RF-ORG-003, RF-DEL-003, 005, RN-34, 37, 78',
+ nota:'A tela da entrega 2, agora com a carga e a última designação de verdade: contam as prospecções a partir da Apresentação em que a pessoa é Líder, mais as delegações pendentes para ela (RN-34, RN-78). A carga da execução passa a contar na rodada 3b.',
+ c:()=>`${tb('<button class="b pri" type="button">Salvar nova ordem</button>',[b('Voltar à ordem automática')],b('Opções','dir'))}<div class="area">${abas([['filas','Condução (4)'],['x','Execução (3)']],'filas')}${busca('Buscar por colaborador',[['Área','IA Cognitiva',1],['Situação','Todas']])}
+ ${lista([{t:'Pos.',n:1},{t:'Colaborador'},{t:'Última designação'},{t:'Carga'},{t:'Situação'}],[['1','Elisa Fictícia','12/11/2026','20 de 20',pl('Carga cheia','pr')],['2','Gabi Modelo','28/11/2026','3 de 20',pl('Disponível','ok')],['3','Fábio Exemplo','nunca','0 de 20',pl('Disponível','ok')],['4','Carlos Modelo','03/12/2026','7 de 20',pl('Disponível','ok')]])}</div>`},
+cotacoes:{g:'Cadastros e Base',n:'Cotações com a PTAX (6B)',t:'Moedas e cotações',r:'RD-16, RD-17, decisão 6B',
+ nota:'"Buscar na PTAX" consulta a cotação de venda do Banco Central (gratuita) para a moeda e a data, e grava com a fonte PTAX. Vale só com a moeda base BRL e o parâmetro cotacao.ptax_ligada. Fora do ar, sem boletim ou moeda sem PTAX: avisa e a cotação continua digitável.',
+ c:()=>`${tb(b('Nova cotação','pri'),['<button class="b" type="button" data-ir="cotacao">Buscar na PTAX</button>'],b('Opções','dir'))}<div class="area">${busca('Buscar por moeda',[['Moeda','Todas'],['Fonte','Todas'],['Data','Últimos 30 dias',1]])}${lista([{t:'Moeda'},{t:'Data'},{t:'Cotação',n:1},{t:'Fonte'},{t:'Registrada por'}],[['USD','04/12/2026','5,4312','PTAX (venda)','Ana Exemplo'],['EUR','04/12/2026','6,3105','PTAX (venda)','Ana Exemplo'],['USD','01/12/2026','5,4100','Digitada','Bia Fictícia']])}</div>`},
+cotacao:{g:'Cadastros e Base',n:'Campo de dinheiro com a PTAX',t:'Nova cotação',r:'RD-16, decisão 6B',
+ nota:'O mesmo botão aparece no campo de dinheiro de qualquer ficha, quando a moeda não é a base: a cotação buscada fica gravada no registro e não muda depois (RD-16). Se o serviço falhar, a mensagem diz o motivo e o campo segue editável.',
+ c:()=>`${tb(b('Salvar','pri'),[],b('Cancelar','dir'))}<div class="area">${prog(3,3,'')}<div class="form"><div><div class="lin">${sel('Moeda','USD · Dólar dos EUA',{ob:1})}${cmp('Data','04/12/2026',{ob:1})}<div class="cmp"><label>Cotação <span class="ob">*</span></label><div class="din" style="grid-template-columns:minmax(0,1fr) auto"><input class="fld" value="5,4312"><button class="b" type="button">Buscar na PTAX</button></div><span class="aj">PTAX de venda do boletim de fechamento de 04/12/2026.</span></div></div>
+ <div class="msg ok"><span>Cotação da PTAX encontrada: 5,4312 (fechamento de 04/12/2026).</span></div>
+ <div class="msg aviso" style="margin-top:8px"><span>Exemplo de falha: "O Banco Central não respondeu em 5 segundos. Digite a cotação ou tente de novo."</span></div></div></div></div>`},
+dispensas:{g:'Cadastros e Base',n:'Dispensas (5B)',t:'Dispensas',r:'RN-71, RF-REG-002, PEN-204, decisão 5B',
+ nota:'Todas as dispensas concedidas. Cada uma vale para uma prospecção e um requisito, até a prospecção sair da etapa; depois disso fica Encerrada. Quem concedeu ou o Administrador pode encerrá-la antes, com motivo.',
+ c:()=>`${tb(b('Encerrar'),[],b('Opções','dir'))}<div class="area">${busca('Buscar por prospecção ou requisito',[['Situação','Ativas',1],['Requisito','Todos'],['Concedida por','Todos']])}${lista([{t:'Prospecção'},{t:'Requisito'},{t:'Concedida por'},{t:'Motivo'},{t:'Situação'}],[['<a href="#" class="t1" data-ir="ficha">IMA-003/2026</a>','Ponto focal da empresa · Triagem → Apresentação','Bia Fictícia (Coordenação), 05/12/2026','Empresa ainda sem interlocutor definido',pl('Ativa','ok')],['FA-001/2026','Pasta de trabalho · Apresentação → Demanda(s) Identificada(s)','Ana Exemplo, 01/12/2026','Pasta criada pela empresa',pl('Encerrada','in')]])}</div>`},
+sessao:{g:'Cadastros e Base',n:'Aviso de sessão (7B)',t:'Prospecções',r:'RS-03, PEN-203, decisão 7B',
+ nota:'A faixa aparece em qualquer tela quando faltam poucos minutos da sessão (parâmetro do aviso): pela inatividade, com "Continuar conectado", que renova a sessão; ou pelo limite do dia (sessao.horas_maximas), sem renovação, só o aviso para salvar. Ao vencer, volta à entrada sem perder o que estava gravado.',
+ c:()=>T.prospeccoes.c().replace('<div class="area">','<div class="area"><div class="msg aviso" style="justify-content:space-between;flex-wrap:wrap"><span>Sua sessão termina em 4 minutos por falta de uso.</span><button class="b pri" type="button">Continuar conectado</button></div><div class="msg aviso"><span>Você chega ao limite de 16 horas de uso de hoje às 23:10. Salve o que estiver fazendo.</span></div>')},
+};
+
+const modais={
+ dispensa:`<div class="mcx" role="dialog" aria-modal="true" aria-labelledby="mt"><header id="mt">Dispensar "Ponto focal da empresa" nesta prospecção?</header><div class="mc"><p class="sm" style="margin-top:0">IMA-003/2026 poderá ir para Apresentação sem este item. A dispensa vale até a prospecção sair da Triagem e fica no histórico e na auditoria. Só quem está no grupo do requisito (Coordenação) concede.</p>${cmp('Motivo','',{ob:1,area:1})}</div><footer>${b('Cancelar')}${b('Dispensar','pri')}</footer></div>`,
+ naoaderente:`<div class="mcx" role="dialog" aria-modal="true" aria-labelledby="mt"><header id="mt">Mudar IMA-003/2026 para Não aderente?</header><div class="mc"><div class="msg aviso" style="margin-bottom:10px">Status final: a prospecção não muda mais.</div>${sel('Motivo de não conversão','Fora de perfil',{ob:1})}${cmp('Data da decisão','05/12/2026')}${cmp('Justificativa da aderência','Tema central de outro ISI; encaminhada ao ISI de referência.',{area:1,aj:'Tema de outro ISI: registre aqui o encaminhamento.'})}</div><footer>${b('Cancelar')}${b('Mudar para Não aderente','pri')}</footer></div>`,
+ foraquadro:`<div class="mcx" role="dialog" aria-modal="true" aria-labelledby="mt"><header id="mt">Transição fora do quadro</header><div class="mc"><p class="sm" style="margin-top:0">Só a Coordenação. Vai para qualquer status não final, fora do quadro da seção 2.4, e fica no histórico como exceção. Status final não se reabre.</p>${sel('Novo status','Apresentação',{ob:1})}${cmp('Motivo','',{ob:1,area:1})}</div><footer>${b('Cancelar')}${b('Mudar como exceção','pri')}</footer></div>`,
+ esgotada:`<div class="mcx" role="dialog" aria-modal="true" aria-labelledby="mt"><header id="mt">Fila da IA Cognitiva esgotada</header><div class="mc"><p class="sm" style="margin-top:0">Todos da fila estão com a carga cheia ou fora do tema. A decisão é da gestão e fica registrada como exceção.</p>${sel('Decisão','Postergar',{ob:1})}${cmp('Justificativa','',{ob:1,area:1})}</div><footer>${b('Cancelar')}${b('Registrar a exceção','pri')}</footer></div>`,
+ recusar:`<div class="mcx" role="dialog" aria-modal="true" aria-labelledby="mt"><header id="mt">Recusar a condução de IMA-003/2026?</header><div class="mc"><p class="sm" style="margin-top:0">Ana Exemplo recebe o aviso e delega a outra pessoa. Você continua no fim da fila.</p>${cmp('Motivo','',{ob:1,area:1})}</div><footer>${b('Cancelar')}${b('Recusar','pri')}</footer></div>`,
+};
+const mg=(tit,corpo,pe)=>`<div class="mcx g" role="dialog" aria-modal="true" aria-labelledby="mt"><header id="mt">${tit}</header><div class="mc">${corpo}</div><footer>${pe||b('Fechar')}</footer></div>`;
+const secm=(tit,corpo,ed=true)=>`<section class="secm"><h3>${tit}${ed?'<button class="b" type="button" data-modal="secao">Editar</button>':''}</h3>${corpo}</section>`;
+Object.assign(modais,{
+ dados:mg('Dados da prospecção · IMA-003/2026',
+  secm('Empresa',dl([['Empresa','Indústria Modelo de Autopeças S.A.'],['CNPJ','11.222.333/0001-81'],['Porte','Grande'],['UF atendida','RJ'],['Empresa nova','Não']]),false)+
+  secm('Demanda',dl([['Porta','4 – Reativação ou reformulação'],['Anterior','IMA-002/2026'],['Contato realizado','02/12/2026'],['Último contato','04/12/2026']]))+
+  secm('Pessoas',dl([['Líder','Carlos Modelo'],['Equipe ISI SVP','Elisa Fictícia'],['Empresa e parceiros','Joana Exemplo, Paulo Fictício'],['Ponto focal','nenhum']]))+
+  secm('Qualificação',`<p style="margin:0 0 6px">${pl('Avaliar na reunião semanal','pr')} <span class="sm">versão 2, em 03/12/2026 por Ana Exemplo</span></p>`+dl([['Área','IA Cognitiva · apoio Modelagem e Simulação'],['Natureza','PD&I'],['Maturidade','TRL 4 · CRL 3']])+'<p style="margin:6px 0 0"><a href="#" data-ir="revisao">Ver as respostas</a> · <a href="#" data-ir="questionario">Responder de novo</a></p>')+
+  secm('Enquadramento',dl([['Tags','manutenção preditiva, visão computacional'],['Trilha','Regular']]))+
+  secm('Triagem',dl([['Decisão da Coordenação','pendente']]))),
+ secao:mg('Preencher: Pessoas · IMA-003/2026',`${prog(0,1,'Ponto focal da empresa','f-pf')}${bloq}<div class="lin" style="margin-top:12px">${cmp('Líder','Carlos Modelo',{ro:1,aj:'Muda só pela delegação aceita.'})}${sel('Agente de negócios','—')}${tags('Equipe ISI SVP',['Elisa Fictícia'])}</div>${lista([{t:'Pessoa'},{t:'Grupo'},{t:'Ponto focal'}],[['Joana Exemplo','Empresa e parceiros','<input type="checkbox" checked aria-label="Ponto focal">'],['Paulo Fictício','Empresa e parceiros','<input type="checkbox" aria-label="Ponto focal">']],false)}<p style="margin:8px 0 0">${b('Adicionar pessoa')} ${b('Novo contato')}</p>`,`${b('Cancelar')}${b('Salvar a seção','pri')}`),
+ triagem:mg('Preencher: Triagem · IMA-003/2026',`${prog(1,2,'Justificativa','f-just')}${bloq}<div style="margin-top:12px">${sel('Decisão da Coordenação','Seguir com a prospecção',{ob:1,aj:'Só a Coordenação registra.'})}<div class="cmp"><label for="f-just">Justificativa <span class="ob">*</span></label><textarea class="fld" id="f-just"></textarea></div></div>`,`${b('Cancelar')}${b('Salvar a seção','pri')}`),
+ empresas:mg('Empresas · IMA-003/2026',lista([{t:'Empresa'},{t:'Papel'},{t:'Principal'}],[['IMA · Indústria Modelo de Autopeças S.A.','Contratante','Sim']],false),`${b('Fechar')}${b('Vincular empresa','pri')}`),
+ historico:mg('Histórico · IMA-003/2026',busca('Buscar no histórico',[['Quem','Todos'],['Tipo','Todos'],['Período','Qualquer data']])+lista([{t:'Quando'},{t:'Quem'},{t:'O quê'}],[['05/12/2026 09:40','Bia Fictícia (Coordenação)','Dispensa: ponto focal da empresa'],['04/12/2026 10:12','Carlos Modelo','Aceitou a condução'],['03/12/2026 16:30','Ana Exemplo','Delegou a condução a Carlos Modelo'],['03/12/2026 15:02','Ana Exemplo','Triagem · demanda registrada']],false)),
+ apresentacao:mg('Registrar a apresentação · FA-001/2026',`${prog(3,3,'')}${bloq}<div class="lin" style="margin-top:12px">${sel('Formato','Na empresa',{ob:1})}${cmp('Data da apresentação','01/12/2026',{ob:1})}${cmp('Data da visita','01/12/2026')}</div>${cmp('Ambientes visitados','Linha de envase 2, laboratório de qualidade')}${cmp('Percepções e oportunidades','Perda de 3% no envase por falha de selagem; querem visão computacional na linha.',{ob:1,area:1,aj:'Gravadas hoje, 1 dia depois da reunião: o registro fica com a marca de atraso.'})}${cmp('Data do resumo à empresa','02/12/2026')}`,`${b('Cancelar')}${b('Salvar','pri')}`),
+ pasta:mg('Preencher: Pasta e canal · FA-001/2026',`${prog(2,2,'')}${cmp('Pasta de trabalho','https://exemplo.invalid/pasta/FA-001',{ob:1})}${cmp('Canal da prospecção','https://exemplo.invalid/canal/FA-001',{ob:1})}`,`${b('Cancelar')}${b('Salvar a seção','pri')}`),
+ temperatura:mg('Temperatura · FA-001/2026',lista([{t:'Questão'},{t:'Resposta'},{t:'Pontos',n:1}],[['Orçamento ou fonte de recurso','Em análise','1'],['Decisor participa','Participa','2'],['Prazo ou data-alvo','Data definida','2'],['Prioridade declarada','Alta','2'],['Responde em até uma semana','Sempre','2'],['Escopo claro','Parcial','1']],false)+`<div style="margin-top:10px">${dl([['Resultado',pl('Quente','ok')+' '+wk('Como a temperatura é calculada')],['Pontos','10 × fator 1,0 = 10,0 (corte 7)'],['Avaliada','28/11/2026, na mudança para Apresentação']])}</div>`),
+ etapa:mg('Etapa 1: Triagem · FA-001/2026',`<p class="sm" style="margin-top:0">Saiu da Triagem em 28/11/2026 às 14:05, por Bia Fictícia.</p>`+secm('Qualificação',`<p style="margin:0 0 6px">${pl('Dentro do perfil','ok')}</p>`+dl([['Área','Sistemas Ciberfísicos'],['Natureza','PD&I']]))+secm('Pessoas',dl([['Líder','Bia Fictícia'],['Ponto focal','Rita Modelo']]))+secm('Triagem',dl([['Decisão da Coordenação','não exigida']]))),
+});
+function ladoHtml(){const atual=pai[est.tela]||est.tela;let h='';
+ for(const [g,subs] of menu){h+=`<div class="gr">Prometheus · ${g}</div>`;for(const [s,itens] of subs){h+=`<div class="pai">${s}</div>`;for(const [id,n] of itens){h+=`<a href="#" ${id!=='x'?`data-ir="${id}"`:''} class="${atual===id?'at':''}">${n}</a>`}}}
+ h+='<hr><div class="gr">Sistema</div><a href="#">Modelos de e-mail</a><a href="#">Usuários</a>';return h}
+let modal=null;
+const PADRAO={
+ vazio:s=>`<div class="area"><div class="cx cxp" style="text-align:center">Nada em "${s.t}" ainda.</div></div>`,
+ erro:()=>`<div class="area"><div class="msg erro"><span>Não foi possível carregar. Tente de novo; se continuar, o erro fica no log do Joomla para o Administrador.</span></div><p>${b('Tentar de novo')}</p></div>`,
+ carregando:()=>`<div class="area" aria-busy="true">${'<div class="esqueleto" style="height:14px;border-radius:4px;background:var(--line);margin:8px 0"></div>'.repeat(7)}</div>`,
+ sem:()=>`<div class="area"><div class="msg aviso"><span>Você não tem permissão para esta tela. O Joomla responde com a recusa, mesmo pelo endereço digitado. Fale com a administração.</span></div></div>`
+};
+function conteudo(s){if(est.estado==='normal')return s.c();if(s[est.estado])return s[est.estado]();return PADRAO[est.estado](s)}
+function moldura(){const s=T[est.tela];const cls=`fr ${est.tema==='escuro'?'escuro':''} ${est.disp==='cel'?'m':''} ${est.menu?'menuaberto':''}`;
+ const st=`style="--fonte:'Figtree',system-ui,sans-serif"`;
+ const us=est.usuario?`<div class="menuus" role="menu"><div><strong>Ana Exemplo</strong><br><span class="sm">Coordenação</span></div><a href="#" role="menuitem">Editar conta</a><a href="#" role="menuitem">Sair</a><div class="ver">Prometheus 1.2.0 · Joomla 6.2</div></div>`:'';
+ return `<div class="${cls}" ${st}><header class="cab"><button class="ib hamb" type="button" data-acao="menu" aria-label="Abrir o menu" aria-expanded="${est.menu}">${ic.menu}</button><a href="#" class="marca" data-ir="prospeccoes">${marca}<span>Prometheus</span></a><h1 class="titulo">${s.t}</h1><div class="cabd"><button class="ib" type="button" aria-label="Perguntar à IA">${ic.ia}</button><button class="ib sec" type="button" aria-label="Ajuda">${ic.ajuda}</button><button class="av" type="button" data-acao="usuario" aria-label="Menu do usuário" aria-expanded="${est.usuario}">AE</button></div></header>
+ <nav class="lado" aria-label="Menu Prometheus">${ladoHtml()}</nav><main class="conteudo">${conteudo(s)}</main>${us}${modal?`<div class="modal" data-acao="fechamodal">${modais[modal]}</div>`:''}</div>`}
+function telas(){const grupos=[...new Set(Object.values(T).map(s=>s.g))];return grupos.map(g=>`<span class="g">${g}</span>`+Object.entries(T).filter(([,s])=>s.g===g).map(([id,s])=>`<button class="seg" data-tela="${id}" aria-pressed="${est.tela===id}">${s.n}</button>`).join('')).join('')}
+
+const recolhidos=new Set();let modalTam='normal';const fechadas=new Set();
+function arrumar(){const fr=document.querySelector('#palco .fr');if(!fr)return;
+ // área única de mensagens: no alto do conteúdo e no alto de cada janela
+ const alvos=[...fr.querySelectorAll('.conteudo .area, .mcx .mc')].filter(a=>!a.parentElement.closest('.area'));
+ for(const a of alvos){const ms=[...a.querySelectorAll('.msg')].filter(m=>m.closest('.area, .mc')===a||!m.closest('.mcx')===!a.matches('.mc'));
+  const pr=a.querySelector('.prog');if(!ms.length&&!pr)continue;
+  const box=document.createElement('div');box.className='msgs';box.setAttribute('role','region');box.setAttribute('aria-label','Mensagens');box.setAttribute('aria-live','polite');
+  ms.forEach((m,i)=>{const k=est.tela+'|'+(modal||'')+'|'+m.textContent.slice(0,40);if(fechadas.has(k)){m.remove();return}m.style.margin='';m.dataset.k=k;
+   const x=document.createElement('button');x.type='button';x.className='mfx';x.setAttribute('aria-label','Fechar a mensagem');x.textContent='×';m.appendChild(x);box.appendChild(m)});
+  if(pr)box.appendChild(pr);a.prepend(box)}
+ // blocos que expandem e retraem: cada título de bloco ganha o botão
+ fr.querySelectorAll('.conteudo h2, .conteudo h3, .mcx .mc h3, .mcx .mc h2').forEach(h=>{if(h.closest('table,.qst')||h.querySelector('.rbt'))return;
+  const k=est.tela+'|'+(h.closest('.mcx')?modal:'')+'|'+h.textContent.trim().slice(0,40);const rec=recolhidos.has(k);
+  const bt=document.createElement('button');bt.type='button';bt.className='rbt';bt.dataset.rk=k;bt.setAttribute('aria-expanded',String(!rec));bt.setAttribute('aria-label',(rec?'Expandir ':'Retrair ')+h.textContent.trim());bt.innerHTML=rec?'▸':'▾';h.prepend(bt);h.classList.add('comrbt');
+  if(rec){const blocoProprio=h.parentElement.querySelectorAll(':scope > h2, :scope > h3').length===1&&h.parentElement.firstElementChild===h&&!h.parentElement.matches('.area,.mc,.form > div');
+   if(blocoProprio)h.parentElement.classList.add('recolhido');else{let s=h.nextElementSibling;while(s&&!s.matches('h2,h3')){s.classList.add('oc');s=s.nextElementSibling}}}});
+
+ // todo campo tem o ícone da wiki
+ fr.querySelectorAll('.cmp > label, .cmp > .rt, dt, .fsel > span').forEach(l=>{if(l.querySelector('.wk'))return;const nome=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(!nome)return;
+  const a=document.createElement('a');a.href='#';a.className='wk';a.textContent='i';const d=DESC[nome]||('Sobre o campo '+nome);a.dataset.dica=d;a.setAttribute('aria-label','Sobre '+nome+': '+d+' (abre a wiki numa nova aba)');
+  const ob=l.querySelector('.ob');if(ob)ob.after(' ',a);else l.append(' ',a)});
+ // janelas: minimizar, maximizar e fechar
+ const md=fr.querySelector('.modal');if(md){md.classList.toggle('max',modalTam==='max');md.classList.toggle('min',modalTam==='min');
+  const hd=md.querySelector('.mcx header');if(hd&&!hd.querySelector('.jan')){hd.innerHTML='<span class="mtt">'+hd.innerHTML+'</span>';const g=document.createElement('span');g.className='jan';
+   g.innerHTML=`<button type="button" class="jbt" data-jan="min" aria-label="${modalTam==='min'?'Restaurar a janela':'Minimizar a janela'}">${modalTam==='min'?'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="4.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 4.5V2h7.5v7.5H9.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>':'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'}</button>${est.disp==='cel'?'':`<button type="button" class="jbt" data-jan="max" aria-label="${modalTam==='max'?'Restaurar o tamanho':'Maximizar a janela'}">${modalTam==='max'?'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="4.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 4.5V2h7.5v7.5H9.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>':'<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'}</button>`}<button type="button" class="jbt" data-jan="fechar" aria-label="Fechar a janela">×</button>`;hd.appendChild(g)}}}
+document.addEventListener('click',e=>{const j=e.target.closest('.jbt,.mfx,.rbt');if(!j)return;e.preventDefault();e.stopImmediatePropagation();
+ if(j.matches('.mfx')){const m=j.closest('.msg');fechadas.add(m.dataset.k);m.remove();return}
+ if(j.matches('.rbt')){const k=j.dataset.rk;recolhidos.has(k)?recolhidos.delete(k):recolhidos.add(k);desenha();return}
+ const a=j.dataset.jan;if(a==='fechar'){modal=null;modalTam='normal'}else modalTam=modalTam===a?'normal':a;desenha()},true);
+function desenha(){const s=T[est.tela];document.getElementById('telas').innerHTML=telas();
+ document.getElementById('nota').innerHTML=`<span>${s.nota}</span><span class="req">${s.r}</span>`;
+ const p=document.getElementById('palco');p.className='palco '+est.disp;p.innerHTML=moldura();arrumar();
+ for(const [f,k] of [['f-disp','disp'],['f-tema','tema'],['f-est','estado']])document.querySelectorAll('#'+f+' .seg').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===est[k])));
+ try{localStorage.setItem('pc-est-e3',JSON.stringify({tela:est.tela,disp:est.disp,tema:est.tema}))}catch(e){}}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-col]');if(!c)return;c.checked?ocultas.delete(c.dataset.col):ocultas.add(c.dataset.col);desenha()});
+document.addEventListener('click',e=>{const fo=e.target.closest('[data-foco]');if(fo){e.preventDefault();const el=document.getElementById(fo.dataset.foco);if(el){el.scrollIntoView({block:'center'});el.focus()}return}const ob=e.target.closest('.ordbt');if(ob){e.preventDefault();const k=ob.dataset.ord,i=+ob.dataset.i,o=ord[k];ord[k]=o&&o.i===i?(o.d==='asc'?{i,d:'desc'}:null):{i,d:'asc'};desenha();return}
+ if(e.target.closest('.colpop'))return;const t=e.target.closest('[data-tela],[data-ir],[data-acao],[data-modal],.esc .seg,.mcx .b');if(!t)return;
+ if(t.matches('.esc .seg')){const k={'f-disp':'disp','f-tema':'tema','f-est':'estado'}[t.parentElement.id];est[k]=t.dataset.v;est.menu=false;modal=null;desenha();return}
+ e.preventDefault();
+ if(t.dataset.tela||t.dataset.ir){if(!T[t.dataset.tela||t.dataset.ir])return;est.tela=t.dataset.tela||t.dataset.ir;est.estado='normal';est.menu=false;est.usuario=false;est.tbAberta=false;colsAberto=false;modal=(T[est.tela].modal)||null;modalTam='normal';desenha();return}
+ if(t.dataset.modal){if(modais[t.dataset.modal]){modal=t.dataset.modal;modalTam='normal';desenha()}return}
+ if(t.matches('.mcx .b')){modal=null;desenha();return}
+ const a=t.dataset.acao;
+ if(a==='cols'){colsAberto=!colsAberto;desenha();return}if(a==='menu')est.menu=!est.menu;else if(a==='usuario')est.usuario=!est.usuario;else if(a==='tb')est.tbAberta=!est.tbAberta;else if(a==='fechamodal'){if(e.target!==t)return;modal=null}
+ desenha()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(modal||est.menu||est.usuario)){modal=null;est.menu=false;est.usuario=false;desenha()}});
+window.__abre=m=>{modal=m;modalTam='normal';desenha()};window.__modais=()=>Object.keys(modais);
+desenha();
+}
+</script>
