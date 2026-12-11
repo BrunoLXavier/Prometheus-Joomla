@@ -11,6 +11,7 @@ use Prometheus\Component\Configuracao\Administrator\Extension\ItemDaSemente;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla as Temperatura;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -19,12 +20,16 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 /**
  * A semente das Prospecções, a cada instalação: os domínios (RD-19) de que os campos dependem, com os valores de que
- * o código depende protegidos, e os requisitos das transições do quadro (RN-71), dispensáveis pela Coordenação. Cada
+ * o código depende protegidos, os parâmetros da temperatura (RF-REG-005) e os requisitos das transições do quadro
+ * (RN-71), dispensáveis pela Coordenação. Cada
  * código semeado se anota: o que o Administrador excluiu não volta.
  */
 final class SementeDasProspeccoes
 {
-    /** Domínio => [nome, valores (código => [nome, protegido])]. */
+    /**
+     * Domínio => [nome, valores (código => [nome, protegido])]. As questões da temperatura (D-28) e as respostas de
+     * cada uma: os códigos são protegidos porque o cálculo depende deles (as colunas das respostas e os pontos).
+     */
     private const DOMINIOS = [
         'temperatura'       => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TEMPERATURA', [
             'quente' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TEMPERATURA_QUENTE', true],
@@ -50,6 +55,64 @@ final class SementeDasProspeccoes
             'encaminhar_ou_coexecutar' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_ENCAMINHAR', false],
         ]],
         'tag'               => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TAG', []],
+        'formato_apresentacao' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_FORMATO', [
+            'no_isi'     => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_FORMATO_NO_ISI', false],
+            'no_cliente' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_FORMATO_NO_CLIENTE', false],
+            'on_line'    => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_FORMATO_ON_LINE', true],
+        ]],
+        'criterio_temperatura' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_CRITERIO', [
+            'q1' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_CRITERIO_Q1', true],
+            'q2' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_CRITERIO_Q2', true],
+            'q3' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_CRITERIO_Q3', true],
+            'q4' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_CRITERIO_Q4', true],
+            'q5' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_CRITERIO_Q5', true],
+            'q6' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_CRITERIO_Q6', true],
+        ]],
+        'resposta_temperatura_q1' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q1', [
+            'baixa' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q1_BAIXA', true],
+            'media' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q1_MEDIA', true],
+            'alta' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q1_ALTA', true],
+        ]],
+        'resposta_temperatura_q2' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q2', [
+            'baixa' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q2_BAIXA', true],
+            'media' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q2_MEDIA', true],
+            'alta' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q2_ALTA', true],
+        ]],
+        'resposta_temperatura_q3' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q3', [
+            'baixa' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q3_BAIXA', true],
+            'media' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q3_MEDIA', true],
+            'alta' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q3_ALTA', true],
+        ]],
+        'resposta_temperatura_q4' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q4', [
+            'baixa' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q4_BAIXA', true],
+            'media' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q4_MEDIA', true],
+            'alta' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q4_ALTA', true],
+        ]],
+        'resposta_temperatura_q5' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q5', [
+            'baixa' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q5_BAIXA', true],
+            'media' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q5_MEDIA', true],
+            'alta' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q5_ALTA', true],
+        ]],
+        'resposta_temperatura_q6' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q6', [
+            'baixa' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q6_BAIXA', true],
+            'media' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q6_MEDIA', true],
+            'alta' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_RESPOSTA_Q6_ALTA', true],
+        ]],
+    ];
+
+    /**
+     * Parâmetro => tipo, valor, regra de origem e a chave do nome (RegrasService::semearParametro()). Os valores são
+     * os do manual (D-28): Quente com 7 pontos ou mais; fator 1,0 até 60 dias, 0,8 até 120, 0,6 até 180 e 0,4 acima;
+     * cada resposta vale 0, 1 ou 2 pontos, pelo código dela (baixa, media, alta).
+     */
+    private const PARAMETROS = [
+        Temperatura::MINIMO_QUENTE => ['decimal', '7', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_MINIMO_QUENTE'],
+        Temperatura::FATOR_TEMPO   => [
+            'faixas', '60=1.0; 120=0.8; 180=0.6; 0.4', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_FATOR_TEMPO',
+        ],
+        Temperatura::PONTOS_RESPOSTA => [
+            'por_codigo', 'baixa=0; media=1; alta=2', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_PONTOS_RESPOSTA',
+        ],
     ];
 
     /** Transição => requisitos. */
@@ -83,6 +146,13 @@ final class SementeDasProspeccoes
 
         if ($this->regras === null) {
             return;
+        }
+
+        foreach (self::PARAMETROS as $codigo => $semente) {
+            if (!isset($semeados['parametro:' . $codigo])) {
+                $this->regras->semearParametro($codigo, $semente);
+                $this->marcas->marcar(['parametro:' . $codigo]);
+            }
         }
 
         $coordenacao = $this->configuracao->gruposDosPerfis()['coordenacao'];

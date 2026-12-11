@@ -1,8 +1,12 @@
--- Prospecções (C01 a C03, C09 a C12, C37). O código interno PROS-AAAA-NNNN e o número da raiz do CNPJ no ano saem
--- dos sequenciais e não mudam; a identificação SIGLA-NNN/AAAA se calcula na leitura com a sigla atual da raiz. A
+-- Prospecções (C01 a C03, C09 a C12, C15, C16, C37). O código interno PROS-AAAA-NNNN e o número da raiz do CNPJ no
+-- ano saem dos sequenciais e não mudam; a identificação SIGLA-NNN/AAAA se calcula na leitura com a sigla atual da raiz. A
 -- empresa é fixa depois da criação. O status é o estágio no com_workflow. Os códigos de domínio são do valor
 -- (porta_entrada, papel_organizacao, area, natureza_servico, tag, temperatura, resultado_aderencia); áreas de apoio
--- e tags guardam a lista de códigos separada por vírgula.
+-- e tags guardam a lista de códigos separada por vírgula. A apresentação (C16): percepcoes_registradas_em é o instante
+-- (UTC) em que o servidor gravou as percepções, que dá a marca de atraso. A temperatura (D-28): as seis respostas
+-- (código do valor no domínio resposta_temperatura_q1 a _q6), e a última avaliação, com a soma, o fator, os pontos, o
+-- mínimo de Quente que valia, quando e em que momento ('respostas', 'registro' ou o código do status a que a
+-- prospecção chegou).
 CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo` VARCHAR(20) NOT NULL,
@@ -24,6 +28,27 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `justificativa_aderencia` TEXT NULL,
   `decisao_aderencia` VARCHAR(100) NULL,
   `trl_inicial` TINYINT UNSIGNED NULL,
+  `link_pasta` VARCHAR(500) NULL,
+  `link_canal` VARCHAR(500) NULL,
+  `formato_apresentacao` VARCHAR(100) NULL,
+  `data_apresentacao` DATE NULL,
+  `data_visita` DATE NULL,
+  `ambientes_visitados` TEXT NULL,
+  `percepcoes_oportunidades` TEXT NULL,
+  `percepcoes_registradas_em` DATETIME NULL,
+  `data_resumo_cliente` DATE NULL,
+  `temperatura_q1` VARCHAR(20) NULL,
+  `temperatura_q2` VARCHAR(20) NULL,
+  `temperatura_q3` VARCHAR(20) NULL,
+  `temperatura_q4` VARCHAR(20) NULL,
+  `temperatura_q5` VARCHAR(20) NULL,
+  `temperatura_q6` VARCHAR(20) NULL,
+  `temperatura_soma` SMALLINT UNSIGNED NULL,
+  `temperatura_fator` DECIMAL(6,3) NULL,
+  `temperatura_pontos` DECIMAL(8,3) NULL,
+  `temperatura_corte` DECIMAL(8,3) NULL,
+  `temperatura_avaliada_em` DATETIME NULL,
+  `temperatura_momento` VARCHAR(30) NULL,
   `situacao` VARCHAR(12) NOT NULL DEFAULT 'ativo',
   `motivo_inativacao` TEXT NULL,
   `checked_out` INT UNSIGNED NULL,

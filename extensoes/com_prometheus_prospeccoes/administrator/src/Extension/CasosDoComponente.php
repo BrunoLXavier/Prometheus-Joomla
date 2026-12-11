@@ -9,11 +9,13 @@ use Prometheus\Biblioteca\Joomla\Adaptador\AuditoriaJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarLigacoes;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TransicaoForaDoQuadro;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrilhaDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
@@ -23,6 +25,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\LigacoesDaProspeccaoJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RegistroDeFalhasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PessoasAtivasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RepositorioDeProspeccoesJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
@@ -55,17 +59,27 @@ final class CasosDoComponente
 
     public function mudarDeStatus(): MudarDeStatus
     {
-        return new MudarDeStatus($this->portas(), $this->bloqueio());
+        return new MudarDeStatus($this->portas(), $this->bloqueio(), $this->avaliarTemperatura());
     }
 
     public function transicaoForaDoQuadro(): TransicaoForaDoQuadro
     {
-        return new TransicaoForaDoQuadro($this->portas(), $this->bloqueio());
+        return new TransicaoForaDoQuadro($this->portas(), $this->bloqueio(), $this->avaliarTemperatura());
     }
 
     public function trocarLider(): TrocarLider
     {
         return new TrocarLider($this->portas(), $this->bloqueio());
+    }
+
+    public function avaliarTemperatura(): AvaliarTemperatura
+    {
+        return new AvaliarTemperatura($this->portas(), new RegistroDeFalhasJoomla());
+    }
+
+    public function registrarApresentacao(): RegistrarApresentacao
+    {
+        return new RegistrarApresentacao($this->portas());
     }
 
     public function gravarLigacoes(): GravarLigacoes
@@ -91,7 +105,12 @@ final class CasosDoComponente
         return new PortasDaProspeccao(
             $this->repositorio(),
             new FluxoJoomla($this->db, $this->estagios),
-            new VizinhosDaProspeccao(new DispensasJoomla(), new EmpresasJoomla(), new PessoasAtivasJoomla()),
+            new VizinhosDaProspeccao(
+                new DispensasJoomla(),
+                new EmpresasJoomla(),
+                new PessoasAtivasJoomla(),
+                new ParametrosDaTemperaturaJoomla()
+            ),
             new TrilhaDaProspeccao(
                 new AuditoriaJoomla($this->db, $this->relogio),
                 new TransacaoJoomla($this->db),

@@ -6,6 +6,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
@@ -16,9 +17,9 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
  * Edição de uma seção da prospecção (RF-PRO-013), aberta na janela (tmpl=component): o check-out ao abrir (edit), a
- * posse viva ao gravar (PosseDaFicha), a gravação da seção e das pessoas ou das empresas dela numa transação só, e a
- * volta à ficha ao salvar, ao cancelar ou ao fechar a janela pelo × (liberar). As tarefas do quadro (mudar de
- * status, transição fora do quadro e dispensa) estão em TarefasDoQuadro.
+ * posse viva ao gravar (PosseDaFicha), a gravação da seção e do que vem com ela (pessoas, empresas, o registro da
+ * apresentação, a temperatura) numa transação só, e a volta à ficha ao salvar, ao cancelar ou ao fechar a janela pelo
+ * × (liberar). As tarefas do quadro (mudar de status, transição fora do quadro e dispensa) estão em TarefasDoQuadro.
  */
 class ProspeccaoController extends ControladorDeFicha
 {
@@ -57,11 +58,9 @@ class ProspeccaoController extends ControladorDeFicha
         try {
             $this->componente()->casos()->transacao()->executar(
                 function () use ($key, $urlVar, $id, $secao, $dados, $usuario, $novas, &$gravou): void {
-                    $gravou = $this->gravarSecao($key, $urlVar, $dados, $novas);
-
-                    if ($gravou) {
-                        $this->gravarLigacoes($id, $secao, $dados, $usuario);
-                    }
+                    $antes  = $this->antesDaSecao($id, $secao);
+                    $gravou = $this->gravarSecao($key, $urlVar, $dados, $novas)
+                        && $this->depoisDaSecao($id, $secao, ['dados' => $dados, 'apresentacao' => $antes], $usuario);
                 }
             );
         } catch (GravacaoDesfeita) {
@@ -169,19 +168,42 @@ class ProspeccaoController extends ControladorDeFicha
     }
 
     /**
-     * @param   array<string, mixed>  $dados  O que veio do formulário.
+     * O que a seção grava além dos campos dela, na mesma transação: as pessoas ou as empresas vinculadas; o instante
+     * das percepções, no registro da apresentação; a temperatura, depois das respostas.
      *
-     * @throws  ProspeccaoRecusada  Pessoa ou empresa que não pode entrar.
+     * @param   array{dados: array<string, mixed>, apresentacao: ?RegistroDaApresentacao}  $antes  O que veio do
+     *          formulário e a apresentação como estava antes da gravação.
+     *
+     * @return  bool  Sempre true: a recusa vem como exceção.
+     *
+     * @throws  ProspeccaoRecusada  Pessoa ou empresa que não pode entrar, data futura, prospecção encerrada.
      */
-    private function gravarLigacoes(int $id, string $secao, array $dados, int $usuario): void
+    private function depoisDaSecao(int $id, string $secao, array $antes, int $usuario): bool
     {
-        $ligacoes = $this->componente()->casos()->gravarLigacoes();
+        $casos = $this->componente()->casos();
+        $dados = $antes['dados'];
 
-        if ($secao === 'pessoas') {
-            $ligacoes->pessoas($id, (array) ($dados['pessoas'] ?? []), $usuario);
-        } elseif ($secao === 'empresas') {
-            $ligacoes->empresas($id, (array) ($dados['empresas'] ?? []), $usuario);
-        }
+        match ($secao) {
+            'pessoas'      => $casos->gravarLigacoes()->pessoas($id, (array) ($dados['pessoas'] ?? []), $usuario),
+            'empresas'     => $casos->gravarLigacoes()->empresas($id, (array) ($dados['empresas'] ?? []), $usuario),
+            'apresentacao' => $casos->registrarApresentacao()->executar(
+                $id,
+                $antes['apresentacao'] ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE),
+                $usuario
+            ),
+            'temperatura'  => $casos->avaliarTemperatura()->depoisDasRespostas($id, $usuario),
+            default        => null,
+        };
+
+        return true;
+    }
+
+    /**
+     * A apresentação como estava antes da gravação da seção dela: o caso de uso compara as percepções.
+     */
+    private function antesDaSecao(int $id, string $secao): ?RegistroDaApresentacao
+    {
+        return $secao === 'apresentacao' ? $this->componente()->casos()->repositorio()->apresentacao($id) : null;
     }
 
     /**

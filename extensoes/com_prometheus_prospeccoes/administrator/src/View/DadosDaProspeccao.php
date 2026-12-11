@@ -6,6 +6,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -21,7 +22,7 @@ final class DadosDaProspeccao
     /** As seções de cada etapa já feita (as que os requisitos da saída dela pedem). */
     public const SECOES_DA_ETAPA = [
         'triagem'      => ['empresa', 'pessoas', 'qualificacao', 'triagem'],
-        'apresentacao' => ['pessoas', 'enquadramento'],
+        'apresentacao' => ['apresentacao', 'pasta', 'pessoas', 'enquadramento'],
     ];
 
     /**
@@ -60,7 +61,65 @@ final class DadosDaProspeccao
                     self::dominio('decisao_coordenacao', $item->decisao_aderencia),
                 ],
             ],
+            'apresentacao'  => self::apresentacao($item),
+            'pasta'         => [
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_PASTA_LABEL', self::externo((string) $item->link_pasta)],
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_CANAL_LABEL', self::externo((string) $item->link_canal)],
+            ],
         ];
+    }
+
+    /**
+     * O registro da apresentação (C16), com a marca de atraso das percepções.
+     *
+     * @return  list<array{0: string, 1: string}>
+     */
+    private static function apresentacao(\stdClass $item): array
+    {
+        $gravadas = AvaliacaoNaTela::percepcoesGravadas($item);
+
+        return [
+            [
+                'COM_PROMETHEUS_PROSPECCOES_CAMPO_FORMATO_LABEL',
+                self::dominio('formato_apresentacao', $item->formato_apresentacao),
+            ],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_LABEL', self::data($item->data_apresentacao)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_VISITA_LABEL', self::data($item->data_visita)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AMBIENTES_LABEL', self::texto((string) $item->ambientes_visitados)],
+            [
+                'COM_PROMETHEUS_PROSPECCOES_CAMPO_PERCEPCOES_LABEL',
+                nl2br(self::texto((string) $item->percepcoes_oportunidades))
+                    . ($gravadas === '' ? '' : '<br><span class="small">' . $gravadas . '</span>'),
+            ],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_RESUMO_LABEL', self::data($item->data_resumo_cliente)],
+        ];
+    }
+
+    /**
+     * Dia sem hora (DATE): exibido como gravado, sem conversão de fuso.
+     */
+    private static function data(mixed $dia): string
+    {
+        $dia = (string) $dia;
+
+        return $dia === '' ? self::texto('') : HTMLHelper::_('date', $dia, Text::_('DATE_FORMAT_LC4'), null);
+    }
+
+    /**
+     * Link para fora do sistema (a pasta, o canal), que abre noutra aba; só https chega a ser gravado.
+     */
+    private static function externo(string $url): string
+    {
+        $url = trim($url);
+
+        if ($url === '') {
+            return self::texto('');
+        }
+
+        $seguro = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+
+        return '<a href="' . $seguro . '" target="_blank" rel="noopener noreferrer" class="text-break">' . $seguro
+            . '</a>';
     }
 
     /**

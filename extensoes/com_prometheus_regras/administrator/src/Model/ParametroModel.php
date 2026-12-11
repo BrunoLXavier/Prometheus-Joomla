@@ -33,6 +33,8 @@ class ParametroModel extends FichaDasRegras
         'dias'     => ['COM_PROMETHEUS_REGRAS_TIPO_DIAS', 'COM_PROMETHEUS_REGRAS_TIPO_DIAS_DESC'],
         'minutos'  => ['COM_PROMETHEUS_REGRAS_TIPO_MINUTOS', 'COM_PROMETHEUS_REGRAS_TIPO_MINUTOS_DESC'],
         'texto'    => ['COM_PROMETHEUS_REGRAS_TIPO_TEXTO', 'COM_PROMETHEUS_REGRAS_TIPO_TEXTO_DESC'],
+        'faixas'   => ['COM_PROMETHEUS_REGRAS_TIPO_FAIXAS', 'COM_PROMETHEUS_REGRAS_TIPO_FAIXAS_DESC'],
+        'por_codigo' => ['COM_PROMETHEUS_REGRAS_TIPO_POR_CODIGO', 'COM_PROMETHEUS_REGRAS_TIPO_POR_CODIGO_DESC'],
     ];
 
     /**
@@ -48,7 +50,8 @@ class ParametroModel extends FichaDasRegras
 
         // A ajuda diz o formato do tipo; número se digita no formato do idioma.
         $form->setFieldAttribute('valor', 'description', self::TIPOS[$tipo][1] ?? self::TIPOS['texto'][1]);
-        $form->setFieldAttribute('valor', 'inputmode', $tipo === 'texto' ? 'text' : 'decimal');
+        $texto = \in_array($tipo, ['texto', 'faixas', 'por_codigo'], true);
+        $form->setFieldAttribute('valor', 'inputmode', $texto ? 'text' : 'decimal');
 
         return $form;
     }

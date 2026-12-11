@@ -2,11 +2,15 @@
 
 namespace Prometheus\Component\Regras\Administrator\Dominio;
 
+use Prometheus\Biblioteca\Parametro\FaixasDeDias;
+use Prometheus\Biblioteca\Parametro\InteirosPorCodigo;
 use Prometheus\Biblioteca\Valor\Dinheiro;
 
 /**
  * Tipos de valor de um parâmetro (especificação da entrega 1, Regras). O valor é gravado como texto: inteiro sem
- * separadores, decimal com ponto, texto como digitado.
+ * separadores, decimal com ponto, texto como digitado. Faixas de dias e inteiros por código são textos com formato
+ * (FaixasDeDias e InteirosPorCodigo da biblioteca), conferidos aqui para que um erro de digitação não chegue a quem
+ * lê o parâmetro.
  */
 enum TipoDoParametro: string
 {
@@ -16,6 +20,8 @@ enum TipoDoParametro: string
     case Dias     = 'dias';
     case Minutos  = 'minutos';
     case Texto    = 'texto';
+    case Faixas   = 'faixas';
+    case PorCodigo = 'por_codigo';
 
     /**
      * Tamanho máximo do texto curto (a coluna do valor).
@@ -39,6 +45,7 @@ enum TipoDoParametro: string
             self::Dinheiro              => Dinheiro::decimalValido($valor) && !str_starts_with($valor, '-')
                 && Dinheiro::casas($valor) <= Dinheiro::ESCALA,
             self::Texto                 => $valor !== '' && mb_strlen($valor) <= self::TAMANHO_DO_TEXTO,
+            self::Faixas, self::PorCodigo => mb_strlen($valor) <= self::TAMANHO_DO_TEXTO && $this->noFormato($valor),
         };
 
         if (!$valido) {
@@ -46,6 +53,17 @@ enum TipoDoParametro: string
         }
 
         return $valor;
+    }
+
+    private function noFormato(string $valor): bool
+    {
+        try {
+            $this === self::Faixas ? FaixasDeDias::doTexto($valor) : InteirosPorCodigo::doTexto($valor);
+
+            return true;
+        } catch (\DomainException) {
+            return false;
+        }
     }
 
     /**

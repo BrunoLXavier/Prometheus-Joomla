@@ -28,6 +28,7 @@ final class ConsultaDasProspeccoes
         'resultado_aderencia' => ['resultado_aderencia'],
         'decisao_coordenacao' => ['decisao_aderencia'],
         'tag'                 => ['tags'],
+        'formato_apresentacao' => ['formato_apresentacao'],
     ];
 
     public function __construct(

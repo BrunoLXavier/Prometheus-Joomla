@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Prometheus\Biblioteca\Joomla\Mvc\FichaSoLeitura;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -28,6 +29,9 @@ class HtmlView extends BaseHtmlView
 
     /** Se outra pessoa edita a prospecção agora. */
     public bool $soLeitura = false;
+
+    /** Na apresentação, quando as percepções foram gravadas e a marca de atraso, em HTML; vazio nas outras seções. */
+    public string $percepcoesGravadas = '';
 
     /**
      * @param   string|null  $tpl  Sublayout.
@@ -53,6 +57,8 @@ class HtmlView extends BaseHtmlView
         if ($this->soLeitura) {
             FichaSoLeitura::travar($form);
         }
+        $this->percepcoesGravadas = $this->secao === 'apresentacao'
+            ? AvaliacaoNaTela::percepcoesGravadas($this->item) : '';
         $this->setLayout('secao');
         $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
 

@@ -38,7 +38,12 @@ final class SementeDoQuestionario
      */
     public function semear(): void
     {
-        if (isset($this->marcas->todos()[self::MARCA]) || $this->existe()) {
+        // Na reinstalação e na atualização a marca já existe: gravá-la de novo duplicaria a chave.
+        if (isset($this->marcas->todos()[self::MARCA])) {
+            return;
+        }
+
+        if ($this->existe()) {
             $this->marcas->marcar([self::MARCA]);
 
             return;

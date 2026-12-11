@@ -76,7 +76,7 @@ Base única das prospecções, da Triagem ao status final. Os status seguem a se
 
 1)  registrar a demanda em Triagem no mesmo dia, mesmo com informação incompleta, e classificar a empresa (atividade [1.2](04-subprocessos.md#act_1_2); RN-25);
 
-2)  completar o registro e mudar o status para Apresentação, com a Temperatura (Quente/Fria) calculada pela [D-28](09-modelos-de-documento/D-28.md#d-28-avaliação-de-temperatura-da-prospecção-quentefria) (atividade [1.7](04-subprocessos.md#act_1_7));
+2)  completar o registro e mudar o status para Apresentação, com a Temperatura (Quente/Fria) calculada pela [D-28](09-modelos-de-documento/D-28.md#d-28-avaliação-de-temperatura-da-prospecção-quentefria) (atividade [1.7](04-subprocessos.md#act_1_7)). Na versão em Joomla, o quadro da etapa Apresentação da ficha lista o que falta para seguir: a apresentação registrada ("Registrar a apresentação": formato, data e percepções e oportunidades; a data da visita, os ambientes visitados e a data do resumo à empresa quando houver; nenhuma data futura), a pasta de trabalho e o canal da prospecção (endereços https), o Líder e a temperatura calculada. As percepções registradas depois do dia da apresentação ficam marcadas "Com atraso" (RN-53);
 
 3)  ao fim de cada etapa, preencher os campos obrigatórios da seção [7.4](#74-registro-no-sistema-de-prospecções) e mudar o status para o próximo previsto na seção [2.4](02-visao-macro.md#24-status-da-prospecção);
 

@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeFicha;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Table\ProspeccaoTable;
 
@@ -25,7 +26,10 @@ class ProspeccaoModel extends ModeloDeFicha
 {
     protected const string OPCAO = ProspeccoesComponent::OPCAO;
 
-    public const SECOES = ['empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem'];
+    public const SECOES = [
+        'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
+        'temperatura',
+    ];
 
     /** Campo => ação de que depende. */
     private const CAMPOS_COM_ACAO = [
@@ -69,6 +73,8 @@ class ProspeccaoModel extends ModeloDeFicha
                 $form->setFieldAttribute($campo, 'filter', 'unset');
             }
         }
+
+        AvaliacaoNaTela::rotularQuestoes($form);
 
         return $form;
     }

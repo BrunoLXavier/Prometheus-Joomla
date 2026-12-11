@@ -161,6 +161,16 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
+     * Se a prospecção está na Encerramento (status final): o registro da apresentação e as respostas não mudam mais.
+     */
+    public function encerrada(): bool
+    {
+        $etapas = ProspeccoesComponent::ETAPAS;
+
+        return $this->prospeccao['etapa'] === $etapas[array_key_last($etapas)];
+    }
+
+    /**
      * @return  string  O endereço da página de uma janela da ficha (sem o tmpl, que janela() põe).
      */
     public function pagina(string $layout, string $mais = ''): string

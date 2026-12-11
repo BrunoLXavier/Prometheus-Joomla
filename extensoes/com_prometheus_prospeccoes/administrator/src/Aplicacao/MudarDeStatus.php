@@ -8,13 +8,16 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 /**
  * Muda o status pela transição do quadro (RF-PRO-002 a 004, RN-71 a 73). A prospecção fica travada na transação:
  * se duas pessoas pedem ao mesmo tempo, a segunda espera, lê o status novo e é recusada; a conferência dos requisitos
- * (plg_workflow_prometheus) lê o registro gravado, não o da tela. As dispensas da etapa se encerram na mesma
- * transação.
+ * (plg_workflow_prometheus) lê o registro gravado, não o da tela. As dispensas da etapa se encerram e a temperatura
+ * se recalcula (RN-70) na mesma transação.
  */
 final class MudarDeStatus
 {
-    public function __construct(private readonly PortasDaProspeccao $portas, private readonly Bloqueio $bloqueio)
-    {
+    public function __construct(
+        private readonly PortasDaProspeccao $portas,
+        private readonly Bloqueio $bloqueio,
+        private readonly AvaliarTemperatura $temperatura
+    ) {
     }
 
     /**
@@ -24,7 +27,7 @@ final class MudarDeStatus
     {
         $this->bloqueio->exigir($this->portas->trilha->contexto, $id, $usuarioId);
 
-        $this->portas->trilha->transacao->executar(function () use ($id, $transicaoId): void {
+        $this->portas->trilha->transacao->executar(function () use ($id, $transicaoId, $usuarioId): void {
             $status    = $this->portas->prospeccoes->travar($id)
                 ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
             $transicao = $this->portas->fluxo->transicao($transicaoId);
@@ -38,6 +41,7 @@ final class MudarDeStatus
             }
 
             $this->portas->vizinhos->dispensas->encerrar($id);
+            $this->temperatura->naMudancaDeStatus($id, $transicao->para, $usuarioId, false);
         });
     }
 }

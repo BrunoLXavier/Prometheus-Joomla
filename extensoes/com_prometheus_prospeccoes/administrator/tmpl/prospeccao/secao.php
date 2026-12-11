@@ -10,7 +10,8 @@ use Joomla\CMS\Router\Route;
 
 /**
  * Janela "Preencher" (mockup): os campos de uma seção da prospecção. Salvar grava e volta à ficha; Cancelar devolve o
- * bloqueio sem gravar. Em edição por outra pessoa, só para leitura e sem Salvar.
+ * bloqueio sem gravar. Em edição por outra pessoa, só para leitura e sem Salvar. Na apresentação, quando as
+ * percepções foram gravadas, com a marca de atraso.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao\HtmlView $this
  */
@@ -19,6 +20,9 @@ $acao = 'index.php?option=com_prometheus_prospeccoes&view=prospeccao&layout=seca
 ?>
 <form action="<?php echo Route::_($acao); ?>" method="post" name="adminForm" id="item-form" class="form-validate p-3">
     <?php echo $this->form->renderFieldset($this->secao); ?>
+    <?php if ($this->percepcoesGravadas !== '') : ?>
+        <p class="small"><?php echo $this->percepcoesGravadas; ?></p>
+    <?php endif; ?>
     <div class="d-flex flex-wrap gap-2">
         <?php if (!$this->soLeitura) : ?>
             <button type="submit" class="btn btn-primary" name="task" value="prospeccao.save">
