@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Poc\Administrator\View\Itens\HtmlView $this */
 
@@ -34,10 +35,10 @@ $ficha   = 'index.php?option=com_prometheus_poc&task=item.edit&id=';
                 <thead>
                     <tr>
                         <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_POC_CAMPO_TITULO_LABEL'); ?></th>
-                        <th scope="col"><?php echo Text::_('COM_PROMETHEUS_POC_CAMPO_STATUS_LABEL'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_POC_CAMPO_TITULO_LABEL'); ?></th>
+                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_POC_CAMPO_STATUS_LABEL'); ?></th>
                         <th scope="col" class="w-5 d-none d-md-table-cell">
-                            <?php echo Text::_('JGRID_HEADING_ID'); ?>
+                            <?php echo Dica::coluna('JGRID_HEADING_ID'); ?>
                         </th>
                     </tr>
                 </thead>
