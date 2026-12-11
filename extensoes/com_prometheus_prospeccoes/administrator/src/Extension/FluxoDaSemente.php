@@ -45,7 +45,7 @@ final class FluxoDaSemente
     }
 
     /**
-     * @return  array<string, int>  "de>para" => id de cada transição do quadro; vazio se o fluxo já existia.
+     * @return  array<string, int>  "de>para" => id de cada transição do quadro (também do fluxo que já existia).
      *
      * @throws  \RuntimeException  Fluxo, estágio ou transição que não gravou.
      */

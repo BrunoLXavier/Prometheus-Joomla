@@ -2,7 +2,6 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
@@ -205,8 +204,8 @@ class ProspeccoesComponent extends MVCComponent implements
     {
         $app          = Factory::getApplication();
         $configuracao = $app->bootComponent('com_prometheus_configuracao');
-        $regras       = ComponentHelper::isEnabled('com_prometheus_regras')
-            ? $app->bootComponent('com_prometheus_regras') : null;
+        // Sem o ComponentHelper: na instalação do pacote, a lista dele não tem as Regras recém-instaladas.
+        $regras       = $app->bootComponent('com_prometheus_regras');
 
         if (!$configuracao instanceof ConfiguracaoService) {
             throw new \RuntimeException(self::OPCAO . ': a semente exige a Configuração');

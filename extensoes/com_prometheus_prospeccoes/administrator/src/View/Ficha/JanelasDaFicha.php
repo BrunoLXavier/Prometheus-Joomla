@@ -62,14 +62,17 @@ trait JanelasDaFicha
     }
 
     /**
-     * A página que fecha a janela: as mensagens ficam na sessão, para a ficha recarregada mostrá-las.
+     * A página que fecha a janela: as mensagens voltam à sessão depois que a página as mostrou (onAfterRender), para a
+     * ficha recarregada mostrá-las de novo.
      */
     private function fechar(): void
     {
         $app = Factory::getApplication();
 
         if ($app instanceof CMSApplication) {
-            $app->getSession()->set('application.queue', $app->getMessageQueue(true));
+            $app->getDispatcher()->addListener('onAfterRender', function () use ($app): void {
+                $app->getSession()->set('application.queue', $app->getMessageQueue(true));
+            });
         }
 
         $ativos = $this->getDocument()->getWebAssetManager();
