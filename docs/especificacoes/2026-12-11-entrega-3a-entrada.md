@@ -1,6 +1,6 @@
 # Entrega 3, rodada 3a, a Entrada (Triagem e Apresentação): especificação
 
-Data: 2026-12-11 · Pedido por: Bruno Xavier · Situação: rascunho
+Data: 2026-12-11 · Pedido por: Bruno Xavier · Situação: aprovada (Bruno, 11/12/2026)
 
 ## Objetivo
 
