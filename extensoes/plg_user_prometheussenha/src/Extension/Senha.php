@@ -3,15 +3,13 @@
 namespace Prometheus\Plugin\User\Senha\Extension;
 
 use Joomla\CMS\Application\CMSApplication;
+use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Event\User\BeforeSaveEvent;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
-use Joomla\Session\SessionInterface;
-use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -20,25 +18,14 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 /**
  * Senha e sessão (RS-02, RS-03; especificação da entrega 1, plugins):
  * - recusa a senha nova que está entre as vazadas, e também quando a consulta não responde (falha fechada);
- * - encerra a sessão da administração que passa de sessao.horas_maximas desde a entrada. O limite não se renova com o
- *   uso: é a proteção contra o cookie roubado. A inatividade é o tempo de sessão nativo da Configuração Global.
+ * - encerra a sessão da administração pelo limite do dia ou pela inatividade (TempoDaSessao), publica os prazos para o
+ *   aviso do template e responde o "Continuar conectado".
  * O mínimo de 12 caracteres e o algoritmo da senha são os nativos do Joomla (Opções de Usuários, semente do pacote).
  * O plugin de sistema da ficha o carrega em toda requisição, para a conferência da sessão.
  */
 final class Senha extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
-
-    private const REGRAS = 'com_prometheus_regras';
-
-    /** O parâmetro do limite do dia, em horas (com_prometheus_regras). */
-    private const HORAS_MAXIMAS = 'sessao.horas_maximas';
-
-    /** Instante da entrada (timestamp Unix), na sessão de quem entrou. */
-    private const ENTRADA = 'prometheus.sessao.entrada';
-
-    /** Marca na sessão: a falta do parâmetro já foi para o log nesta sessão. */
-    private const FALHA_REGISTRADA = 'prometheus.sessao.falha_registrada';
 
     protected $autoloadLanguage = true;
 
@@ -48,9 +35,11 @@ final class Senha extends CMSPlugin implements SubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            'onUserBeforeSave' => 'conferirSenha',
-            'onUserAfterLogin' => 'marcarEntrada',
-            'onAfterRoute'     => 'conferirSessao',
+            'onUserBeforeSave'      => 'conferirSenha',
+            'onUserAfterLogin'      => 'marcarEntrada',
+            'onAfterRoute'          => 'conferirSessao',
+            'onBeforeCompileHead'   => 'publicarPrazos',
+            'onAjaxPrometheussenha' => 'responderAoAviso',
         ];
     }
 
@@ -70,7 +59,7 @@ final class Senha extends CMSPlugin implements SubscriberInterface
         try {
             $vazada = (new SenhasVazadas())->vazada($senha);
         } catch (\RuntimeException $erro) {
-            $this->registrarNoLog($erro);
+            RegistroNoLog::erro($erro);
 
             throw new \RuntimeException(Text::_('PLG_USER_PROMETHEUSSENHA_CONSULTA_FALHOU'), 0, $erro);
         }
@@ -85,15 +74,24 @@ final class Senha extends CMSPlugin implements SubscriberInterface
         $app = $this->getApplication();
 
         if ($app instanceof CMSApplication) {
-            $app->getSession()->set(self::ENTRADA, time());
+            (new TempoDaSessao($app))->marcarEntrada();
+        }
+    }
+
+    public function conferirSessao(): void
+    {
+        $app = $this->getApplication();
+
+        if ($app instanceof CMSApplication) {
+            (new TempoDaSessao($app))->conferir();
         }
     }
 
     /**
-     * A sessão aberta antes de o plugin existir começa a contar agora. Sem o parâmetro, a sessão segue e a falha vai
-     * para o log: encerrar a cada requisição impediria até o Administrador de entrar para corrigir.
+     * Os prazos da sessão para o aviso do template (tpl_prometheus_admin), em toda página da administração de quem
+     * entrou: a cada resposta, o navegador recebe a contagem do servidor.
      */
-    public function conferirSessao(): void
+    public function publicarPrazos(): void
     {
         $app     = $this->getApplication();
         $usuario = (int) $app->getIdentity()?->id;
@@ -102,54 +100,23 @@ final class Senha extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $sessao  = $app->getSession();
-        $entrada = (int) $sessao->get(self::ENTRADA, 0);
+        $documento = $app->getDocument();
 
-        if ($entrada === 0) {
-            $sessao->set(self::ENTRADA, time());
-
-            return;
+        if ($documento instanceof HtmlDocument) {
+            $documento->addScriptOptions('prometheus.sessao', (new TempoDaSessao($app))->opcoesDoAviso());
         }
-
-        $horas = $this->horasMaximas($sessao);
-
-        if ($horas === null || time() - $entrada < $horas * 3600) {
-            return;
-        }
-
-        $app->logout($usuario);
-        $app->enqueueMessage(Text::plural('PLG_USER_PROMETHEUSSENHA_N_HORAS_ENCERRADA', $horas), 'warning');
-        $app->redirect(Route::_('index.php', false));
     }
 
     /**
-     * A falha vai para o log uma vez por sessão, não a cada requisição.
+     * index.php?option=com_ajax&group=user&plugin=prometheussenha&format=json&tarefa=prazos|continuarConectado. Quem
+     * não entrou não chega aqui: o com_ajax da administração recusa o visitante.
      */
-    private function horasMaximas(SessionInterface $sessao): ?int
+    public function responderAoAviso(AjaxEvent $event): void
     {
-        try {
-            $regras = $this->getApplication()->bootComponent(self::REGRAS);
+        $app = $this->getApplication();
 
-            if (!$regras instanceof RegrasService) {
-                throw new \RuntimeException(self::REGRAS);
-            }
-
-            $horas = (int) $regras->valor(self::HORAS_MAXIMAS);
-
-            return $horas > 0 ? $horas : throw new \DomainException(self::HORAS_MAXIMAS);
-        } catch (\Throwable $erro) {
-            if (!$sessao->get(self::FALHA_REGISTRADA, false)) {
-                $sessao->set(self::FALHA_REGISTRADA, true);
-                $this->registrarNoLog($erro);
-            }
-
-            return null;
+        if ($app instanceof CMSApplication && $app->isClient('administrator')) {
+            $event->addResult((new TempoDaSessao($app))->responder($app->getInput()->getCmd('tarefa', '')));
         }
-    }
-
-    private function registrarNoLog(\Throwable $erro): void
-    {
-        Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
-        Log::add('senha: ' . $erro::class . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus');
     }
 }

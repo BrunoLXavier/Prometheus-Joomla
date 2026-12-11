@@ -133,6 +133,17 @@
       }
     },
     {
+      "name": "template.prometheus_admin.sessao",
+      "type": "script",
+      "uri": "sessao.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
       "name": "template.prometheus_admin.links",
       "type": "script",
       "uri": "links.js",
