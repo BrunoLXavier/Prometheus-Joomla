@@ -51,9 +51,16 @@
     }
   };
 
+  // Só a mensagem desta busca troca a anterior; as outras da página ficam.
+  let anteriores = [];
+
   const mensagem = (tipo, texto_) => {
-    Joomla.removeMessages();
+    const area = document.getElementById('system-message-container');
+    const antes = new Set(area.querySelectorAll('joomla-alert'));
+
+    anteriores.forEach((alerta) => alerta.remove());
     Joomla.renderMessages({ [tipo]: [texto_] });
+    anteriores = [...area.querySelectorAll('joomla-alert')].filter((alerta) => !antes.has(alerta));
   };
 
   const pedir = async (botao, campos) => {
