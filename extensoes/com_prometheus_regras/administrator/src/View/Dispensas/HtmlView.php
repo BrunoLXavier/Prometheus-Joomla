@@ -2,7 +2,9 @@
 
 namespace Prometheus\Component\Regras\Administrator\View\Dispensas;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Toolbar\Toolbar;
+use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
 use Prometheus\Component\Regras\Administrator\Model\DispensasModel;
 use Prometheus\Component\Regras\Administrator\View\ListaDasRegras;
 
@@ -25,11 +27,20 @@ class HtmlView extends ListaDasRegras
      */
     public array $transicoes = [];
 
+    /** Se quem vê encerra qualquer dispensa (o Administrador); os outros só marcam as que concederam. */
+    public bool $encerraQualquer = false;
+
+    /** Se quem vê consulta o requisito (core.manage nas Regras); quem entra só pelo grupo de dispensa vê o texto. */
+    public bool $consultaRequisito = false;
+
     public function display($tpl = null): void
     {
         /** @var DispensasModel $model */
-        $model            = $this->getModel();
-        $this->transicoes = $model->transicoes();
+        $model                   = $this->getModel();
+        $this->transicoes        = $model->transicoes();
+        $regras                  = Factory::getApplication()->bootComponent(RegrasComponent::OPCAO);
+        $this->encerraQualquer   = $regras instanceof RegrasComponent && $regras->encerraQualquerDispensa();
+        $this->consultaRequisito = $this->getCurrentUser()->authorise('core.manage', RegrasComponent::OPCAO);
 
         parent::display($tpl);
     }

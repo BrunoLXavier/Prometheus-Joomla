@@ -59,6 +59,12 @@ interface RegrasService
     public function podeDispensar(int $requisitoId): bool;
 
     /**
+     * @return  bool  Se quem está conectado abre a lista Dispensas: tem core.manage nas Regras ou está no grupo de
+     *                dispensa de algum requisito ativo (para o item do menu; o despachante confere de novo).
+     */
+    public function podeVerAsDispensas(): bool;
+
+    /**
      * Encerra as dispensas ativas do registro, que sai da etapa (decisão 5B), em nome de quem está conectado e com a
      * trilha de cada uma. A transição do componente do registro chama dentro da transação dela.
      *

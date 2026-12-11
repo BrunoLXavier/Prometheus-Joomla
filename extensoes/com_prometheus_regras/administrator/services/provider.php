@@ -30,6 +30,7 @@ use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensa;
 use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensasDaEtapa;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PortasDaDispensa;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
+use Prometheus\Component\Regras\Administrator\Infraestrutura\AcessoAsDispensas;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\CadastroDeMoedasJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\PessoasDaDispensaJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeDispensasJoomla;
@@ -129,6 +130,10 @@ return new class () implements ServiceProviderInterface {
         $container->share(
             EncerrarDispensa::class,
             fn (Container $c) => new EncerrarDispensa($repositorio($c), new PessoasDaDispensaJoomla(), $portas($c))
+        );
+        $container->share(
+            AcessoAsDispensas::class,
+            fn (Container $c) => new AcessoAsDispensas($c->get(DatabaseInterface::class), new PessoasDaDispensaJoomla())
         );
         $container->share(
             EncerrarDispensasDaEtapa::class,

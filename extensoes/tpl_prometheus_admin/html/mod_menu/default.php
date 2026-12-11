@@ -4,8 +4,9 @@
 // CssMenu tira o item do com_privacy de quem não tem core.admin global (CssMenu::preprocess()) antes de chegar ao
 // layout, e a classe não se sobrescreve sem mexer no núcleo. Por isso, só no menu "Prometheus" (preset prometheus),
 // quem tem core.admin no ativo com_privacy, como o Administrador do Prometheus, recebe de volta o item "Pedidos de
-// privacidade", lido do próprio preset, no grupo dele (Sistema); os outros itens seguem o critério do núcleo. O resto
-// é o original.
+// privacidade", lido do próprio preset, no grupo dele (Sistema). Do mesmo modo, o item "Dispensas" (grupo Regras), que
+// o núcleo tira de quem não tem core.manage nas Regras, volta para quem está no grupo de dispensa de algum requisito
+// (quem concede encerra a própria). Os outros itens seguem o critério do núcleo. O resto é o original.
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -17,6 +18,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Menu\AdministratorMenuItem;
 use Joomla\CMS\Tree\NodeInterface;
 use Joomla\Component\Menus\Administrator\Helper\MenusHelper;
+use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 /** @var \Joomla\CMS\Application\AdministratorApplication $app */
 /** @var \Joomla\Registry\Registry $params */
@@ -35,49 +37,62 @@ $wa->useScript('metismenujs')
     ->registerAndUseScript('mod_menu.admin-menu', 'mod_menu/admin-menu.min.js', [], ['defer' => true], ['metismenujs'])
     ->useScript('com_cpanel.admin-system-loader');
 
-$usuario = $app->getIdentity();
-$pedidos = 'index.php?option=com_privacy&view=requests';
+$usuario   = $app->getIdentity();
+$pedidos   = 'index.php?option=com_privacy&view=requests';
+$dispensas = 'index.php?option=com_prometheus_regras&view=dispensas';
+$voltam    = [];
 
-if (
-    $params->get('preset') === 'prometheus' && $params->get('menutype', '*') === '*' && $usuario !== null
-    && !$usuario->authorise('core.admin') && $usuario->authorise('core.admin', 'com_privacy')
-    && ComponentHelper::isEnabled('com_privacy')
-) {
-    // Leva do preset para o menu montado o item dos pedidos e os grupos acima dele que o núcleo tirou por ficarem
-    // vazios; um grupo que ficou no menu recebe o item no fim.
-    $recolocar = static function (NodeInterface $fonte, NodeInterface $destino) use (&$recolocar, $pedidos): void {
-        $filhos = $fonte->getChildren();
+if ($params->get('preset') === 'prometheus' && $params->get('menutype', '*') === '*' && $usuario !== null) {
+    if (
+        !$usuario->authorise('core.admin') && $usuario->authorise('core.admin', 'com_privacy')
+        && ComponentHelper::isEnabled('com_privacy')
+    ) {
+        $voltam[] = $pedidos;
+    }
 
-        foreach ($filhos as $item) {
-            if (!$item instanceof AdministratorMenuItem) {
-                continue;
-            }
+    $regras = ComponentHelper::isEnabled('com_prometheus_regras')
+        && !$usuario->authorise('core.manage', 'com_prometheus_regras')
+        ? $app->bootComponent('com_prometheus_regras') : null;
 
-            if ($item->link === $pedidos) {
-                $destino->addChild($item);
-                continue;
-            }
+    if ($regras instanceof RegrasService && $regras->podeVerAsDispensas()) {
+        $voltam[] = $dispensas;
+    }
+}
 
-            if (!\in_array($pedidos, array_column($item->getChildren(true), 'link'), true)) {
-                continue;
-            }
-
-            $grupo = current(array_filter(
-                $destino->getChildren(),
-                fn ($d) => $d instanceof AdministratorMenuItem && $d->title === $item->title
-            )) ?: null;
-
-            if ($grupo === null) {
-                $grupo = new AdministratorMenuItem(['title' => $item->title, 'type' => $item->type]);
-                $grupo->class = $item->class;
-                $destino->addChild($grupo);
-            }
-
-            $recolocar($item, $grupo);
+// Leva do preset para o menu montado o item e os grupos acima dele que o núcleo tirou por ficarem vazios; um grupo que
+// ficou no menu recebe o item no fim.
+$recolocar = static function (NodeInterface $fonte, NodeInterface $destino, string $link) use (&$recolocar): void {
+    foreach ($fonte->getChildren() as $item) {
+        if (!$item instanceof AdministratorMenuItem) {
+            continue;
         }
-    };
 
-    $recolocar(MenusHelper::loadPreset('prometheus', false), $root);
+        if ($item->link === $link) {
+            $destino->addChild($item);
+            continue;
+        }
+
+        if (!\in_array($link, array_column($item->getChildren(true), 'link'), true)) {
+            continue;
+        }
+
+        $grupo = current(array_filter(
+            $destino->getChildren(),
+            fn ($d) => $d instanceof AdministratorMenuItem && $d->title === $item->title
+        )) ?: null;
+
+        if ($grupo === null) {
+            $grupo = new AdministratorMenuItem(['title' => $item->title, 'type' => $item->type]);
+            $grupo->class = $item->class;
+            $destino->addChild($grupo);
+        }
+
+        $recolocar($item, $grupo, $link);
+    }
+};
+
+foreach ($voltam as $link) {
+    $recolocar(MenusHelper::loadPreset('prometheus', false), $root, $link);
 }
 
 // Recurse through children of root node if they exist

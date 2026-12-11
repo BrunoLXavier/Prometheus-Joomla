@@ -15,9 +15,9 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Lista das dispensas: só encerrar, com o motivo do diálogo. O despachante já exige core.manage nas Regras; cada
- * dispensa marcada só se encerra por quem a concedeu ou pelo Administrador (EncerrarDispensa), e a recusa de uma não
- * perde as outras.
+ * Lista das dispensas: só encerrar, com o motivo do diálogo. O despachante já exige core.manage nas Regras ou o grupo
+ * de dispensa de algum requisito; cada dispensa marcada só se encerra por quem a concedeu ou pelo Administrador
+ * (EncerrarDispensa), e a recusa de uma não perde as outras.
  */
 class DispensasController extends ListaDasRegras
 {

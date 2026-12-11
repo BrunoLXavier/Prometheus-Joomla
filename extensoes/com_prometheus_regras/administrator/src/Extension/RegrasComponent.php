@@ -24,6 +24,7 @@ use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensasDaEtapa
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeDispensa;
 use Prometheus\Component\Regras\Administrator\Controller\MensagemDaRegra;
 use Prometheus\Component\Regras\Administrator\Dominio\RegistroDispensado;
+use Prometheus\Component\Regras\Administrator\Infraestrutura\AcessoAsDispensas;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeParametrosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeRequisitosJoomla;
 use Psr\Container\ContainerInterface;
@@ -121,6 +122,24 @@ class RegrasComponent extends MVCComponent implements
     public function podeDispensar(int $requisitoId): bool
     {
         return $this->container->get(ConcederDispensa::class)->pode($requisitoId, $this->quemAge());
+    }
+
+    public function podeVerAsDispensas(): bool
+    {
+        $usuario = Factory::getApplication()->getIdentity();
+
+        return $usuario !== null && $this->container->get(AcessoAsDispensas::class)->abreALista($usuario, self::OPCAO);
+    }
+
+    /**
+     * @return  bool  Se quem está conectado encerra qualquer dispensa (o Administrador); os outros, só as que
+     *                concederam.
+     */
+    public function encerraQualquerDispensa(): bool
+    {
+        $usuario = Factory::getApplication()->getIdentity();
+
+        return $usuario !== null && $this->container->get(AcessoAsDispensas::class)->encerraQualquer($usuario);
     }
 
     public function encerrarDaEtapa(string $contexto, int $registroId): void

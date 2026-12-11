@@ -16,7 +16,9 @@ use Prometheus\Component\Regras\Administrator\Model\RotuloDoRequisito;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Dispensas\HtmlView $this */
 
-// No celular cada linha vira um cartão. Só a dispensa ativa se marca para encerrar.
+// No celular cada linha vira um cartão. Só a dispensa ativa se marca para encerrar, e só por quem a concedeu ou pelo
+// Administrador.
+$usuario = $this->getCurrentUser();
 $ordem   = $this->escape((string) $this->state->get('list.ordering'));
 $direcao = $this->escape((string) $this->state->get('list.direction'));
 $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_regras/layouts';
@@ -53,9 +55,10 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                 </thead>
                 <tbody>
                 <?php foreach ($this->items as $i => $item) :
-                    $ativa     = $item->situacao === DispensasModel::ATIVA;
-                    $requisito = RotuloDoRequisito::de($item, $this->transicoes);
-                    $registro  = Text::sprintf(
+                    $encerravel = $item->situacao === DispensasModel::ATIVA
+                        && ($this->encerraQualquer || (int) $item->concedida_por === (int) $usuario->id);
+                    $requisito  = RotuloDoRequisito::de($item, $this->transicoes);
+                    $registro   = Text::sprintf(
                         'COM_PROMETHEUS_REGRAS_REGISTRO_DISPENSADO',
                         NomeDoComponente::de((string) strtok((string) $item->contexto, '.')),
                         (int) $item->registro_id
@@ -64,7 +67,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     <tr class="d-block d-md-table-row"
                         data-prometheus-nome="<?php echo $this->escape($item->codigo . ' · ' . $registro); ?>">
                         <td class="d-block d-md-table-cell text-md-center">
-                            <?php if ($ativa) : ?>
+                            <?php if ($encerravel) : ?>
                                 <?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $requisito); ?>
                             <?php endif; ?>
                         </td>
@@ -75,12 +78,12 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_REQUISITO'); ?>
                             </span>
-                            <?php echo Referencia::link([
+                            <?php echo $this->consultaRequisito ? Referencia::link([
                                 'nome'  => $requisito,
                                 'opcao' => 'com_prometheus_regras',
                                 'ficha' => 'requisito',
                                 'id'    => (int) $item->requisito_id,
-                            ]); ?>
+                            ]) : $this->escape($requisito); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">
