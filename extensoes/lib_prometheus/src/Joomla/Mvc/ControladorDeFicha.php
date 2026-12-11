@@ -101,7 +101,7 @@ abstract class ControladorDeFicha extends FormController
     }
 
     /**
-     * A subclasse que sobrescreve chama este também.
+     * A subclasse que sobrescreve chama este também, se o cadastro dela abre pelo Novo do campo de relação.
      *
      * @param   BaseDatabaseModel     $model      Modelo da ficha.
      * @param   array<string, mixed>  $validData  Dados validados.

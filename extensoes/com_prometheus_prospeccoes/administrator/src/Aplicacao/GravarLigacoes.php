@@ -43,7 +43,7 @@ final class GravarLigacoes
 
             if (
                 ($colaborador > 0) === ($contato > 0) || isset($vistas[$chave])
-                || \in_array($colaborador, [$cabeca['lider'], $cabeca['agente']], true)
+                || ($colaborador > 0 && \in_array($colaborador, [$cabeca['lider'], $cabeca['agente']], true))
             ) {
                 throw new ProspeccaoRecusada(ProspeccaoRecusada::PESSOA_INVALIDA);
             }

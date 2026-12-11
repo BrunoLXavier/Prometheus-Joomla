@@ -13,6 +13,7 @@ use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
+use Prometheus\Biblioteca\Joomla\Instalacao\OpcoesDoComponente;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\CasosDeUsoComuns;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
@@ -141,13 +142,19 @@ class ConfiguracaoComponent extends MVCComponent implements
 
     public function gruposDosPerfis(): array
     {
+        $campos = ['administrador' => 'grupo_administrador', 'coordenacao' => 'grupo_coordenacao',
+            'empresa' => 'grupo_empresa'];
+
+        // Na instalação do pacote, a lista do ComponentHelper é de antes da Configuração: as Opções vêm do banco.
+        if (!ComponentHelper::isInstalled(self::OPCAO)) {
+            $gravadas = new OpcoesDoComponente($this->container->get(DatabaseInterface::class));
+
+            return array_map(fn (string $campo): int => (int) $gravadas->valor(self::OPCAO, $campo), $campos);
+        }
+
         $opcoes = ComponentHelper::getParams(self::OPCAO);
 
-        return [
-            'administrador' => (int) $opcoes->get('grupo_administrador', 0),
-            'coordenacao'   => (int) $opcoes->get('grupo_coordenacao', 0),
-            'empresa'       => (int) $opcoes->get('grupo_empresa', 0),
-        ];
+        return array_map(fn (string $campo): int => (int) $opcoes->get($campo, 0), $campos);
     }
 
     /**

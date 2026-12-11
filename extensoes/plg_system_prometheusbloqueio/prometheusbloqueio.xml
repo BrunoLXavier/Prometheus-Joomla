@@ -5,7 +5,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <description>PLG_SYSTEM_PROMETHEUSBLOQUEIO_XML_DESCRIPTION</description>
     <namespace path="src">Prometheus\Plugin\System\Bloqueio</namespace>
     <!-- O script cria a tarefa agendada que encerra os bloqueios sem sinal de vida (e a apaga na desinstalação). -->

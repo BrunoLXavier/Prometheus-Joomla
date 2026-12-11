@@ -153,8 +153,8 @@ class ProspeccaoController extends ControladorDeFicha
 
         $this->holdEditId($contexto, $id);
         $this->app->setUserState($contexto . '.data', $dados);
-        $this->app->enqueueMessage(Text::_(ChavesDosTextos::erro($e->codigo)), 'error');
-        $this->setRedirect($this->getRedirectUrlToItem($id, 'id'));
+        // A recusa toma o lugar do "salvo" que o save() do núcleo já tinha posto, antes de a transação ser desfeita.
+        $this->setRedirect($this->getRedirectUrlToItem($id, 'id'), Text::_(ChavesDosTextos::erro($e->codigo)), 'error');
     }
 
     /**

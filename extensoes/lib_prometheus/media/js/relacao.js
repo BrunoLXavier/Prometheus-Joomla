@@ -57,6 +57,28 @@
     janela.show();
   };
 
+  // O formulário do cadastro aponta para a própria página, sem a janela: o pedido leva relacao e tmpl, para a
+  // gravação voltar à janela (de novo o formulário, se recusada; a leitura com escolhido=1, se salva).
+  const salvar = (pagina, entidade) => {
+    const formulario = pagina.document.querySelector('form[name="adminForm"]');
+
+    if (!formulario) {
+      return;
+    }
+
+    [['relacao', '1'], ['tmpl', 'component']].forEach(([nome, valor]) => {
+      if (!formulario.querySelector(`input[name="${nome}"]`)) {
+        const campo = pagina.document.createElement('input');
+        campo.type = 'hidden';
+        campo.name = nome;
+        campo.value = valor;
+        formulario.append(campo);
+      }
+    });
+
+    pagina.Joomla.submitbutton(`${entidade}.save`);
+  };
+
   const novo = (caixa, botao) => {
     const janela = new (Janela())({
       popupType: 'iframe',
@@ -70,7 +92,7 @@
       {
         label: Joomla.Text._('LIB_PROMETHEUS_RELACAO_SALVAR'),
         className: 'btn btn-primary',
-        onClick: () => quadro().contentWindow.Joomla.submitbutton(`${entidade}.save`),
+        onClick: () => salvar(quadro().contentWindow, entidade),
       },
       {
         label: Joomla.Text._('LIB_PROMETHEUS_RELACAO_CANCELAR'),
