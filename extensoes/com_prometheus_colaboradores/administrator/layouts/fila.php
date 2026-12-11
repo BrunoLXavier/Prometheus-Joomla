@@ -15,7 +15,8 @@ use Prometheus\Component\Colaboradores\Administrator\View\TextoDaCarga;
 /**
  * Uma fila na tela "Filas por área", só leitura: posição, colaborador (o nome abre a ficha na aba Carga e filas),
  * última designação ("nunca" sem nenhuma), carga contra o limite (prospecções conduzidas a partir da Apresentação e
- * delegações pendentes) e "Carga cheia", "Ajuste manual" ou "Disponível"; "Reordenar" para quem pode, ou quem a reordena agora.
+ * delegações pendentes) e "Carga cheia", "Ajuste manual" ou "Disponível"; "Reordenar" para quem pode, ou quem a
+ * reordena agora.
  *
  * @var array{fila: ?\stdClass, usuario: int, podeEditar: bool, podeReordenar: bool} $displayData
  * @var \Joomla\CMS\Layout\FileLayout $this

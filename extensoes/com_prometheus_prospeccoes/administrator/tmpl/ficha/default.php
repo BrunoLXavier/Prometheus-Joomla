@@ -6,7 +6,8 @@
 
 /**
  * Ficha da prospecção (mockup "Ficha: etapa atual"): os avisos de outros componentes (o redirecionamento da
- * condução), a régua, o cabeçalho curto e o quadro da etapa atual, em uma coluna. A recusa de uma transição leva à pendência pelo id prometheus-requisito-<código>.
+ * condução), a régua, o cabeçalho curto e o quadro da etapa atual, em uma coluna. A recusa de uma transição leva à
+ * pendência pelo id prometheus-requisito-<código>.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */

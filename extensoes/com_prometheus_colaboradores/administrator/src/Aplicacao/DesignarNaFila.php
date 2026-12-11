@@ -33,8 +33,9 @@ final class DesignarNaFila
             $antes = $fila->posicoes[(int) $fila->posicaoDe($colaboradorId) - 1]->ultimaDesignacao;
 
             $this->portas->filas->gravar($nova);
+            $contexto = $this->portas->reserva->contexto;
             $this->portas->auditoria->registrar(
-                (new EventoDeAuditoria($this->portas->reserva->contexto, $fila->id, AcaoAuditada::ALTERACAO, $usuarioId))
+                (new EventoDeAuditoria($contexto, $fila->id, AcaoAuditada::ALTERACAO, $usuarioId))
                     ->comValores(
                         ['ordem' => OrdemComoTexto::de($fila), 'ultima_designacao' => $antes?->format('Y-m-d H:i:s')],
                         ['ordem' => OrdemComoTexto::de($nova), 'ultima_designacao' => $agora->format('Y-m-d H:i:s')]
