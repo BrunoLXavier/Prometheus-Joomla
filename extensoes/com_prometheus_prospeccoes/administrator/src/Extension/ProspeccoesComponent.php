@@ -1,0 +1,215 @@
+<?php
+
+namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
+
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Extension\BootableExtensionInterface;
+use Joomla\CMS\Extension\MVCComponent;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Workflow\WorkflowServiceInterface;
+use Joomla\CMS\Workflow\WorkflowServiceTrait;
+use Joomla\Database\DatabaseDriver;
+use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
+use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
+use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
+use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
+use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
+use Prometheus\Biblioteca\Evento\ProspeccoesAceitasDaRaizEvent;
+use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
+use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
+use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
+use Prometheus\Biblioteca\ExclusaoDefinitiva\Dependencia;
+use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
+use Prometheus\Biblioteca\Joomla\Campo\FonteDeRelacao;
+use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
+use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
+use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
+use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
+use Psr\Container\ContainerInterface;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Componente das Prospecções (manual, seção 7.4; RF-PRO-001 a 014): o registro, a ficha com a régua e o quadro da
+ * etapa, o fluxo "Prospecção" no com_workflow e os requisitos das transições, que ele mesmo confere. É o serviço
+ * público para as Demandas e a Delegação, o rótulo da prospecção em outras telas e responde a quem pergunta se
+ * empresa, contato, colaborador ou valor de domínio é usado por uma prospecção.
+ */
+class ProspeccoesComponent extends MVCComponent implements
+    BootableExtensionInterface,
+    WorkflowServiceInterface,
+    ProspeccoesService,
+    FonteDeRelacao,
+    SementeDoComponente,
+    RegistrosComBloqueio,
+    OuveRequisitosDaTransicao,
+    OuveDependenciasDoRegistro,
+    OuveProspeccoesAceitasDaRaiz,
+    OuveUsoDoValor
+{
+    use WorkflowServiceTrait;
+    use ServicoDasProspeccoes;
+
+    /** O Joomla deduziria com_prospeccoes do namespace; controladores e modelos a repassam na constante OPCAO. */
+    public const OPCAO = 'com_prometheus_prospeccoes';
+
+    public const CONTEXTO = Contexto::PROSPECCOES_PROSPECCAO;
+
+    public const TABELAS = [Contexto::PROSPECCOES_PROSPECCAO => Tabelas::PROSPECCOES];
+
+    /** Código do requisito => seção da ficha onde se cumpre. */
+    public const SECOES_DOS_REQUISITOS = RequisitosDaTriagem::SECOES + RequisitosDaApresentacao::SECOES;
+
+    /** Sem categorias, lote nem associações: o fluxo é o único recurso do núcleo em uso. */
+    protected $supportedFunctionality = [];
+
+    private ContainerInterface $container;
+
+    public function boot(ContainerInterface $container): void
+    {
+        $this->container = $container;
+
+        // Os títulos do fluxo, dos estágios e das transições ficam no .sys.ini: o com_workflow e a régua os mostram.
+        Factory::getApplication()->getLanguage()
+            ->load(self::OPCAO . '.sys', JPATH_ADMINISTRATOR . '/components/' . self::OPCAO);
+    }
+
+    public function tabelasComBloqueio(): array
+    {
+        return self::TABELAS;
+    }
+
+    public function getWorkflowContexts(): array
+    {
+        return [self::CONTEXTO => Text::_('COM_PROMETHEUS_PROSPECCOES')];
+    }
+
+    public function getCategoryWorkflowContext(?string $section = null): string
+    {
+        return self::CONTEXTO;
+    }
+
+    public function getWorkflowTableBySection(?string $section = null): string
+    {
+        return Tabelas::PROSPECCOES;
+    }
+
+    public function filterTransitions(array $transitions, int $pk): array
+    {
+        return $transitions;
+    }
+
+    public function rotulo(string $entidade, int $id): ?string
+    {
+        return $entidade === 'prospeccao' ? ($this->consulta()->prospeccao($id)['identificacao'] ?? null) : null;
+    }
+
+    /**
+     * Confere, no registro como está gravado (dentro da transação da transição), os requisitos pedidos a este
+     * componente.
+     */
+    public function requisitosDaTransicao(RequisitosDaTransicaoEvent $event): void
+    {
+        if ($event->getContexto() !== self::CONTEXTO) {
+            return;
+        }
+
+        $this->carregarIdioma();
+        $foto      = $this->casos()->repositorio()->foto($event->getIdDoRegistro());
+        $cumpridos = $foto === null ? [] : RequisitosDaTriagem::cumpridos($foto)
+            + RequisitosDaApresentacao::cumpridos($foto);
+        $ficha     = 'index.php?option=' . self::OPCAO . '&view=ficha&id=' . $event->getIdDoRegistro();
+
+        foreach ($event->codigosDe(self::OPCAO) as $codigo) {
+            $event->addResult(new RequisitoDaTransicao(
+                $codigo,
+                Text::_('COM_PROMETHEUS_PROSPECCOES_REQUISITO_' . strtoupper($codigo)),
+                $cumpridos[$codigo] ?? false,
+                $ficha
+            ));
+        }
+    }
+
+    public function dependenciasDoRegistro(DependenciasDoRegistroEvent $event): void
+    {
+        $quantas = $this->consulta()->citacoes($event->getContexto(), $event->getIdDoRegistro());
+
+        if ($quantas > 0) {
+            $this->carregarIdioma();
+            $event->addResult(new Dependencia(
+                Text::_('COM_PROMETHEUS_PROSPECCOES_DEPENDENCIA'),
+                $quantas,
+                Route::_('index.php?option=' . self::OPCAO . '&view=prospeccoes', false)
+            ));
+        }
+    }
+
+    /**
+     * As prospecções só chegam a Aceita com o contrato, que vem depois: até lá, nenhuma conta.
+     */
+    public function prospeccoesAceitasDaRaiz(ProspeccoesAceitasDaRaizEvent $event): void
+    {
+        $event->addResult(0);
+    }
+
+    public function usoDoValor(UsoDoValorEvent $event): void
+    {
+        $quantas = $this->consulta()->usoDoValor($event->getDominio(), $event->getCodigo());
+
+        if ($quantas > 0) {
+            $this->carregarIdioma();
+            $event->addResult(new Dependencia(
+                Text::_('COM_PROMETHEUS_PROSPECCOES_DEPENDENCIA'),
+                $quantas,
+                Route::_('index.php?option=' . self::OPCAO . '&view=prospeccoes', false)
+            ));
+        }
+    }
+
+    /**
+     * @throws  \RuntimeException  Sem a Configuração, ou fluxo, domínio ou requisito que não gravou.
+     */
+    public function semear(): void
+    {
+        $app          = Factory::getApplication();
+        $configuracao = $app->bootComponent('com_prometheus_configuracao');
+        $regras       = ComponentHelper::isEnabled('com_prometheus_regras')
+            ? $app->bootComponent('com_prometheus_regras') : null;
+
+        if (!$configuracao instanceof ConfiguracaoService) {
+            throw new \RuntimeException(self::OPCAO . ': a semente exige a Configuração');
+        }
+
+        $transicoes = (new FluxoDaSemente($this->container->get(DatabaseDriver::class)))->semear();
+
+        (new SementeDasProspeccoes(
+            $configuracao,
+            $regras instanceof RegrasService ? $regras : null,
+            new CodigosSemeadosJoomla($this->container->get(DatabaseDriver::class), Tabelas::SEMEADOS)
+        ))->semear($transicoes);
+    }
+
+    public function casos(): CasosDoComponente
+    {
+        return $this->container->get(CasosDoComponente::class);
+    }
+
+    public function consulta(): ConsultaDasProspeccoes
+    {
+        return $this->container->get(ConsultaDasProspeccoes::class);
+    }
+
+    private function carregarIdioma(): void
+    {
+        Factory::getApplication()->getLanguage()->load(self::OPCAO, JPATH_ADMINISTRATOR . '/components/' . self::OPCAO);
+    }
+}

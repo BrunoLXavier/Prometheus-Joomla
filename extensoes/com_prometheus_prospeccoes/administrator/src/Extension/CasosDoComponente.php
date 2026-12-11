@@ -1,0 +1,104 @@
+<?php
+
+namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
+
+use Joomla\Database\DatabaseDriver;
+use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Inativacao\Transacao;
+use Prometheus\Biblioteca\Joomla\Adaptador\AuditoriaJoomla;
+use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
+use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
+use Prometheus\Biblioteca\Relogio\Relogio;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarLigacoes;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TransicaoForaDoQuadro;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\DispensasJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\LigacoesDaProspeccaoJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RepositorioDeProspeccoesJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Os casos de uso da prospecção, montados com os adaptadores do Joomla, para os controladores e o serviço.
+ */
+final class CasosDoComponente
+{
+    public function __construct(private readonly DatabaseDriver $db, private readonly Relogio $relogio)
+    {
+    }
+
+    public function criarProspeccao(): CriarProspeccao
+    {
+        return new CriarProspeccao($this->portas());
+    }
+
+    public function qualificar(): Qualificar
+    {
+        return new Qualificar($this->portas(), $this->bloqueio());
+    }
+
+    public function mudarDeStatus(): MudarDeStatus
+    {
+        return new MudarDeStatus($this->portas(), $this->bloqueio());
+    }
+
+    public function transicaoForaDoQuadro(): TransicaoForaDoQuadro
+    {
+        return new TransicaoForaDoQuadro($this->portas(), $this->bloqueio());
+    }
+
+    public function trocarLider(): TrocarLider
+    {
+        return new TrocarLider($this->portas(), $this->bloqueio());
+    }
+
+    public function gravarLigacoes(): GravarLigacoes
+    {
+        return new GravarLigacoes(new LigacoesDaProspeccaoJoomla($this->db), $this->portas());
+    }
+
+    /**
+     * A gravação da seção e das ligações dela numa transação só.
+     */
+    public function transacao(): Transacao
+    {
+        return new TransacaoJoomla($this->db);
+    }
+
+    public function repositorio(): RepositorioDeProspeccoesJoomla
+    {
+        return new RepositorioDeProspeccoesJoomla($this->db, new EmpresasJoomla());
+    }
+
+    private function portas(): PortasDaProspeccao
+    {
+        return new PortasDaProspeccao(
+            $this->repositorio(),
+            new FluxoJoomla($this->db),
+            new DispensasJoomla(),
+            new EmpresasJoomla(),
+            new TransacaoJoomla($this->db),
+            new AuditoriaJoomla($this->db, $this->relogio),
+            $this->relogio,
+            Contexto::PROSPECCOES_PROSPECCAO
+        );
+    }
+
+    private function bloqueio(): BloqueioJoomla
+    {
+        return new BloqueioJoomla(
+            $this->db,
+            [Contexto::PROSPECCOES_PROSPECCAO => Tabelas::PROSPECCOES],
+            $this->relogio
+        );
+    }
+}
