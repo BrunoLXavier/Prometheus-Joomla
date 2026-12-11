@@ -6,6 +6,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\NovaProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Qualificacao;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PosseTemporaria;
@@ -98,6 +99,14 @@ trait ServicoDasProspeccoes
 
             throw new \DomainException(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_EM_EDICAO'), 0, $e);
         }
+    }
+
+    /**
+     * @return  list<int>  Os estágios dos status finais (a etapa Encerramento), para a lista separar as encerradas.
+     */
+    public function estagiosFinais(): array
+    {
+        return $this->estagios()->estagios(Etapas::FINAIS);
     }
 
     private function usuario(): int

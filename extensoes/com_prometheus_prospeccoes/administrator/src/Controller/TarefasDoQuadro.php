@@ -39,7 +39,11 @@ trait TarefasDoQuadro
             $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_STATUS_MUDOU'));
         }
 
-        $this->setRedirect(Route::_('index.php?option=' . $this->option . '&view=ficha&id=' . $id, false));
+        // Da janela de confirmação (status final), a página que a fecha leva a mensagem à ficha.
+        $janela = $this->input->getCmd('tmpl', '') === 'component' ? '&tmpl=component&layout=fechar' : '';
+        $this->setRedirect(
+            Route::_('index.php?option=' . $this->option . '&view=ficha' . $janela . '&id=' . $id, false)
+        );
     }
 
     public function foraDoQuadro(): void
@@ -79,6 +83,7 @@ trait TarefasDoQuadro
                 throw new \DomainException(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SEM_REGRAS'));
             }
 
+            $this->exigirPendenciaDoQuadro($id, $requisito);
             $regras->dispensar($requisito, ProspeccoesComponent::CONTEXTO, $id, (string) ($dados['motivo'] ?? ''));
             $feito = true;
         } catch (\DomainException $e) {
@@ -101,6 +106,27 @@ trait TarefasDoQuadro
         if (!$this->app->getIdentity()->authorise($acao, $this->option)) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
+    }
+
+    /**
+     * Só se dispensa o que está pendente no quadro da etapa atual da prospecção (nem cumprido, nem já dispensado).
+     *
+     * @throws  \DomainException  Prospecção que não existe ou requisito fora do quadro dela.
+     */
+    private function exigirPendenciaDoQuadro(int $id, int $requisito): void
+    {
+        /** @var ProspeccoesComponent $componente */
+        $componente = $this->app->bootComponent($this->option);
+        $prospeccao = $componente->prospeccao($id)
+            ?? throw new \DomainException(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_INEXISTENTE'));
+
+        foreach ($componente->quadro($id, (string) $prospeccao['status'])['itens'] as $item) {
+            if ((int) $item['requisito'] === $requisito && !$item['cumprido'] && !$item['dispensado']) {
+                return;
+            }
+        }
+
+        throw new \DomainException(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_FORA_DO_QUADRO'));
     }
 
     /**

@@ -39,6 +39,7 @@ final class CriarProspeccao
             $repositorio    = $this->portas->prospeccoes;
             $ano            = (int) $abertura->format('Y');
             $nova->abertura = $abertura;
+            $nova->criadoPor = $usuarioId;
             $nova->codigo   = Identificacao::codigo($ano, $repositorio->proximoSequencial('', $ano));
             $nova->numero   = $repositorio->proximoSequencial($empresa['raiz'], $ano);
             $id             = $repositorio->criar($nova);

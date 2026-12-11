@@ -160,4 +160,22 @@ final class ConsultaDosContatos
 
         return array_map(fn (array $l) => ['id' => (int) $l['id']] + $l, $linhas);
     }
+
+    /**
+     * @param   list<int>  $ids  Contatos.
+     *
+     * @return  list<int>  Os que existem e estão ativos.
+     */
+    public function ativos(array $ids): array
+    {
+        $db = $this->db;
+
+        return array_map('intval', $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName(Tabelas::CONTATOS))
+                ->whereIn($db->quoteName('id'), array_map('intval', $ids))
+                ->where($db->quoteName('situacao') . " = 'ativo'")
+        )->loadColumn());
+    }
 }

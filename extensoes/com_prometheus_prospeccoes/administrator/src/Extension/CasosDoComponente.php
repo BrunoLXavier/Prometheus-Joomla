@@ -23,6 +23,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\LigacoesDaProspeccaoJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PessoasAtivasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RepositorioDeProspeccoesJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
 
@@ -90,7 +91,7 @@ final class CasosDoComponente
         return new PortasDaProspeccao(
             $this->repositorio(),
             new FluxoJoomla($this->db, $this->estagios),
-            new VizinhosDaProspeccao(new DispensasJoomla(), new EmpresasJoomla()),
+            new VizinhosDaProspeccao(new DispensasJoomla(), new EmpresasJoomla(), new PessoasAtivasJoomla()),
             new TrilhaDaProspeccao(
                 new AuditoriaJoomla($this->db, $this->relogio),
                 new TransacaoJoomla($this->db),

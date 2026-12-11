@@ -27,6 +27,10 @@ final class TrocarLider
             throw new ProspeccaoRecusada(ProspeccaoRecusada::SEM_LIDER);
         }
 
+        if ($this->portas->vizinhos->pessoas->colaboradores([$colaboradorId]) === []) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::LIDER_INATIVO);
+        }
+
         $this->bloqueio->exigir($this->portas->trilha->contexto, $id, $usuarioId);
 
         $this->portas->trilha->transacao->executar(function () use ($id, $colaboradorId, $usuarioId): void {

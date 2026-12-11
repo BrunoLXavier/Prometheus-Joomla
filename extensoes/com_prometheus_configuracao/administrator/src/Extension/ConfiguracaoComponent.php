@@ -188,6 +188,11 @@ class ConfiguracaoComponent extends MVCComponent implements
         (new SementeDeDominios($this->getMVCFactory()))->valores($dominio, $valores);
     }
 
+    public function criarValor(string $dominio, ItemDaSemente $valor): void
+    {
+        (new SementeDeDominios($this->getMVCFactory()))->valorCriado($dominio, $valor);
+    }
+
     public function inativar(string $contexto): Inativar
     {
         return $this->casoComum(Inativar::class, $contexto);

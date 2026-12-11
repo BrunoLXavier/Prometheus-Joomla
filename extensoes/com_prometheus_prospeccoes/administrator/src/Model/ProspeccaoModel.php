@@ -5,8 +5,10 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Model;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeFicha;
+use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Table\ProspeccaoTable;
 
@@ -116,6 +118,12 @@ class ProspeccaoModel extends ModeloDeFicha
         );
         $daSecao = array_intersect_key($data, array_flip(['id', ...$campos]));
 
+        if (isset($daSecao['agente_negocios_id']) && !$this->agenteAceito($daSecao)) {
+            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_AGENTE_INATIVO'));
+
+            return false;
+        }
+
         return parent::save(array_diff_key($daSecao, array_flip([...ProspeccaoTable::FIXOS, 'pessoas', 'empresas'])));
     }
 
@@ -142,6 +150,27 @@ class ProspeccaoModel extends ModeloDeFicha
             : [];
 
         return $dados ?: $this->getItem();
+    }
+
+    /**
+     * O Agente de negócios novo precisa existir e estar ativo; o que já estava gravado fica, mesmo inativado depois.
+     *
+     * @param   array<string, mixed>  $dados  Os campos da seção.
+     */
+    private function agenteAceito(array $dados): bool
+    {
+        $agente = (int) $dados['agente_negocios_id'];
+        $tabela = $this->getTable();
+        $gravou = $tabela->load((int) ($dados['id'] ?? 0)) && (int) $tabela->agente_negocios_id === $agente;
+
+        if ($agente <= 0 || $gravou) {
+            return true;
+        }
+
+        $colaboradores = Factory::getApplication()->bootComponent('com_prometheus_colaboradores');
+
+        return $colaboradores instanceof ColaboradoresService
+            && ($colaboradores->colaborador($agente)['situacao'] ?? '') === 'ativo';
     }
 
     protected function canDelete($record)

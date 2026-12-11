@@ -58,6 +58,7 @@ final class GravarLigacoes
         }
 
         $antes = $this->ligacoes->pessoas($id);
+        $this->conferirAtivas($linhas, $antes);
         $this->ligacoes->gravarPessoas($id, $pessoas);
         $this->auditar($id, $usuarioId, 'pessoas', [$antes, $pessoas]);
     }
@@ -92,6 +93,36 @@ final class GravarLigacoes
 
         $this->ligacoes->gravarEmpresas($id, $empresas);
         $this->auditar($id, $usuarioId, 'empresas', [$antes, $empresas]);
+    }
+
+    /**
+     * Quem entra agora precisa existir e estar ativo; quem já estava fica, mesmo que tenha sido inativado depois.
+     *
+     * @param   array<array-key, array<string, mixed>>                  $linhas  As linhas do subformulário.
+     * @param   list<array{colaborador: int, contato: int, ...}>  $antes   As pessoas gravadas.
+     *
+     * @throws  ProspeccaoRecusada  Pessoa nova que não existe ou não está ativa.
+     */
+    private function conferirAtivas(array $linhas, array $antes): void
+    {
+        $ativas        = $this->portas->vizinhos->pessoas;
+        $colaboradores = array_values(array_diff(
+            array_map(fn ($l) => (int) ($l['colaborador_id'] ?? 0), $linhas),
+            array_column($antes, 'colaborador'),
+            [0]
+        ));
+        $contatos      = array_values(array_diff(
+            array_map(fn ($l) => (int) ($l['contato_id'] ?? 0), $linhas),
+            array_column($antes, 'contato'),
+            [0]
+        ));
+
+        if (
+            array_diff($colaboradores, $ativas->colaboradores($colaboradores)) !== []
+            || array_diff($contatos, $ativas->contatos($contatos)) !== []
+        ) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::PESSOA_INATIVA);
+        }
     }
 
     /**

@@ -33,7 +33,7 @@ final class QuadroDaEtapa
 
     /**
      * @return  array{proximo: ?string, principal: int, itens: list<array<string, mixed>>, outras: list<array{id: int,
-     *                titulo: string, para: string}>, semConferencia: list<string>}
+     *                titulo: string, para: string, final: bool}>, semConferencia: list<string>}
      */
     public function de(int $id, string $status): array
     {
@@ -95,6 +95,7 @@ final class QuadroDaEtapa
                 'podeDispensar' => $this->regras->podeDispensar($r['id']),
                 'secao'         => ProspeccoesComponent::SECOES_DOS_REQUISITOS[$r['codigo']] ?? '',
                 'link'          => $resposta->link ?? '',
+                'dica'          => $resposta?->dica() ?? '',
             ];
         }
 
@@ -129,7 +130,8 @@ final class QuadroDaEtapa
     }
 
     /**
-     * @return  list<array{id: int, titulo: string, para: string}>  As transições do quadro que saem do status.
+     * @return  list<array{id: int, titulo: string, para: string, final: bool}>  As transições do quadro que saem do
+     *          status; final: leva a um status final, que pede confirmação.
      */
     private function transicoesDe(string $status): array
     {
@@ -152,11 +154,12 @@ final class QuadroDaEtapa
                 ->order($db->quoteName('t.ordering'))
         )->loadObjectList();
 
-        return array_map(fn (object $l) => [
-            'id'     => (int) $l->id,
-            'titulo' => Text::_((string) $l->title),
-            'para'   => (string) $this->estagios->status((int) $l->to_stage_id),
-        ], $linhas);
+        return array_map(function (object $l): array {
+            $para = (string) $this->estagios->status((int) $l->to_stage_id);
+
+            return ['id' => (int) $l->id, 'titulo' => Text::_((string) $l->title), 'para' => $para,
+                'final' => Etapas::final($para)];
+        }, $linhas);
     }
 
     public static function comRegras(DatabaseDriver $db, EstagiosDoFluxo $estagios): self

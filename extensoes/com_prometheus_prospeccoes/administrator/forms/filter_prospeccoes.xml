@@ -68,12 +68,12 @@
             name="situacao"
             type="list"
             label="COM_PROMETHEUS_PROSPECCOES_FILTRO_SITUACAO_LABEL"
-            default="ativo"
+            default="em_andamento"
             onchange="this.form.submit();"
             >
-            <option value="ativo">COM_PROMETHEUS_PROSPECCOES_FILTRO_ATIVAS</option>
-            <option value="inativo">COM_PROMETHEUS_PROSPECCOES_FILTRO_INATIVAS</option>
-            <option value="todos">COM_PROMETHEUS_PROSPECCOES_FILTRO_TODAS</option>
+            <option value="em_andamento">COM_PROMETHEUS_PROSPECCOES_FILTRO_EM_ANDAMENTO</option>
+            <option value="encerradas">COM_PROMETHEUS_PROSPECCOES_FILTRO_ENCERRADAS</option>
+            <option value="todas">COM_PROMETHEUS_PROSPECCOES_FILTRO_TODAS</option>
         </field>
     </fields>
     <fields name="list">

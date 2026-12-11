@@ -7,13 +7,15 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
  * O quadro da etapa atual (RF-PRO-014): "Para chegar a <próxima etapa>", quantos feitos e a barra; cada pendência com
- * o "Preencher" (ou "Escolher", para as pessoas) da seção e, para o grupo de dispensa, o "Dispensar"; os feitos
- * recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as outras transições.
+ * o ⓘ da regra, o "Preencher" (ou "Escolher", para as pessoas) da seção e, para o grupo de dispensa, o
+ * "Dispensar"; os feitos recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as
+ * outras transições (a que leva a um status final abre antes a janela de confirmação).
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -50,10 +52,11 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
             $titulo  = Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
             ?>
-            <div class="d-flex flex-wrap gap-2 align-items-start border-top py-2"
+            <div class="d-flex flex-wrap gap-2 align-items-start border-top py-2" tabindex="-1"
                 id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
                 <span class="icon-exclamation-circle text-danger mt-1" aria-hidden="true"></span>
-                <span class="flex-fill fw-bold"><?php echo $this->escape($item['descricao']); ?></span>
+                <span class="flex-fill fw-bold"><?php echo $this->escape($item['descricao'])
+                    . Dica::comResumo((string) $item['descricao'], (string) $item['dica']); ?></span>
                 <span class="d-flex flex-wrap gap-2">
                     <?php if ($this->edita && $secao !== '') : ?>
                         <button type="button" class="btn btn-sm btn-primary"
@@ -103,10 +106,19 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                     </button>
                 <?php endif; ?>
                 <?php foreach ($quadro['outras'] as $transicao) : ?>
-                    <button type="submit" class="btn btn-outline-secondary" name="transicao"
-                        value="<?php echo (int) $transicao['id']; ?>">
-                        <?php echo $this->escape($transicao['titulo']); ?>
-                    </button>
+                    <?php if ($transicao['final']) :
+                        $confirmar = $this->pagina('confirmar', '&transicao=' . (int) $transicao['id']);
+                        ?>
+                        <button type="button" class="btn btn-outline-danger"
+                            <?php echo $this->janela($confirmar, $transicao['titulo']); ?>>
+                            <?php echo $this->escape($transicao['titulo']); ?>
+                        </button>
+                    <?php else : ?>
+                        <button type="submit" class="btn btn-outline-secondary" name="transicao"
+                            value="<?php echo (int) $transicao['id']; ?>">
+                            <?php echo $this->escape($transicao['titulo']); ?>
+                        </button>
+                    <?php endif; ?>
                 <?php endforeach; ?>
                 <?php echo HTMLHelper::_('form.token'); ?>
             </form>

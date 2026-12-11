@@ -29,8 +29,9 @@ class ProspeccaoController extends ControladorDeFicha
     protected const string LISTA = 'prospeccoes';
 
     /**
-     * Grava a seção; as tags novas viram valores do domínio e as linhas de Pessoas ou Empresas se gravam na mesma
-     * transação. Uma recusa desfaz tudo e volta à seção com o que foi digitado.
+     * Grava a seção; as linhas de Pessoas ou Empresas se gravam na mesma transação. As tags novas do Enquadramento
+     * viram valores do domínio só com core.edit e o bloqueio de quem grava, e dentro da transação: se o save() do
+     * núcleo recusar (validação, tabela), a criação se desfaz. Uma recusa desfaz tudo e volta à seção com o digitado.
      *
      * @param   string|null  $key     Chave primária.
      * @param   string|null  $urlVar  Nome do id na URL.
@@ -45,23 +46,26 @@ class ProspeccaoController extends ControladorDeFicha
         $secao   = $this->secaoPedida();
         $dados   = (array) $this->input->post->get('jform', [], 'array');
         $usuario = (int) $this->app->getIdentity()->id;
+        $novas   = $this->criaTags($id, $secao, $dados);
         $gravou  = false;
+
+        // Sem o bloqueio, a recusa (mensagem e volta) já foi feita, e nada se criou.
+        if ($novas && !$this->retomarPosse($id)) {
+            return false;
+        }
 
         try {
             $this->componente()->casos()->transacao()->executar(
-                function () use ($key, $urlVar, $id, $secao, $dados, $usuario, &$gravou): void {
-                    if (isset($dados['tags'])) {
-                        $dados['tags'] = TagsNovas::emCodigos((array) $dados['tags']);
-                        $this->input->post->set('jform', $dados);
-                    }
-
-                    $gravou = parent::save($key, $urlVar);
+                function () use ($key, $urlVar, $id, $secao, $dados, $usuario, $novas, &$gravou): void {
+                    $gravou = $this->gravarSecao($key, $urlVar, $dados, $novas);
 
                     if ($gravou) {
                         $this->gravarLigacoes($id, $secao, $dados, $usuario);
                     }
                 }
             );
+        } catch (GravacaoDesfeita) {
+            return false;
         } catch (ProspeccaoRecusada $e) {
             $this->voltarASecao($id, $dados, $e);
 
@@ -117,6 +121,41 @@ class ProspeccaoController extends ControladorDeFicha
     protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
     {
         return parent::getRedirectToItemAppend($recordId, $urlVar) . '&secao=' . $this->secaoPedida();
+    }
+
+    /**
+     * Se a gravação traz tag nova a criar: no Enquadramento, com core.edit (sem ela, o save() do núcleo recusa e nada
+     * se cria).
+     *
+     * @param   array<string, mixed>  $dados  O que veio do formulário.
+     */
+    private function criaTags(int $id, string $secao, array $dados): bool
+    {
+        return $secao === 'enquadramento' && $id > 0 && TagsNovas::temNovas((array) ($dados['tags'] ?? []))
+            && $this->allowSave(['id' => $id], 'id');
+    }
+
+    /**
+     * O save() do núcleo, com as tags novas já criadas; a recusa dele, depois de criadas, desfaz a transação.
+     *
+     * @param   array<string, mixed>  $dados  O que veio do formulário.
+     *
+     * @throws  GravacaoDesfeita  O núcleo recusou depois de as tags novas serem criadas.
+     */
+    private function gravarSecao(?string $key, ?string $urlVar, array $dados, bool $novas): bool
+    {
+        if ($novas) {
+            $dados['tags'] = TagsNovas::emCodigos((array) $dados['tags']);
+            $this->input->post->set('jform', $dados);
+        }
+
+        $gravou = parent::save($key, $urlVar);
+
+        if (!$gravou && $novas) {
+            throw new GravacaoDesfeita();
+        }
+
+        return $gravou;
     }
 
     private function secaoPedida(): string

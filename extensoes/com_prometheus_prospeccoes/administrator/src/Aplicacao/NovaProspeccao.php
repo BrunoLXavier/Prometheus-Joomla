@@ -17,6 +17,9 @@ final class NovaProspeccao
 
     public ?\DateTimeImmutable $abertura = null;
 
+    /** O usuário do Joomla que registra (created_by), não o Líder, que é um colaborador. */
+    public int $criadoPor = 0;
+
     public function __construct(
         public readonly int $empresaId,
         public readonly string $porta,

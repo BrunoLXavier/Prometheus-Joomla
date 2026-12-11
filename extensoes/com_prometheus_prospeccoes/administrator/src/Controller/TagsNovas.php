@@ -14,7 +14,8 @@ use Prometheus\Component\Configuracao\Administrator\Extension\ItemDaSemente;
 
 /**
  * A tag nova digitada no Enquadramento (RD-19): o texto igual ao de uma tag que já existe usa essa tag; senão vira um
- * valor novo do domínio tag, com o mesmo texto nos três idiomas (a tradução fica para as Traduções pendentes).
+ * valor novo do domínio tag, com o mesmo texto nos três idiomas (a tradução fica para as Traduções pendentes) e a
+ * criação auditada. Só se chama dentro da transação da gravação que pode dar certo (ProspeccaoController::save).
  */
 final class TagsNovas
 {
@@ -23,6 +24,20 @@ final class TagsNovas
     private const ACHADOS = 20;
 
     private const TAMANHO_DO_CODIGO = 60;
+
+    /**
+     * @param   array<array-key, mixed>  $tags  Os códigos escolhidos e os textos novos ("#new#<texto>").
+     */
+    public static function temNovas(array $tags): bool
+    {
+        foreach ($tags as $tag) {
+            if (str_starts_with(trim((string) $tag), DominioField::PREFIXO_DO_NOVO)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * @param   array<array-key, mixed>  $tags  Os códigos escolhidos e os textos novos ("#new#<texto>").
@@ -70,9 +85,9 @@ final class TagsNovas
 
         $codigo = substr(str_replace('-', '_', OutputFilter::stringURLSafe($texto)), 0, self::TAMANHO_DO_CODIGO);
         $codigo = $codigo === '' ? 'tag_' . substr(md5($texto), 0, 8) : $codigo;
-        $configuracao->semearValores(
+        $configuracao->criarValor(
             self::DOMINIO,
-            [new ItemDaSemente($codigo, ['pt-BR' => $texto, 'en-US' => $texto, 'es-ES' => $texto])]
+            new ItemDaSemente($codigo, ['pt-BR' => $texto, 'en-US' => $texto, 'es-ES' => $texto])
         );
 
         return $codigo;

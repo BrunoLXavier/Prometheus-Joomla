@@ -68,9 +68,9 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
             'demanda_id'     => $nova->demandaId ?: null,
             'situacao'       => Situacao::Ativo->value,
             'created'        => $agora,
-            'created_by'     => $nova->liderId,
+            'created_by'     => $nova->criadoPor,
             'modified'       => $agora,
-            'modified_by'    => $nova->liderId,
+            'modified_by'    => $nova->criadoPor,
         ];
 
         $this->db->insertObject(Tabelas::PROSPECCOES, $linha, 'id');

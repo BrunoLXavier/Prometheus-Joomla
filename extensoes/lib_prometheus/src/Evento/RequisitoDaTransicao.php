@@ -7,6 +7,9 @@ namespace Prometheus\Biblioteca\Evento;
  */
 final class RequisitoDaTransicao
 {
+    /** O resumo da regra, já traduzido, para o ⓘ da pendência (no quadro e na recusa); vazio se não houver. */
+    private string $dica = '';
+
     /**
      * @param   string  $codigo     Código do requisito pedido (o do cadastro no com_prometheus_regras).
      * @param   string  $descricao  O que falta, já traduzido por quem impõe.
@@ -19,5 +22,18 @@ final class RequisitoDaTransicao
         public readonly bool $cumprido,
         public readonly string $link = ''
     ) {
+    }
+
+    public function comDica(string $dica): self
+    {
+        $copia       = clone $this;
+        $copia->dica = $dica;
+
+        return $copia;
+    }
+
+    public function dica(): string
+    {
+        return $this->dica;
     }
 }

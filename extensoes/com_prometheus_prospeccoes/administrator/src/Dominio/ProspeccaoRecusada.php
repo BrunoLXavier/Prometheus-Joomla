@@ -19,6 +19,8 @@ final class ProspeccaoRecusada extends \DomainException
     public const RESULTADO_INVALIDO    = 'resultado_invalido';
     public const PESSOA_INVALIDA       = 'pessoa_invalida';
     public const EMPRESA_INVALIDA      = 'empresa_invalida';
+    public const PESSOA_INATIVA        = 'pessoa_inativa';
+    public const LIDER_INATIVO         = 'lider_inativo';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {

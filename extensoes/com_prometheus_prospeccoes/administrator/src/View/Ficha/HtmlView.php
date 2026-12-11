@@ -37,7 +37,7 @@ class HtmlView extends BaseHtmlView
 
     /**
      * @var array{proximo: ?string, principal: int, itens: list<array<string, mixed>>, outras: list<array{id: int,
-     *            titulo: string, para: string}>, semConferencia: list<string>}|array{}
+     *            titulo: string, para: string, final: bool}>, semConferencia: list<string>}|array{}
      */
     public array $quadro = [];
 

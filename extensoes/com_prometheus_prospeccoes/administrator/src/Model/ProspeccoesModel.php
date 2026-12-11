@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Model;
 use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
@@ -25,7 +26,11 @@ class ProspeccoesModel extends ModeloDeLista
     private const ORDENAVEIS = ['a.modified', 'a.codigo', 'a.empresa_id', 's.ordering', 'a.lider_id',
         'a.temperatura', 'a.area'];
 
-    private const SITUACOES = ['ativo' => ['ativo'], 'inativo' => ['inativo'], 'todos' => ['ativo', 'inativo']];
+    /** As colunas que mostram um nome ou um rótulo: ordenam pelo texto exibido, não pelo id ou pelo código. */
+    private const PELO_TEXTO = ['a.empresa_id', 'a.lider_id', 'a.area', 'a.temperatura'];
+
+    /** Situação => se a prospecção está num status final (null: todas). */
+    private const SITUACOES = ['em_andamento' => false, 'encerradas' => true, 'todas' => null];
 
     private const ACHADOS_DA_BUSCA = 50;
 
@@ -56,11 +61,12 @@ class ProspeccoesModel extends ModeloDeLista
     {
         $db        = $this->getDatabase();
         $contexto  = ProspeccoesComponent::CONTEXTO;
-        $situacoes = self::SITUACOES[(string) $this->getState('filter.situacao')] ?? self::SITUACOES['ativo'];
+        $ativo     = 'ativo';
         $ordem     = (string) $this->getState('list.ordering');
         $ordem     = \in_array($ordem, self::ORDENAVEIS, true) ? $ordem : self::ORDENAVEIS[0];
         $direcao   = strtoupper((string) $this->getState('list.direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
 
+        // A inativação ainda não se oferece nas prospecções: a lista mostra as ativas.
         $consulta = $db->createQuery()
             ->select($db->quoteName(['a.id', 'a.codigo', 'a.numero_cliente', 'a.ano', 'a.empresa_id', 'a.lider_id']))
             ->select($db->quoteName(['a.area', 'a.temperatura', 'a.modified', 'a.situacao', 'a.checked_out']))
@@ -75,11 +81,13 @@ class ProspeccoesModel extends ModeloDeLista
                 . $db->quoteName('w.stage_id'))
             ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = '
                 . $db->quoteName('a.checked_out'))
-            ->whereIn($db->quoteName('a.situacao'), $situacoes, ParameterType::STRING)
+            ->where($db->quoteName('a.situacao') . ' = :ativo')
             ->bind(':contexto', $contexto)
-            ->order($db->quoteName($ordem) . ' ' . $direcao);
+            ->bind(':ativo', $ativo)
+            ->order($this->ordenacao($ordem) . ' ' . $direcao);
 
         $this->filtrar($consulta);
+        $this->filtrarSituacao($consulta);
         $this->buscar($consulta);
 
         return $consulta;
@@ -126,6 +134,80 @@ class ProspeccoesModel extends ModeloDeLista
         if ($etapa !== '' && $componente instanceof ProspeccoesComponent) {
             $consulta->whereIn($db->quoteName('w.stage_id'), $componente->estagiosDaEtapa($etapa) ?: [0]);
         }
+    }
+
+    /**
+     * Em andamento (o padrão) ou encerradas, pelo status: as encerradas estão num status final (Não aderente,
+     * Desistência, Recusada ou Aceita).
+     */
+    private function filtrarSituacao(QueryInterface $consulta): void
+    {
+        $situacao   = (string) $this->getState('filter.situacao', 'em_andamento');
+        $encerradas = \array_key_exists($situacao, self::SITUACOES) ? self::SITUACOES[$situacao] : false;
+        $componente = Factory::getApplication()->bootComponent(self::OPCAO);
+
+        if ($encerradas === null || !$componente instanceof ProspeccoesComponent) {
+            return;
+        }
+
+        $db     = $this->getDatabase();
+        $finais = $componente->estagiosFinais() ?: [0];
+
+        if ($encerradas) {
+            $consulta->whereIn($db->quoteName('w.stage_id'), $finais);
+        } else {
+            $consulta->whereNotIn($db->quoteName('w.stage_id'), $finais);
+        }
+    }
+
+    /**
+     * A expressão do ORDER BY: a coluna, ou, na que mostra um nome ou um rótulo, a posição do valor na lista dos
+     * valores usados ordenada pelo texto exibido (FIELD), sem ler as tabelas dos outros componentes.
+     */
+    private function ordenacao(string $ordem): string
+    {
+        $db = $this->getDatabase();
+
+        if (!\in_array($ordem, self::PELO_TEXTO, true)) {
+            return $db->quoteName($ordem);
+        }
+
+        $textos  = [];
+        $usados  = $db->setQuery(
+            $db->createQuery()
+                ->select('DISTINCT ' . $db->quoteName($ordem))
+                ->from($db->quoteName('#__prometheus_prospeccoes_prospeccao', 'a'))
+        )->loadColumn();
+
+        foreach ($usados as $valor) {
+            $textos[(string) $valor] = $this->textoExibido($ordem, (string) $valor);
+        }
+
+        $colacao = class_exists(\Collator::class)
+            ? new \Collator(str_replace('-', '_', Factory::getApplication()->getLanguage()->getTag())) : null;
+        uasort($textos, fn (string $a, string $b) => $colacao ? (int) $colacao->compare($a, $b) : strcasecmp($a, $b));
+        $valores = array_map(fn ($valor) => $db->quote((string) $valor), array_keys($textos));
+
+        return $valores === [] ? $db->quoteName($ordem)
+            : 'FIELD(' . $db->quoteName($ordem) . ', ' . implode(', ', $valores) . ')';
+    }
+
+    private function textoExibido(string $coluna, string $valor): string
+    {
+        if ($coluna === 'a.area' || $coluna === 'a.temperatura') {
+            $fonte = Fontes::dosCampos();
+
+            return $valor === '' || $fonte === null ? $valor : $fonte->rotulo(substr($coluna, 2), $valor);
+        }
+
+        $opcao   = $coluna === 'a.lider_id' ? 'com_prometheus_colaboradores' : 'com_prometheus_empresas';
+        $servico = Factory::getApplication()->bootComponent($opcao);
+
+        return (string) match (true) {
+            $servico instanceof ColaboradoresService => $servico->colaborador((int) $valor)['nome'] ?? '',
+            $servico instanceof EmpresasService      => $servico->empresa((int) $valor)['razaoSocial'] ?? '',
+            default                                  => $valor,
+        };
     }
 
     /**

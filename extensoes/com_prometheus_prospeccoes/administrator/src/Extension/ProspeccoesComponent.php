@@ -151,13 +151,13 @@ class ProspeccoesComponent extends MVCComponent implements
         $ficha     = 'index.php?option=' . self::OPCAO . '&view=ficha&id=' . $event->getIdDoRegistro();
 
         foreach ($event->codigosDe(self::OPCAO) as $codigo) {
-            $event->addResult(new RequisitoDaTransicao(
+            $chave = ChavesDosTextos::REQUISITOS[$codigo] ?? '';
+            $event->addResult((new RequisitoDaTransicao(
                 $codigo,
-                Text::_(ChavesDosTextos::REQUISITOS[$codigo] ?? $codigo),
+                $chave === '' ? $codigo : Text::_($chave),
                 $cumpridos[$codigo] ?? false,
-                // A recusa leva à pendência no quadro da ficha, onde fica o "Preencher".
-                $ficha . '#prometheus-requisito-' . $codigo
-            ));
+                $ficha . '#prometheus-requisito-' . $codigo, // A pendência no quadro, onde fica o "Preencher".
+            ))->comDica($chave === '' ? '' : Text::_($chave . '_DICA')));
         }
     }
 
@@ -223,7 +223,7 @@ class ProspeccoesComponent extends MVCComponent implements
 
     /**
      * @return  array{proximo: ?string, principal: int, itens: list<array<string, mixed>>, outras: list<array{id: int,
-     *                titulo: string, para: string}>, semConferencia: list<string>}  O quadro da etapa atual.
+     *                titulo: string, para: string, final: bool}>, semConferencia: list<string>}  O quadro atual.
      */
     public function quadro(int $id, string $status): array
     {

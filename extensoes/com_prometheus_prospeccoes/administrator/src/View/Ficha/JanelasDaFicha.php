@@ -20,7 +20,7 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 /**
  * As páginas que a ficha abre na janela (tmpl=component, RI-09): os dados seção por seção, as empresas, a etapa já
  * feita, o que outro componente devolve (o Histórico da Auditoria), a dispensa de um requisito, a transição fora do
- * quadro e a página de "feito", que fecha a janela.
+ * quadro, a confirmação da transição a um status final e a página de "feito", que fecha a janela.
  */
 trait JanelasDaFicha
 {
@@ -39,6 +39,9 @@ trait JanelasDaFicha
     /** @var array<string, mixed>  O requisito que se dispensa, como o quadro o lista. */
     public array $requisito = [];
 
+    /** @var array{id: int, titulo: string, para: string, final: bool}|array{}  A transição a status final. */
+    public array $transicao = [];
+
     /** O título da janela do componente vizinho, já traduzido. */
     public string $tituloDaAba = '';
 
@@ -56,6 +59,7 @@ trait JanelasDaFicha
             'aba'       => $this->abaVizinha($entrada->getCmd('aba', '')),
             'dispensar' => $this->dispensa($entrada->getInt('requisito')),
             'excecao'   => $this->foraDoQuadro(),
+            'confirmar' => $this->confirmacao($entrada->getInt('transicao')),
             'empresas'  => null,
             default     => throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404),
         };
@@ -162,6 +166,29 @@ trait JanelasDaFicha
         foreach ($this->componente()->destinosDaExcecao($this->prospeccao['status']) as $status) {
             $campo->addOption(Rotulos::status($status), ['value' => $status]);
         }
+    }
+
+    /**
+     * @throws  NotAllowed         Sem a mudança de status.
+     * @throws  \RuntimeException  Transição que não sai do status atual para um final (404).
+     */
+    private function confirmacao(int $transicao): void
+    {
+        if (!$this->transita) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $quadro = $this->componente()->quadro($this->prospeccao['id'], $this->prospeccao['status']);
+
+        foreach ($quadro['outras'] as $outra) {
+            if ($outra['id'] === $transicao && $outra['final']) {
+                $this->transicao = $outra;
+
+                return;
+            }
+        }
+
+        throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
     }
 
     private function formulario(string $nome): Form
