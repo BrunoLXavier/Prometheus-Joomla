@@ -70,6 +70,8 @@ O padrão de lista e edição das entregas 1 e 2 vale em todas as telas (inativa
 - **Janelas** (RI-09, RI-53): script do template sobre o `joomla-dialog` nativo acrescenta minimizar (barra no canto, com restaurar e fechar), maximizar (só no computador) e fechar; no celular, a janela ocupa a tela.
 - **Listas** (RI-06): toda lista tem busca e filtros pelas ferramentas de busca nativas (`filter_*.xml`), abertos no computador e recolhidos no celular, com uma etiqueta × por filtro ativo; toda coluna ordena nos dois sentidos; "Colunas" escolhe as visíveis (o seletor nativo de colunas da lista da 6.2; se não existir, script do template, gravado por usuário e por lista). Lista embutida num formulário ou numa janela fica sem caixa de seleção e vira cartão no celular.
 - **Uma coluna** (RI-33): formulários, fichas, janelas e quadros em uma coluna, sem campos lado a lado nem quadro lateral.
+- **Rolagem única** (RI-58, ADR 0018): só a página rola na vertical, com a barra sempre visível (`scrollbar-gutter: stable` e `overflow-y: scroll` no `html` pelo CSS do template); nenhuma tabela, bloco ou lista com rolagem vertical própria.
+- **Consulta de outro registro em janela** (RI-09, ADR 0018): de dentro de uma ficha ou formulário, o link para outro registro (empresa, contato, colaborador, prospecção) abre a leitura dele na janela padrão, com "Abrir como página"; menu e listas abrem na página. Vale para as referências das telas da 3a e das entregas 1 e 2.
 - **Telas das entregas 1 e 2:** passam a usar as mesmas peças, sem mudar regra; o roteiro da 3a confere uma tela de cada componente.
 
 ### `com_prometheus_demandas`
