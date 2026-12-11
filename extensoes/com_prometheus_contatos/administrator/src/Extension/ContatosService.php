@@ -61,4 +61,11 @@ interface ContatosService
      *          à empresa, com o cargo nela; o anonimizado vem com o nome "Contato anonimizado nº <id>".
      */
     public function ligadosAEmpresa(int $empresaId): array;
+
+    /**
+     * @param   list<int>  $ids  Contatos.
+     *
+     * @return  array<int, list<array{empresa_id: int, cargo: string}>>  Contato => as empresas dele, com o cargo.
+     */
+    public function empresasDosContatos(array $ids): array;
 }

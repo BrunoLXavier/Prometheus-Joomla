@@ -184,6 +184,12 @@ class RegrasComponent extends MVCComponent implements
         $this->sementeDosParametros()->garantir($codigo, $semente);
     }
 
+    public function semearRequisito(int $transicaoId, string $codigo, string $componente, int $grupoDispensa): void
+    {
+        $this->container->get(RepositorioDeRequisitosJoomla::class)
+            ->semear($transicaoId, $codigo, $componente, $grupoDispensa);
+    }
+
     public function agendarVigencia(): AgendarVigencia
     {
         return $this->container->get(AgendarVigencia::class);

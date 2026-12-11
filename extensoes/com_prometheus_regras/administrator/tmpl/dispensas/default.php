@@ -4,10 +4,12 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Biblioteca\Joomla\NomeDoComponente;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
@@ -58,11 +60,15 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     $encerravel = $item->situacao === DispensasModel::ATIVA
                         && ($this->encerraQualquer || (int) $item->concedida_por === (int) $usuario->id);
                     $requisito  = RotuloDoRequisito::de($item, $this->transicoes);
-                    $registro   = Text::sprintf(
-                        'COM_PROMETHEUS_REGRAS_REGISTRO_DISPENSADO',
-                        NomeDoComponente::de((string) strtok((string) $item->contexto, '.')),
-                        (int) $item->registro_id
-                    );
+                    [$opcao, $entidade] = explode('.', (string) $item->contexto, 2) + ['', ''];
+                    // O rótulo do registro vem de quem o guarda (a prospecção mostra a identificação).
+                    $registro   = (ComponentHelper::isEnabled($opcao)
+                        ? Fontes::daRelacao($opcao)?->rotulo($entidade, (int) $item->registro_id) : null)
+                        ?? Text::sprintf(
+                            'COM_PROMETHEUS_REGRAS_REGISTRO_DISPENSADO',
+                            NomeDoComponente::de($opcao),
+                            (int) $item->registro_id
+                        );
                     ?>
                     <tr class="d-block d-md-table-row"
                         data-prometheus-nome="<?php echo $this->escape($item->codigo . ' · ' . $registro); ?>">

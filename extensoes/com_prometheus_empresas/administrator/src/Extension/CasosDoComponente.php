@@ -17,7 +17,7 @@ use Prometheus\Component\Empresas\Administrator\Aplicacao\GerarSiglaDaRaiz;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\AnosDeClienteNovoJoomla;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\CadastroDeEmpresasJoomla;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\ContratosAnterioresJoomla;
-use Prometheus\Component\Empresas\Administrator\Infraestrutura\SemProspeccoesAceitas;
+use Prometheus\Component\Empresas\Administrator\Infraestrutura\ProspeccoesAceitasPorEvento;
 use Prometheus\Component\Empresas\Administrator\Infraestrutura\SiglasDasRaizesJoomla;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -71,7 +71,7 @@ final class CasosDoComponente
     {
         return new ConsultarEmpresaNova(
             $this->contratos(),
-            new SemProspeccoesAceitas(),
+            new ProspeccoesAceitasPorEvento(),
             new AnosDeClienteNovoJoomla(),
             $this->relogio
         );

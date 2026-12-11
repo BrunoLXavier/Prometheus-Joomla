@@ -86,4 +86,15 @@ interface RegrasService
      * @throws  \RuntimeException  Parâmetro que não gravou.
      */
     public function semearParametro(string $codigo, array $semente): void;
+
+    /**
+     * Semente de um requisito de transição que outro componente confere (RN-71; cada componente semeia os seus).
+     * Idempotente pelo código na transição: o que já existe, de qualquer situação, fica como o Administrador o deixou.
+     *
+     * @param   int     $transicaoId    Transição do com_workflow.
+     * @param   string  $codigo         Código do requisito no componente.
+     * @param   string  $componente     com_prometheus_<capacidade> que confere.
+     * @param   int     $grupoDispensa  Grupo que pode dispensar; 0 para nenhum.
+     */
+    public function semearRequisito(int $transicaoId, string $codigo, string $componente, int $grupoDispensa): void;
 }

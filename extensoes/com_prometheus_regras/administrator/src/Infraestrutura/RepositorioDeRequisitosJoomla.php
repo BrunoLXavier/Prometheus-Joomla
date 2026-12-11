@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Regras\Administrator\Infraestrutura;
 
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Valor\Situacao;
@@ -60,6 +61,44 @@ final class RepositorioDeRequisitosJoomla
         }
 
         return $requisitos;
+    }
+
+    /**
+     * Cria o requisito que falta (semente de outro componente). O que já existe, de qualquer situação, fica.
+     *
+     * @throws  \RuntimeException  Requisito que não gravou.
+     */
+    public function semear(int $transicaoId, string $codigo, string $componente, int $grupoDispensa): void
+    {
+        $db       = $this->db;
+        $existe   = (int) $db->setQuery(
+            $db->createQuery()
+                ->select('COUNT(*)')
+                ->from($db->quoteName(self::REQUISITOS))
+                ->where($db->quoteName('transicao_id') . ' = :transicao')
+                ->where($db->quoteName('codigo') . ' = :codigo')
+                ->bind(':transicao', $transicaoId, ParameterType::INTEGER)
+                ->bind(':codigo', $codigo)
+        )->loadResult();
+
+        if ($existe > 0) {
+            return;
+        }
+
+        $agora     = Factory::getDate()->toSql();
+        $requisito = (object) [
+            'transicao_id'   => $transicaoId,
+            'codigo'         => $codigo,
+            'componente'     => $componente,
+            'grupo_dispensa' => $grupoDispensa,
+            'situacao'       => Situacao::Ativo->value,
+            'created'        => $agora,
+            'modified'       => $agora,
+        ];
+
+        if (!$db->insertObject(self::REQUISITOS, $requisito)) {
+            throw new \RuntimeException('requisito: ' . $codigo);
+        }
     }
 
     /**

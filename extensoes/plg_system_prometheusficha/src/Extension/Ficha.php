@@ -16,8 +16,10 @@ use Prometheus\Biblioteca\Evento\DinheiroEmOutraMoedaEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveDinheiroEmOutraMoeda;
+use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
+use Prometheus\Biblioteca\Evento\ProspeccoesAceitasDaRaizEvent;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\Joomla\Cotacao\BuscaDaPtax;
@@ -65,6 +67,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
             UsoDoValorEvent::NOME             => 'usoDoValor',
             DinheiroEmOutraMoedaEvent::NOME   => 'dinheiroEmOutraMoeda',
             DependenciasDoRegistroEvent::NOME => 'dependenciasDoRegistro',
+            ProspeccoesAceitasDaRaizEvent::NOME => 'prospeccoesAceitasDaRaiz',
         ];
     }
 
@@ -175,6 +178,18 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     {
         foreach ($this->componentesQue(OuveDependenciasDoRegistro::class, $this->recusar(...)) as $componente) {
             $componente->dependenciasDoRegistro($event);
+        }
+    }
+
+    /**
+     * @param   ProspeccoesAceitasDaRaizEvent  $event  Pergunta das Empresas pelas prospecções Aceitas de uma raiz.
+     *
+     * @return  void
+     */
+    public function prospeccoesAceitasDaRaiz(ProspeccoesAceitasDaRaizEvent $event): void
+    {
+        foreach ($this->componentesQue(OuveProspeccoesAceitasDaRaiz::class, $this->recusar(...)) as $componente) {
+            $componente->prospeccoesAceitasDaRaiz($event);
         }
     }
 
