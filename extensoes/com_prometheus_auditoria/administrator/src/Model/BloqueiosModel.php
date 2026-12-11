@@ -4,9 +4,9 @@ namespace Prometheus\Component\Auditoria\Administrator\Model;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
-use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
+use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -19,14 +19,33 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
  * check-out nativo das tabelas que cada componente publica (RegistrosComBloqueio), com o último sinal de vida quando a
  * tabela de sinais do plg_system_prometheusbloqueio existe (tarefa 1.8) e o prazo do parâmetro bloqueio.expira_minutos.
  */
-class BloqueiosModel extends BaseDatabaseModel
+class BloqueiosModel extends ModeloDeLista
 {
+    protected const string OPCAO = AuditoriaComponent::OPCAO;
+
+    /** Campos por que a lista se ordena (em memória: os bloqueios vêm de várias tabelas); o primeiro é o padrão. */
+    private const ORDENAVEIS = ['desde', 'nome', 'quem', 'ultimo_sinal'];
+
     /**
-     * Ver AuditoriaComponent::OPCAO.
-     *
-     * @var string
+     * @param   mixed  ...$argumentos  Os do construtor do ListModel, repassados sem mudança.
      */
-    protected $option = AuditoriaComponent::OPCAO;
+    public function __construct(mixed ...$argumentos)
+    {
+        parent::__construct(...$argumentos);
+
+        $this->filter_fields = self::ORDENAVEIS;
+    }
+
+    /**
+     * @param   string|null  $ordering   Ordem.
+     * @param   string|null  $direction  Direção.
+     *
+     * @return  void
+     */
+    protected function populateState($ordering = null, $direction = null)
+    {
+        parent::populateState($ordering ?? self::ORDENAVEIS[0], $direction ?? 'ASC');
+    }
 
     /**
      * @param   AuditoriaComponent  $auditoria  Serviço que diz as tabelas com check-out.
@@ -49,8 +68,13 @@ class BloqueiosModel extends BaseDatabaseModel
             }
         }
 
-        // Sem a hora do check-out (desde nulo) vem primeiro: é o caso mais antigo que se pode supor.
-        usort($itens, static fn (\stdClass $a, \stdClass $b): int => strcmp((string) $a->desde, (string) $b->desde));
+        // Na ordem por desde, sem a hora do check-out (desde nulo) vem primeiro: o caso mais antigo que se pode supor.
+        $campo = (string) $this->getState('list.ordering');
+        $campo = \in_array($campo, self::ORDENAVEIS, true) ? $campo : self::ORDENAVEIS[0];
+        $sinal = strtoupper((string) $this->getState('list.direction')) === 'DESC' ? -1 : 1;
+        usort($itens, static fn (\stdClass $a, \stdClass $b): int => $sinal
+            * (strnatcasecmp((string) $a->{$campo}, (string) $b->{$campo})
+                ?: strcmp((string) $a->desde, (string) $b->desde)));
 
         return $itens;
     }

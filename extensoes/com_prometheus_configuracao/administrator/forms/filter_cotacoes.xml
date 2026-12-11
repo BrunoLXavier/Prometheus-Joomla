@@ -39,6 +39,12 @@
             <option value="a.data DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_DATA_DESC</option>
             <option value="a.moeda ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_MOEDA_ASC</option>
             <option value="a.moeda DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_MOEDA_DESC</option>
+            <option value="a.fonte ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_FONTE_ASC</option>
+            <option value="a.fonte DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_FONTE_DESC</option>
+            <option value="registrada_por ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_REGISTRADA_POR_ASC</option>
+            <option value="registrada_por DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_REGISTRADA_POR_DESC</option>
+            <option value="a.valor ASC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_VALOR_ASC</option>
+            <option value="a.valor DESC">COM_PROMETHEUS_CONFIGURACAO_ORDEM_VALOR_DESC</option>
         </field>
         <field
             name="limit"

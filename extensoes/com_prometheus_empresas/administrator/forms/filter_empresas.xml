@@ -43,6 +43,16 @@
             <option value="nome DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_NOME_DESC</option>
             <option value="a.cnpj ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_CNPJ_ASC</option>
             <option value="a.cnpj DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_CNPJ_DESC</option>
+            <option value="sigla ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_SIGLA_ASC</option>
+            <option value="sigla DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_SIGLA_DESC</option>
+            <option value="a.uf ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_UF_ASC</option>
+            <option value="a.uf DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_UF_DESC</option>
+            <option value="a.porte ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_PORTE_ASC</option>
+            <option value="a.porte DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_PORTE_DESC</option>
+            <option value="segmento ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_SEGMENTO_ASC</option>
+            <option value="segmento DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_SEGMENTO_DESC</option>
+            <option value="a.situacao ASC">COM_PROMETHEUS_EMPRESAS_ORDEM_SITUACAO_ASC</option>
+            <option value="a.situacao DESC">COM_PROMETHEUS_EMPRESAS_ORDEM_SITUACAO_DESC</option>
         </field>
         <field
             name="limit"

@@ -8,7 +8,6 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 
 /** @var \Prometheus\Component\Auditoria\Administrator\View\Eventos\HtmlView $this */
@@ -43,9 +42,33 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_QUEM',
+                                'quem',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO',
+                                'a.acao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO',
+                                'a.contexto',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

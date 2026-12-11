@@ -64,10 +64,28 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col" class="text-md-end"><?php echo $valorEm; ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_FONTE'); ?></th>
+                        <th scope="col" class="text-md-end">
+                            <?php // O título muda com a moeda base: o ícone vem da chave fixa da coluna. ?>
+                            <?php echo HTMLHelper::_('searchtools.sort', $valorEm, 'a.valor', $direcao, $ordem); ?>
+                            <?php echo Dica::html('COM_PROMETHEUS_CONFIGURACAO_COLUNA_VALOR_NA_BASE'); ?>
+                        </th>
                         <th scope="col">
-                            <?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_REGISTRADA_POR'); ?>
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_FONTE',
+                                'a.fonte',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_REGISTRADA_POR',
+                                'registrada_por',
+                                $direcao,
+                                $ordem
+                            ); ?>
                         </th>
                     </tr>
                 </thead>

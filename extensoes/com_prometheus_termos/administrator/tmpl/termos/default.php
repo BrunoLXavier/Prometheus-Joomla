@@ -9,7 +9,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Termos\Administrator\View\Termos\HtmlView $this */
 
@@ -57,8 +56,24 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_COLUNA_SINONIMOS'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_TERMOS_COLUNA_SINONIMOS',
+                                'sinonimos',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_TERMOS_COLUNA_SITUACAO',
+                                'a.situacao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

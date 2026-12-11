@@ -75,6 +75,12 @@
             >
             <option value="a.criado DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_MAIS_NOVOS</option>
             <option value="a.criado ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_MAIS_ANTIGOS</option>
+            <option value="quem ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_QUEM_ASC</option>
+            <option value="quem DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_QUEM_DESC</option>
+            <option value="a.acao ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_ACAO_ASC</option>
+            <option value="a.acao DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_ACAO_DESC</option>
+            <option value="a.contexto ASC">COM_PROMETHEUS_AUDITORIA_ORDEM_REGISTRO_ASC</option>
+            <option value="a.contexto DESC">COM_PROMETHEUS_AUDITORIA_ORDEM_REGISTRO_DESC</option>
         </field>
         <field
             name="limit"

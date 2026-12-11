@@ -21,13 +21,16 @@ $podeEditar = $usuario->authorise('core.edit', ColaboradoresComponent::OPCAO);
 $ficha      = 'index.php?option=com_prometheus_colaboradores&task=colaborador.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_colaboradores/layouts';
 $semValor   = Text::_('COM_PROMETHEUS_COLABORADORES_SEM_VALOR');
+// Rótulo => coluna por que a lista se ordena; a carga vem das outras extensões, por evento, e não se ordena no banco.
 $colunas    = [
-    'COM_PROMETHEUS_COLABORADORES_CAMPO_AREAS_LABEL',
-    'COM_PROMETHEUS_COLABORADORES_COLUNA_APTO',
-    'COM_PROMETHEUS_COLABORADORES_COLUNA_PROSPECCOES',
-    'COM_PROMETHEUS_COLABORADORES_COLUNA_PROJETOS',
-    'COM_PROMETHEUS_COLABORADORES_COLUNA_SITUACAO',
+    'COM_PROMETHEUS_COLABORADORES_CAMPO_AREAS_LABEL'  => 'area_principal',
+    'COM_PROMETHEUS_COLABORADORES_COLUNA_APTO'        => 'aptidao',
+    'COM_PROMETHEUS_COLABORADORES_COLUNA_PROSPECCOES' => null,
+    'COM_PROMETHEUS_COLABORADORES_COLUNA_PROJETOS'    => null,
+    'COM_PROMETHEUS_COLABORADORES_COLUNA_SITUACAO'    => 'a.situacao',
 ];
+$ordem      = $this->escape((string) $this->state->get('list.ordering'));
+$direcao    = $this->escape((string) $this->state->get('list.direction'));
 // Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
 $this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
@@ -44,10 +47,20 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     <tr class="d-none d-md-table-row">
                         <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
                         <th scope="col">
-                            <?php echo Dica::coluna('COM_PROMETHEUS_COLABORADORES_COLUNA_COLABORADOR'); ?>
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_COLABORADORES_COLUNA_COLABORADOR',
+                                'nome',
+                                $direcao,
+                                $ordem
+                            ); ?>
                         </th>
-                        <?php foreach ($colunas as $coluna) : ?>
-                            <th scope="col"><?php echo Text::_($coluna); ?></th>
+                        <?php foreach ($colunas as $coluna => $ordenacao) : ?>
+                            <th scope="col">
+                                <?php echo $ordenacao === null
+                                    ? Dica::coluna($coluna)
+                                    : HTMLHelper::_('searchtools.sort', $coluna, $ordenacao, $direcao, $ordem); ?>
+                            </th>
                         <?php endforeach; ?>
                     </tr>
                 </thead>
@@ -109,7 +122,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         </th>
                         <?php foreach ($valores as $c => $valor) : ?>
                             <td class="d-block d-md-table-cell">
-                                <span class="d-md-none fw-bold"><?php echo Text::_($colunas[$c]); ?></span>
+                                <span class="d-md-none fw-bold"><?php echo Text::_(array_keys($colunas)[$c]); ?></span>
                                 <?php echo $valor; ?>
                             </td>
                         <?php endforeach; ?>

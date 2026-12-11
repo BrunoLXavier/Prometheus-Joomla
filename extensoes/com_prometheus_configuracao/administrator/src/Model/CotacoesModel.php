@@ -18,7 +18,7 @@ class CotacoesModel extends ListaDoCadastro
 
     protected const BUSCA = ['a.moeda', 'a.fonte'];
 
-    protected const ORDENAVEIS = ['a.data', 'a.moeda'];
+    protected const ORDENAVEIS = ['a.data', 'a.moeda', 'a.valor', 'a.fonte', 'registrada_por'];
 
     protected const string DIRECAO = 'DESC';
 

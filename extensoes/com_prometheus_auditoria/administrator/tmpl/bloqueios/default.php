@@ -6,20 +6,23 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Auditoria\Administrator\View\Bloqueios\HtmlView $this */
 
 // Datas gravadas em UTC, exibidas no fuso de quem vê. No celular, cada linha vira um cartão.
 $formato = Text::_('DATE_FORMAT_LC5');
+$ordem   = $this->escape((string) $this->state->get('list.ordering'));
+$direcao = $this->escape((string) $this->state->get('list.direction'));
 // Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
 $this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
 <form action="<?php echo Route::_('index.php?option=com_prometheus_auditoria&view=bloqueios'); ?>"
     method="post" name="adminForm" id="adminForm">
     <div class="main-card">
+        <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
         <?php if ($this->itens === []) : ?>
             <div class="alert alert-info"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_SEM_BLOQUEIOS'); ?></div>
         <?php else : ?>
@@ -32,10 +35,42 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         <?php if ($this->podeEncerrar) : ?>
                             <td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
                         <?php endif; ?>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_COM'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_DESDE'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_ULTIMO_SINAL'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO',
+                                'nome',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_COM',
+                                'quem',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_DESDE',
+                                'desde',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_AUDITORIA_COLUNA_ULTIMO_SINAL',
+                                'ultimo_sinal',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

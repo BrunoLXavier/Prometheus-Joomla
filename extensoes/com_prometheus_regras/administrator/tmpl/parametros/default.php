@@ -8,7 +8,6 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Parametros\HtmlView $this */
 
@@ -55,9 +54,33 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_VALE_HOJE'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_DESDE'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_PROXIMA'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_VALE_HOJE',
+                                'valor',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_DESDE',
+                                'desde',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_PROXIMA',
+                                'proximo_inicio',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

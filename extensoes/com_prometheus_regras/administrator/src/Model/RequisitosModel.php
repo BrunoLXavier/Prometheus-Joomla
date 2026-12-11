@@ -20,7 +20,7 @@ class RequisitosModel extends ListaDasRegras
 
     protected const BUSCA = ['a.codigo', 'a.componente'];
 
-    protected const ORDENAVEIS = ['a.codigo', 'a.componente'];
+    protected const ORDENAVEIS = ['a.codigo', 'a.componente', 'a.transicao_id', 'grupo', 'a.situacao'];
 
     /**
      * @param   string  $id  Prefixo.

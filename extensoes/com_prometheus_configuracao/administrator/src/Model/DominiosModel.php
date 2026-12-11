@@ -18,7 +18,7 @@ class DominiosModel extends ListaDoCadastro
 
     protected const BUSCA = ['a.codigo', 'a.nome_pt_br', 'a.nome_en_us', 'a.nome_es_es', 'a.usado_em'];
 
-    protected const ORDENAVEIS = ['nome', 'a.codigo'];
+    protected const ORDENAVEIS = ['nome', 'a.codigo', 'a.usado_em', 'valores', 'a.situacao'];
 
     protected function ampliar(QueryInterface $consulta): void
     {

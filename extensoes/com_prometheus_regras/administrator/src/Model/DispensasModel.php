@@ -18,7 +18,7 @@ class DispensasModel extends ListaDasRegras
 
     protected const BUSCA = ['r.codigo', 'a.contexto', 'a.motivo'];
 
-    protected const ORDENAVEIS = ['a.created', 'r.codigo'];
+    protected const ORDENAVEIS = ['a.created', 'r.codigo', 'a.contexto', 'quem', 'a.motivo'];
 
     protected const string DIRECAO = 'DESC';
 

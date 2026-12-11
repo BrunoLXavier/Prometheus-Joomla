@@ -33,6 +33,11 @@ class HtmlView extends VisaoHtml
     public $pagination;
 
     /**
+     * @var \Joomla\Registry\Registry
+     */
+    public $state;
+
+    /**
      * @var \Joomla\CMS\Form\Form|null
      */
     public $filterForm;
@@ -60,6 +65,7 @@ class HtmlView extends VisaoHtml
         $model = $this->getModel();
         $model->setUseExceptions(true);
 
+        $this->state         = $model->getState();
         $this->items         = $model->getItems();
         $this->pagination    = $model->getPagination();
         $this->filterForm    = $model->getFilterForm();

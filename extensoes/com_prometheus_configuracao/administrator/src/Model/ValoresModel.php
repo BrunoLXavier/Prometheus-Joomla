@@ -21,7 +21,9 @@ class ValoresModel extends ListaDoCadastro
 
     protected const BUSCA = ['a.codigo', 'a.rotulo_pt_br', 'a.rotulo_en_us', 'a.rotulo_es_es'];
 
-    protected const ORDENAVEIS = ['a.ordem', 'a.codigo', 'a.rotulo_pt_br'];
+    protected const ORDENAVEIS = [
+        'a.ordem', 'a.codigo', 'a.rotulo_pt_br', 'a.rotulo_en_us', 'a.rotulo_es_es', 'a.situacao',
+    ];
 
     /**
      * O domínio da lista, para o título.

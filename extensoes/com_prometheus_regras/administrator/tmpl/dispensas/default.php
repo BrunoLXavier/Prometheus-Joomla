@@ -8,7 +8,6 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Dispensas\HtmlView $this */
@@ -51,9 +50,33 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_REGISTRO'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_QUEM'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_REGISTRO',
+                                'a.contexto',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_QUEM',
+                                'quem',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO',
+                                'a.motivo',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

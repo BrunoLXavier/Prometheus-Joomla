@@ -21,7 +21,7 @@ class EmpresasModel extends ListaDoCadastro
 
     protected const BUSCA = ['a.razao_social', 'a.nome_fantasia', 'a.cnpj', 's.sigla'];
 
-    protected const ORDENAVEIS = ['nome', 'a.cnpj'];
+    protected const ORDENAVEIS = ['nome', 'a.cnpj', 'sigla', 'a.uf', 'a.porte', 'segmento', 'a.situacao'];
 
     protected const FILTROS = ['segmento', 'porte', 'uf', 'tipo'];
 

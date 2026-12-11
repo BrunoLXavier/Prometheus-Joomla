@@ -9,7 +9,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\View\Rotulos;
@@ -69,9 +68,33 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_NATUREZA_LABEL'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_CAMPO_NATUREZA_LABEL',
+                                'a.natureza',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_CAMPO_ORIGEM_LABEL',
+                                'a.origem',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_EMPRESAS_COLUNA_SITUACAO',
+                                'a.situacao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

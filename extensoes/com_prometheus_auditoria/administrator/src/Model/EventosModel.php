@@ -24,6 +24,9 @@ class EventosModel extends ModeloDeLista
 
     public const TABELA = '#__prometheus_auditoria_evento';
 
+    /** Colunas por que a lista se ordena; a primeira é a ordem padrão. O desempate é sempre o mais novo. */
+    private const ORDENAVEIS = ['a.criado', 'quem', 'a.acao', 'a.contexto'];
+
     /**
      * @param   mixed  ...$argumentos  Os do construtor do ListModel, repassados sem mudança.
      */
@@ -31,7 +34,7 @@ class EventosModel extends ModeloDeLista
     {
         parent::__construct(...$argumentos);
 
-        $this->filter_fields = ['a.criado'];
+        $this->filter_fields = self::ORDENAVEIS;
     }
 
     /**
@@ -99,6 +102,8 @@ class EventosModel extends ModeloDeLista
     {
         $db      = $this->getDatabase();
         $direcao = strtoupper((string) $this->getState('list.direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+        $ordem   = (string) $this->getState('list.ordering');
+        $ordem   = \in_array($ordem, self::ORDENAVEIS, true) ? $ordem : self::ORDENAVEIS[0];
 
         $consulta = $db->createQuery()
             ->select($db->quoteName([
@@ -112,8 +117,9 @@ class EventosModel extends ModeloDeLista
                 $db->quoteName('#__users', 'u'),
                 $db->quoteName('u.id') . ' = ' . $db->quoteName('a.usuario_id')
             )
-            ->order($db->quoteName('a.criado') . ' ' . $direcao)
-            ->order($db->quoteName('a.id') . ' ' . $direcao);
+            ->order($db->quoteName($ordem) . ' ' . $direcao)
+            ->order($db->quoteName('a.criado') . ' DESC')
+            ->order($db->quoteName('a.id') . ' DESC');
 
         $this->filtrarPorBusca($consulta);
         $this->filtrarPorPeriodo($consulta);

@@ -19,7 +19,7 @@ class TermosModel extends ModeloDeLista
 {
     protected const string OPCAO = TermosComponent::OPCAO;
 
-    private const ORDENAVEIS = ['a.termo_pt_br', 'a.codigo'];
+    private const ORDENAVEIS = ['a.termo_pt_br', 'a.codigo', 'sinonimos', 'a.situacao'];
 
     /**
      * @param   mixed  ...$argumentos  Os do construtor do ListModel, repassados sem mudança.

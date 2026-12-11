@@ -10,7 +10,6 @@ use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Configuracao\Administrator\View\Valores\HtmlView $this */
 
@@ -88,9 +87,33 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_EN_US'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_ES_ES'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_EN_US',
+                                'a.rotulo_en_us',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_ES_ES',
+                                'a.rotulo_es_es',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_SITUACAO',
+                                'a.situacao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <?php if ($this->reordenar) : ?>

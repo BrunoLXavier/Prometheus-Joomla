@@ -9,7 +9,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Configuracao\Administrator\View\Moedas\HtmlView $this */
 
@@ -58,9 +57,33 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SIMBOLO'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_CASAS'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_SIMBOLO',
+                                'a.simbolo',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_CASAS',
+                                'a.casas',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONFIGURACAO_COLUNA_SITUACAO',
+                                'a.situacao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>

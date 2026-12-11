@@ -9,7 +9,6 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
-use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 use Prometheus\Component\Contatos\Administrator\Extension\ServicoDosContatos;
@@ -48,12 +47,42 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESAS_LABEL'); ?></th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL'); ?></th>
                         <th scope="col">
-                            <?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_LABEL'); ?>
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESAS_LABEL',
+                                'quantas_empresas',
+                                $direcao,
+                                $ordem
+                            ); ?>
                         </th>
-                        <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_COLUNA_SITUACAO'); ?></th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONTATOS_CAMPO_EMAIL_LABEL',
+                                'a.email',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONTATOS_CAMPO_FINALIDADE_LABEL',
+                                'a.finalidade',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_CONTATOS_COLUNA_SITUACAO',
+                                'a.situacao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
