@@ -32,7 +32,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresenta
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
-use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 use Psr\Container\ContainerInterface;
@@ -152,7 +152,8 @@ class ProspeccoesComponent extends MVCComponent implements
                 $codigo,
                 Text::_('COM_PROMETHEUS_PROSPECCOES_REQUISITO_' . strtoupper($codigo)),
                 $cumpridos[$codigo] ?? false,
-                $ficha
+                // A recusa leva à pendência no quadro da ficha, onde fica o "Preencher".
+                $ficha . '#prometheus-requisito-' . $codigo
             ));
         }
     }
@@ -207,7 +208,8 @@ class ProspeccoesComponent extends MVCComponent implements
             throw new \RuntimeException(self::OPCAO . ': a semente exige a Configuração');
         }
 
-        $transicoes = (new FluxoDaSemente($this->container->get(DatabaseDriver::class)))->semear();
+        $transicoes = (new FluxoDaSemente($this->container->get(DatabaseDriver::class), $this->estagios()))
+            ->semear();
 
         (new SementeDasProspeccoes(
             $configuracao,
@@ -224,7 +226,8 @@ class ProspeccoesComponent extends MVCComponent implements
     {
         $this->carregarIdioma();
 
-        return QuadroDaEtapa::comRegras($this->container->get(DatabaseDriver::class))->de($id, $status);
+        return QuadroDaEtapa::comRegras($this->container->get(DatabaseDriver::class), $this->estagios())
+            ->de($id, $status);
     }
 
     /**
@@ -236,22 +239,27 @@ class ProspeccoesComponent extends MVCComponent implements
     }
 
     /**
-     * @return  string|null  O código do status pelo título do estágio do com_workflow.
+     * @return  string|null  O código do status do estágio do com_workflow, pelo id.
      */
-    public static function statusDoEstagio(string $titulo): ?string
+    public function statusDoEstagio(int $estagioId): ?string
     {
-        return FluxoJoomla::statusDoTitulo($titulo);
+        return $this->estagios()->status($estagioId);
     }
 
     /**
-     * @return  list<string>  Os títulos dos estágios da etapa (a Encerramento junta os finais); vazio sem etapa.
+     * @return  list<int>  Os estágios da etapa (a Encerramento junta os finais); vazio sem etapa.
      */
-    public static function titulosDaEtapa(string $etapa): array
+    public function estagiosDaEtapa(string $etapa): array
     {
         $status = $etapa === Etapas::ENCERRAMENTO ? Etapas::FINAIS
             : (\in_array($etapa, Etapas::ORDEM, true) ? [$etapa] : []);
 
-        return array_map(fn (string $s) => FluxoJoomla::PREFIXO_DO_STATUS . strtoupper($s), $status);
+        return $this->estagios()->estagios($status);
+    }
+
+    public function estagios(): EstagiosDoFluxo
+    {
+        return $this->container->get(EstagiosDoFluxo::class);
     }
 
     public function casos(): CasosDoComponente

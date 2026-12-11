@@ -20,6 +20,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\VizinhosDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\DispensasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\LigacoesDaProspeccaoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RepositorioDeProspeccoesJoomla;
@@ -34,8 +35,11 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
  */
 final class CasosDoComponente
 {
-    public function __construct(private readonly DatabaseDriver $db, private readonly Relogio $relogio)
-    {
+    public function __construct(
+        private readonly DatabaseDriver $db,
+        private readonly Relogio $relogio,
+        private readonly EstagiosDoFluxo $estagios
+    ) {
     }
 
     public function criarProspeccao(): CriarProspeccao
@@ -78,14 +82,14 @@ final class CasosDoComponente
 
     public function repositorio(): RepositorioDeProspeccoesJoomla
     {
-        return new RepositorioDeProspeccoesJoomla($this->db, new EmpresasJoomla());
+        return new RepositorioDeProspeccoesJoomla($this->db, new EmpresasJoomla(), $this->estagios);
     }
 
     private function portas(): PortasDaProspeccao
     {
         return new PortasDaProspeccao(
             $this->repositorio(),
-            new FluxoJoomla($this->db),
+            new FluxoJoomla($this->db, $this->estagios),
             new VizinhosDaProspeccao(new DispensasJoomla(), new EmpresasJoomla()),
             new TrilhaDaProspeccao(
                 new AuditoriaJoomla($this->db, $this->relogio),

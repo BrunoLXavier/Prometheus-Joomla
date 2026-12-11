@@ -8,6 +8,7 @@ use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\Database\DatabaseDriver;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -17,8 +18,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 /**
  * O fluxo "Prospecção" no com_workflow (RF-PRO-002): um estágio por status, as transições das etapas 1 e 2 e as de
  * encerramento delas, e uma transição de exceção para cada status, de qualquer estágio (fora do quadro, RF-PRO-012),
- * menos Aceita, que pede o contrato. Idempotente: com o fluxo criado, nada muda (o Administrador o mantém no
- * com_workflow).
+ * menos Aceita, que pede o contrato. Grava o estágio de cada status (EstagiosDoFluxo), pelo id. Idempotente: com o
+ * fluxo criado, nada muda (o Administrador o mantém no com_workflow).
  */
 final class FluxoDaSemente
 {
@@ -32,7 +33,7 @@ final class FluxoDaSemente
 
     private MVCFactoryInterface $fabrica;
 
-    public function __construct(private readonly DatabaseDriver $db)
+    public function __construct(private readonly DatabaseDriver $db, private readonly EstagiosDoFluxo $estagios)
     {
         $fluxos = Factory::getApplication()->bootComponent('com_workflow');
 
@@ -50,7 +51,11 @@ final class FluxoDaSemente
      */
     public function semear(): array
     {
-        if ($this->fabrica->createTable('Workflow', 'Administrator')->load(['extension' => self::contexto()])) {
+        $existente = $this->fabrica->createTable('Workflow', 'Administrator');
+
+        if ($existente->load(['extension' => self::contexto()])) {
+            $this->mapearPelosTitulos((int) $existente->id);
+
             return $this->transicoesExistentes();
         }
 
@@ -65,7 +70,8 @@ final class FluxoDaSemente
             throw new \RuntimeException('fluxo');
         }
 
-        $estagios = $this->estagios((int) $fluxo->id);
+        $estagios = $this->criarEstagios((int) $fluxo->id);
+        $this->estagios->gravar($estagios);
         $ids      = [];
 
         foreach (self::TRANSICOES as [$de, $para]) {
@@ -84,7 +90,7 @@ final class FluxoDaSemente
     /**
      * @return  array<string, int>  Código => id do estágio.
      */
-    private function estagios(int $fluxoId): array
+    private function criarEstagios(int $fluxoId): array
     {
         $ids = [];
 
@@ -133,7 +139,7 @@ final class FluxoDaSemente
     private function transicoesExistentes(): array
     {
         $db     = $this->db;
-        $fluxo  = new FluxoJoomla($db);
+        $fluxo  = new FluxoJoomla($db, $this->estagios);
         $ids    = [];
         $linhas = $db->setQuery(
             $db->createQuery()
@@ -153,6 +159,37 @@ final class FluxoDaSemente
         }
 
         return $ids;
+    }
+
+    /**
+     * O fluxo que já existia sem o mapa (criado antes dele): os estágios se reconhecem uma vez pelo título que a
+     * semente gravou; daí em diante, pelo id.
+     */
+    private function mapearPelosTitulos(int $fluxoId): void
+    {
+        if ($this->estagios->mapa() !== []) {
+            return;
+        }
+
+        $db     = $this->db;
+        $linhas = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['id', 'title']))
+                ->from($db->quoteName('#__workflow_stages'))
+                ->where($db->quoteName('workflow_id') . ' = ' . $fluxoId)
+        )->loadObjectList();
+        $mapa   = [];
+
+        foreach ($linhas as $linha) {
+            $titulo = (string) $linha->title;
+            $status = strtolower(substr($titulo, \strlen(FluxoJoomla::PREFIXO_DO_STATUS)));
+
+            if (str_starts_with($titulo, FluxoJoomla::PREFIXO_DO_STATUS) && \in_array($status, Etapas::STATUS, true)) {
+                $mapa[$status] = (int) $linha->id;
+            }
+        }
+
+        $this->estagios->gravar($mapa);
     }
 
     private static function contexto(): string

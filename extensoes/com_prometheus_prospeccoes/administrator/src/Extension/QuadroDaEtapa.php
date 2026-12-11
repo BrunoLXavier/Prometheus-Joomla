@@ -10,7 +10,7 @@ use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
-use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -24,8 +24,11 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
  */
 final class QuadroDaEtapa
 {
-    public function __construct(private readonly DatabaseDriver $db, private readonly ?RegrasService $regras)
-    {
+    public function __construct(
+        private readonly DatabaseDriver $db,
+        private readonly EstagiosDoFluxo $estagios,
+        private readonly ?RegrasService $regras
+    ) {
     }
 
     /**
@@ -132,24 +135,19 @@ final class QuadroDaEtapa
     {
         $db       = $this->db;
         $contexto = Contexto::PROSPECCOES_PROSPECCAO;
-        $titulo   = FluxoJoomla::PREFIXO_DO_STATUS . strtoupper($status);
+        $de       = $this->estagios->estagio($status);
         $ligada   = 1;
         $linhas   = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['t.id', 't.title']))
-                ->select($db->quoteName('para.title', 'para'))
+                ->select($db->quoteName(['t.id', 't.title', 't.to_stage_id']))
                 ->from($db->quoteName('#__workflow_transitions', 't'))
                 ->join('INNER', $db->quoteName('#__workflows', 'w'), $db->quoteName('w.id') . ' = '
                     . $db->quoteName('t.workflow_id'))
-                ->join('INNER', $db->quoteName('#__workflow_stages', 'de'), $db->quoteName('de.id') . ' = '
-                    . $db->quoteName('t.from_stage_id'))
-                ->join('INNER', $db->quoteName('#__workflow_stages', 'para'), $db->quoteName('para.id') . ' = '
-                    . $db->quoteName('t.to_stage_id'))
                 ->where($db->quoteName('w.extension') . ' = :contexto')
-                ->where($db->quoteName('de.title') . ' = :titulo')
+                ->where($db->quoteName('t.from_stage_id') . ' = :de')
                 ->where($db->quoteName('t.published') . ' = :ligada')
                 ->bind(':contexto', $contexto)
-                ->bind(':titulo', $titulo)
+                ->bind(':de', $de, ParameterType::INTEGER)
                 ->bind(':ligada', $ligada, ParameterType::INTEGER)
                 ->order($db->quoteName('t.ordering'))
         )->loadObjectList();
@@ -157,15 +155,15 @@ final class QuadroDaEtapa
         return array_map(fn (object $l) => [
             'id'     => (int) $l->id,
             'titulo' => Text::_((string) $l->title),
-            'para'   => (string) FluxoJoomla::statusDoTitulo((string) $l->para),
+            'para'   => (string) $this->estagios->status((int) $l->to_stage_id),
         ], $linhas);
     }
 
-    public static function comRegras(DatabaseDriver $db): self
+    public static function comRegras(DatabaseDriver $db, EstagiosDoFluxo $estagios): self
     {
         $regras = ComponentHelper::isEnabled('com_prometheus_regras')
             ? Factory::getApplication()->bootComponent('com_prometheus_regras') : null;
 
-        return new self($db, $regras instanceof RegrasService ? $regras : null);
+        return new self($db, $estagios, $regras instanceof RegrasService ? $regras : null);
     }
 }

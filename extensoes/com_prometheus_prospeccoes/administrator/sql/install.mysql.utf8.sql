@@ -83,3 +83,12 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_semeado` (
   `semeado` DATETIME NOT NULL,
   PRIMARY KEY (`codigo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- O estágio do com_workflow de cada status, gravado pela semente que cria o fluxo: o status se lê pelo id do estágio,
+-- e o Administrador pode renomear o estágio sem a régua e os requisitos se perderem.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_estagio` (
+  `status` VARCHAR(30) NOT NULL,
+  `estagio_id` INT UNSIGNED NOT NULL,
+  PRIMARY KEY (`status`),
+  UNIQUE KEY `idx_estagio` (`estagio_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

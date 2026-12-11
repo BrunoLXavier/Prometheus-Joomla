@@ -22,8 +22,11 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
 {
     private const QUALIFICACAO = ['resultado_aderencia', 'area', 'areas_apoio', 'natureza', 'decisao_aderencia'];
 
-    public function __construct(private readonly DatabaseInterface $db, private readonly EmpresasJoomla $empresas)
-    {
+    public function __construct(
+        private readonly DatabaseInterface $db,
+        private readonly EmpresasJoomla $empresas,
+        private readonly EstagiosDoFluxo $estagios
+    ) {
     }
 
     public function proximoSequencial(string $escopo, int $ano): int
@@ -143,19 +146,17 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
     {
         $db       = $this->db;
         $contexto = Contexto::PROSPECCOES_PROSPECCAO;
-        $titulo   = $db->setQuery(
+        $estagio  = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName('s.title'))
+                ->select($db->quoteName('a.stage_id'))
                 ->from($db->quoteName('#__workflow_associations', 'a'))
-                ->join('INNER', $db->quoteName('#__workflow_stages', 's'), $db->quoteName('s.id') . ' = '
-                    . $db->quoteName('a.stage_id'))
                 ->where($db->quoteName('a.item_id') . ' = :id')
                 ->where($db->quoteName('a.extension') . ' = :contexto')
                 ->bind(':id', $id, ParameterType::INTEGER)
                 ->bind(':contexto', $contexto)
         )->loadResult();
 
-        return $titulo === null ? null : FluxoJoomla::statusDoTitulo((string) $titulo);
+        return $estagio === null ? null : $this->estagios->status((int) $estagio);
     }
 
     private function linha(int $id): ?object

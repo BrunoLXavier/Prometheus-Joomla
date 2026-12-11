@@ -64,8 +64,9 @@ class ProspeccoesModel extends ModeloDeLista
         $consulta = $db->createQuery()
             ->select($db->quoteName(['a.id', 'a.codigo', 'a.numero_cliente', 'a.ano', 'a.empresa_id', 'a.lider_id']))
             ->select($db->quoteName(['a.area', 'a.temperatura', 'a.modified', 'a.situacao', 'a.checked_out']))
+            ->select($db->quoteName('a.checked_out_time'))
             ->select(
-                $db->quoteName(['s.title', 'u.name', 'a.checked_out_time'], ['estagio', 'editor', 'checked_out_time'])
+                $db->quoteName(['w.stage_id', 'u.name'], ['estagio', 'editor'])
             )
             ->from($db->quoteName('#__prometheus_prospeccoes_prospeccao', 'a'))
             ->join('LEFT', $db->quoteName('#__workflow_associations', 'w'), $db->quoteName('w.item_id') . ' = '
@@ -91,7 +92,7 @@ class ProspeccoesModel extends ModeloDeLista
 
         foreach ($itens as $item) {
             $item->status = $componente instanceof ProspeccoesComponent
-                ? (string) $componente->statusDoEstagio((string) $item->estagio) : '';
+                ? (string) $componente->statusDoEstagio((int) $item->estagio) : '';
             $item->identificacao = $componente instanceof ProspeccoesComponent
                 ? $componente->consulta()->identificacao($item) : (string) $item->codigo;
         }
@@ -119,10 +120,11 @@ class ProspeccoesModel extends ModeloDeLista
             }
         }
 
-        $titulos = ProspeccoesComponent::titulosDaEtapa((string) $this->getState('filter.etapa'));
+        $etapa      = (string) $this->getState('filter.etapa');
+        $componente = Factory::getApplication()->bootComponent(self::OPCAO);
 
-        if ($titulos !== []) {
-            $consulta->whereIn($db->quoteName('s.title'), $titulos, ParameterType::STRING);
+        if ($etapa !== '' && $componente instanceof ProspeccoesComponent) {
+            $consulta->whereIn($db->quoteName('w.stage_id'), $componente->estagiosDaEtapa($etapa) ?: [0]);
         }
     }
 

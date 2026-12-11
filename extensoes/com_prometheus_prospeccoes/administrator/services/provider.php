@@ -18,6 +18,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\CasosDoComponente;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PosseTemporaria;
 
 return new class () implements ServiceProviderInterface {
@@ -40,15 +41,24 @@ return new class () implements ServiceProviderInterface {
             return $db instanceof DatabaseDriver ? $db : throw new \RuntimeException('banco sem driver');
         });
         $container->share(
+            EstagiosDoFluxo::class,
+            fn (Container $c) => new EstagiosDoFluxo($c->get(DatabaseInterface::class))
+        );
+        $container->share(
             CasosDoComponente::class,
-            fn (Container $c) => new CasosDoComponente($c->get(DatabaseDriver::class), new RelogioDoSistema())
+            fn (Container $c) => new CasosDoComponente(
+                $c->get(DatabaseDriver::class),
+                new RelogioDoSistema(),
+                $c->get(EstagiosDoFluxo::class)
+            )
         );
         $container->share(
             ConsultaDasProspeccoes::class,
             fn (Container $c) => new ConsultaDasProspeccoes(
                 $c->get(DatabaseInterface::class),
                 $c->get(CasosDoComponente::class)->repositorio(),
-                new EmpresasJoomla()
+                new EmpresasJoomla(),
+                $c->get(EstagiosDoFluxo::class)
             )
         );
         $container->share(

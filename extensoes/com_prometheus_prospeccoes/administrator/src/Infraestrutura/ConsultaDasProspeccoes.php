@@ -32,7 +32,8 @@ final class ConsultaDasProspeccoes
     public function __construct(
         private readonly DatabaseInterface $db,
         private readonly RepositorioDeProspeccoesJoomla $repositorio,
-        private readonly EmpresasJoomla $empresas
+        private readonly EmpresasJoomla $empresas,
+        private readonly EstagiosDoFluxo $estagios
     ) {
     }
 
@@ -100,20 +101,15 @@ final class ConsultaDasProspeccoes
         $db       = $this->db;
         $contexto = Contexto::PROSPECCOES_PROSPECCAO;
         $ativo    = Situacao::Ativo->value;
-        $fora     = array_map(
-            fn (string $s) => FluxoJoomla::PREFIXO_DO_STATUS . strtoupper($s),
-            [Etapas::TRIAGEM, ...Etapas::FINAIS]
-        );
+        $fora     = $this->estagios->estagios([Etapas::TRIAGEM, ...Etapas::FINAIS]) ?: [0];
         $linhas   = $db->setQuery(
             $db->createQuery()
                 ->select([$db->quoteName('p.lider_id'), 'COUNT(*) AS ' . $db->quoteName('quantas')])
                 ->from($db->quoteName(Tabelas::PROSPECCOES, 'p'))
                 ->join('INNER', $db->quoteName('#__workflow_associations', 'a'), $db->quoteName('a.item_id') . ' = '
                     . $db->quoteName('p.id') . ' AND ' . $db->quoteName('a.extension') . ' = :contexto')
-                ->join('INNER', $db->quoteName('#__workflow_stages', 's'), $db->quoteName('s.id') . ' = '
-                    . $db->quoteName('a.stage_id'))
                 ->whereIn($db->quoteName('p.lider_id'), $ids)
-                ->whereNotIn($db->quoteName('s.title'), $fora, ParameterType::STRING)
+                ->whereNotIn($db->quoteName('a.stage_id'), $fora)
                 ->where($db->quoteName('p.situacao') . ' = :ativo')
                 ->bind(':contexto', $contexto)
                 ->bind(':ativo', $ativo)
