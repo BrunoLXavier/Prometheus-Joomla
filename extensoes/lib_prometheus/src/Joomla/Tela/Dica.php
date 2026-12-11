@@ -1,0 +1,60 @@
+<?php
+
+namespace Prometheus\Biblioteca\Joomla\Tela;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Joomla\Idioma;
+
+// phpcs:disable PSR1.Files.SideEffects
+\defined('_JEXEC') or die;
+// phpcs:enable PSR1.Files.SideEffects
+
+/**
+ * Ícone ⓘ de um campo, de uma coluna ou de um título (ADR 0016): o resumo vem da chave do rótulo com o sufixo _DICA,
+ * nos arquivos de idioma da extensão. Sem a chave, nada: os campos e as colunas do núcleo do Joomla ficam como estão.
+ * Até a wiki chegar, o ícone só mostra o resumo e não abre link.
+ */
+final class Dica
+{
+    public const SUFIXO = '_DICA';
+
+    /** Numera os resumos da página, para o aria-describedby de cada ícone apontar só para o seu. */
+    private static int $contador = 0;
+
+    /**
+     * @param   string  $chave  Chave de idioma do rótulo (a mesma do label do campo ou do cabeçalho da coluna).
+     *
+     * @return  string  O ícone com o resumo, ou vazio se o rótulo não tem a chave _DICA.
+     */
+    public static function html(string $chave): string
+    {
+        $idioma = Factory::getApplication()->getLanguage();
+
+        if ($chave === '' || !$idioma->hasKey($chave . self::SUFIXO)) {
+            return '';
+        }
+
+        Idioma::carregar();
+
+        return LayoutHelper::render(
+            'prometheus.campo.rotulo',
+            [
+                'rotulo' => Text::_($chave),
+                'resumo' => Text::_($chave . self::SUFIXO),
+                'id'     => 'prometheus-dica-' . ++self::$contador,
+            ],
+            JPATH_LIBRARIES . '/prometheus/layouts'
+        );
+    }
+
+    /**
+     * Cabeçalho de coluna que não ordena: o título num span, que o seletor de colunas do Joomla (table.columns) lê
+     * como o nome da coluna, e o ícone ao lado.
+     */
+    public static function coluna(string $chave): string
+    {
+        return '<span>' . Text::_($chave) . '</span>' . self::html($chave);
+    }
+}
