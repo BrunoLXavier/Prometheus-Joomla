@@ -4,6 +4,7 @@ namespace Prometheus\Component\Regras\Administrator\Aplicacao\Porta;
 
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeDispensa;
 use Prometheus\Component\Regras\Administrator\Dominio\Dispensa;
+use Prometheus\Component\Regras\Administrator\Dominio\DispensaRecusada;
 use Prometheus\Component\Regras\Administrator\Dominio\Encerramento;
 use Prometheus\Component\Regras\Administrator\Dominio\RegistroDispensado;
 
@@ -24,6 +25,8 @@ interface RepositorioDeDispensas
      * @param   string  $motivo  O motivo, já conferido.
      *
      * @return  int  O número da dispensa gravada, ativa.
+     *
+     * @throws  DispensaRecusada  JA_DISPENSADO, quando outra ativa do mesmo registro e requisito foi gravada no meio.
      */
     public function conceder(PedidoDeDispensa $pedido, string $motivo, \DateTimeImmutable $quando): int;
 

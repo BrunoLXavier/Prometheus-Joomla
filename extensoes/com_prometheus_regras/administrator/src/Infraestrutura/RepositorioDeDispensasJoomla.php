@@ -3,11 +3,13 @@
 namespace Prometheus\Component\Regras\Administrator\Infraestrutura;
 
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\Exception\ExecutionFailureException;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeDispensa;
 use Prometheus\Component\Regras\Administrator\Aplicacao\Porta\RepositorioDeDispensas;
 use Prometheus\Component\Regras\Administrator\Dominio\Dispensa;
+use Prometheus\Component\Regras\Administrator\Dominio\DispensaRecusada;
 use Prometheus\Component\Regras\Administrator\Dominio\Encerramento;
 use Prometheus\Component\Regras\Administrator\Dominio\RegistroDispensado;
 use Prometheus\Component\Regras\Administrator\Dominio\SituacaoDaDispensa;
@@ -23,6 +25,10 @@ use Prometheus\Component\Regras\Administrator\Dominio\SituacaoDaDispensa;
 final class RepositorioDeDispensasJoomla implements RepositorioDeDispensas
 {
     private const COLUNAS = ['id', 'concedida_por', 'situacao'];
+
+    private const CHAVE_REPETIDA = 1062;
+
+    private const INDICE_DA_ATIVA = 'idx_requisito_registro_ativa';
 
     public function __construct(private readonly DatabaseInterface $db)
     {
@@ -73,7 +79,17 @@ final class RepositorioDeDispensasJoomla implements RepositorioDeDispensas
             'modified_by'   => $pedido->usuarioId,
         ];
 
-        $this->db->insertObject(RepositorioDeRequisitosJoomla::DISPENSAS, $linha, 'id');
+        try {
+            $this->db->insertObject(RepositorioDeRequisitosJoomla::DISPENSAS, $linha, 'id');
+        } catch (ExecutionFailureException $e) {
+            // A corrida que a conferência prévia não pega: o índice único da ativa recusa a segunda, e ela vira a
+            // mesma recusa de negócio. Qualquer outra falha do banco sobe como está.
+            if ((int) $e->getCode() === self::CHAVE_REPETIDA && str_contains($e->getMessage(), self::INDICE_DA_ATIVA)) {
+                throw new DispensaRecusada(DispensaRecusada::JA_DISPENSADO);
+            }
+
+            throw $e;
+        }
 
         return (int) $linha->id;
     }
