@@ -11,20 +11,18 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentaca
 /**
  * O registro da apresentação ou visita (RF-APR-001, RN-53, C16), depois da gravação da seção pelo ciclo AdminModel →
  * Table e na mesma transação (a posse foi conferida pelo controlador): recusa data futura, grava o instante das
- * percepções quando elas mudam (o que dá a marca de atraso) e, com o registro completo, calcula a temperatura.
+ * percepções quando elas mudam (o que dá a marca de atraso).
  */
 final class RegistrarApresentacao
 {
-    public function __construct(
-        private readonly PortasDaProspeccao $portas,
-        private readonly AvaliarTemperatura $temperatura
-    ) {
+    public function __construct(private readonly PortasDaProspeccao $portas)
+    {
     }
 
     /**
      * @param   RegistroDaApresentacao  $antes  Como estava antes da gravação da seção.
      *
-     * @throws  ProspeccaoRecusada  Prospecção inexistente ou encerrada, data futura ou parâmetro fora do formato.
+     * @throws  ProspeccaoRecusada  Prospecção inexistente ou encerrada ou data futura.
      */
     public function executar(int $id, RegistroDaApresentacao $antes, int $usuarioId): void
     {
@@ -49,10 +47,6 @@ final class RegistrarApresentacao
                             ->format('Y-m-d H:i:s')]
                     )
             );
-        }
-
-        if ($depois->completo()) {
-            $this->temperatura->executar($id, AvaliarTemperatura::REGISTRO, $usuarioId);
         }
     }
 }

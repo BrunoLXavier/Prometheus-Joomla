@@ -41,7 +41,7 @@ final class MudarDeStatus
             }
 
             $this->portas->vizinhos->dispensas->encerrar($id);
-            $this->temperatura->executar($id, $transicao->para, $usuarioId);
+            $this->temperatura->naMudancaDeStatus($id, $transicao->para, $usuarioId, false);
         });
     }
 }

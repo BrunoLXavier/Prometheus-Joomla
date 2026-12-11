@@ -108,10 +108,10 @@ final class SementeDasProspeccoes
     private const PARAMETROS = [
         Temperatura::MINIMO_QUENTE => ['decimal', '7', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_MINIMO_QUENTE'],
         Temperatura::FATOR_TEMPO   => [
-            'texto', '60=1.0; 120=0.8; 180=0.6; 0.4', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_FATOR_TEMPO',
+            'faixas', '60=1.0; 120=0.8; 180=0.6; 0.4', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_FATOR_TEMPO',
         ],
         Temperatura::PONTOS_RESPOSTA => [
-            'texto', 'baixa=0; media=1; alta=2', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_PONTOS_RESPOSTA',
+            'por_codigo', 'baixa=0; media=1; alta=2', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_PONTOS_RESPOSTA',
         ],
     ];
 

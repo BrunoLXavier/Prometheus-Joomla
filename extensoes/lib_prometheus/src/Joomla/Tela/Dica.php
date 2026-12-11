@@ -43,14 +43,27 @@ final class Dica
     /**
      * O ícone de um campo, pela chave do rótulo. O campo cujo rótulo vem de um cadastro (o texto de uma questão num
      * domínio) não tem chave de rótulo: o resumo vem da chave fixa do atributo dica, e o nome do artigo da wiki, da
-     * chave do atributo artigo.
+     * chave do atributo artigo (sem ela, o próprio rótulo). Como no html(), chave que não existe não dá ícone.
      */
     public static function doCampo(FormField $campo): string
     {
         $chave = (string) $campo->getAttribute('dica');
 
-        return $chave === '' ? self::html((string) $campo->getAttribute('label'))
-            : self::comResumo(Text::_((string) $campo->getAttribute('artigo')), Text::_($chave));
+        if ($chave === '') {
+            return self::html((string) $campo->getAttribute('label'));
+        }
+
+        $idioma = Factory::getApplication()->getLanguage();
+        $artigo = (string) $campo->getAttribute('artigo');
+
+        if (!$idioma->hasKey($chave)) {
+            return '';
+        }
+
+        return self::comResumo(
+            $artigo !== '' && $idioma->hasKey($artigo) ? Text::_($artigo) : (string) $campo->getAttribute('label'),
+            Text::_($chave)
+        );
     }
 
     /**

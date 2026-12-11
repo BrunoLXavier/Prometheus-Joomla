@@ -49,7 +49,7 @@ final class TransicaoForaDoQuadro
             }
 
             $this->portas->vizinhos->dispensas->encerrar($id);
-            $this->temperatura->executar($id, $para, $usuarioId);
+            $this->temperatura->naMudancaDeStatus($id, $para, $usuarioId, true);
             $this->portas->trilha->auditoria->registrar(
                 (new EventoDeAuditoria(
                     $this->portas->trilha->contexto,

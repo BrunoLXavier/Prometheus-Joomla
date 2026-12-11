@@ -169,7 +169,7 @@ class ProspeccaoController extends ControladorDeFicha
 
     /**
      * O que a seção grava além dos campos dela, na mesma transação: as pessoas ou as empresas vinculadas; o instante
-     * das percepções e a temperatura, no registro da apresentação; a temperatura, depois das respostas.
+     * das percepções, no registro da apresentação; a temperatura, depois das respostas.
      *
      * @param   array{dados: array<string, mixed>, apresentacao: ?RegistroDaApresentacao}  $antes  O que veio do
      *          formulário e a apresentação como estava antes da gravação.

@@ -27,7 +27,8 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 final class AvaliacaoNaTela
 {
     /**
-     * O texto de cada questão vem do domínio das questões, no rótulo do campo da resposta dela.
+     * O texto de cada questão vem do domínio das questões, no rótulo do campo da resposta dela, escapado: o layout do
+     * rótulo o escreve como HTML, e o texto do cadastro é texto puro.
      */
     public static function rotularQuestoes(Form $form): void
     {
@@ -36,7 +37,7 @@ final class AvaliacaoNaTela
                 $form->setFieldAttribute(
                     'temperatura_' . $questao,
                     'label',
-                    Rotulos::valor(Temperatura::DOMINIO_DAS_QUESTOES, $questao)
+                    htmlspecialchars(Rotulos::valor(Temperatura::DOMINIO_DAS_QUESTOES, $questao), ENT_QUOTES, 'UTF-8')
                 );
             }
         }
@@ -128,10 +129,6 @@ final class AvaliacaoNaTela
         return match (true) {
             $momento === AvaliarTemperatura::RESPOSTAS => Text::sprintf(
                 'COM_PROMETHEUS_PROSPECCOES_TEMPERATURA_AO_RESPONDER',
-                $data
-            ),
-            $momento === AvaliarTemperatura::REGISTRO  => Text::sprintf(
-                'COM_PROMETHEUS_PROSPECCOES_TEMPERATURA_AO_REGISTRAR',
                 $data
             ),
             \in_array($momento, Etapas::STATUS, true)  => Text::sprintf(

@@ -26,6 +26,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFlux
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\LigacoesDaProspeccaoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RegistroDeFalhasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PessoasAtivasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RepositorioDeProspeccoesJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
@@ -73,12 +74,12 @@ final class CasosDoComponente
 
     public function avaliarTemperatura(): AvaliarTemperatura
     {
-        return new AvaliarTemperatura($this->portas());
+        return new AvaliarTemperatura($this->portas(), new RegistroDeFalhasJoomla());
     }
 
     public function registrarApresentacao(): RegistrarApresentacao
     {
-        return new RegistrarApresentacao($this->portas(), $this->avaliarTemperatura());
+        return new RegistrarApresentacao($this->portas());
     }
 
     public function gravarLigacoes(): GravarLigacoes

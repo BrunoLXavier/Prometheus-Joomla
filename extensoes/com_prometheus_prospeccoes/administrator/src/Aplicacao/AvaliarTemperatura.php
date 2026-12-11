@@ -4,6 +4,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Aplicacao;
 
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\RegistroDeFalhas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ReguaDaTemperatura;
@@ -12,19 +13,18 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\Temperatura;
 /**
  * Calcula e grava a temperatura da prospecção (RN-70, D-28) pelas respostas gravadas e pelos parâmetros que valem
  * agora, com a data e o momento do cálculo e a auditoria do que mudou. Roda na transação de quem chama, que já tem a
- * prospecção travada e a posse dela: ao gravar as respostas, ao completar o registro da apresentação e a cada
- * mudança de status. A tela nunca envia a temperatura.
+ * prospecção travada e a posse dela: ao gravar as respostas e a cada mudança de status, a começar pela ida da Triagem
+ * à Apresentação, que fecha o registro da prospecção (atividade 1.7). A tela nunca envia a temperatura.
  */
 final class AvaliarTemperatura
 {
     /** O momento do cálculo quando as respostas são gravadas. */
     public const RESPOSTAS = 'respostas';
 
-    /** O momento do cálculo quando o registro da apresentação se completa. */
-    public const REGISTRO = 'registro';
-
-    public function __construct(private readonly PortasDaProspeccao $portas)
-    {
+    public function __construct(
+        private readonly PortasDaProspeccao $portas,
+        private readonly RegistroDeFalhas $falhas
+    ) {
     }
 
     /**
@@ -45,7 +45,29 @@ final class AvaliarTemperatura
     }
 
     /**
-     * @param   string  $momento  RESPOSTAS, REGISTRO ou o código do status a que a prospecção chegou.
+     * Na mudança de status, na transação dela. Parâmetro fora do formato não segura a prospecção que se encerra nem a
+     * exceção ao fluxo: a falha vai para o log e o status muda sem recalcular. Nas outras transições, recusa.
+     *
+     * @throws  ProspeccaoRecusada  Prospecção inexistente ou parâmetro fora do formato numa transição comum.
+     */
+    public function naMudancaDeStatus(int $id, string $para, int $usuarioId, bool $foraDoQuadro): void
+    {
+        try {
+            $this->executar($id, $para, $usuarioId);
+        } catch (ProspeccaoRecusada $e) {
+            if ($e->codigo !== ProspeccaoRecusada::REGUA_INVALIDA || !($foraDoQuadro || Etapas::final($para))) {
+                throw $e;
+            }
+
+            $this->falhas->registrar(
+                'temperatura: parâmetros fora do formato; a prospecção ' . $id . ' foi para ' . $para
+                . ' sem recalcular'
+            );
+        }
+    }
+
+    /**
+     * @param   string  $momento  RESPOSTAS ou o código do status a que a prospecção chegou.
      *
      * @throws  ProspeccaoRecusada  Prospecção inexistente ou parâmetro fora do formato.
      */
