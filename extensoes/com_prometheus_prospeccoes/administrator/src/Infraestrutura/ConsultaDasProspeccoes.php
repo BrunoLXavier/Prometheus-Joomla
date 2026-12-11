@@ -25,7 +25,8 @@ final class ConsultaDasProspeccoes
         'temperatura'         => ['temperatura'],
         'papel_organizacao'   => ['papel_principal'],
         'porta_entrada'       => ['porta_entrada'],
-        'resultado_aderencia' => ['resultado_aderencia', 'decisao_aderencia'],
+        'resultado_aderencia' => ['resultado_aderencia'],
+        'decisao_coordenacao' => ['decisao_aderencia'],
         'tag'                 => ['tags'],
     ];
 
@@ -73,9 +74,6 @@ final class ConsultaDasProspeccoes
     }
 
     /**
-     * SIGLA-NNN/AAAA com a sigla atual da raiz da empresa.
-     */
-    /**
      * @return  list<array{id: int, identificacao: string, status: string, abertura: string}>  As da mesma raiz do
      *          CNPJ, as mais novas primeiro.
      */
@@ -104,6 +102,9 @@ final class ConsultaDasProspeccoes
         ], $linhas), fn (array $p) => $p['status'] !== ''));
     }
 
+    /**
+     * SIGLA-NNN/AAAA com a sigla atual da raiz da empresa.
+     */
     public function identificacao(object $linha): string
     {
         $empresa = $this->empresas->dados((int) $linha->empresa_id);

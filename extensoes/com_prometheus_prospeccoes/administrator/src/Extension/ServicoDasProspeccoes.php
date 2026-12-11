@@ -59,12 +59,12 @@ trait ServicoDasProspeccoes
     {
         $this->comPosse($id, fn () => $this->casos()->qualificar()->executar(
             $id,
-            new Qualificacao(
+            (new Qualificacao(
                 (string) ($resultado['resultado_aderencia'] ?? ''),
                 (string) ($resultado['area'] ?? ''),
                 array_values(array_map('strval', (array) ($resultado['areas_apoio'] ?? []))),
                 (string) ($resultado['natureza'] ?? '')
-            ),
+            ))->comTrlInicial(isset($resultado['trl_inicial']) ? (int) $resultado['trl_inicial'] : null),
             $this->usuario()
         ));
     }

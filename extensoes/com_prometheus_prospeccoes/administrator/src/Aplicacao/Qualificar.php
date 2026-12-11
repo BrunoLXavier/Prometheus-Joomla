@@ -11,7 +11,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\Qualificacao;
 
 /**
  * Grava na prospecção o resultado do questionário de qualificação (RF-DEM-014): aderência, área principal, áreas de
- * apoio e natureza, com a auditoria dos valores antes e depois. Exige o bloqueio de quem grava.
+ * apoio, natureza e o TRL inicial (só se vazio), com a auditoria dos valores antes e depois. Exige o bloqueio de
+ * quem grava.
  */
 final class Qualificar
 {
@@ -42,6 +43,7 @@ final class Qualificar
                         'area'                => $qualificacao->area,
                         'areas_apoio'         => implode(',', $qualificacao->areasDeApoio),
                         'natureza'            => $qualificacao->natureza,
+                        'trl_inicial'         => $antes['trl_inicial'] ?? $qualificacao->trlInicial(),
                     ])
             );
         });

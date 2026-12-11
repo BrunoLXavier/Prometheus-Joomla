@@ -24,7 +24,8 @@ interface ProspeccoesService
     /**
      * Grava o resultado do questionário de qualificação (RF-DEM-014).
      *
-     * @param   array<string, mixed>  $resultado  resultado_aderencia, area, areas_apoio (lista) e natureza.
+     * @param   array<string, mixed>  $resultado  resultado_aderencia, area, areas_apoio (lista), natureza e
+     *                                            trl_inicial (int ou null; só entra se a prospecção não tem).
      *
      * @throws  \DomainException  Prospecção encerrada ou aberta por outra pessoa.
      */

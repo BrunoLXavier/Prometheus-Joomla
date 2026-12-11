@@ -42,15 +42,7 @@ final class DadosDaProspeccao
             'empresas'      => [
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESAS_LABEL', self::empresas((array) $item->empresas)],
             ],
-            'qualificacao'  => [
-                [
-                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_RESULTADO_LABEL',
-                    self::dominio('resultado_aderencia', $item->resultado_aderencia),
-                ],
-                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AREA_LABEL', self::dominio('area', $item->area)],
-                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AREAS_APOIO_LABEL', self::lista('area', (array) $item->areas_apoio)],
-                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_NATUREZA_LABEL', self::dominio('natureza_servico', $item->natureza)],
-            ],
+            'qualificacao'  => self::qualificacao($item),
             'enquadramento' => [
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_TAGS_LABEL', self::lista('tag', (array) $item->tags)],
                 [
@@ -65,9 +57,26 @@ final class DadosDaProspeccao
                 ],
                 [
                     'COM_PROMETHEUS_PROSPECCOES_CAMPO_DECISAO_LABEL',
-                    self::dominio('resultado_aderencia', $item->decisao_aderencia),
+                    self::dominio('decisao_coordenacao', $item->decisao_aderencia),
                 ],
             ],
+        ];
+    }
+
+    /**
+     * @return  list<array{0: string, 1: string}>
+     */
+    private static function qualificacao(\stdClass $item): array
+    {
+        return [
+            [
+                'COM_PROMETHEUS_PROSPECCOES_CAMPO_RESULTADO_LABEL',
+                self::dominio('resultado_aderencia', $item->resultado_aderencia),
+            ],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AREA_LABEL', self::dominio('area', $item->area)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AREAS_APOIO_LABEL', self::lista('area', (array) $item->areas_apoio)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_NATUREZA_LABEL', self::dominio('natureza_servico', $item->natureza)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_TRL_INICIAL_LABEL', self::texto((string) $item->trl_inicial)],
         ];
     }
 

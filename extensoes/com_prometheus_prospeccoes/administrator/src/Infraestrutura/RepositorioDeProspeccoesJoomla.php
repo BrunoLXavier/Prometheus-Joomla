@@ -20,7 +20,9 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\Qualificacao;
  */
 final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
 {
-    private const QUALIFICACAO = ['resultado_aderencia', 'area', 'areas_apoio', 'natureza', 'decisao_aderencia'];
+    private const QUALIFICACAO = [
+        'resultado_aderencia', 'area', 'areas_apoio', 'natureza', 'decisao_aderencia', 'trl_inicial',
+    ];
 
     public function __construct(
         private readonly DatabaseInterface $db,
@@ -121,6 +123,8 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
             'natureza'            => $qualificacao->natureza,
             // A decisão da Coordenação só vale para o resultado que a pede (RN-60).
             'decisao_aderencia'   => $qualificacao->pedeDecisao() ? ($antes['decisao_aderencia'] ?? null) : null,
+            // O TRL inicial já preenchido não troca numa nova resposta (RF-DEM-014).
+            'trl_inicial'         => $antes['trl_inicial'] ?? $qualificacao->trlInicial(),
             'modified'            => gmdate('Y-m-d H:i:s'),
         ];
 

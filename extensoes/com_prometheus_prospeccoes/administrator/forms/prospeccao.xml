@@ -145,6 +145,13 @@
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
         </field>
+        <field
+            name="trl_inicial"
+            type="number"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_TRL_INICIAL_LABEL"
+            readonly="true"
+            filter="unset"
+        />
     </fieldset>
     <fieldset name="enquadramento" label="COM_PROMETHEUS_PROSPECCOES_SECAO_ENQUADRAMENTO">
         <field
@@ -179,7 +186,7 @@
         <field
             name="decisao_aderencia"
             type="Dominio"
-            dominio="resultado_aderencia"
+            dominio="decisao_coordenacao"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DECISAO_LABEL"
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
