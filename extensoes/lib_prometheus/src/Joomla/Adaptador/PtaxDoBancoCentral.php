@@ -93,7 +93,9 @@ final class PtaxDoBancoCentral implements CotacaoExterna
             throw new CotacaoExternaFalhou(CotacaoExternaFalhou::FORA_DO_AR, 'HTTP ' . $resposta->getStatusCode());
         }
 
-        $json = json_decode((string) $resposta->getBody(), true);
+        // A venda entra como texto: passar pelo ponto flutuante do PHP alteraria o decimal que o serviço entregou.
+        $corpo = preg_replace('/("cotacaoVenda"\s*:\s*)(-?\d[0-9.eE+\-]*)/', '$1"$2"', (string) $resposta->getBody());
+        $json  = json_decode((string) $corpo, true);
         $itens = \is_array($json) ? ($json['value'] ?? null) : null;
 
         if (!\is_array($itens)) {

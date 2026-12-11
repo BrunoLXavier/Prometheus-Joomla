@@ -12,10 +12,13 @@ use Prometheus\Biblioteca\Valor\Dinheiro;
 final class UltimoFechamentoDaPtax
 {
     /**
-     * @param   list<mixed>  $boletins  Itens do JSON, cada um com tipoBoletim, dataHoraCotacao e cotacaoVenda.
+     * @param   list<mixed>  $boletins  Itens do JSON, cada um com tipoBoletim, dataHoraCotacao e cotacaoVenda (esta
+     *                                  como texto: o adaptador a lê sem passar por ponto flutuante).
      *
      * @return  array{valor: string, data: string}|null  Venda como decimal com ponto e o dia (AAAA-MM-DD); null sem
      *                                                   boletim de fechamento.
+     *
+     * @throws  CotacaoExternaFalhou  Boletim de fechamento sem venda legível.
      */
     public static function de(array $boletins): ?array
     {
@@ -33,7 +36,9 @@ final class UltimoFechamentoDaPtax
     }
 
     /**
-     * @return  array{valor: string, hora: string}|null
+     * @return  array{valor: string, hora: string}|null  Null se o item não é boletim de fechamento.
+     *
+     * @throws  CotacaoExternaFalhou
      */
     private static function fechamento(mixed $boletim): ?array
     {
@@ -45,18 +50,16 @@ final class UltimoFechamentoDaPtax
         $hora  = $boletim['dataHoraCotacao'] ?? null;
         $venda = $boletim['cotacaoVenda'] ?? null;
 
-        if (
-            !\is_string($tipo) || !str_starts_with($tipo, 'Fechamento') || !\is_string($hora)
-            || !preg_match('/^\d{4}-\d{2}-\d{2}/', $hora) || !is_numeric($venda)
-        ) {
+        if (!\is_string($tipo) || !str_starts_with($tipo, 'Fechamento') || !\is_string($hora)
+            || !preg_match('/^\d{4}-\d{2}-\d{2}/', $hora)) {
             return null;
         }
 
-        // O serviço entrega até quatro casas; o texto sai sem notação científica nem ponto flutuante a mais.
-        $valor = rtrim(rtrim(number_format((float) $venda, Cotacao::CASAS, '.', ''), '0'), '.');
+        if (!\is_string($venda) || !Dinheiro::decimalValido($venda) || Dinheiro::casas($venda) > Cotacao::CASAS
+            || bccomp($venda, '0', Cotacao::CASAS) <= 0) {
+            throw new CotacaoExternaFalhou(CotacaoExternaFalhou::RESPOSTA_INVALIDA, 'cotacaoVenda ilegível');
+        }
 
-        return Dinheiro::decimalValido($valor) && bccomp($valor, '0', Cotacao::CASAS) > 0
-            ? ['valor' => $valor, 'hora' => $hora]
-            : null;
+        return ['valor' => $venda, 'hora' => $hora];
     }
 }

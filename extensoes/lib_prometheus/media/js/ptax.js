@@ -91,6 +91,30 @@
     }
   };
 
+  // A fonte "PTAX" vale só para o valor e a data buscados: editar um deles devolve a fonte ao que era.
+  const guardarFonte = (campos, cotacao) => {
+    const { fonte, valor, data } = campos;
+    const anterior = fonte.value === cotacao.fonte && fonte.dataset.prometheusFonteAnterior !== undefined
+      ? fonte.dataset.prometheusFonteAnterior
+      : fonte.value;
+
+    fonte.dataset.prometheusFonteAnterior = anterior;
+    fonte.value = cotacao.fonte;
+
+    const conferir = () => {
+      if (valor.value !== cotacao.valorNaTela || (data && dataIso(data) !== cotacao.data)) {
+        fonte.value = anterior;
+        valor.removeEventListener('input', conferir);
+        data?.removeEventListener('change', conferir);
+        data?.removeEventListener('input', conferir);
+      }
+    };
+
+    valor.addEventListener('input', conferir);
+    data?.addEventListener('change', conferir);
+    data?.addEventListener('input', conferir);
+  };
+
   const preencher = (campos, cotacao) => {
     campos.valor.value = cotacao.valorNaTela;
     campos.valor.dispatchEvent(new Event('change', { bubbles: true }));
@@ -100,7 +124,7 @@
     }
 
     if (campos.fonte) {
-      campos.fonte.value = cotacao.fonte;
+      guardarFonte(campos, cotacao);
     }
 
     const quando = new Date(`${cotacao.data}T00:00:00`).toLocaleDateString(document.documentElement.lang || undefined);
