@@ -1,5 +1,5 @@
 /**
- * Registrar demanda (RF-PRO-001, RF-DEM-007): ao escolher a empresa, o bloco com a UF, o porte e as prospecções da
+ * Registrar demanda (RF-PRO-001, RF-DEM-007): ao escolher a empresa, o bloco com a UF, o porte, a empresa nova e as prospecções da
  * mesma raiz do CNPJ (as encerradas viram as opções da prospecção anterior, na porta 4); as respostas do questionário
  * chegam da janela e vão ao campo oculto do formulário.
  */
@@ -41,6 +41,7 @@
 
     bloco.querySelector('[data-prometheus-uf]').textContent = dados.uf || '—';
     bloco.querySelector('[data-prometheus-porte]').textContent = dados.porte || '—';
+    bloco.querySelector('[data-prometheus-empresa-nova]').textContent = dados.nova || '—';
     bloco.querySelector('[data-prometheus-sem-anteriores]').hidden = (dados.prospeccoes || []).length > 0;
 
     (dados.prospeccoes || []).forEach((p) => {

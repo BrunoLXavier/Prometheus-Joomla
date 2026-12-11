@@ -9,6 +9,9 @@ namespace Prometheus\Component\Demandas\Administrator\Dominio;
  */
 final class RespostasDadas
 {
+    /** O papel da pergunta que dá a maturidade tecnológica (valor protegido do domínio papel_da_pergunta). */
+    public const MATURIDADE_TECNOLOGICA = 'maturidade_tecnologica';
+
     /**
      * @param   array<int, int>  $escolhas  Posição da pergunta (a partir de 0) => posição da opção (a partir de 0).
      *
@@ -83,6 +86,21 @@ final class RespostasDadas
         }
 
         return $itens;
+    }
+
+    /**
+     * O nível do TRL respondido (RF-DEM-014): o número da sigla da opção da pergunta de maturidade tecnológica ("TRL 4"
+     * dá 4); null sem a pergunta, sem resposta ou sem número na sigla. A faixa da escala, quem confere é a prospecção.
+     */
+    public function nivelDoTrl(): ?int
+    {
+        foreach ($this->itens() as $item) {
+            if ($item['papel'] === self::MATURIDADE_TECNOLOGICA && preg_match('/\d+/', $item['sigla'], $nivel) === 1) {
+                return (int) $nivel[0];
+            }
+        }
+
+        return null;
     }
 
     /**

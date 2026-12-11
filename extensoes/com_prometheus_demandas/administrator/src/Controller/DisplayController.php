@@ -14,7 +14,8 @@ use Prometheus\Component\Demandas\Administrator\Extension\DemandasComponent;
 /**
  * Controlador padrão: as versões do questionário (lista e consulta, com prometheus.questionario), o questionário a
  * responder (core.create, a mesma permissão de registrar a demanda) e as fichas da demanda e da versão, que só abrem
- * pelas tarefas demanda.add e versao.edit. O despachante já exige core.manage.
+ * pelas tarefas demanda.add e versao.edit. Sem visão, vai ao registro de quem pode registrar. O despachante já exige
+ * core.manage.
  */
 class DisplayController extends BaseController
 {
@@ -48,6 +49,15 @@ class DisplayController extends BaseController
      */
     public function display($cachable = false, $urlparams = [])
     {
+        // Sem visão (o item do menu Componentes): quem registra demandas vai ao registro; os outros, às versões.
+        $registra = $this->app->getIdentity()->authorise('core.create', $this->option);
+
+        if ($this->input->get('view', '') === '' && $registra) {
+            $this->setRedirect(Route::_('index.php?option=' . $this->option . '&task=demanda.add', false));
+
+            return $this;
+        }
+
         $view   = strtolower((string) $this->input->get('view', $this->default_view));
         $layout = $this->input->getCmd('layout', 'default');
         $id     = $this->input->getInt('id', 0);

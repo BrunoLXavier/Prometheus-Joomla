@@ -56,16 +56,19 @@ final class ResponderQuestionario
      */
     public function executar(int $prospeccaoId, int $versaoId, array $escolhas, int $usuarioId): void
     {
-        $status = $this->portas->vizinhos->prospeccoes->status($prospeccaoId)
-            ?? throw new DemandaRecusada(DemandaRecusada::INEXISTENTE);
+        // O status se confere dentro da transação, junto com a gravação: uma mudança de status entre a conferência e a
+        // escrita não passa.
+        $gravar = function () use ($prospeccaoId, $versaoId, $escolhas, $usuarioId): void {
+            $status = $this->portas->vizinhos->prospeccoes->status($prospeccaoId)
+                ?? throw new DemandaRecusada(DemandaRecusada::INEXISTENTE);
 
-        if ($status !== self::TRIAGEM) {
-            throw new DemandaRecusada(DemandaRecusada::FORA_DA_TRIAGEM);
-        }
+            if ($status !== self::TRIAGEM) {
+                throw new DemandaRecusada(DemandaRecusada::FORA_DA_TRIAGEM);
+            }
 
-        $this->portas->trilha->transacao->executar(
-            fn () => $this->gravar($prospeccaoId, $versaoId, $escolhas, $usuarioId)
-        );
+            $this->gravar($prospeccaoId, $versaoId, $escolhas, $usuarioId);
+        };
+        $this->portas->trilha->transacao->executar($gravar);
     }
 
     /**
@@ -87,6 +90,9 @@ final class ResponderQuestionario
                     'respostas'     => \count($respostas->escolhas()),
                 ] + $resultado->paraProspeccao())
         );
-        $this->portas->vizinhos->prospeccoes->qualificar($prospeccaoId, $resultado->paraProspeccao());
+        $this->portas->vizinhos->prospeccoes->qualificar(
+            $prospeccaoId,
+            $resultado->paraProspeccao() + ['trl_inicial' => $respostas->nivelDoTrl()]
+        );
     }
 }

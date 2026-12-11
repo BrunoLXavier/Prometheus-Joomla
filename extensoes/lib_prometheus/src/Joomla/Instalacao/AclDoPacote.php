@@ -83,7 +83,8 @@ final class AclDoPacote
         'com_prometheus_demandas'      => [
             'core.admin'              => ['administrador'],
             'core.options'            => ['administrador'],
-            'core.manage'             => ['interno'],
+            // Sem o Leitor: nada no componente é só de leitura, e o item do menu Componentes leva ao registro.
+            'core.manage'             => [...self::INTERNOS_QUE_EDITAM, 'administrador'],
             'core.create'             => self::INTERNOS_QUE_EDITAM,
             'prometheus.questionario' => ['administrador'],
         ],

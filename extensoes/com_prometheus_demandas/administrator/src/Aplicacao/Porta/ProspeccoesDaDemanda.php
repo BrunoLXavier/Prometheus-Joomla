@@ -20,7 +20,8 @@ interface ProspeccoesDaDemanda
 
     /**
      * @param   array{resultado_aderencia: string, area: string, areas_apoio: list<string>,
-     *                natureza: string}  $resultado
+     *                natureza: string, trl_inicial: int|null}  $resultado  O TRL inicial só entra se a prospecção
+     *                                                                       não tem.
      */
     public function qualificar(int $id, array $resultado): void;
 

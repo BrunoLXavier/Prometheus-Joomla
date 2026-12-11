@@ -16,8 +16,8 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A semente das Demandas, a cada instalação: os domínios (RD-19) da porta de entrada, do resultado da aderência (que
- * é também o da decisão da Coordenação, C37) e do papel da pergunta, com os valores de que o código depende
+ * A semente das Demandas, a cada instalação: os domínios (RD-19) da porta de entrada, do resultado da aderência e do
+ * papel da pergunta (o da decisão da Coordenação, C37, é das Prospecções), com os valores de que o código depende
  * protegidos; o parâmetro questionario.minimo_apoio; e a versão 2 do questionário (decisão 4A), pelo número. Cada
  * código semeado se anota: o que o Administrador excluiu não volta.
  */

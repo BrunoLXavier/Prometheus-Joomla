@@ -10,7 +10,8 @@ use Prometheus\Component\Demandas\Administrator\Dominio\Questionario;
 
 /**
  * Grava as perguntas do rascunho (RF-DEM-008): só o rascunho muda, com o bloqueio de edição de quem grava; resultado
- * e papel precisam estar no domínio, e o papel aparece numa pergunta só.
+ * e papel precisam estar no domínio, e o papel aparece numa pergunta só. A auditoria guarda, antes e depois, cada
+ * pergunta que mudou (enunciado, ajuda, papel e opções com os pontos).
  */
 final class GravarRascunho
 {
@@ -38,9 +39,41 @@ final class GravarRascunho
             $this->portas->questionario->gravarPerguntas($id, $perguntas, $usuarioId, $trilha->relogio->agora());
             $trilha->auditoria->registrar(
                 (new EventoDeAuditoria(Contextos::VERSAO, $id, AcaoAuditada::ALTERACAO, $usuarioId))
-                    ->comValores(['perguntas' => \count($antes->perguntas)], ['perguntas' => \count($perguntas)])
+                    ->comValores(...self::diferenca($antes->perguntas, $perguntas))
             );
         });
+    }
+
+    /**
+     * Só as perguntas que mudaram, por posição ("pergunta_N"), antes e depois, cada uma com tudo o que tem; a que
+     * saiu fica vazia depois, e a que entrou, vazia antes.
+     *
+     * @param   list<Pergunta>  $antes
+     * @param   list<Pergunta>  $depois
+     *
+     * @return  array{0: array<string, string>, 1: array<string, string>}
+     */
+    private static function diferenca(array $antes, array $depois): array
+    {
+        $dado = fn (array $perguntas) => array_combine(
+            array_map(fn (int $i) => 'pergunta_' . ($i + 1), array_keys($perguntas)),
+            array_map(
+                fn (Pergunta $p) => (string) json_encode($p->comoDado(), JSON_UNESCAPED_UNICODE),
+                $perguntas
+            )
+        );
+        $a      = $dado($antes);
+        $d      = $dado($depois);
+        $mudou  = array_filter(
+            array_keys($a + $d),
+            fn (string $chave) => ($a[$chave] ?? '') !== ($d[$chave] ?? '')
+        );
+        $vazias = array_fill_keys($mudou, '');
+
+        return [
+            array_intersect_key($a + $vazias, $vazias),
+            array_intersect_key($d + $vazias, $vazias),
+        ];
     }
 
     /**

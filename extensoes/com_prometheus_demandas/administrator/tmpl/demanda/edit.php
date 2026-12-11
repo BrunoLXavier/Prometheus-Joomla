@@ -38,6 +38,10 @@ $respondido   = (string) $this->form->getValue('respostas') !== '';
                             <dd class="col-sm-8" data-prometheus-uf></dd>
                             <dt class="col-sm-4"><?php echo Dica::coluna('COM_PROMETHEUS_DEMANDAS_PORTE'); ?></dt>
                             <dd class="col-sm-8" data-prometheus-porte></dd>
+                            <dt class="col-sm-4">
+                                <?php echo Dica::coluna('COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA'); ?>
+                            </dt>
+                            <dd class="col-sm-8" data-prometheus-empresa-nova></dd>
                         </dl>
                         <h2 class="h6"><?php echo Text::_('COM_PROMETHEUS_DEMANDAS_DA_MESMA_RAIZ'); ?></h2>
                         <p class="small mb-0" data-prometheus-sem-anteriores>

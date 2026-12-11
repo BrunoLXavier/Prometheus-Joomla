@@ -27,8 +27,9 @@
     </media>
 
     <administration>
-        <!-- Sem submenu: o menu "Prometheus" (preset da Configuração) leva às telas. -->
-        <menu link="option=com_prometheus_demandas&amp;view=versoes">COM_PROMETHEUS_DEMANDAS</menu>
+        <!-- Sem submenu: o menu "Prometheus" (preset da Configuração) leva às telas. O item leva ao registro quem
+             pode registrar e às versões o Administrador (DisplayController). -->
+        <menu link="option=com_prometheus_demandas">COM_PROMETHEUS_DEMANDAS</menu>
         <files folder="administrator">
             <filename>access.xml</filename>
             <filename>config.xml</filename>

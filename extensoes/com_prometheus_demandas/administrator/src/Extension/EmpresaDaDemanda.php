@@ -3,6 +3,8 @@
 namespace Prometheus\Component\Demandas\Administrator\Extension;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
@@ -15,7 +17,7 @@ use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 
 /**
  * O que o registro da demanda pergunta aos Cadastros e às Prospecções, só pelos serviços deles: o Líder (o colaborador
- * de quem registra) e o bloco da empresa (UF, porte e as prospecções da mesma raiz do CNPJ, RF-DEM-007).
+ * de quem registra) e o bloco da empresa (UF, porte, empresa nova e as prospecções da mesma raiz do CNPJ, RF-DEM-007).
  */
 final class EmpresaDaDemanda
 {
@@ -30,8 +32,8 @@ final class EmpresaDaDemanda
     }
 
     /**
-     * @return  array{uf: string, porte: string, prospeccoes: list<array{id: int, nome: string, encerrada: bool,
-     *                html: string}>}
+     * @return  array{uf: string, porte: string, nova: string, prospeccoes: list<array{id: int, nome: string,
+     *                encerrada: bool, html: string}>}
      */
     public static function bloco(int $empresaId): array
     {
@@ -39,7 +41,7 @@ final class EmpresaDaDemanda
         $empresa  = $empresas instanceof EmpresasService && $empresaId > 0 ? $empresas->empresa($empresaId) : null;
 
         if ($empresa === null) {
-            return ['uf' => '', 'porte' => '', 'prospeccoes' => []];
+            return ['uf' => '', 'porte' => '', 'nova' => '', 'prospeccoes' => []];
         }
 
         $prospeccoes = array_map(
@@ -61,8 +63,29 @@ final class EmpresaDaDemanda
         return [
             'uf'          => self::rotulo('uf', $empresa['uf']),
             'porte'       => self::rotulo('porte', $empresa['porte']),
+            'nova'        => self::nova($empresas->empresaNova($empresa['raiz'])),
             'prospeccoes' => $prospeccoes,
         ];
+    }
+
+    /**
+     * @param   array{nova: bool, contrato: string|null, anos: int}|null  $nova
+     */
+    private static function nova(?array $nova): string
+    {
+        if ($nova === null) {
+            return Text::_('COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA_SEM_PARAMETRO');
+        }
+
+        if ($nova['nova']) {
+            return Text::sprintf('COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA_SIM', $nova['anos']);
+        }
+
+        return Text::sprintf(
+            'COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA_NAO',
+            HTMLHelper::_('date', (string) $nova['contrato'], Text::_('DATE_FORMAT_LC4'), null),
+            $nova['anos']
+        );
     }
 
     private static function rotulo(string $dominio, string $codigo): string

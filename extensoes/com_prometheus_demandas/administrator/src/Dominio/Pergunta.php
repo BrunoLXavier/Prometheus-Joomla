@@ -23,4 +23,29 @@ final class Pergunta
             throw new DemandaRecusada(DemandaRecusada::TEXTO_LONGO);
         }
     }
+
+    /**
+     * A pergunta inteira como dado, para a auditoria do rascunho: enunciado, ajuda, papel e as opções com a sigla, a
+     * ajuda e os pontos ("dimensão:resultado" => pontos).
+     *
+     * @return  array{enunciado: string, ajuda: string, papel: string, opcoes: list<array{texto: string,
+     *                sigla: string, ajuda: string, pontos: array<string, int>}>}
+     */
+    public function comoDado(): array
+    {
+        return [
+            'enunciado' => $this->enunciado,
+            'ajuda'     => $this->ajuda,
+            'papel'     => $this->papel,
+            'opcoes'    => array_map(fn (Opcao $o) => [
+                'texto'  => $o->texto,
+                'sigla'  => $o->sigla,
+                'ajuda'  => $o->ajuda,
+                'pontos' => array_combine(
+                    array_map(fn (Ponto $p) => $p->dimensao . ':' . $p->resultado, $o->pontos),
+                    array_map(fn (Ponto $p) => $p->pontos, $o->pontos)
+                ),
+            ], $this->opcoes),
+        ];
+    }
 }

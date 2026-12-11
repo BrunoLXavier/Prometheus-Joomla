@@ -72,7 +72,9 @@ $respostas = json_encode(
                     </dd>
                     <?php if ($siglas !== []) : ?>
                         <dt class="col-sm-4"><?php echo Dica::coluna('COM_PROMETHEUS_DEMANDAS_MATURIDADE'); ?></dt>
-                        <dd class="col-sm-8"><?php echo $this->escape(implode(' · ', $siglas)); ?></dd>
+                        <dd class="col-sm-8"><?php echo $this->escape(\count($siglas) === 2
+                            ? Text::sprintf('COM_PROMETHEUS_DEMANDAS_MATURIDADE_DUAS', ...array_values($siglas))
+                            : implode(', ', $siglas)); ?></dd>
                     <?php endif; ?>
                 </dl>
             <?php elseif ($revisao['faltam'] !== []) : ?>

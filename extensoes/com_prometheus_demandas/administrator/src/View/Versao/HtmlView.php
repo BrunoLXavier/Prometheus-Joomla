@@ -95,10 +95,12 @@ class HtmlView extends BaseHtmlView
         }
 
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
-        $toolbar->apply('versao.apply');
-        $toolbar->save('versao.save');
+        // O rascunho se salva incompleto; só a publicação exige tudo preenchido (e o servidor confere de novo).
+        $toolbar->apply('versao.apply')->formValidation(false);
+        $toolbar->save('versao.save')->formValidation(false);
         $toolbar->standardButton('publicar', 'COM_PROMETHEUS_DEMANDAS_PUBLICAR_VERSAO', 'versao.publicar')
             ->icon('icon-publish')
+            ->formValidation(true)
             ->listCheck(false);
         $toolbar->cancel('versao.cancel', 'JTOOLBAR_CLOSE');
     }
