@@ -1,0 +1,615 @@
+{
+  "numero": 2,
+  "perguntas": [
+    {
+      "enunciado": "Qual é o principal resultado esperado pela empresa?",
+      "opcoes": [
+        {
+          "texto": "Integrar sensores, automação ou protótipo físico a sistemas digitais",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            },
+            {
+              "dimensao": "area",
+              "resultado": "scf",
+              "pontos": 10
+            }
+          ]
+        },
+        {
+          "texto": "Modelo de IA, visão computacional ou análise avançada de dados industriais",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            },
+            {
+              "dimensao": "area",
+              "resultado": "iac",
+              "pontos": 10
+            }
+          ]
+        },
+        {
+          "texto": "Simulação, gêmeo digital, realidade estendida ou modelagem computacional",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            },
+            {
+              "dimensao": "area",
+              "resultado": "ms",
+              "pontos": 10
+            }
+          ]
+        },
+        {
+          "texto": "Software unicamente digital, sem relação com processo ou ativo físico",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "fora_do_perfil",
+              "pontos": 150
+            }
+          ]
+        },
+        {
+          "texto": "Máquinas, robótica pesada, manufatura aditiva, eletrônica de potência, sistemas embarcados ou metrologia como fim",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "encaminhar_ou_coexecutar",
+              "pontos": 70
+            }
+          ]
+        },
+        {
+          "texto": "Nenhuma das anteriores",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "avaliar_na_reuniao_semanal",
+              "pontos": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "A demanda envolve processo, equipamento ou ativo físico industrial?",
+      "opcoes": [
+        {
+          "texto": "Sim",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Não",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "avaliar_na_reuniao_semanal",
+              "pontos": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "Qual é a natureza do trabalho?",
+      "opcoes": [
+        {
+          "texto": "Desenvolvimento com incerteza tecnológica",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            },
+            {
+              "dimensao": "natureza",
+              "resultado": "pdi",
+              "pontos": 10
+            }
+          ]
+        },
+        {
+          "texto": "Serviço tecnológico sob medida",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            },
+            {
+              "dimensao": "natureza",
+              "resultado": "servico_tecnologico",
+              "pontos": 10
+            }
+          ]
+        },
+        {
+          "texto": "Serviço padronizado de catálogo",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            },
+            {
+              "dimensao": "natureza",
+              "resultado": "servico_tecnologico_padronizado",
+              "pontos": 10
+            }
+          ]
+        },
+        {
+          "texto": "Fornecimento de produto ou licença sem desenvolvimento",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "fora_do_perfil",
+              "pontos": 150
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "Qual é a maturidade tecnológica da solução (TRL)?",
+      "ajuda": "TRL (nível de maturidade tecnológica) mede o quanto a solução já foi provada, de 1 (só o princípio) a 9 (em uso comprovado), pela escala do Manual de Operação da EMBRAPII. Escolha o nível já alcançado, não o pretendido.",
+      "papel": "maturidade_tecnologica",
+      "opcoes": [
+        {
+          "texto": "Princípios básicos observados",
+          "sigla": "TRL 1",
+          "ajuda": "Os princípios científicos foram observados e relatados, ainda sem aplicação definida. Exemplo: um artigo mostra que a vibração do rolamento muda semanas antes da falha, mas ninguém pensou ainda em como usar isso na linha.",
+          "pontos": []
+        },
+        {
+          "texto": "Conceito ou aplicação formulada",
+          "sigla": "TRL 2",
+          "ajuda": "A tecnologia ou a sua aplicação foi concebida, ainda sem prova experimental. Exemplo: a equipe desenhou como prever a falha do rolamento pela vibração, mas ainda não fez nenhum ensaio.",
+          "pontos": []
+        },
+        {
+          "texto": "Prova de conceito",
+          "sigla": "TRL 3",
+          "ajuda": "As funções críticas foram provadas de forma analítica ou em experimento. Exemplo: com os dados antigos da manutenção, o modelo acertou as falhas do rolamento no computador, ainda sem sensor nem montagem.",
+          "pontos": []
+        },
+        {
+          "texto": "Validado em laboratório",
+          "sigla": "TRL 4",
+          "ajuda": "Componentes ou montagens básicas foram validados em laboratório, em bancada. Exemplo: o algoritmo e o sensor já conversam na bancada, com dados gravados da linha, mas nunca rodaram na fábrica.",
+          "pontos": []
+        },
+        {
+          "texto": "Validado em ambiente relevante",
+          "sigla": "TRL 5",
+          "ajuda": "Componentes ou montagens com a configuração física final foram validados em ambiente relevante. Exemplo: o sensor, já com a caixa e o cabo definitivos, mediu um motor na oficina de testes, com o calor e a poeira da fábrica.",
+          "pontos": []
+        },
+        {
+          "texto": "Protótipo em ambiente relevante",
+          "sigla": "TRL 6",
+          "ajuda": "Um modelo do sistema ou do subsistema, com protótipo demonstrador, funcionou em ambiente relevante. Exemplo: um protótipo completo, em escala piloto, vigiou a bancada de ensaios por um mês e mandou os alertas à manutenção.",
+          "pontos": []
+        },
+        {
+          "texto": "Protótipo em ambiente operacional",
+          "sigla": "TRL 7",
+          "ajuda": "O protótipo demonstrador do sistema funcionou em ambiente operacional. Exemplo: o protótipo rodou numa linha de produção real por três meses, acompanhado de perto pela equipe do projeto.",
+          "pontos": []
+        },
+        {
+          "texto": "Sistema completo e qualificado",
+          "sigla": "TRL 8",
+          "ajuda": "O sistema completo foi testado, qualificado e demonstrado, inclusive com a aprovação para uso. Exemplo: a versão final passou nos testes de aceitação, foi aprovada pela engenharia da planta e está pronta para ir a todas as linhas.",
+          "pontos": []
+        },
+        {
+          "texto": "Sistema comprovado em operação",
+          "sigla": "TRL 9",
+          "ajuda": "O sistema já operou em todas as condições, na extensão e no alcance previstos, com o produto em uso em todo o seu alcance e quantidade. Exemplo: o monitoramento roda há um ano em todas as linhas das três fábricas, em todos os turnos, e a manutenção já se planeja por ele.",
+          "pontos": []
+        }
+      ]
+    },
+    {
+      "enunciado": "Qual é a maturidade de mercado da solução (CRL)?",
+      "ajuda": "CRL (nível de maturidade de mercado) mede o quanto o mercado já validou a solução, de 1 (necessidade suposta) a 9 (mercado consolidado). Escolha o nível já alcançado.",
+      "papel": "maturidade_mercado",
+      "opcoes": [
+        {
+          "texto": "Necessidade suposta",
+          "sigla": "CRL 1",
+          "ajuda": "Acredita-se que alguém tem o problema. Exemplo: a equipe imagina que as fundições perdem dinheiro com a parada dos fornos, mas não falou com nenhuma.",
+          "pontos": []
+        },
+        {
+          "texto": "Necessidade observada",
+          "sigla": "CRL 2",
+          "ajuda": "Há sinais de mercado, sem conversa com clientes. Exemplo: relatórios do setor mostram paradas frequentes de fornos, mas nenhuma fundição foi ouvida.",
+          "pontos": []
+        },
+        {
+          "texto": "Problema confirmado",
+          "sigla": "CRL 3",
+          "ajuda": "Alguns clientes confirmaram o problema. Exemplo: três fundições contaram em entrevista que a parada do forno é a sua maior perda.",
+          "pontos": []
+        },
+        {
+          "texto": "Valor reconhecido",
+          "sigla": "CRL 4",
+          "ajuda": "Clientes reconhecem o valor da solução proposta. Exemplo: ao ver a proposta, duas fundições disseram que pagariam para evitar a parada do forno.",
+          "pontos": []
+        },
+        {
+          "texto": "Interesse declarado",
+          "sigla": "CRL 5",
+          "ajuda": "Clientes pedem teste, piloto ou carta de intenção. Exemplo: uma fundição assinou carta de intenção para um piloto num dos seus fornos.",
+          "pontos": []
+        },
+        {
+          "texto": "Testado pelo cliente",
+          "sigla": "CRL 6",
+          "ajuda": "Clientes usaram a solução em condição próxima da real. Exemplo: a fundição usou o protótipo num forno por dois meses e disse o que mudaria.",
+          "pontos": []
+        },
+        {
+          "texto": "Primeiras vendas",
+          "sigla": "CRL 7",
+          "ajuda": "Há venda ou contrato de uso, ainda limitado. Exemplo: duas fundições compraram a licença para um forno cada.",
+          "pontos": []
+        },
+        {
+          "texto": "Vendas recorrentes",
+          "sigla": "CRL 8",
+          "ajuda": "Clientes pagantes compram de novo. Exemplo: as fundições renovaram a licença e levaram a solução a outros fornos.",
+          "pontos": []
+        },
+        {
+          "texto": "Mercado consolidado",
+          "sigla": "CRL 9",
+          "ajuda": "Venda ampla e recorrente, negócio escalável. Exemplo: dezenas de fundições usam a solução, e cada venda nova sai sem projeto sob medida.",
+          "pontos": []
+        }
+      ]
+    },
+    {
+      "enunciado": "Qual é o setor da empresa?",
+      "opcoes": [
+        {
+          "texto": "Setor prioritário",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Outro setor industrial",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Setor não industrial",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "avaliar_na_reuniao_semanal",
+              "pontos": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "Há ISI da Rede com foco central no tema?",
+      "opcoes": [
+        {
+          "texto": "Não",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Sim, como parte do projeto",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Sim, como tema principal",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "encaminhar_ou_coexecutar",
+              "pontos": 70
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "A equipe tem competência ou histórico no tema?",
+      "opcoes": [
+        {
+          "texto": "Sim, com projetos anteriores",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Parcial",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Não",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "avaliar_na_reuniao_semanal",
+              "pontos": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "A infraestrutura necessária está disponível?",
+      "opcoes": [
+        {
+          "texto": "No instituto",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Com parceiro identificado",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Exige investimento não previsto",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "avaliar_na_reuniao_semanal",
+              "pontos": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "Há interlocutor com poder de decisão ou acesso a ele?",
+      "opcoes": [
+        {
+          "texto": "Sim",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Identificado, sem contato ainda",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "dentro_do_perfil",
+              "pontos": 1
+            }
+          ]
+        },
+        {
+          "texto": "Não identificado",
+          "pontos": [
+            {
+              "dimensao": "aderencia",
+              "resultado": "avaliar_na_reuniao_semanal",
+              "pontos": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "Como a empresa pretende custear?",
+      "opcoes": [
+        {
+          "texto": "Recurso próprio",
+          "pontos": []
+        },
+        {
+          "texto": "Fomento a buscar",
+          "pontos": []
+        },
+        {
+          "texto": "Indefinido",
+          "pontos": []
+        }
+      ]
+    },
+    {
+      "enunciado": "O resultado exige conhecimento que ainda não existe pronto no mercado?",
+      "opcoes": [
+        {
+          "texto": "Sim",
+          "pontos": [
+            {
+              "dimensao": "natureza",
+              "resultado": "pdi",
+              "pontos": 5
+            }
+          ]
+        },
+        {
+          "texto": "Não",
+          "pontos": [
+            {
+              "dimensao": "natureza",
+              "resultado": "servico_tecnologico",
+              "pontos": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enunciado": "O serviço já existe no catálogo do instituto, com escopo e preço definidos?",
+      "opcoes": [
+        {
+          "texto": "Sim",
+          "pontos": [
+            {
+              "dimensao": "natureza",
+              "resultado": "servico_tecnologico_padronizado",
+              "pontos": 8
+            }
+          ]
+        },
+        {
+          "texto": "Não",
+          "pontos": []
+        }
+      ]
+    },
+    {
+      "enunciado": "A solução precisa também integrar sensores, automação ou equipamentos?",
+      "opcoes": [
+        {
+          "texto": "Sim, é parte central",
+          "pontos": [
+            {
+              "dimensao": "area",
+              "resultado": "scf",
+              "pontos": 6
+            }
+          ]
+        },
+        {
+          "texto": "Sim, como apoio",
+          "pontos": [
+            {
+              "dimensao": "area",
+              "resultado": "scf",
+              "pontos": 5
+            }
+          ]
+        },
+        {
+          "texto": "Não",
+          "pontos": []
+        }
+      ]
+    },
+    {
+      "enunciado": "A solução precisa também de IA ou análise de dados?",
+      "opcoes": [
+        {
+          "texto": "Sim, é parte central",
+          "pontos": [
+            {
+              "dimensao": "area",
+              "resultado": "iac",
+              "pontos": 6
+            }
+          ]
+        },
+        {
+          "texto": "Sim, como apoio",
+          "pontos": [
+            {
+              "dimensao": "area",
+              "resultado": "iac",
+              "pontos": 5
+            }
+          ]
+        },
+        {
+          "texto": "Não",
+          "pontos": []
+        }
+      ]
+    },
+    {
+      "enunciado": "A solução precisa também simular ou modelar o processo?",
+      "opcoes": [
+        {
+          "texto": "Sim, é parte central",
+          "pontos": [
+            {
+              "dimensao": "area",
+              "resultado": "ms",
+              "pontos": 6
+            }
+          ]
+        },
+        {
+          "texto": "Sim, como apoio",
+          "pontos": [
+            {
+              "dimensao": "area",
+              "resultado": "ms",
+              "pontos": 5
+            }
+          ]
+        },
+        {
+          "texto": "Não",
+          "pontos": []
+        }
+      ]
+    }
+  ]
+}
