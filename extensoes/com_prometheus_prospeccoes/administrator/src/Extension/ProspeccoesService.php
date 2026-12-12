@@ -34,8 +34,10 @@ interface ProspeccoesService
 
     /**
      * @return  array{id: int, codigo: string, identificacao: string, empresaId: int, liderId: int, status: string,
-     *                etapa: string, area: string, temperatura: string, abertura: string, situacao: string,
-     *                encerrada: bool}|null  encerrada: num status final.
+     *                etapa: string, area: string, resultado: string, natureza: string, temperatura: string,
+     *                abertura: string, situacao: string, encerrada: bool, nomeDoStatus: string}|null  encerrada: num
+     *                status final; resultado (domínio resultado_aderencia) e natureza (natureza_servico) da
+     *                qualificação; nomeDoStatus no idioma de quem vê.
      */
     public function prospeccao(int $id): ?array;
 

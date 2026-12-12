@@ -41,7 +41,8 @@ final class ConsultaDasProspeccoes
 
     /**
      * @return  array{id: int, codigo: string, identificacao: string, empresaId: int, liderId: int, status: string,
-     *                etapa: string, area: string, temperatura: string, abertura: string, situacao: string}|null
+     *                etapa: string, area: string, resultado: string, natureza: string, temperatura: string,
+     *                abertura: string, situacao: string}|null
      */
     public function prospeccao(int $id): ?array
     {
@@ -68,6 +69,8 @@ final class ConsultaDasProspeccoes
             'status'        => $status,
             'etapa'         => Etapas::etapa($status),
             'area'          => (string) $linha->area,
+            'resultado'     => (string) $linha->resultado_aderencia,
+            'natureza'      => (string) $linha->natureza,
             'temperatura'   => (string) $linha->temperatura,
             'abertura'      => (string) $linha->data_abertura,
             'situacao'      => (string) $linha->situacao,

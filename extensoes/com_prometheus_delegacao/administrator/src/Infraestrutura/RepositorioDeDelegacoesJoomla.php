@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Delegacao\Administrator\Infraestrutura;
 
 use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Relogio\Relogio;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\RepositorioDeDelegacoes;
@@ -24,7 +25,7 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
     private const COLUNAS = ['id', 'prospeccao_id', 'colaborador_id', 'area', 'situacao', 'origem', 'delegado_por',
         'delegado_em'];
 
-    public function __construct(private readonly DatabaseInterface $db)
+    public function __construct(private readonly DatabaseInterface $db, private readonly Relogio $relogio)
     {
     }
 
@@ -48,7 +49,7 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
     {
         $objeto = (object) array_map(fn (mixed $v) => \is_bool($v) ? (int) $v : $v, $linha + [
             'tipo'        => Delegacao::CONDUCAO,
-            'delegado_em' => gmdate('Y-m-d H:i:s'),
+            'delegado_em' => $this->agora(),
         ]);
 
         try {
@@ -91,12 +92,12 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
             'situacao'       => $situacao,
             'motivo'         => $motivo,
             'respondida_por' => $usuarioId,
-            'respondida_em'  => gmdate('Y-m-d H:i:s'),
+            'respondida_em'  => $this->agora(),
         ];
         $this->db->insertObject(Tabelas::RESPOSTAS, $linha);
     }
 
-    public function pendentesPara(array $colaboradorIds): array
+    public function pendentesPara(array $colaboradorIds, bool $travar = false): array
     {
         if ($colaboradorIds === []) {
             return [];
@@ -104,15 +105,16 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
 
         $db       = $this->db;
         $situacao = Delegacao::PENDENTE;
-        $linhas   = $db->setQuery(
-            $db->createQuery()
-                ->select([$db->quoteName('colaborador_id'), 'COUNT(*) AS ' . $db->quoteName('quantas')])
-                ->from($db->quoteName(Tabelas::DELEGACOES))
-                ->whereIn($db->quoteName('colaborador_id'), array_map('intval', $colaboradorIds))
-                ->where($db->quoteName('situacao') . ' = :situacao')
-                ->bind(':situacao', $situacao)
-                ->group($db->quoteName('colaborador_id'))
-        )->loadObjectList();
+        $ids      = implode(', ', array_map('intval', $colaboradorIds));
+        $consulta = $db->createQuery()
+            ->select([$db->quoteName('colaborador_id'), 'COUNT(*) AS ' . $db->quoteName('quantas')])
+            ->from($db->quoteName(Tabelas::DELEGACOES))
+            ->where($db->quoteName('colaborador_id') . ' IN (' . $ids . ')')
+            ->where($db->quoteName('situacao') . ' = ' . $db->quote($situacao))
+            ->group($db->quoteName('colaborador_id'));
+        // A leitura que trava vê o que outra transação acabou de confirmar, não a foto do começo desta; a consulta leva
+        // os valores no texto (inteiros e o valor citado), porque o FOR UPDATE acrescentado ao texto perderia os binds.
+        $linhas    = $db->setQuery($travar ? $consulta . ' FOR UPDATE' : $consulta)->loadObjectList();
         $pendentes = [];
 
         foreach ($linhas as $linha) {
@@ -162,5 +164,10 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
         $linha['colaborador_id'] = (int) $linha['colaborador_id'];
 
         return $linha;
+    }
+
+    private function agora(): string
+    {
+        return $this->relogio->agora()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 }

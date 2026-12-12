@@ -10,7 +10,8 @@ use Prometheus\Component\Delegacao\Administrator\Dominio\Redirecionamento;
 /**
  * A sugestão do redirecionamento (RF-DEL-009, RN-33): abre quando o questionário grava uma área principal que não é a
  * do Líder (sem pendente e com a prospecção aberta) e fecha quando a área muda, a prospecção se encerra ou o
- * questionário volta à área do Líder. A troca da área à mão só fecha: o questionário é o único que abre.
+ * questionário volta à área do Líder. A troca da área à mão só fecha: o questionário é o único que abre. A mudança
+ * de status ou de área chega pela gravação de quem mudou (depoisDaMudanca), nunca pela leitura da ficha.
  */
 final class Redirecionar
 {
@@ -54,10 +55,11 @@ final class Redirecionar
     }
 
     /**
-     * @return  array<string, mixed>|null  A sugestão aberta que ainda vale; a que deixou de valer (área trocada à mão,
-     *                                     prospecção encerrada) se fecha aqui.
+     * A sugestão aberta que ainda vale, para a ficha; só lê (quem a fecha é a gravação que muda a prospecção).
+     *
+     * @return  array<string, mixed>|null
      */
-    public function aberta(int $prospeccaoId, int $usuarioId): ?array
+    public function aberta(int $prospeccaoId): ?array
     {
         $aberta     = $this->portas->delegacoes->aberta($prospeccaoId);
         $prospeccao = $this->portas->vizinhos->prospeccoes->prospeccao($prospeccaoId);
@@ -66,17 +68,32 @@ final class Redirecionar
             return null;
         }
 
-        if (Redirecionamento::valeAinda((string) $aberta['area'], $prospeccao['area'], $prospeccao['encerrada'])) {
-            return $aberta;
+        return Redirecionamento::valeAinda((string) $aberta['area'], $prospeccao['area'], $prospeccao['encerrada'])
+            ? $aberta : null;
+    }
+
+    /**
+     * A prospecção mudou de status ou de área (na transação de quem gravou): a prospecção encerrada cancela a
+     * pendente (RF-DEL-008), e a sugestão que já não vale se fecha, em nome de quem gravou.
+     */
+    public function depoisDaMudanca(int $prospeccaoId, int $usuarioId): void
+    {
+        $aberta     = $this->portas->delegacoes->aberta($prospeccaoId);
+        $prospeccao = $this->portas->vizinhos->prospeccoes->prospeccao($prospeccaoId);
+
+        if ($aberta === null || $prospeccao === null) {
+            return;
         }
 
-        try {
-            $this->fechar($aberta, $usuarioId);
-        } catch (DelegacaoRecusada) {
-            // Outra página a fechou ou alguém a assumiu ao mesmo tempo: já não está aberta.
-        }
+        $sugerida = $aberta['situacao'] === Delegacao::SUGERIDA;
+        $fecha    = $sugerida
+            ? !Redirecionamento::valeAinda((string) $aberta['area'], $prospeccao['area'], $prospeccao['encerrada'])
+            : $prospeccao['encerrada'];
 
-        return null;
+        if ($fecha) {
+            $de = $sugerida ? Delegacao::SUGERIDA : Delegacao::PENDENTE;
+            $this->respostas->gravar($aberta, $de, new Resposta(Delegacao::CANCELADA), $usuarioId);
+        }
     }
 
     private function abrir(int $prospeccaoId, string $area, int $usuarioId): void

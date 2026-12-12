@@ -22,12 +22,13 @@ final class ColunaDoIdioma
 
     /**
      * @param   string  $prefixo  nome ou rotulo.
+     * @param   string  $idioma   Tag do idioma pedido (o e-mail, no de quem recebe); vazio, o de quem vê.
      *
      * @return  string  A coluna no idioma de quem vê; num idioma fora dos três, a do pt-BR.
      */
-    public static function atual(string $prefixo): string
+    public static function atual(string $prefixo, string $idioma = ''): string
     {
-        $tag = Factory::getApplication()->getLanguage()->getTag();
+        $tag = $idioma !== '' ? $idioma : Factory::getApplication()->getLanguage()->getTag();
 
         return $prefixo . '_' . (self::IDIOMAS[$tag] ?? self::IDIOMAS['pt-BR']);
     }
@@ -35,13 +36,14 @@ final class ColunaDoIdioma
     /**
      * @param   string  $prefixo  nome ou rotulo.
      * @param   string  $alias    Alias da tabela na consulta.
+     * @param   string  $idioma   Tag do idioma pedido; vazio, o de quem vê.
      *
      * @return  string  Expressão SQL do texto no idioma de quem vê, com a queda para o pt-BR quando está vazio.
      */
-    public static function expressao(string $prefixo, string $alias): string
+    public static function expressao(string $prefixo, string $alias, string $idioma = ''): string
     {
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
-        $atual = $db->quoteName($alias . '.' . self::atual($prefixo));
+        $atual = $db->quoteName($alias . '.' . self::atual($prefixo, $idioma));
         $queda = $db->quoteName($alias . '.' . $prefixo . '_pt_br');
 
         return 'COALESCE(NULLIF(' . $atual . ', ' . $db->quote('') . '), ' . $queda . ')';

@@ -9,7 +9,8 @@ interface ProspeccoesDaDelegacao
 {
     /**
      * @return  array{id: int, codigo: string, identificacao: string, empresaId: int, liderId: int, status: string,
-     *                etapa: string, area: string, encerrada: bool}|null
+     *                etapa: string, area: string, resultado: string, natureza: string, encerrada: bool,
+     *                nomeDoStatus: string}|null
      */
     public function prospeccao(int $id): ?array;
 

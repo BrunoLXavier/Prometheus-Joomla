@@ -2,6 +2,8 @@
 
 namespace Prometheus\Component\Delegacao\Administrator\Extension;
 
+use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
+use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\LanguageFactoryInterface;
@@ -17,9 +19,9 @@ use Prometheus\Component\Delegacao\Administrator\Infraestrutura\AvisosPorEmail;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A semente da Delegação, a cada instalação: os domínios da situação da delegação (protegidos: o código depende deles)
- * e da decisão da fila esgotada, e os três modelos de e-mail do com_mails, que o Administrador edita em Sistema ›
- * Modelos de e-mail. Cada código semeado se anota: o que o Administrador excluiu não volta.
+ * A semente da Delegação, a cada instalação: os domínios da situação e do tipo da delegação (protegidos: o código
+ * depende deles) e da decisão da fila esgotada, e os três modelos de e-mail do com_mails, que o Administrador edita
+ * em Sistema › Modelos de e-mail. Cada código semeado se anota: o que o Administrador excluiu não volta.
  */
 final class SementeDaDelegacao
 {
@@ -32,6 +34,9 @@ final class SementeDaDelegacao
             'recusada'  => ['COM_PROMETHEUS_DELEGACAO_SITUACAO_RECUSADA', true],
             'cancelada' => ['COM_PROMETHEUS_DELEGACAO_SITUACAO_CANCELADA', true],
             'excecao'   => ['COM_PROMETHEUS_DELEGACAO_SITUACAO_EXCECAO', true],
+        ]],
+        'tipo_delegacao'        => ['COM_PROMETHEUS_DELEGACAO_SEMENTE_TIPO', [
+            'conducao' => ['COM_PROMETHEUS_DELEGACAO_TIPO_CONDUCAO', true],
         ]],
         'decisao_fila_esgotada' => ['COM_PROMETHEUS_DELEGACAO_SEMENTE_DECISAO', [
             'postergar'       => ['COM_PROMETHEUS_DELEGACAO_SEMENTE_DECISAO_POSTERGAR', false],
@@ -94,9 +99,12 @@ final class SementeDaDelegacao
     }
 
     /**
-     * O modelo padrão (sem idioma), com as chaves do .ini: o com_mails as traduz no idioma de quem recebe.
+     * O modelo padrão (sem idioma), com as chaves do .ini: o com_mails as traduz no idioma de quem recebe. Grava pelo
+     * modelo do próprio com_mails, o caminho que o núcleo indica no lugar do MailTemplate::createTemplate().
      *
      * @param   array{0: string, 1: string}  $chaves  Assunto e corpo.
+     *
+     * @throws  \RuntimeException  O com_mails recusou a gravação.
      */
     private function modelo(string $modelo, array $chaves): void
     {
@@ -113,7 +121,14 @@ final class SementeDaDelegacao
             return;
         }
 
-        $linha = (object) [
+        $mails = Factory::getApplication()->bootComponent('com_mails');
+
+        if (!$mails instanceof MVCFactoryServiceInterface) {
+            throw new \RuntimeException(DelegacaoComponent::OPCAO . ': o com_mails não respondeu');
+        }
+
+        $model  = $mails->getMVCFactory()->createModel('Template', 'Administrator', ['ignore_request' => true]);
+        $gravou = $model instanceof AdminModel && $model->save([
             'template_id' => $modelo,
             'extension'   => DelegacaoComponent::OPCAO,
             'language'    => '',
@@ -122,8 +137,11 @@ final class SementeDaDelegacao
             'htmlbody'    => '',
             'attachments' => '',
             'params'      => json_encode(['tags' => AvisosPorEmail::MARCAS[$modelo]]),
-        ];
-        $db->insertObject('#__mail_templates', $linha);
+        ]);
+
+        if (!$gravou) {
+            throw new \RuntimeException(DelegacaoComponent::OPCAO . ': o modelo de e-mail ' . $modelo . ' não gravou');
+        }
     }
 
     /**

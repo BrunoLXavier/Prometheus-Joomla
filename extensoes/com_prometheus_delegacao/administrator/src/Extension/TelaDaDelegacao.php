@@ -52,9 +52,9 @@ final class TelaDaDelegacao
     }
 
     /**
-     * @return  array{id: int, prospeccaoId: int, prospeccao: string, empresa: string, etapa: string, area: string,
-     *          delegouId: int, delegadaEm: string, carga: int, limite: int|null, pendente: bool}|null  A delegação
-     *          de condução feita a quem vê; null se não existe ou não é dele.
+     * @return  array{id: int, prospeccaoId: int, prospeccao: string, empresa: string, status: string,
+     *          qualificacao: string, delegouId: int, delegadaEm: string, carga: int, limite: int|null,
+     *          pendente: bool}|null  A delegação de condução feita a quem vê; null se não existe ou não é dele.
      */
     public function resumo(int $id, int $usuarioId): ?array
     {
@@ -79,8 +79,12 @@ final class TelaDaDelegacao
             'prospeccaoId' => (int) $linha['prospeccao_id'],
             'prospeccao'   => (string) ($prospeccao['identificacao'] ?? ''),
             'empresa'      => (string) ($empresa['razaoSocial'] ?? ''),
-            'etapa'        => $this->rotulo('etapa_prospeccao', (string) ($prospeccao['etapa'] ?? '')),
-            'area'         => $this->rotulo('area', (string) $linha['area']),
+            'status'       => (string) ($prospeccao['nomeDoStatus'] ?? ''),
+            'qualificacao' => implode(' · ', array_filter([
+                $this->rotulo('resultado_aderencia', (string) ($prospeccao['resultado'] ?? '')),
+                $this->rotulo('area', (string) $linha['area']),
+                $this->rotulo('natureza_servico', (string) ($prospeccao['natureza'] ?? '')),
+            ])),
             'delegouId'    => (int) $linha['delegado_por'],
             'delegadaEm'   => (string) $linha['delegado_em'],
             // A pendente já conta na carga (RN-78): "com esta".

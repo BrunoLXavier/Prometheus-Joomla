@@ -21,10 +21,12 @@ use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveDinheiroEmOutraMoeda;
 use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
 use Prometheus\Biblioteca\Evento\OuveQualificacaoGravada;
+use Prometheus\Biblioteca\Evento\OuveRegistroMudou;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\ProspeccoesAceitasDaRaizEvent;
 use Prometheus\Biblioteca\Evento\QualificacaoGravadaEvent;
+use Prometheus\Biblioteca\Evento\RegistroMudouEvent;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\Joomla\Cotacao\BuscaDaPtax;
@@ -58,6 +60,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
         DependenciasDoRegistroEvent::NOME   => [OuveDependenciasDoRegistro::class, 'dependenciasDoRegistro'],
         ProspeccoesAceitasDaRaizEvent::NOME => [OuveProspeccoesAceitasDaRaiz::class, 'prospeccoesAceitasDaRaiz'],
         CargaDoColaboradorEvent::NOME       => [OuveCargaDoColaborador::class, 'cargaDoColaborador'],
+        RegistroMudouEvent::NOME            => [OuveRegistroMudou::class, 'registroMudou'],
     ];
 
     /** Grupo e elemento dos plugins carregados em toda requisição (carregarPlugins). */
@@ -151,9 +154,9 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * As perguntas de uso (exclusão definitiva, troca da moeda base, empresa nova) e a carga dos colaboradores: cada
-     * componente que ouve responde no próprio evento; a falha de um chega a quem perguntou (recusar), que não pode
-     * concluir sem a resposta dele.
+     * As perguntas de uso (exclusão definitiva, troca da moeda base, empresa nova), a carga dos colaboradores e o aviso
+     * de registro mudado: cada componente que ouve responde no próprio evento; a falha de um chega a quem perguntou
+     * (recusar), que não pode concluir sem a resposta dele.
      */
     public function repassarPergunta(Event $event): void
     {

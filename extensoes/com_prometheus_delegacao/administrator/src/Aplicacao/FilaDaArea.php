@@ -46,18 +46,19 @@ final class FilaDaArea
     }
 
     /**
-     * @param   list<int>  $ids  Os colaboradores.
+     * @param   list<int>  $ids     Os colaboradores.
+     * @param   bool       $travar  Pendentes lidas travando as linhas (na transação da delegação).
      *
      * @return  array<int, int>  Colaborador => a carga de condução.
      */
-    public function cargas(array $ids): array
+    public function cargas(array $ids, bool $travar = false): array
     {
         if ($ids === []) {
             return [];
         }
 
         $conducao  = $this->portas->vizinhos->prospeccoes->cargaDeConducao($ids);
-        $pendentes = $this->portas->delegacoes->pendentesPara($ids);
+        $pendentes = $this->portas->delegacoes->pendentesPara($ids, $travar);
         $cargas    = [];
 
         foreach ($ids as $id) {

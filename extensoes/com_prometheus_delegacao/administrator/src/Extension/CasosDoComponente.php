@@ -78,7 +78,7 @@ final class CasosDoComponente
 
     public function repositorio(): RepositorioDeDelegacoesJoomla
     {
-        return new RepositorioDeDelegacoesJoomla($this->db);
+        return new RepositorioDeDelegacoesJoomla($this->db, $this->relogio);
     }
 
     public function vizinhos(): VizinhosJoomla

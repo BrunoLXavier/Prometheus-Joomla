@@ -92,9 +92,9 @@ class ConfiguracaoComponent extends MVCComponent implements
         return $this->dominios()->valor($dominio, $codigo);
     }
 
-    public function rotulo(string $dominio, string $codigo): string
+    public function rotulo(string $dominio, string $codigo, string $idioma = ''): string
     {
-        return $this->dominios()->rotulo($dominio, $codigo);
+        return $this->dominios()->rotulo($dominio, $codigo, $idioma);
     }
 
     public function buscarValores(string $dominio, string $texto, int $limite): array

@@ -14,8 +14,10 @@ use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Evento\OuveCargaDoColaborador;
 use Prometheus\Biblioteca\Evento\OuveQualificacaoGravada;
+use Prometheus\Biblioteca\Evento\OuveRegistroMudou;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\QualificacaoGravadaEvent;
+use Prometheus\Biblioteca\Evento\RegistroMudouEvent;
 use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
@@ -40,7 +42,8 @@ class DelegacaoComponent extends MVCComponent implements
     OuveCargaDoColaborador,
     OuveRequisitosDaTransicao,
     OuveAbasDaFicha,
-    OuveQualificacaoGravada
+    OuveQualificacaoGravada,
+    OuveRegistroMudou
 {
     /** O Joomla deduziria com_delegacao do namespace; controladores e modelos a repassam na constante OPCAO. */
     public const OPCAO = 'com_prometheus_delegacao';
@@ -122,7 +125,7 @@ class DelegacaoComponent extends MVCComponent implements
         }
 
         $usuario  = Factory::getApplication()->getIdentity();
-        $sugestao = $this->casos()->redirecionar()->aberta($event->getIdDoRegistro(), (int) $usuario?->id);
+        $sugestao = $this->casos()->redirecionar()->aberta($event->getIdDoRegistro());
 
         if ($sugestao !== null) {
             $this->carregarIdioma();
@@ -137,6 +140,23 @@ class DelegacaoComponent extends MVCComponent implements
             $event->getProspeccaoId(),
             (int) Factory::getApplication()->getIdentity()?->id
         );
+    }
+
+    /**
+     * A prospecção mudou de status ou de área: fecha a pendente da encerrada e a sugestão que já não vale, na transação
+     * e em nome de quem gravou.
+     */
+    public function registroMudou(RegistroMudouEvent $event): void
+    {
+        if ($event->getContexto() !== Contexto::PROSPECCOES_PROSPECCAO) {
+            return;
+        }
+
+        $usuario = (int) Factory::getApplication()->getIdentity()?->id;
+
+        foreach ($event->getIds() as $id) {
+            $this->casos()->redirecionar()->depoisDaMudanca($id, $usuario);
+        }
     }
 
     /**

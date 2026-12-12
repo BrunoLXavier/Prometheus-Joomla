@@ -86,12 +86,12 @@ class DelegacaoController extends BaseController
 
     public function cancelar(): bool
     {
-        $qualquer = $this->app->getIdentity()->authorise('prometheus.delegar', $this->option);
-        $id       = $this->id();
+        $id = $this->id();
 
+        // Quem pode delegar (Coordenação e Administrador) cancela qualquer pendente, não só a que delegou.
         return $this->executar(
-            'core.manage',
-            fn () => $this->casos()->cancelar()->executar($id, $this->motivo(), $this->usuario(), $qualquer),
+            'prometheus.delegar',
+            fn () => $this->casos()->cancelar()->executar($id, $this->motivo(), $this->usuario(), true),
             [$this->minhas() . '&aba=delegadas', 'COM_PROMETHEUS_DELEGACAO_MSG_CANCELADA'],
             $this->minhas() . '&aba=delegadas'
         );

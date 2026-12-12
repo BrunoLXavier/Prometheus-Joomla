@@ -51,18 +51,50 @@ final class Delegar
             'justificativa'  => $exige ? Delegacao::texto($pedido->justificativa, DelegacaoRecusada::SEM_JUSTIFICATIVA)
                 : null,
         ] + $fila->desvios($escolhido);
-        $id        = 0;
+        $id        = $this->gravar($linha, $usuarioId);
+
+        $this->portas->avisos->recebida($id);
+
+        return $id;
+    }
+
+    /**
+     * @param   array<string, mixed>  $linha  A delegação a gravar.
+     *
+     * @return  int  A delegação.
+     */
+    private function gravar(array $linha, int $usuarioId): int
+    {
+        $id = 0;
 
         $this->portas->trilha->transacao->executar(function () use (&$id, $linha, $usuarioId): void {
             $this->fecharSugestao((int) $linha['prospeccao_id'], $usuarioId);
             $id = $this->portas->delegacoes->inserir($linha + ['delegado_por' => $usuarioId]);
             $this->portas->vizinhos->colaboradores->designar((int) $linha['colaborador_id'], (string) $linha['area']);
+
+            if ($linha['justificativa'] === null) {
+                $this->conferirCarga((int) $linha['colaborador_id'], (int) $linha['limite']);
+            }
+
             $this->portas->trilha->auditar($id, AcaoAuditada::CRIACAO, $usuarioId, [[], $linha]);
         });
 
-        $this->portas->avisos->recebida($id);
-
         return $id;
+    }
+
+    /**
+     * A carga relida dentro da transação, depois da fila travada pela designação: outra delegação ao mesmo
+     * colaborador, ao mesmo tempo e para outra prospecção, não o leva além do limite sem justificativa.
+     *
+     * @throws  DelegacaoRecusada  CARGA_MUDOU.
+     */
+    private function conferirCarga(int $colaboradorId, int $limite): void
+    {
+        $outras = ($this->filas->cargas([$colaboradorId], true)[$colaboradorId] ?? 0) - 1;
+
+        if ($outras >= $limite) {
+            throw new DelegacaoRecusada(DelegacaoRecusada::CARGA_MUDOU);
+        }
     }
 
     /**

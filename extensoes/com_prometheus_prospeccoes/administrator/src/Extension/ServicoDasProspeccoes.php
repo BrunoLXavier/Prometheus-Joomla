@@ -5,7 +5,9 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
+use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\QualificacaoGravadaEvent;
+use Prometheus\Biblioteca\Evento\RegistroMudouEvent;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\NovaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
@@ -74,11 +76,30 @@ trait ServicoDasProspeccoes
         Factory::getApplication()->getDispatcher()->dispatch($evento->getName(), $evento);
     }
 
+    /**
+     * A área gravada à mão, na ficha: quem a acompanha (a Delegação fecha a sugestão de redirecionamento) age na mesma
+     * transação, em nome de quem gravou; sem a resposta dele, a gravação volta.
+     *
+     * @throws  ProspeccaoRecusada  PONTE_INDISPONIVEL.
+     */
+    public function avisarMudanca(int $id): void
+    {
+        try {
+            $evento = new RegistroMudouEvent(Contexto::PROSPECCOES_PROSPECCAO, [$id]);
+            Factory::getApplication()->getDispatcher()->dispatch($evento->getName(), $evento);
+        } catch (\Throwable) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::PONTE_INDISPONIVEL);
+        }
+    }
+
     public function prospeccao(int $id): ?array
     {
         $prospeccao = $this->consulta()->prospeccao($id);
 
-        return $prospeccao === null ? null : $prospeccao + ['encerrada' => Etapas::final($prospeccao['status'])];
+        return $prospeccao === null ? null : $prospeccao + [
+            'encerrada'    => Etapas::final($prospeccao['status']),
+            'nomeDoStatus' => Text::_(ChavesDosTextos::STATUS[$prospeccao['status']] ?? $prospeccao['status']),
+        ];
     }
 
     public function trocarLider(int $id, int $colaboradorId): void

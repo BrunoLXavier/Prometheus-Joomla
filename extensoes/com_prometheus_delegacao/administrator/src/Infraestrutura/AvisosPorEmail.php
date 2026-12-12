@@ -12,6 +12,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\AvisosDaDelegacao;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
@@ -34,9 +35,9 @@ final class AvisosPorEmail implements AvisosDaDelegacao
 
     /** Modelo => as marcas que o texto pode usar. */
     public const MARCAS = [
-        self::RECEBIDA  => ['nome', 'quem', 'prospeccao', 'empresa', 'link'],
-        self::RECUSADA  => ['nome', 'quem', 'prospeccao', 'empresa', 'motivo', 'link'],
-        self::CANCELADA => ['nome', 'quem', 'prospeccao', 'empresa', 'motivo', 'link'],
+        self::RECEBIDA  => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'link'],
+        self::RECUSADA  => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'motivo', 'link'],
+        self::CANCELADA => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'motivo', 'link'],
     ];
 
     public function __construct(private readonly DatabaseInterface $db)
@@ -106,6 +107,8 @@ final class AvisosPorEmail implements AvisosDaDelegacao
             new IdiomaDoEmail(Factory::getContainer()->get(LanguageFactoryInterface::class)),
             $this->db
         );
+        // A área no idioma de quem recebe, como o resto do e-mail.
+        $marcas['area'] = Fontes::dosCampos()?->rotulo('area', $marcas['area'], $idioma ?: 'pt-BR') ?? $marcas['area'];
         $email->addTemplateData(['nome' => $usuario->name] + $marcas);
         $email->addRecipient($usuario->email, $usuario->name);
 
@@ -133,20 +136,24 @@ final class AvisosPorEmail implements AvisosDaDelegacao
                 ->loadUserById($quem)->name,
             'prospeccao' => (string) ($prospeccao['identificacao'] ?? ''),
             'empresa'    => (string) ($empresa['razaoSocial'] ?? ''),
+            'area'       => (string) $d->area,
             'motivo'     => (string) ($d->motivo ?? ''),
             'link'       => Uri::root() . 'administrator/' . $link,
         ];
     }
 
     /**
-     * @return  \stdClass|null  prospeccao_id, delegado_por, designado (a conta do colaborador designado) e o motivo.
+     * @return  \stdClass|null  prospeccao_id, delegado_por, área, designado (a conta do colaborador designado) e o
+     *                         motivo.
      */
     private function dados(int $delegacaoId): ?\stdClass
     {
         $db    = $this->db;
         $linha = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['d.prospeccao_id', 'd.colaborador_id', 'd.delegado_por', 'r.motivo']))
+                ->select(
+                    $db->quoteName(['d.prospeccao_id', 'd.colaborador_id', 'd.delegado_por', 'd.area', 'r.motivo'])
+                )
                 ->from($db->quoteName(Tabelas::DELEGACOES, 'd'))
                 ->join('LEFT', $db->quoteName(Tabelas::RESPOSTAS, 'r'), $db->quoteName('r.delegacao_id') . ' = '
                     . $db->quoteName('d.id'))

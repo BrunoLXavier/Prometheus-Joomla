@@ -42,8 +42,9 @@ interface RepositorioDeDelegacoes
 
     /**
      * @param   list<int>  $colaboradorIds
+     * @param   bool       $travar          Leitura que trava as linhas (dentro da transação da delegação).
      *
      * @return  array<int, int>  Colaborador => delegações da condução pendentes para ele.
      */
-    public function pendentesPara(array $colaboradorIds): array;
+    public function pendentesPara(array $colaboradorIds, bool $travar = false): array;
 }
