@@ -24,7 +24,7 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
 
     /** O que só os casos de uso gravam. */
     public const FIXOS = ['codigo', 'numero_cliente', 'ano', 'data_abertura', 'empresa_id', 'lider_id', 'demanda_id',
-        'porta_entrada', 'temperatura', 'resultado_aderencia', 'situacao', 'created', 'created_by',
+        'porta_entrada', 'temperatura', 'resultado_aderencia', 'trl_inicial', 'situacao', 'created', 'created_by',
         'percepcoes_registradas_em', 'temperatura_soma', 'temperatura_fator', 'temperatura_pontos',
         'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento'];
 

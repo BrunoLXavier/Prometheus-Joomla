@@ -90,7 +90,9 @@ class HtmlView extends BaseHtmlView
 
     /**
      * O rádio de uma linha da fila (mockup: a escolha fica na linha, junto da carga): o campo colaborador do formulário
-     * (um formulário por linha, com só a opção dela); as linhas dividem o nome, e a escolha é uma só.
+     * (um formulário por linha, com só a opção dela); as linhas dividem o nome, e a escolha é uma só. Sem required: o
+     * validador do Joomla confere cada rádio pelo próprio id e barraria as linhas não escolhidas; quem fica fora da
+     * fila (inclusive nenhum) o caso de uso recusa.
      *
      * @param   array{id: int, nome: string}  $linha  A linha da fila.
      */
@@ -98,10 +100,11 @@ class HtmlView extends BaseHtmlView
     {
         $id   = (int) $linha['id'];
         $xml  = new \SimpleXMLElement(
-            '<form><field name="colaborador" type="radio" layout="joomla.form.field.radiobasic" required="true"/></form>'
+            '<form><field name="colaborador" type="radio" layout="joomla.form.field.radiobasic"/></form>'
         );
         $xml->field->addAttribute('id', 'colaborador_' . $id);
-        $xml->field->addChild('option', htmlspecialchars($linha['nome'], ENT_XML1))->addAttribute('value', (string) $id);
+        $xml->field->addChild('option', htmlspecialchars($linha['nome'], ENT_XML1))
+            ->addAttribute('value', (string) $id);
         $form = new Form(DelegacaoComponent::OPCAO . '.escolha.' . $id);
         $form->load($xml);
 
