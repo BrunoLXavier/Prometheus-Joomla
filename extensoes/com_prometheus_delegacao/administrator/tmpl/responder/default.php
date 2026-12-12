@@ -10,10 +10,12 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\UserFactoryInterface;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
- * Responder a delegação (mockup "Responder a delegação"): empresa, etapa, área, quem delegou e quando, e a carga de
- * quem responde, já contando esta. Recusar pede o motivo pelo diálogo.
+ * Responder a delegação (mockup "Responder a delegação"): empresa, status, qualificação (resultado, área e natureza),
+ * quem delegou e quando, e a carga de quem responde, já contando esta; cada rótulo com o seu ⓘ. Recusar pede o
+ * motivo pelo diálogo.
  *
  * @var \Prometheus\Component\Delegacao\Administrator\View\Responder\HtmlView $this
  */
@@ -22,8 +24,8 @@ $quem   = (string) Factory::getContainer()->get(UserFactoryInterface::class)->lo
 $ficha  = 'index.php?option=com_prometheus_prospeccoes&view=ficha&id=' . (int) $r['prospeccaoId'];
 $linhas = [
     'COM_PROMETHEUS_DELEGACAO_RESUMO_EMPRESA'      => $this->escape($r['empresa']),
-    'COM_PROMETHEUS_DELEGACAO_RESUMO_ETAPA'        => $this->escape($r['etapa']),
-    'COM_PROMETHEUS_DELEGACAO_RESUMO_AREA'         => $this->escape($r['area']),
+    'COM_PROMETHEUS_DELEGACAO_RESUMO_STATUS'       => $this->escape($r['status']),
+    'COM_PROMETHEUS_DELEGACAO_RESUMO_QUALIFICACAO' => $this->escape($r['qualificacao']),
     'COM_PROMETHEUS_DELEGACAO_RESUMO_DELEGADA_POR' => Text::sprintf(
         'COM_PROMETHEUS_DELEGACAO_QUEM_QUANDO',
         $this->escape($quem),
@@ -41,7 +43,7 @@ $linhas = [
         </p>
         <dl class="row mb-0">
             <?php foreach ($linhas as $rotulo => $valor) : ?>
-                <dt class="col-sm-3"><?php echo Text::_($rotulo); ?></dt>
+                <dt class="col-sm-3"><?php echo Text::_($rotulo) . Dica::html($rotulo); ?></dt>
                 <dd class="col-sm-9"><?php echo $valor; ?></dd>
             <?php endforeach; ?>
         </dl>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<form>
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
     <fields name="filter">
         <field
             name="search"
@@ -7,6 +7,34 @@
             inputmode="search"
             label="COM_PROMETHEUS_DELEGACAO_FILTRO_BUSCA"
             hint="COM_PROMETHEUS_DELEGACAO_FILTRO_BUSCA"
+        />
+        <field
+            name="tipo"
+            type="Dominio"
+            dominio="tipo_delegacao"
+            label="COM_PROMETHEUS_DELEGACAO_COLUNA_TIPO"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_DELEGACAO_FILTRO_TIPO</option>
+        </field>
+        <!-- As opções são as contas que delegaram as linhas da aba (MinhasModel::quemDelegou()). -->
+        <field
+            name="delegou"
+            type="list"
+            label="COM_PROMETHEUS_DELEGACAO_COLUNA_DELEGADA_POR"
+            filter="integer"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_DELEGACAO_FILTRO_DELEGOU</option>
+        </field>
+        <field
+            name="desde"
+            type="calendar"
+            label="COM_PROMETHEUS_DELEGACAO_FILTRO_DESDE"
+            hint="COM_PROMETHEUS_DELEGACAO_FILTRO_DESDE"
+            format="%Y-%m-%d"
+            filter="string"
+            onchange="this.form.submit();"
         />
     </fields>
     <fields name="list">
@@ -28,5 +56,12 @@
             <option value="situacao ASC">COM_PROMETHEUS_DELEGACAO_ORDEM_SITUACAO_ASC</option>
             <option value="situacao DESC">COM_PROMETHEUS_DELEGACAO_ORDEM_SITUACAO_DESC</option>
         </field>
+        <field
+            name="limit"
+            type="limitbox"
+            label="JGLOBAL_LIST_LIMIT"
+            default="25"
+            onchange="this.form.submit();"
+        />
     </fields>
 </form>

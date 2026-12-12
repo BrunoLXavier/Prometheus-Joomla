@@ -88,18 +88,32 @@ class HtmlView extends BaseHtmlView
         return $fonte === null ? $this->area : $fonte->rotulo('area', $this->area);
     }
 
+    /**
+     * O rádio de uma linha da fila (mockup: a escolha fica na linha, junto da carga): o campo colaborador do formulário
+     * (um formulário por linha, com só a opção dela); as linhas dividem o nome, e a escolha é uma só.
+     *
+     * @param   array{id: int, nome: string}  $linha  A linha da fila.
+     */
+    public function escolha(array $linha): string
+    {
+        $id   = (int) $linha['id'];
+        $xml  = new \SimpleXMLElement(
+            '<form><field name="colaborador" type="radio" layout="joomla.form.field.radiobasic" required="true"/></form>'
+        );
+        $xml->field->addAttribute('id', 'colaborador_' . $id);
+        $xml->field->addChild('option', htmlspecialchars($linha['nome'], ENT_XML1))->addAttribute('value', (string) $id);
+        $form = new Form(DelegacaoComponent::OPCAO . '.escolha.' . $id);
+        $form->load($xml);
+
+        return $form->getInput('colaborador', null, (string) $this->form->getValue('colaborador'));
+    }
+
     private function delegar(): Form
     {
         $form     = $this->formulario('delegar');
-        $campo    = $form->getXml()->xpath('//field[@name="colaborador"]')[0] ?? null;
         $app      = Factory::getApplication();
         $digitado = $app instanceof CMSWebApplicationInterface
             ? (array) $app->getUserState(DelegacaoComponent::DIGITADO, []) : [];
-
-        foreach ($this->fila['linhas'] as $linha) {
-            $campo?->addChild('option', htmlspecialchars($linha['nome'], ENT_QUOTES, 'UTF-8'))
-                ->addAttribute('value', (string) $linha['id']);
-        }
 
         $form->setValue('area', null, $this->area);
         $form->setValue('colaborador', null, $this->fila['sugerido'] ?: null);

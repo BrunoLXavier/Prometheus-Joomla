@@ -18,7 +18,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesService;
 /**
  * Minhas delegações (RF-DEL-008): o que outros delegaram a quem vê, aguardando resposta, e o que ele já respondeu;
  * para quem delega, as pendentes, que pode cancelar. Montada em memória: a prospecção e a empresa vêm dos serviços
- * dos outros componentes, e a lista de uma pessoa é curta.
+ * dos outros componentes; a busca, os filtros e a página se aplicam depois.
  */
 class MinhasModel extends ModeloDeLista
 {
@@ -33,6 +33,8 @@ class MinhasModel extends ModeloDeLista
     private const RESPOSTAS  = '#__prometheus_delegacao_resposta';
     private const RESPONDIDAS = ['aceita', 'recusada', 'cancelada'];
 
+    private int $total = 0;
+
     /**
      * @param   mixed  ...$argumentos  Os do construtor do ListModel, repassados sem mudança.
      */
@@ -40,7 +42,7 @@ class MinhasModel extends ModeloDeLista
     {
         parent::__construct(...$argumentos);
 
-        $this->filter_fields = self::ORDENAVEIS;
+        $this->filter_fields = [...self::ORDENAVEIS, 'tipo', 'delegou', 'desde'];
     }
 
     /**
@@ -59,18 +61,18 @@ class MinhasModel extends ModeloDeLista
 
     /**
      * @return  list<\stdClass>  id, prospeccao_id, prospeccao, empresa, tipo, pessoa (quem delegou; na aba das
-     *                           delegadas, o designado), desde, situacao e respondida_em, na ordem pedida.
+     *                           delegadas, o designado), desde, situacao e respondida_em: a página pedida, filtrada e
+     *                           na ordem pedida.
      */
     public function itens(int $usuarioId): array
     {
         $aba   = (string) $this->state->get('aba');
-        $busca = mb_strtolower(trim((string) $this->state->get('filter.search')));
         $itens = [];
 
         foreach ($this->linhas($aba, $this->colaborador($usuarioId)) as $linha) {
             $this->completar($linha, $aba);
 
-            if ($busca === '' || str_contains(mb_strtolower($linha->prospeccao . ' ' . $linha->empresa), $busca)) {
+            if ($this->passa($linha)) {
                 $itens[] = $linha;
             }
         }
@@ -80,8 +82,61 @@ class MinhasModel extends ModeloDeLista
         $sinal = strtoupper((string) $this->state->get('list.direction')) === 'ASC' ? 1 : -1;
         usort($itens, static fn (\stdClass $a, \stdClass $b): int => $sinal
             * (strnatcasecmp((string) $a->{$campo}, (string) $b->{$campo}) ?: strcmp($a->desde, $b->desde)));
+        $this->total = \count($itens);
+        $limite      = (int) $this->state->get('list.limit');
 
-        return $itens;
+        return \array_slice($itens, $this->getStart(), $limite > 0 ? $limite : null);
+    }
+
+    /**
+     * Quantas a lista filtrada tem, para a paginação: a lista é montada em memória (itens()).
+     *
+     * @return  int
+     */
+    public function getTotal()
+    {
+        return $this->total;
+    }
+
+    /**
+     * @return  array<int, string>  Conta => nome de quem delegou as linhas da aba, para o filtro "Delegada por".
+     */
+    public function quemDelegou(int $usuarioId): array
+    {
+        $contas = [];
+
+        foreach ($this->linhas((string) $this->state->get('aba'), $this->colaborador($usuarioId)) as $linha) {
+            $contas[(int) $linha->delegado_por] = (string) $linha->delegou;
+        }
+
+        asort($contas, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $contas;
+    }
+
+    private function passa(\stdClass $linha): bool
+    {
+        $busca   = mb_strtolower(trim((string) $this->state->get('filter.search')));
+        $tipo    = (string) $this->state->get('filter.tipo');
+        $delegou = (int) $this->state->get('filter.delegou');
+        $desde   = (string) $this->state->get('filter.desde');
+
+        return ($busca === '' || str_contains(mb_strtolower($linha->prospeccao . ' ' . $linha->empresa), $busca))
+            && ($tipo === '' || $linha->tipo === $tipo)
+            && ($delegou === 0 || (int) $linha->delegado_por === $delegou)
+            && ($desde === '' || (string) $linha->desde >= $this->inicioDoDia($desde));
+    }
+
+    /**
+     * O dia escolhido começa à meia-noite no fuso do site; a data gravada está em UTC.
+     */
+    private function inicioDoDia(string $dia): string
+    {
+        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $dia, new \DateTimeZone(
+            (string) Factory::getApplication()->get('offset', 'UTC') ?: 'UTC'
+        ));
+
+        return $data === false ? '' : $data->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 
     /**

@@ -2,7 +2,10 @@
 
 // Override de administrator/modules/mod_menu/tmpl/default_submenu.php (Joomla 6.2.2): o núcleo só desenha a contagem
 // (ajax-badge do preset) em item com target ou sem link, e o "Minhas delegações" do menu "Prometheus" é um link
-// comum. A única mudança é a contagem também no link comum. O resto é o original.
+// comum. Mudança de comportamento: a contagem também no link comum, em qualquer item com ajax-badge (hoje só o do
+// Prometheus: o preset prometheus.xml não inclui o system). Mudança de forma: linhas quebradas em 120 colunas, o
+// elseif do separador sem a condição que já era sempre verdadeira e o id do submenu convertido em texto antes do
+// strtolower(). A cada minor, compare com o original.
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;

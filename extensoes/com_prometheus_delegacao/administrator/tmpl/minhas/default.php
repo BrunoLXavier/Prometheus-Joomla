@@ -143,6 +143,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns')->useScrip
                 <?php endforeach; ?>
                 </tbody>
             </table>
+            <?php echo $this->pagination->getListFooter(); ?>
         <?php endif; ?>
     </div>
     <input type="hidden" name="task" value="">

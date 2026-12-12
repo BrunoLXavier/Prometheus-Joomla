@@ -40,6 +40,11 @@ class HtmlView extends BaseHtmlView
      */
     public $state;
 
+    /**
+     * @var \Joomla\CMS\Pagination\Pagination
+     */
+    public $pagination;
+
     /** @var array<string, int>  Aba => quantas. */
     public array $contagens = [];
 
@@ -67,12 +72,28 @@ class HtmlView extends BaseHtmlView
         $this->state->set('aba', $this->aba);
         $this->items         = $model->itens($usuario);
         $this->contagens     = $model->contagens($usuario);
+        $this->pagination    = $model->getPagination();
         $this->filterForm    = $model->getFilterForm();
         $this->activeFilters = $model->getActiveFilters();
+        $this->opcoesDeQuemDelegou($model->quemDelegou($usuario));
 
         $this->addToolbar();
 
         parent::display($tpl);
+    }
+
+    /**
+     * As contas que delegaram as linhas da aba, como opções do filtro "Delegada por".
+     *
+     * @param   array<int, string>  $contas  Conta => nome.
+     */
+    private function opcoesDeQuemDelegou(array $contas): void
+    {
+        $campo = $this->filterForm?->getXml()->xpath('//field[@name="delegou"]')[0] ?? null;
+
+        foreach ($campo === null ? [] : $contas as $id => $nome) {
+            $campo->addChild('option', htmlspecialchars($nome, ENT_XML1))->addAttribute('value', (string) $id);
+        }
     }
 
     private function addToolbar(): void
