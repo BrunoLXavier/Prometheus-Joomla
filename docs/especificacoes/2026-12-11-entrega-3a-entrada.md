@@ -100,7 +100,7 @@ O padrão de lista e edição das entregas 1 e 2 vale em todas as telas (inativa
 ### `com_prometheus_delegacao` (condução)
 
 - **Delegar** (RF-DEL-001 a 006, RN-34, 36 a 38, RN-78): a fila de condução da área principal, com a carga de cada um (prospecções a partir da Apresentação em que é Líder, mais as delegações pendentes para ele) contra `conducao.limite_por_lider`; sugere o primeiro com carga abaixo do limite; escolher alguém com carga cheia exige justificativa; fila esgotada registra a decisão da gestão como exceção, com justificativa e o valor do domínio `decisao_fila_esgotada`. Ao delegar, o designado vai para o fim da fila e recebe o aviso.
-- **Minhas delegações** (RF-DEL-008): as pendentes para mim e o histórico; o número das pendentes no item do menu. Quem delegou e a Coordenação cancelam a pendente, com motivo.
+- **Minhas delegações** (RF-DEL-008): as pendentes para mim e o histórico; o número das pendentes no item do menu. A Coordenação e o Administrador cancelam a pendente, com motivo; a prospecção que se encerra a cancela sozinha.
 - **Responder:** aceitar torna a pessoa Líder e marca a data da delegação (RN-02); recusar exige motivo e avisa quem delegou. O resumo da prospecção aparece na tela.
 - **Aviso por e-mail** (decisão 3B): modelos do `com_mails` nos três idiomas, editáveis pelo Administrador em Sistema › Modelos de e-mail, no idioma de quem recebe: delegação recebida, recusa e cancelamento (para quem delegou). Falha no envio não desfaz a delegação; vai para o log e a lista continua mostrando a pendente.
 - **Redirecionamento** (RF-DEL-009, RN-33): se a área principal não for a do Líder, a ficha mostra a sugestão aos aptos da área; o primeiro que assumir, com carga abaixo do limite, vira Líder; a troca manual da área fecha a sugestão aberta.
@@ -123,7 +123,7 @@ O padrão de lista e edição das entregas 1 e 2 vale em todas as telas (inativa
 - **Parâmetros:** `temperatura.*` (pontuação mínima e fator de tempo, D-28), `sessao.minutos_aviso`, `cotacao.ptax_ligada`.
 - **Workflow:** o fluxo da prospecção no `com_workflow` com os 7 estágios e as transições das etapas 1 e 2 (e as de encerramento a partir delas), com os requisitos semeados.
 - **ACL:** registrar demanda e responder o questionário: internos menos o Leitor; delegar e cancelar: Coordenação e Administrador; decidir a aderência e enquadrar: Coordenação e Administrador; transição fora do quadro: Coordenação; versões do questionário: Administrador; dispensar: o grupo de dispensa de cada requisito; lista Dispensas: quem tem acesso às Regras e quem está no grupo de dispensa de algum requisito (este só encerra as que concedeu; o Administrador encerra qualquer uma); o perfil Empresa / Parceiro convidado não vê nada da Entrada.
-- **Menu "Prometheus":** grupo "Entrada" com Prospecções, Registrar demanda e Minhas delegações; Versões do questionário num grupo próprio, "Questionário", ao lado dos grupos do processo; Dispensas no grupo "Regras", depois de Requisitos da transição (como no mockup).
+- **Menu "Prometheus":** grupo "Entrada" com Prospecções e Registrar demanda; Minhas delegações num grupo próprio, "Delegação" (como no mockup); Versões do questionário num grupo próprio, "Questionário", ao lado dos grupos do processo; Dispensas no grupo "Regras", depois de Requisitos da transição (como no mockup).
 - **Pacote 1.2.0:** acrescenta os três componentes; a atualização sobre o 1.1.0 da AL_XAVIER cria as tabelas novas e mantém os dados das entregas 1 e 2.
 
 ## Regras de negócio
