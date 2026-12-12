@@ -75,6 +75,15 @@
             <option value="encerradas">COM_PROMETHEUS_PROSPECCOES_FILTRO_ENCERRADAS</option>
             <option value="todas">COM_PROMETHEUS_PROSPECCOES_FILTRO_TODAS</option>
         </field>
+        <field
+            name="atualizada"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_FILTRO_ATUALIZADA_LABEL"
+            hint="COM_PROMETHEUS_PROSPECCOES_FILTRO_ATUALIZADA_LABEL"
+            format="%Y-%m-%d"
+            filter="string"
+            onchange="this.form.submit();"
+        />
     </fields>
     <fields name="list">
         <field
@@ -88,8 +97,8 @@
             <option value="a.codigo DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_CODIGO_DESC</option>
             <option value="a.empresa_id ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_EMPRESA_ASC</option>
             <option value="a.empresa_id DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_EMPRESA_DESC</option>
-            <option value="s.ordering ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_ETAPA_ASC</option>
-            <option value="s.ordering DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_ETAPA_DESC</option>
+            <option value="s.ordering ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_STATUS_ASC</option>
+            <option value="s.ordering DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_STATUS_DESC</option>
             <option value="a.lider_id ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_LIDER_ASC</option>
             <option value="a.lider_id DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_LIDER_DESC</option>
             <option value="a.temperatura ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_TEMPERATURA_ASC</option>

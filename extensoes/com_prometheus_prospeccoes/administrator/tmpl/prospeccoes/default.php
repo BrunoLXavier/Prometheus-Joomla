@@ -57,7 +57,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         <th scope="col">
                             <?php echo HTMLHelper::_(
                                 'searchtools.sort',
-                                'COM_PROMETHEUS_PROSPECCOES_COLUNA_ETAPA',
+                                'COM_PROMETHEUS_PROSPECCOES_COLUNA_STATUS',
                                 's.ordering',
                                 $direcao,
                                 $ordem
@@ -127,7 +127,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">
-                                <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_COLUNA_ETAPA'); ?>
+                                <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_COLUNA_STATUS'); ?>
                             </span>
                             <span class="badge <?php echo $finais[$item->status] ?? 'bg-info'; ?>">
                                 <?php echo $this->escape($item->rotuloStatus ?: $semValor); ?>

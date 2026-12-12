@@ -147,14 +147,14 @@ Esta tarefa depende do `ProspeccoesService` da tarefa 3.6: faça a 3.6 antes, ou
 ## Andamento
 
 - [x] Especificação e plano aprovados
-- [ ] 3.1 Padrão de telas
-- [ ] 3.2 Aviso de sessão
-- [ ] 3.3 PTAX
-- [ ] 3.4 Dispensas
-- [ ] 3.5 Demandas
-- [ ] 3.6 Prospecções: ficha, workflow e Triagem
-- [ ] 3.7 Prospecções: Apresentação e temperatura
-- [ ] 3.8 Delegação
-- [ ] 3.9 Pacote, instalação e roteiro
+- [x] 3.1 Padrão de telas
+- [x] 3.2 Aviso de sessão
+- [x] 3.3 PTAX
+- [x] 3.4 Dispensas
+- [x] 3.5 Demandas
+- [x] 3.6 Prospecções: ficha, workflow e Triagem
+- [x] 3.7 Prospecções: Apresentação e temperatura
+- [x] 3.8 Delegação
+- [x] 3.9 Pacote, instalação e roteiro
 - [ ] Verificado pelo Bruno
 - [ ] 3.10 Testes

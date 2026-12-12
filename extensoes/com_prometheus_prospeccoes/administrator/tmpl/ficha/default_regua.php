@@ -11,7 +11,8 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
  * A régua das 7 etapas (RI-52, RI-10): no computador, uma faixa que quebra o texto e nunca rola; no celular, "Etapa N
- * de 7" com o nome, desde quando está nela e a barra. A etapa já feita abre na janela o que se registrou nela.
+ * de 7" com o nome, desde quando está nela, a barra e um botão por etapa feita. A etapa já feita abre na janela o que
+ * se registrou nela.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -34,6 +35,24 @@ $total  = \count($etapas);
         <?php endif; ?>
     </p>
     <progress class="d-md-none w-100" max="<?php echo $total; ?>" value="<?php echo $atual + 1; ?>"></progress>
+    <ul class="d-md-none list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
+        <?php foreach (array_slice($etapas, 0, $atual, true) as $k => $etapa) :
+            if (!isset(DadosDaProspeccao::SECOES_DA_ETAPA[$etapa])) {
+                continue;
+            }
+            ?>
+            <li>
+                <button type="button" class="btn btn-sm btn-success"
+                    title="<?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_ETAPA'); ?>"
+                    <?php echo $this->janela(
+                        $this->pagina('etapa', '&etapa=' . $etapa),
+                        Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ETAPA', $k + 1, Rotulos::etapa($etapa))
+                    ); ?>>
+                    <?php echo $k + 1; ?> <?php echo $this->escape(Rotulos::etapa($etapa)); ?>
+                </button>
+            </li>
+        <?php endforeach; ?>
+    </ul>
     <ol class="d-none d-md-flex list-unstyled gap-1 mb-0">
         <?php foreach ($etapas as $k => $etapa) :
             $nome  = $this->escape(Rotulos::etapa($etapa));

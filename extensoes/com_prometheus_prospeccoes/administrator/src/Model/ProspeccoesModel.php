@@ -48,7 +48,8 @@ class ProspeccoesModel extends ModeloDeLista
 
     protected function getStoreId($id = '')
     {
-        $filtros = ['search', 'etapa', 'lider_id', 'area', 'temperatura', 'empresa_id', 'porta_entrada', 'situacao'];
+        $filtros = ['search', 'etapa', 'lider_id', 'area', 'temperatura', 'empresa_id', 'porta_entrada', 'situacao',
+            'atualizada'];
 
         foreach ($filtros as $f) {
             $id .= ':' . $this->getState('filter.' . $f);
@@ -88,6 +89,7 @@ class ProspeccoesModel extends ModeloDeLista
 
         $this->filtrar($consulta);
         $this->filtrarSituacao($consulta);
+        $this->filtrarAtualizada($consulta);
         $this->buscar($consulta);
 
         return $consulta;
@@ -134,6 +136,23 @@ class ProspeccoesModel extends ModeloDeLista
         if ($etapa !== '' && $componente instanceof ProspeccoesComponent) {
             $consulta->whereIn($db->quoteName('w.stage_id'), $componente->estagiosDaEtapa($etapa) ?: [0]);
         }
+    }
+
+    /** Atualizada desde o dia escolhido (no fuso do site): a última gravação é `modified`, que está em UTC. */
+    private function filtrarAtualizada(QueryInterface $consulta): void
+    {
+        $dia  = (string) $this->getState('filter.atualizada');
+        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $dia, new \DateTimeZone(
+            (string) Factory::getApplication()->get('offset', 'UTC') ?: 'UTC'
+        ));
+
+        if ($data === false) {
+            return;
+        }
+
+        $db     = $this->getDatabase();
+        $inicio = $data->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $consulta->where($db->quoteName('a.modified') . ' >= ' . $db->quote($inicio));
     }
 
     /**

@@ -6,7 +6,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <description>PKG_PROMETHEUS_XML_DESCRIPTION</description>
     <scriptfile>script.php</scriptfile>
     <blockChildUninstall>true</blockChildUninstall>
