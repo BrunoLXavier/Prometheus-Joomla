@@ -154,15 +154,16 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * As perguntas de uso (exclusão definitiva, troca da moeda base, empresa nova), a carga dos colaboradores e o aviso
-     * de registro mudado: cada componente que ouve responde no próprio evento; a falha de um chega a quem perguntou
-     * (recusar), que não pode concluir sem a resposta dele.
+     * As perguntas (exclusão definitiva, moeda base, empresa nova, carga) e o aviso de registro mudado: cada componente
+     * que ouve responde no próprio evento; a falha de um chega a quem perguntou (recusar). No aviso, o componente que
+     * não inicia (já no log) é pulado, senão travaria toda transição; a exceção de quem ouve desfaz a gravação.
      */
     public function repassarPergunta(Event $event): void
     {
         [$interface, $metodo] = self::PERGUNTAS[$event->getName()];
+        $falhou               = $event instanceof RegistroMudouEvent ? static fn () => null : $this->recusar(...);
 
-        foreach ($this->componentesQue($interface, $this->recusar(...)) as $componente) {
+        foreach ($this->componentesQue($interface, $falhou) as $componente) {
             $componente->$metodo($event);
         }
     }

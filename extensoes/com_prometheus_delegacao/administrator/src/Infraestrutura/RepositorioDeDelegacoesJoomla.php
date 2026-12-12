@@ -22,6 +22,9 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
 {
     private const CHAVE_REPETIDA = 1062;
 
+    /** Impasse do InnoDB: o código do MySQL (mysqli) e o SQLSTATE (PDO). */
+    private const IMPASSE = [1213, 40001];
+
     private const COLUNAS = ['id', 'prospeccao_id', 'colaborador_id', 'area', 'situacao', 'origem', 'delegado_por',
         'delegado_em'];
 
@@ -114,7 +117,7 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
             ->group($db->quoteName('colaborador_id'));
         // A leitura que trava vê o que outra transação acabou de confirmar, não a foto do começo desta; a consulta leva
         // os valores no texto (inteiros e o valor citado), porque o FOR UPDATE acrescentado ao texto perderia os binds.
-        $linhas    = $db->setQuery($travar ? $consulta . ' FOR UPDATE' : $consulta)->loadObjectList();
+        $linhas    = $this->travando($travar ? $consulta . ' FOR UPDATE' : (string) $consulta);
         $pendentes = [];
 
         foreach ($linhas as $linha) {
@@ -122,6 +125,23 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
         }
 
         return $pendentes;
+    }
+
+    /**
+     * Duas delegações ao mesmo colaborador ao mesmo tempo podem travar uma à outra na releitura da carga; o banco
+     * desfaz uma delas, que vira a recusa da carga que mudou, e não um erro.
+     *
+     * @return  list<object>
+     */
+    private function travando(string $consulta): array
+    {
+        try {
+            return $this->db->setQuery($consulta)->loadObjectList();
+        } catch (\RuntimeException $erro) {
+            throw \in_array($erro->getCode(), self::IMPASSE, true)
+                ? new DelegacaoRecusada(DelegacaoRecusada::CARGA_MUDOU)
+                : $erro;
+        }
     }
 
     /**

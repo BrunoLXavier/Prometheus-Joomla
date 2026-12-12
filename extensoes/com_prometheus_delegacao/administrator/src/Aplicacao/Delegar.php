@@ -69,8 +69,9 @@ final class Delegar
 
         $this->portas->trilha->transacao->executar(function () use (&$id, $linha, $usuarioId): void {
             $this->fecharSugestao((int) $linha['prospeccao_id'], $usuarioId);
-            $id = $this->portas->delegacoes->inserir($linha + ['delegado_por' => $usuarioId]);
+            // A fila se trava antes da inserção: duas delegações na mesma área não chegam a travar uma à outra.
             $this->portas->vizinhos->colaboradores->designar((int) $linha['colaborador_id'], (string) $linha['area']);
+            $id = $this->portas->delegacoes->inserir($linha + ['delegado_por' => $usuarioId]);
 
             if ($linha['justificativa'] === null) {
                 $this->conferirCarga((int) $linha['colaborador_id'], (int) $linha['limite']);

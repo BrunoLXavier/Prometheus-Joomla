@@ -131,6 +131,7 @@ final class Prometheus extends CMSPlugin implements SubscriberInterface
             Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
             Log::add('transição: ' . $erro::class . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus');
             $this->getApplication()->enqueueMessage(Text::_('PLG_WORKFLOW_PROMETHEUS_DEPOIS_INDISPONIVEL'), 'error');
+            TransicaoComHistorico::avisarRecusa();
 
             throw new HistoricoNaoGravado('depois da transição', 0, $erro);
         }

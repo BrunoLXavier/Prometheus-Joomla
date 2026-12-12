@@ -102,8 +102,10 @@ class HtmlView extends BaseHtmlView
         $xml  = new \SimpleXMLElement(
             '<form><field name="colaborador" type="radio" layout="joomla.form.field.radiobasic"/></form>'
         );
-        $xml->field->addAttribute('id', 'colaborador_' . $id);
-        $xml->field->addChild('option', htmlspecialchars($linha['nome'], ENT_XML1))
+        // O sufixo evita que o rádio de uma linha (id + índice) repita o grupo de outra (12 + 0 = 120).
+        $xml->field->addAttribute('id', 'colaborador_' . $id . '_linha');
+        // O radiobasic imprime o texto da opção sem escape: o nome vai escapado para o HTML, e de novo para o XML.
+        $xml->field->addChild('option', htmlspecialchars($this->escape($linha['nome']), ENT_XML1))
             ->addAttribute('value', (string) $id);
         $form = new Form(DelegacaoComponent::OPCAO . '.escolha.' . $id);
         $form->load($xml);
