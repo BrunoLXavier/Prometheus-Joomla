@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Delegar a condução, registrar a fila esgotada e cancelar a delegação de outro são da Coordenação
+     (prometheus.delegar); responder a delegação recebida e assumir o redirecionamento são de quem conduz
+     (prometheus.responder), e a identidade fecha a ação: só o designado responde. A delegação não se edita nem se
+     apaga: só muda de situação. -->
+<access component="com_prometheus_delegacao">
+    <section name="component">
+        <action name="core.admin" title="JACTION_ADMIN" />
+        <action name="core.options" title="JACTION_OPTIONS" />
+        <action name="core.manage" title="JACTION_MANAGE" />
+        <action name="prometheus.delegar" title="COM_PROMETHEUS_DELEGACAO_ACAO_DELEGAR" />
+        <action name="prometheus.responder" title="COM_PROMETHEUS_DELEGACAO_ACAO_RESPONDER" />
+    </section>
+</access>

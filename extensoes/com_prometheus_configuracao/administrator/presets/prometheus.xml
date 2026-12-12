@@ -25,6 +25,16 @@
                 scope="edit"
             />
         </menuitem>
+        <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_DELEGACAO" type="heading">
+            <!-- A contagem das delegações que aguardam a resposta de quem vê (o núcleo põe um visto quando é zero). -->
+            <menuitem
+                title="COM_PROMETHEUS_CONFIGURACAO_MENU_MINHAS_DELEGACOES"
+                type="component"
+                element="com_prometheus_delegacao"
+                link="index.php?option=com_prometheus_delegacao&amp;view=minhas"
+                ajax-badge="index.php?option=com_prometheus_delegacao&amp;task=delegacao.contagem&amp;format=json"
+            />
+        </menuitem>
         <menuitem title="COM_PROMETHEUS_CONFIGURACAO_MENU_GRUPO_QUESTIONARIO" type="heading">
             <menuitem
                 title="COM_PROMETHEUS_CONFIGURACAO_MENU_VERSOES_DO_QUESTIONARIO"

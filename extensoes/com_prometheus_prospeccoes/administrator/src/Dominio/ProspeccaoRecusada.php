@@ -23,6 +23,7 @@ final class ProspeccaoRecusada extends \DomainException
     public const LIDER_INATIVO         = 'lider_inativo';
     public const DATA_FUTURA           = 'data_futura';
     public const REGUA_INVALIDA        = 'regua_invalida';
+    public const PONTE_INDISPONIVEL    = 'ponte_indisponivel';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {

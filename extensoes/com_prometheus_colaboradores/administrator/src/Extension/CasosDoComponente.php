@@ -16,6 +16,7 @@ use Prometheus\Biblioteca\Joomla\Adaptador\RepositorioInativavelJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\ConferirColaborador;
+use Prometheus\Component\Colaboradores\Administrator\Aplicacao\DesignarNaFila;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\GravarPerfil;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\MudancaComFilas;
 use Prometheus\Component\Colaboradores\Administrator\Aplicacao\PortasDasFilas;
@@ -60,6 +61,11 @@ final class CasosDoComponente
     public function reordenarFila(): ReordenarFila
     {
         return new ReordenarFila($this->portasDasFilas(), $this->transacao());
+    }
+
+    public function designarNaFila(): DesignarNaFila
+    {
+        return new DesignarNaFila($this->portasDasFilas(), $this->transacao());
     }
 
     /**

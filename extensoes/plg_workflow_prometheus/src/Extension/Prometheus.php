@@ -4,8 +4,11 @@ namespace Prometheus\Plugin\Workflow\Prometheus\Extension;
 
 use Joomla\CMS\Event\Workflow\WorkflowTransitionEvent;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
+use Prometheus\Biblioteca\Auditoria\HistoricoNaoGravado;
+use Prometheus\Biblioteca\Evento\RegistroMudouEvent;
 use Prometheus\Biblioteca\Joomla\Fluxo\TransicaoComHistorico;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -107,6 +110,31 @@ final class Prometheus extends CMSPlugin implements SubscriberInterface
             array_map('intval', (array) $event->getArgument('pks')),
             $antes
         );
+
+        $this->avisarMudanca($contexto, array_map('intval', (array) $event->getArgument('pks')));
+    }
+
+    /**
+     * Na mesma transação, quem acompanha o status (a Delegação fecha a pendente da prospecção encerrada); se um deles
+     * falha, a transição volta, como sem o histórico.
+     *
+     * @param   list<int>  $pks  Registros da transição.
+     *
+     * @throws  HistoricoNaoGravado
+     */
+    private function avisarMudanca(string $contexto, array $pks): void
+    {
+        try {
+            $evento = new RegistroMudouEvent($contexto, $pks);
+            $this->getApplication()->getDispatcher()->dispatch($evento->getName(), $evento);
+        } catch (\Throwable $erro) {
+            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+            Log::add('transição: ' . $erro::class . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus');
+            $this->getApplication()->enqueueMessage(Text::_('PLG_WORKFLOW_PROMETHEUS_DEPOIS_INDISPONIVEL'), 'error');
+            TransicaoComHistorico::avisarRecusa();
+
+            throw new HistoricoNaoGravado('depois da transição', 0, $erro);
+        }
     }
 
     private function recusar(WorkflowTransitionEvent $event): void

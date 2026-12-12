@@ -9,17 +9,24 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Database\DatabaseAwareTrait;
+use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\CargaDoColaboradorEvent;
 use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
 use Prometheus\Biblioteca\Evento\DinheiroEmOutraMoedaEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
+use Prometheus\Biblioteca\Evento\OuveCargaDoColaborador;
 use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveDinheiroEmOutraMoeda;
 use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
+use Prometheus\Biblioteca\Evento\OuveQualificacaoGravada;
+use Prometheus\Biblioteca\Evento\OuveRegistroMudou;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\ProspeccoesAceitasDaRaizEvent;
+use Prometheus\Biblioteca\Evento\QualificacaoGravadaEvent;
+use Prometheus\Biblioteca\Evento\RegistroMudouEvent;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\Joomla\Cotacao\BuscaDaPtax;
@@ -46,6 +53,16 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
      */
     private const LOG = 'prometheus';
 
+    /** Evento de pergunta => a interface de quem responde e o método dela (repassarPergunta). */
+    private const PERGUNTAS = [
+        UsoDoValorEvent::NOME               => [OuveUsoDoValor::class, 'usoDoValor'],
+        DinheiroEmOutraMoedaEvent::NOME     => [OuveDinheiroEmOutraMoeda::class, 'dinheiroEmOutraMoeda'],
+        DependenciasDoRegistroEvent::NOME   => [OuveDependenciasDoRegistro::class, 'dependenciasDoRegistro'],
+        ProspeccoesAceitasDaRaizEvent::NOME => [OuveProspeccoesAceitasDaRaiz::class, 'prospeccoesAceitasDaRaiz'],
+        CargaDoColaboradorEvent::NOME       => [OuveCargaDoColaborador::class, 'cargaDoColaborador'],
+        RegistroMudouEvent::NOME            => [OuveRegistroMudou::class, 'registroMudou'],
+    ];
+
     /** Grupo e elemento dos plugins carregados em toda requisição (carregarPlugins). */
     private const CARREGADOS = [
         ['content', 'prometheusauditoria'],
@@ -64,11 +81,8 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
             'onAjaxPrometheusficha'           => 'responderAoAjax',
             AbasDaFichaEvent::NOME            => 'abasDaFicha',
             RequisitosDaTransicaoEvent::NOME  => 'requisitosDaTransicao',
-            UsoDoValorEvent::NOME             => 'usoDoValor',
-            DinheiroEmOutraMoedaEvent::NOME   => 'dinheiroEmOutraMoeda',
-            DependenciasDoRegistroEvent::NOME => 'dependenciasDoRegistro',
-            ProspeccoesAceitasDaRaizEvent::NOME => 'prospeccoesAceitasDaRaiz',
-        ];
+            QualificacaoGravadaEvent::NOME    => 'qualificacaoGravada',
+        ] + array_fill_keys(array_keys(self::PERGUNTAS), 'repassarPergunta');
     }
 
     /**
@@ -140,42 +154,32 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param   UsoDoValorEvent  $event  Pergunta de quem usa um valor de domínio ou uma moeda.
+     * As perguntas (exclusão definitiva, moeda base, empresa nova, carga) e o aviso de registro mudado: cada componente
+     * que ouve responde no próprio evento; a falha de um chega a quem perguntou (recusar). No aviso, o componente que
+     * não inicia (já no log) é pulado, senão travaria toda transição; a exceção de quem ouve desfaz a gravação.
      */
-    public function usoDoValor(UsoDoValorEvent $event): void
+    public function repassarPergunta(Event $event): void
     {
-        foreach ($this->componentesQue(OuveUsoDoValor::class, $this->recusar(...)) as $componente) {
-            $componente->usoDoValor($event);
+        [$interface, $metodo] = self::PERGUNTAS[$event->getName()];
+        $falhou               = $event instanceof RegistroMudouEvent ? static fn () => null : $this->recusar(...);
+
+        foreach ($this->componentesQue($interface, $falhou) as $componente) {
+            $componente->$metodo($event);
         }
     }
 
     /**
-     * @param   DinheiroEmOutraMoedaEvent  $event  Pergunta de quem guarda dinheiro fora da moeda base.
+     * @param   QualificacaoGravadaEvent  $event  Aviso das Prospecções; a falha de quem ouve vai para o log e não
+     *                                            desfaz a gravação do questionário.
      */
-    public function dinheiroEmOutraMoeda(DinheiroEmOutraMoedaEvent $event): void
+    public function qualificacaoGravada(QualificacaoGravadaEvent $event): void
     {
-        foreach ($this->componentesQue(OuveDinheiroEmOutraMoeda::class, $this->recusar(...)) as $componente) {
-            $componente->dinheiroEmOutraMoeda($event);
-        }
-    }
+        // Quem falha já foi para o log (iniciar, chamar); o questionário segue gravado.
+        $registrar = static function (): void {
+        };
 
-    /**
-     * @param   DependenciasDoRegistroEvent  $event  Pergunta de quem cita um registro que se quer excluir.
-     */
-    public function dependenciasDoRegistro(DependenciasDoRegistroEvent $event): void
-    {
-        foreach ($this->componentesQue(OuveDependenciasDoRegistro::class, $this->recusar(...)) as $componente) {
-            $componente->dependenciasDoRegistro($event);
-        }
-    }
-
-    /**
-     * @param   ProspeccoesAceitasDaRaizEvent  $event  Pergunta das Empresas pelas prospecções Aceitas de uma raiz.
-     */
-    public function prospeccoesAceitasDaRaiz(ProspeccoesAceitasDaRaizEvent $event): void
-    {
-        foreach ($this->componentesQue(OuveProspeccoesAceitasDaRaiz::class, $this->recusar(...)) as $componente) {
-            $componente->prospeccoesAceitasDaRaiz($event);
+        foreach ($this->componentesQue(OuveQualificacaoGravada::class, $registrar) as $opcao => $componente) {
+            $this->chamar($opcao, fn () => $componente->qualificacaoGravada($event), $registrar);
         }
     }
 

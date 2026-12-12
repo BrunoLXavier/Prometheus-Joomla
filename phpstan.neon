@@ -46,3 +46,11 @@ parameters:
             paths:
                 - extensoes/*/tmpl/*
                 - extensoes/tpl_*/html/com_*
+        # Exceção: o CssMenu do mod_menu inclui o submenu (e o override dele) dentro do próprio renderSubmenu(), com
+        # $this; o item do menu recebe o escopo como propriedade dinâmica (MenusHelper), como no original do núcleo.
+        -
+            identifiers:
+                - property.protected
+                - property.notFound
+            paths:
+                - extensoes/tpl_prometheus_admin/html/mod_menu/default_submenu.php

@@ -14,10 +14,11 @@ interface FonteDosCampos extends RepositorioDeDominios
     /**
      * @param   string  $dominio  Código do domínio.
      * @param   string  $codigo   Código do valor, ativo ou inativo.
+     * @param   string  $idioma   Tag do idioma (o e-mail sai no de quem recebe); vazio, o de quem vê.
      *
-     * @return  string  Rótulo no idioma de quem vê.
+     * @return  string  Rótulo no idioma pedido.
      */
-    public function rotulo(string $dominio, string $codigo): string;
+    public function rotulo(string $dominio, string $codigo, string $idioma = ''): string;
 
     /**
      * @return  list<Moeda>  As moedas ativas, na ordem do cadastro.

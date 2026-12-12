@@ -71,6 +71,7 @@ final class ChavesDosTextos
         Recusa::LIDER_INATIVO         => 'COM_PROMETHEUS_PROSPECCOES_ERRO_LIDER_INATIVO',
         Recusa::DATA_FUTURA           => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DATA_FUTURA',
         Recusa::REGUA_INVALIDA        => 'COM_PROMETHEUS_PROSPECCOES_ERRO_REGUA_INVALIDA',
+        Recusa::PONTE_INDISPONIVEL    => 'COM_PROMETHEUS_PROSPECCOES_ERRO_PONTE_INDISPONIVEL',
     ];
 
     /** Requisito do quadro => descrição. */

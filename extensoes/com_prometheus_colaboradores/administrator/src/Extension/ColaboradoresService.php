@@ -33,4 +33,15 @@ interface ColaboradoresService
      * @return  list<array{id: int, rotulo: string}>  Os colaboradores ativos com o texto no nome.
      */
     public function buscar(string $texto, int $limite): array;
+
+    /**
+     * O colaborador designado vai para o fim da fila da área, com a data da última designação (RF-DEL-005), na
+     * transação de quem chama, com auditoria.
+     *
+     * @param   string  $area  Código da área de enquadramento.
+     * @param   string  $tipo  conducao ou execucao.
+     *
+     * @throws  \DomainException  Fila inexistente, colaborador fora dela ou fila mudada ao mesmo tempo (traduzida).
+     */
+    public function designar(int $colaboradorId, string $area, string $tipo): void;
 }

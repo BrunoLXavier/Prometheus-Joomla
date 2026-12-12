@@ -5,6 +5,7 @@ namespace Prometheus\Component\Colaboradores\Administrator\Extension;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Evento\Contexto;
@@ -16,6 +17,9 @@ use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\PerfilAdministrador;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
+use Prometheus\Component\Colaboradores\Administrator\Dominio\ChaveDaFila;
+use Prometheus\Component\Colaboradores\Administrator\Dominio\FilaRecusada;
+use Prometheus\Component\Colaboradores\Administrator\Dominio\TipoDeFila;
 use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\CadastroDeColaboradoresJoomla;
 use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\CargaPorEvento;
 use Prometheus\Component\Colaboradores\Administrator\Infraestrutura\ConsultaDosColaboradores;
@@ -192,6 +196,32 @@ class ColaboradoresComponent extends MVCComponent implements
     public function ordemAutomatica(int $filaId): array
     {
         return (new FilasDasAreasJoomla($this->container->get(DatabaseInterface::class)))->porId($filaId)->automatica();
+    }
+
+    public function designar(int $colaboradorId, string $area, string $tipo): void
+    {
+        $chave = new ChaveDaFila($area, TipoDeFila::from($tipo));
+        $db    = $this->container->get(DatabaseInterface::class);
+
+        try {
+            $this->casos()->transacao()->executar(function () use ($db, $colaboradorId, $chave): void {
+                // A fila trancada: duas designações na mesma área esperam uma pela outra, sem versão desatualizada.
+                (new FilasDasAreasJoomla($db))->travar($chave);
+                $this->casos()->designarNaFila()->executar(
+                    $colaboradorId,
+                    $chave,
+                    (int) Factory::getApplication()->getIdentity()?->id
+                );
+            });
+        } catch (FilaRecusada $e) {
+            $this->carregarIdioma();
+
+            throw new \DomainException(Text::_(match ($e->codigo) {
+                FilaRecusada::VERSAO_DESATUALIZADA => 'COM_PROMETHEUS_COLABORADORES_ERRO_FILA_MUDOU_NA_FICHA',
+                FilaRecusada::ORDEM_INVALIDA       => 'COM_PROMETHEUS_COLABORADORES_ERRO_FORA_DA_FILA',
+                default                            => 'COM_PROMETHEUS_COLABORADORES_ERRO_FILA_INEXISTENTE',
+            }), 0, $e);
+        }
     }
 
     public function buscar(string $texto, int $limite): array

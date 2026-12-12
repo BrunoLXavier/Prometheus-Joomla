@@ -121,6 +121,14 @@ final class SementeDasProspeccoes
         Etapas::APRESENTACAO . '>' . Etapas::DEMANDAS_IDENTIFICADAS      => RequisitosDaApresentacao::SECOES,
     ];
 
+    /**
+     * Transição => requisito => o componente que o confere: o Líder com delegação aceita (C14) é da Delegação, e não
+     * soma enquanto ela não estiver instalada (decisão 8A).
+     */
+    private const REQUISITOS_DE_OUTROS = [
+        Etapas::TRIAGEM . '>' . Etapas::APRESENTACAO => ['lider_com_delegacao_aceita' => 'com_prometheus_delegacao'],
+    ];
+
     /** @var array<string, Language> */
     private array $idiomas = [];
 
@@ -155,21 +163,30 @@ final class SementeDasProspeccoes
             }
         }
 
+        $proprios = array_map(
+            fn (array $secoes) => array_fill_keys(array_keys($secoes), ProspeccoesComponent::OPCAO),
+            self::REQUISITOS
+        );
+
+        foreach (array_merge_recursive($proprios, self::REQUISITOS_DE_OUTROS) as $transicao => $requisitos) {
+            $this->semearRequisitos($semeados, $transicoes[$transicao] ?? 0, $transicao, $requisitos);
+        }
+    }
+
+    /**
+     * @param   array<string, true>    $semeados
+     * @param   array<string, string>  $requisitos  Código => componente que o confere.
+     */
+    private function semearRequisitos(array $semeados, int $transicaoId, string $transicao, array $requisitos): void
+    {
         $coordenacao = $this->configuracao->gruposDosPerfis()['coordenacao'];
 
-        foreach (self::REQUISITOS as $transicao => $requisitos) {
-            foreach (array_keys($requisitos) as $codigo) {
-                $marca = 'requisito:' . $transicao . '.' . $codigo;
+        foreach ($requisitos as $codigo => $componente) {
+            $marca = 'requisito:' . $transicao . '.' . $codigo;
 
-                if (!isset($semeados[$marca]) && isset($transicoes[$transicao])) {
-                    $this->regras->semearRequisito(
-                        $transicoes[$transicao],
-                        $codigo,
-                        ProspeccoesComponent::OPCAO,
-                        $coordenacao
-                    );
-                    $this->marcas->marcar([$marca]);
-                }
+            if (!isset($semeados[$marca]) && $transicaoId > 0) {
+                $this->regras?->semearRequisito($transicaoId, $codigo, $componente, $coordenacao);
+                $this->marcas->marcar([$marca]);
             }
         }
     }

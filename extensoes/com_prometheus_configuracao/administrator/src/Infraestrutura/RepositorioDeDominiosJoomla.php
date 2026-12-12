@@ -60,12 +60,12 @@ final class RepositorioDeDominiosJoomla implements RepositorioDeDominios
     /**
      * @return  string  O rótulo no idioma de quem vê (ou o do pt-BR); o código, se o valor não existe.
      */
-    public function rotulo(string $dominio, string $codigo): string
+    public function rotulo(string $dominio, string $codigo, string $idioma = ''): string
     {
         $db       = $this->db;
         $consulta = $this->consulta($dominio)
             ->clear('select')
-            ->select(ColunaDoIdioma::expressao('rotulo', 'v'))
+            ->select(ColunaDoIdioma::expressao('rotulo', 'v', $idioma))
             ->where($db->quoteName('v.codigo') . ' = :codigo')
             ->bind(':codigo', $codigo);
         $rotulo   = $db->setQuery($consulta)->loadResult();

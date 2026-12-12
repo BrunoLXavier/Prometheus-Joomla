@@ -14,8 +14,9 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 /**
  * O quadro da etapa atual (RF-PRO-014): "Para chegar a <próxima etapa>", com o ⓘ de como a etapa funciona, quantos
  * feitos e a barra; cada pendência com
- * o ⓘ da regra, o "Preencher" (ou "Escolher", para as pessoas, "Registrar a apresentação" e "Avaliar a
- * temperatura", que abre a avaliação) da seção e, para o grupo de dispensa, o
+ * o ⓘ da regra, o "Preencher" (ou "Registrar a apresentação" e "Avaliar a temperatura", que abre a avaliação) da
+ * seção, o "Escolher" do Líder (a tela Delegar a condução, ou o link de quem confere o requisito) e, para o grupo de
+ * dispensa, o
  * "Dispensar"; os feitos recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as
  * outras transições (a que leva a um status final abre antes a janela de confirmação).
  *
@@ -27,7 +28,6 @@ $feitos    = array_filter($quadro['itens'], fn (array $i) => $i['cumprido'] || $
 $pendentes = array_filter($quadro['itens'], fn (array $i) => !$i['cumprido'] && !$i['dispensado']);
 $total     = \count($quadro['itens']);
 $botoes    = [
-    'pessoas'      => 'COM_PROMETHEUS_PROSPECCOES_ESCOLHER',
     'apresentacao' => 'COM_PROMETHEUS_PROSPECCOES_REGISTRAR_APRESENTACAO',
     'temperatura'  => 'COM_PROMETHEUS_PROSPECCOES_AVALIAR_TEMPERATURA',
 ];
@@ -78,6 +78,15 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                             ); ?>>
                             <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_RESPONDER'); ?>
                         </button>
+                    <?php elseif ($secao === 'lider' || ($secao === '' && $item['link'] !== '')) : ?>
+                        <?php // O Líder se escolhe na Delegação (só para quem delega); o link vem de quem confere. ?>
+                        <?php $escolher = $secao === 'lider' ? $this->delegar : (string) $item['link']; ?>
+                        <?php if ($escolher !== '') : ?>
+                            <a class="btn btn-sm btn-primary"
+                                href="<?php echo $this->escape(Route::_($escolher, false)); ?>">
+                                <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ESCOLHER'); ?>
+                            </a>
+                        <?php endif; ?>
                     <?php elseif ($this->edita && $secao !== '') : ?>
                         <button type="button" class="btn btn-sm btn-primary"
                             <?php echo $this->janela($abrir($secao), $titulo); ?>><?php echo $rotulo; ?></button>

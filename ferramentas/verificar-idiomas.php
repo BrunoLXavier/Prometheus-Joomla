@@ -23,8 +23,9 @@ const IDIOMAS      = ['pt-BR', 'en-US', 'es-ES'];
 const PADRAO_CHAVE = '/^(?:(?:COM|PLG|PKG|LIB|MOD|TPL|PROMETHEUS)_[A-Z0-9_]+|J[A-Z0-9_]+|DATE_FORMAT_[A-Z0-9_]+)$/';
 const NUCLEO       = 'vendor/joomla/joomla-cms';
 
-/** Sufixos que o Joomla junta ao prefixo de texto do componente (FormController, AdminController, com_config). */
-const SUFIXOS_DO_JOOMLA = '/_(?:CONFIGURATION|SAVE_SUCCESS|SUBMIT_SAVE_SUCCESS|N_ITEMS_[A-Z_]+?)(?:_0|_1|_MORE)?$/';
+/** Sufixos que o Joomla junta à opção (FormController, AdminController, com_config, títulos do com_mails). */
+const SUFIXOS_DO_JOOMLA = '/_(?:CONFIGURATION|SAVE_SUCCESS|SUBMIT_SAVE_SUCCESS|N_ITEMS_[A-Z_]+?'
+    . '|MAIL_[A-Z0-9_]+_(?:TITLE|DESC))(?:_0|_1|_MORE)?$/';
 
 /**
  * @return  list<string>  Arquivos da pasta com uma das extensões pedidas.
