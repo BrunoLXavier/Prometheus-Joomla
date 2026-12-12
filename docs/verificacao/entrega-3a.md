@@ -59,7 +59,7 @@ As telas novas ficam no menu lateral **Prometheus**: grupo **Entrada** (Prospec�
 | --- | --- | --- | --- |
 | T-01 (`RI-12`) | Abra Prospecções, Registrar demanda, a ficha de uma prospecção e, das entregas 1 e 2, Empresas (lista e ficha), Colaboradores e Regras › Parâmetros. Passe o mouse e depois toque no ⓘ de campos, colunas e títulos. | Todo campo e toda coluna têm o ⓘ, um só, azul e circular; o resumo aparece ao passar o mouse ou focar, não some quando o mouse entra nele e fecha no Esc. Nenhum código (RN-, RF-, C01, D-…, M2, "decisão", "entrega", "rodada") aparece em rótulo, dica, mensagem ou título. Até a wiki (entrega 8), o ⓘ não abre link. | |
 | T-02 (`RI-08`) | Registrar demanda: observe a barra no alto antes de preencher; depois salve com tudo vazio. | A barra mostra "N de M obrigatórios preenchidos · Faltam … · → Ir" e muda ao digitar. Ao salvar, a mensagem lista cada campo pelo rótulo com "→ Ir", que rola até ele e põe o foco; o campo fica com a borda de erro. | |
-| T-03 (`RI-06`) | Prospecções no computador: filtre por etapa e por Líder; clique em cada cabeçalho duas vezes; use "Colunas" para esconder e mostrar a coluna Temperatura. Depois a mesma lista a 360 px. | Filtros abertos no computador, uma etiqueta × por filtro ativo (o × tira só aquele); toda coluna ordena nos dois sentidos; "Colunas" esconde e mostra. No celular, os filtros vêm recolhidos e a lista vira cartões. | |
+| T-03 (`RI-06`) | Prospecções no computador: filtre por etapa, por Líder e por "Atualizada desde"; clique em cada cabeçalho duas vezes; use "Colunas" para esconder e mostrar a coluna Temperatura. Depois a mesma lista a 360 px. | Filtros abertos no computador, uma etiqueta × por filtro ativo (o × tira só aquele); toda coluna ordena nos dois sentidos; "Colunas" esconde e mostra. No celular, os filtros vêm recolhidos e a lista vira cartões. | |
 | T-04 (`RI-40`, `RI-57`, `RI-53`) | Numa ficha, abra a janela "Dados da prospecção": recolha e expanda um bloco pelo triângulo; minimize, restaure, maximize e feche a janela. | Mensagens ficam numa área só, abaixo da barra de botões (no alto, dentro da janela), cada uma com ×. O bloco recolhido continua recolhido ao reabrir a tela. A janela minimiza para a barra no canto, maximiza (só no computador) e fecha. | |
 
 ### 3.3 Demanda e questionário
@@ -80,9 +80,11 @@ As telas novas ficam no menu lateral **Prometheus**: grupo **Entrada** (Prospec�
 | F-01 (`RF-PRO-013`) | Ficha da D-01, pendência "Ponto focal da empresa" › Preencher. Com a janela aberta, abra a mesma ficha como `lider2.teste` e tente editar uma seção. Na primeira sessão, acrescente o Contato Fictício Um, marque ponto focal e salve. | A janela traz só os campos das pessoas. A segunda sessão vê quem edita e desde quando e não edita. Salvar fecha a janela e o quadro passa a contar a pendência como feita. Fechar a janela pelo × (sem salvar) libera a prospecção. | |
 | F-02 (`RF-PRO-004`, ponto de atenção 2) | Faça depois do G-04, antes do G-06, quando a D-01 tem tudo feito na Triagem. Duas sessões na D-01. Sessão 1 (`coord.teste`): abra a ficha e não clique. Sessão 2 (`lider1.teste`): Pessoas › desmarque o ponto focal e salve. Sessão 1: "Mudar para Apresentação". Depois volte a marcar o ponto focal. | Recusada: a mensagem lista a pendência "Ponto focal da empresa" pelo rótulo, com "→ Ir" e o ⓘ da regra; a prospecção fica em Triagem. | |
 | F-02b | Numa prospecção em Triagem com pendência, olhe o quadro. | "Mudar para Apresentação" desabilitado; "N de M feitos" e a barra mostram o que falta. | |
-| F-03 (`RF-PRO-012`) | Como `coord.teste`, noutra prospecção em Triagem: "Transição fora do quadro" › Apresentação, motivo "Empresa pediu a apresentação antes (fictício)". Depois abra Histórico. Como `lider1.teste`, procure a ação; abra `index.php?option=com_prometheus_prospeccoes&view=ficha&layout=excecao&id=<número>&tmpl=component` e tente gravar. | A mudança acontece; o Histórico a mostra como exceção, com o motivo. O Líder não vê a ação, e a gravação pela URL é recusada. | |
+| F-03 (`RF-PRO-012`) | Como `coord.teste`, noutra prospecção em Triagem: "Mudar como exceção" › Apresentação, motivo "Empresa pediu a apresentação antes (fictício)". Depois abra Histórico. Como `lider1.teste`, procure a ação; abra `index.php?option=com_prometheus_prospeccoes&view=ficha&layout=excecao&id=<número>&tmpl=component` e tente gravar. | A mudança acontece; o Histórico a mostra como exceção, com o motivo. O Líder não vê a ação, e a gravação pela URL é recusada. | |
 | F-04 (`RN-71`, dispensa) | Como `coord.teste` (grupo de dispensa dos requisitos), numa prospecção em Triagem: "Dispensar" na pendência "Área e natureza", com motivo. Mude a prospecção para Apresentação e abra Regras › Dispensas. | A pendência deixa de contar para aquela prospecção; a dispensa aparece Ativa e, depois da mudança de etapa, Encerrada. Como `lider1.teste`, "Dispensar" não aparece. | |
-| F-05 (`RI-52`, `RI-10`) | Ficha a 360 px, depois clique numa etapa já feita da régua. | A régua vira "Etapa N de 7" com o nome e a data, sem rolagem horizontal; a etapa feita abre a janela só de leitura com os campos dela e a data de saída. | |
+| F-04b (`RN-71`, encerrar a dispensa) | Como `coord.teste`, conceda uma dispensa (como no F-04) numa prospecção em Triagem; em Regras › Dispensas, marque-a e use "Encerrar", com motivo. Depois conceda outra e, como `admin.teste`, encerre-a. Por fim, como outra pessoa do grupo de dispensa que não concedeu, tente encerrar uma dispensa da `coord.teste`. | Encerrar pede o motivo e a pendência volta a contar no quadro da prospecção; só quem concedeu e o Administrador encerram (a terceira tentativa é recusada com mensagem); a dispensa já encerrada não encerra de novo. | |
+| F-04c (`RN-71`, filtros da lista) | Em Regras › Dispensas: use a busca (código do requisito, registro ou motivo) e os filtros Situação (Ativas, Encerradas, Todas), Requisito e Concedida por; ordene por cada cabeçalho. | A lista mostra só o que o filtro pede, a ordenação funciona nas duas direções e o filtro se mantém ao voltar à lista. | |
+| F-05 (`RI-52`, `RI-10`) | Ficha a 360 px, depois clique numa etapa já feita da régua. | A régua vira "Etapa N de 7" com o nome e a data, com um botão por etapa feita e sem rolagem horizontal; o botão da etapa feita abre a janela só de leitura com os campos dela e a data de saída, a mesma do computador. | |
 | F-06 (RD-19, tags) | Seção Enquadramento › Tags: digite "Indústria fictícia de verificação" e use "Incluir a tag". Salve. Repita noutra prospecção digitando o mesmo texto. | A tag nova grava; na segunda vez, o sistema usa a tag existente (não cria outra). | |
 
 ### 3.5 Delegação
@@ -96,6 +98,7 @@ As telas novas ficam no menu lateral **Prometheus**: grupo **Entrada** (Prospec�
 | G-05 | Noutra prospecção, delegue e, como `coord.teste`, cancele a pendente com motivo. Depois delegue de novo e, como o designado, recuse com motivo. | Cancelar e recusar pedem motivo; quem delegou recebe o e-mail da recusa; o designado recebe o do cancelamento; o Líder não muda. | |
 | G-06 (`RN-78`) | Leve a D-01 da Triagem à Apresentação ("Mudar para Apresentação", com tudo feito). Abra Filas por área › IA Cognitiva e "Delegar a condução" de outra prospecção. | O Líder da D-01 passa a ter carga 1 nas duas telas. | |
 | G-07 (`RF-DEL-009`) | Registre uma demanda como `lider1.teste` (ABI, porta 2) e, no questionário, escolha na pergunta 1 "Simulação, gêmeo digital…" (área principal Modelagem e Simulação). Abra a ficha como `lider1.teste` e como `lider2.teste`. Como `lider2.teste`, "Assumir a condução". | A ficha mostra o redirecionamento: o Líder Fictício Um vê o aviso sem o botão; o Líder Fictício Dois (apto em Modelagem e Simulação) vê "Assumir a condução" e, ao assumir, vira Líder. | |
+| G-08 (`RN-38`, fila esgotada) | Ponha `conducao.limite_por_lider` = 1 (como no G-02) e deixe todos os da fila de IA Cognitiva com carga cheia (uma prospecção em Apresentação para cada um, ou uma delegação pendente). Em "Delegar a condução" de outra prospecção de IA Cognitiva, escolha qualquer pessoa. No fim, volte o parâmetro. | A tela avisa que a fila está esgotada e que a decisão é da gestão; a delegação pede a decisão da fila esgotada e a justificativa, quer designe alguém, quer não; a exceção fica registrada. | |
 
 ### 3.6 Apresentação e temperatura
 
@@ -106,6 +109,8 @@ As telas novas ficam no menu lateral **Prometheus**: grupo **Entrada** (Prospec�
 | A-03 (`RN-70`) | "Avaliar a temperatura": responda as seis questões e salve. Procure um campo para escolher a temperatura. Depois mude a prospecção para Demanda(s) identificada(s). | A temperatura (Quente ou Fria) vem calculada pelos pontos e pelo fator de tempo, com o detalhe na janela; não há campo para escolhê-la. Ao mudar de etapa, ela é recalculada (veja o Histórico). | |
 
 ### 3.7 Base: PTAX e sessão
+
+A PTAX se confere só em Cotações (B-01 e B-02): nenhum formulário desta rodada usa o campo de dinheiro, que também a oferece.
 
 | # | Ação | Esperado | Resultado |
 | --- | --- | --- | --- |
@@ -151,6 +156,17 @@ Responda quando quiser; nenhuma impede o roteiro. Cada uma aponta a pendência e
 7. **Campo de relação:** os botões "Consultar" e "Novo" ficam acima do campo (o mockup não mostrava a posição). Está bom assim?
 8. **Temperatura:** na janela Temperatura, quem edita vê "Responder às questões" (o mockup a mostrava só leitura). Mantém?
 9. **Delegar a condução:** a escolha da pessoa é um botão de rádio em cada linha da fila. Está claro assim?
+10. **Cancelamento automático da delegação:** quando a prospecção se encerra ou a área principal muda, a delegação pendente é cancelada sem e-mail ao designado e sem motivo gravado na resposta. O designado deve ser avisado?
+
+### 5.1 Diferenças conhecidas do mockup
+
+O mockup aprovado e a tela divergem nestes pontos, que ficaram de fora desta rodada; diga quais quer que se corrijam.
+
+- Cabeçalho da ficha: a empresa aparece só pelo nome; o mockup mostra "Nome (SIGLA) · UF".
+- Quadro da etapa: falta a linha de explicação de cada pendência ou item feito.
+- Janela Dispensar: o título é só "Dispensar", sem o nome do requisito e sem dizer até quando a dispensa vale.
+- Janela Preencher (Pessoas): o Líder não aparece só para leitura.
+- Dispensa ou exceção recusada: o motivo digitado se perde e precisa ser digitado de novo.
 
 ## 6. Requisitos de componentes ainda não instalados (decisão 8A)
 
