@@ -23,7 +23,7 @@ Regras:
 ```powershell
 git pull
 docker compose ps
-git ls-files --eol ferramentas
+git ls-files --eol ferramentas docs/termos/dicionario.json
 ```
 
 - Os três serviços em `running` e o `bd` em `healthy`.
@@ -33,6 +33,8 @@ git ls-files --eol ferramentas
   Remove-Item ferramentas\*.sh, ferramentas\*.awk
   git checkout -- ferramentas
   ```
+
+- O `docs/termos/dicionario.json` entra no pacote (semente do `com_prometheus_termos`): com CRLF, o pacote sai diferente do montado no CI. Se aparecer `w/crlf`, `Remove-Item docs\termos\dicionario.json` e `git checkout -- docs/termos/dicionario.json`.
 
 ## 2. Montar o pacote
 

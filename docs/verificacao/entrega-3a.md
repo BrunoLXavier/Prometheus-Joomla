@@ -19,23 +19,31 @@ Use o Chrome ou o Edge. Para ter duas pessoas ao mesmo tempo, abra um segundo na
 
 ### 2.2 Contas de teste
 
-As contas das entregas 1 e 2 continuam. Crie a do PMO em Usuários › Gerenciar › Novo, com uma senha que você mesmo digita, de 12 caracteres ou mais.
+O Joomla da AL_XAVIER tinha, em 12/12/2026, só a conta `admin` (Super Users): as contas e os dados da verificação da entrega 2 não estão lá. As contas abaixo são criadas pela linha de comando com uma senha aleatória que ninguém vê. Antes de começar, entre como `admin` e, em Usuários › Gerenciar, abra cada uma e digite a senha nova (12 caracteres ou mais).
 
-| Conta | Grupo | Já existe? |
+| Conta | Nome | Grupo |
 | --- | --- | --- |
-| `admin.teste@exemplo.invalid` | Administrador do sistema | Sim |
-| `coord.teste@exemplo.invalid` | Coordenação | Sim |
-| `leitor.teste@exemplo.invalid` | Leitor | Sim |
-| `lider1.teste@exemplo.invalid` ("Líder Fictício Um") | Líder Responsável | Sim |
-| `lider2.teste@exemplo.invalid` ("Líder Fictício Dois") | Líder Responsável | Sim |
-| `empresa.teste@exemplo.invalid` | Empresa / Parceiro convidado | Sim |
-| `pmo.teste@exemplo.invalid`, nome "PMO Fictício" | PMO de PDI | Criar |
+| `admin.teste@exemplo.invalid` | Administrador Fictício | Administrador do sistema |
+| `coord.teste@exemplo.invalid` | Coordenação Fictícia | Coordenação |
+| `leitor.teste@exemplo.invalid` | Leitor Fictício | Leitor |
+| `lider1.teste@exemplo.invalid` | Líder Fictício Um | Líder Responsável |
+| `lider2.teste@exemplo.invalid` | Líder Fictício Dois | Líder Responsável |
+| `empresa.teste@exemplo.invalid` | Empresa Fictícia | Empresa / Parceiro convidado |
+| `pmo.teste@exemplo.invalid` | PMO Fictício | PMO de PDI |
 
-Colaboradores (da entrega 2): Líder Fictício Um com área principal IA Cognitiva; Líder Fictício Dois com área principal Modelagem e Simulação e apoio em IA Cognitiva; os dois aptos a conduzir. Antes de começar, como `admin.teste`, crie o colaborador da Coordenação: Cadastros › Colaboradores › Novo, conta `coord.teste`, área principal IA Cognitiva, apto a conduzir (só colaborador ativo registra demanda, PEN-211).
+### 2.3 Dados fictícios (preparar antes dos passos)
 
-### 2.3 Dados fictícios
+Como `admin.teste`, em Prometheus › Cadastros:
 
-Empresas da entrega 2: "Alfa Beta Indústria Ltda" (ABI, `11.222.333/0001-81`, com o contrato `CA-2025-07`, por isso "Empresa nova: Não") e "Gama Delta Tecnologia Ltda" (GDT, `A1.B2C.3D4/0001-93`). Contato "Contato Fictício Um" ligado à ABI (o "Contato Fictício Dois" foi anonimizado na entrega 2). Textos livres: use frases curtas como "Demanda fictícia de verificação".
+1. Colaboradores › Novo, três vezes, todos aptos a conduzir: conta `lider1.teste`, área principal IA Cognitiva; conta `lider2.teste`, área principal Modelagem e Simulação e apoio em IA Cognitiva; conta `coord.teste`, área principal IA Cognitiva (só colaborador ativo registra demanda, PEN-211).
+
+Como `coord.teste`, em Prometheus › Cadastros:
+
+2. Empresas › Novo: "Alfa Beta Indústria Ltda", sigla ABI, CNPJ `11.222.333/0001-81`; e "Gama Delta Tecnologia Ltda", sigla GDT, CNPJ `A1.B2C.3D4/0001-93`.
+3. Contratos anteriores › Novo: número `CA-2025-07`, data 15/07/2025, natureza Serviço tecnológico, origem ISI SVP, empresa ABI (por isso a ABI mostra "Empresa nova: Não").
+4. Contatos › Novo: "Contato Fictício Um", `contato.um@exemplo.invalid`, finalidade Prospecção e relacionamento, ligado à ABI.
+
+Textos livres: use frases curtas como "Demanda fictícia de verificação".
 
 ### 2.4 Menu
 
@@ -141,7 +149,7 @@ A PTAX se confere só em Cotações (B-01 e B-02): nenhum formulário desta roda
 | `RR-03`, ponto de atenção 7 (Joomla descartável) | Em 12/12/2026, num Joomla 6.2.2 descartável com MariaDB 11.8 e Mailpit: pacote 1.1.0 montado do commit `9829a43` (o `main` com o 1.1.0; SHA-256 `398420617f1d02f4bcb5d3b3fc3c6e93fc3896c4704bdcc3d77ed231c18c2612`, o mesmo instalado na AL_XAVIER em 04/12, 23h26), fuso America/Sao_Paulo, sete contas fictícias nos grupos do Prometheus. Dados das entregas 1 e 2 criados pela tela, com Playwright: domínio "Teste de verificação" com três valores e uma cotação (Administrador), três empresas com as siglas ABI e GDT, dois contratos anteriores e dois contatos (Coordenação), quatro colaboradores com as filas (Administrador); mais uma vigência nova de `bloqueio.expira_minutos`, uma regra alterada nas Opções da Configuração e um contato inativo. Foto do banco antes e depois (cada linha das tabelas do Prometheus, usuários, grupos, níveis de acesso, ativos da ACL, extensões, módulos, menu, workflow, modelos de e-mail e esquemas): nenhuma linha de negócio mudou nem sumiu (auditoria, empresas, contatos, colaboradores, filas, domínios, vigências e cotações iguais); só entraram linhas novas (20 domínios com 64 valores, 7 parâmetros, 10 requisitos de transição, o fluxo "Prospecção" com 10 estágios e 14 transições, 16 perguntas e 61 opções da versão 2 do questionário, 3 modelos de e-mail, os ativos da ACL dos três componentes) e mudaram só a versão das extensões e os itens do menu de componentes, que o Joomla recria ao atualizar. A atualização pela CLI saiu sem erro nem aviso; os esquemas ficaram nas versões dos manifestos (inclusive o `plg_system_prometheusbloqueio` em 1.1.0, com o `sql/updates` vazio que esta tarefa acrescentou). Reinstalar o 1.2.0 por cima: sem aviso, nenhuma linha duplicada (só a biblioteca reinstalada e os itens do menu de componentes recriados). Comparação do núcleo com o pacote oficial 6.2.2 (soma conferida pelo SHA-512 da imagem, armadilha da seção 15): saída 0, "núcleo intocado". |
 | Fluxo ponta a ponta no 1.2.0 atualizado | No mesmo Joomla, com Playwright, a 1280 px (prospecção ABI-001/2026) e a 360 px (ABI-002/2026): registrar a demanda como Líder; ponto focal pela janela de Preencher; questionário com revisão ("Dentro do perfil", IA Cognitiva, PD&I, TRL 5) e gravação; delegação pela Coordenação ao sugerido da fila; e-mail no Mailpit ("Condução da prospecção ABI-00N/2026 aguarda sua resposta"); aceite em Minhas delegações; "Mudar para Apresentação"; registro da apresentação, pasta e canal e temperatura (Quente, 12 pontos, fator 1,0), com o quadro em "4 de 4 feitos". Na segunda delegação, a fila já punha o primeiro Líder no fim, com carga 1 (`RN-78`). Telas de todos os componentes (entregas 1, 2 e 3a) abertas como Administrador a 1280 e 360 px: resposta 200, sem aviso do PHP, sem chave de idioma crua e sem rolagem horizontal. Menu: a Coordenação e o PMO veem Entrada, Delegação e Cadastros; o Leitor vê Entrada só com Prospecções. |
 | Pontos de atenção 1 a 6 | Conferidos nas tarefas 3.2 a 3.8 (relatórios em `.superpowers/sdd/2026-12-11-entrega-3a-entrada/`), num Joomla descartável: bloqueio e × da janela da seção, corrida de transição, corrida de delegação, e-mail fora do ar (a delegação grava e o erro vai ao log), PTAX com servidor falso (resposta, demora de 5 s e falha), sessão com várias abas e o limite do dia com prazos curtos. |
-| `RR-03` na AL_XAVIER | A preencher na instalação do pacote 1.2.0 pelo Remote Control (cópia do banco e dos arquivos antes, comparação do núcleo depois). |
+| `RR-03` na AL_XAVIER | Em 12/12/2026, pelo Remote Control: `main` no commit `0a54990`; pacote 1.2.0 montado na AL_XAVIER com o SHA-256 `6ed9ac8e9d0431dd70565636cee174c583e8902f30d8c4020296c1670852b9e5`, o mesmo da nuvem (depois de refazer o `docs/termos/dicionario.json`, que estava com CRLF). Cópia antes em `C:\Projetos\Prometheus-Joomla-copias\2026-12-11_2217` (dump completo, `site.tgz` lido de volta). Atualização do 1.1.0 para o 1.2.0 pela CLI sem erro nem aviso; administração e site respondem 200. Comparação do núcleo com o Joomla 6.2.0 oficial: 0 alterados, 0 faltando, 0 sobrando, "núcleo intocado". |
 
 ## 5. Perguntas para você decidir ao verificar
 
