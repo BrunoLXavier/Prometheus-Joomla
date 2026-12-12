@@ -26,7 +26,7 @@ $campos   = [
         'id'     => $p['empresaId'],
         'janela' => true,
     ]),
-    'COM_PROMETHEUS_PROSPECCOES_COLUNA_ETAPA'            => '<span class="badge bg-info">'
+    'COM_PROMETHEUS_PROSPECCOES_COLUNA_STATUS'            => '<span class="badge bg-info">'
         . $this->escape(Rotulos::status($p['status'])) . '</span>',
     'COM_PROMETHEUS_PROSPECCOES_CAMPO_LIDER_LABEL'       => Referencia::link([
         'nome'   => Rotulos::colaborador($p['liderId']) ?: $semValor,
