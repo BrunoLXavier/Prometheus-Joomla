@@ -47,7 +47,7 @@ Escopo total. A coluna "Onda" segue o [desenho das ondas](../../especificacoes/2
 
 | ID | Nome | Enunciado (EARS) | Origem | Prior. |
 | --- | --- | --- | --- | --- |
-| RF-PRO-001 | Registro da demanda | Quando um usuário com permissão registrar uma demanda, o sistema deve criar uma prospecção em Triagem com identificador único gerado e não editável, o número da empresa no ano, sem título e sem área, com quem registra como Líder responsável até a primeira delegação aceita. | RN-01, RN-02, RN-04, C01 | Deve |
+| RF-PRO-001 | Registro da demanda | Quando um usuário com permissão registrar uma demanda, o sistema deve criar uma prospecção em Triagem com identificador único gerado e não editável, o número da empresa no ano, sem título e sem área, com quem registra como Líder responsável até a primeira delegação aceita. Se quem registra não tiver colaborador ativo, deve escolher o Líder entre os colaboradores ativos aptos a conduzir (RN-02). | RN-01, RN-02, RN-04, C01 | Deve |
 | RF-PRO-002 | Status único | O sistema deve manter um único status por prospecção, do domínio da seção 2.4. | 2.4 | Deve |
 | RF-PRO-003 | Mudança de status | Quando um usuário pedir a mudança de status, o sistema deve aceitar só um dos próximos status previstos e só com os campos obrigatórios da etapa preenchidos. | RN-71, 7.4 | Deve |
 | RF-PRO-004 | Pendências da recusa | Se a mudança for recusada, então o sistema deve listar cada campo ou condição pendente pelo rótulo, com o botão "→ Ir" que leva ao campo (o destino no `title` e no `aria-label`) e o ícone ⓘ da regra na wiki (RI-12), sem o código do campo ou da regra na tela. | RN-71; ADR 0016 | Deve |
@@ -56,7 +56,7 @@ Escopo total. A coluna "Onda" segue o [desenho das ondas](../../especificacoes/2
 | RF-PRO-007 | O que falta para a etapa | O sistema deve mostrar, na ficha da prospecção, o que falta para a próxima etapa. | PI-03 | Deve |
 | RF-PRO-008 | Nova prospecção após encerramento | Quando uma oportunidade nova surgir com empresa de prospecção encerrada, o sistema deve permitir abrir prospecção em Triagem vinculada à anterior. | RN-22, C36 | Deve |
 | RF-PRO-009 | Valor da prospecção | O sistema deve calcular o Valor (R$) da prospecção conforme a etapa: ponto médio da D-26 na etapa 3, cronograma validado a partir da etapa 5, versão vigente após renegociação. | RN-76 | Deveria |
-| RF-PRO-010 | Temperatura da prospecção | O sistema deve calcular a temperatura (Quente/Fria) pela avaliação D-28 ao completar o registro e a cada mudança de etapa. | RN-70 | Deveria |
+| RF-PRO-010 | Temperatura da prospecção | O sistema deve calcular a temperatura (Quente/Fria) pela avaliação D-28 ao completar o registro e a cada mudança de etapa. Só o Líder da prospecção responde às questões da avaliação (decisão do Bruno de 14/12/2026). | RN-70 | Deveria |
 | RF-PRO-011 | Natureza da prospecção | O sistema deve registrar a natureza da prospecção (PD&I, serviço tecnológico, serviço tecnológico padronizado). | RN-26 | Deve |
 | RF-PRO-012 | Transição fora do quadro | Quando a Coordenação autorizar, com motivo, uma transição fora do quadro 2.4, o sistema deve executá-la e auditá-la como exceção; só a Coordenação autoriza, e o status final não se reabre. | Bruno | Deve |
 | RF-PRO-013 | Edição por seção da ficha | Cada seção da ficha da prospecção com campos dela deve ter o seu "Editar", só para quem pode alterá-la, que abre numa janela só os campos daquela seção, com o bloqueio de edição enquanto aberta; salvar grava só os campos da seção, conserva os demais e aplica as mesmas validações e regras da prospecção. Em status final, os campos que a RN-72 trava aparecem desabilitados, com o cadeado, e uma mensagem no alto da janela diz por quê; eles não vão no envio. Na recusa, o campo de outra seção aparece com a seção onde se corrige e o botão "→ Ir" que abre a janela dela. Não há formulário longo de edição. No Joomla, a janela é a página de edição da seção, no ciclo nativo, aberta na janela nativa (ADR 0017, decisão 2). | especificação 4.4u, 2.8; especificação 4.4w, 2.1 e 2.2; ADR 0016 e 0017 | Deve |
@@ -86,13 +86,13 @@ Escopo total. A coluna "Onda" segue o [desenho das ondas](../../especificacoes/2
 | ID | Nome | Enunciado (EARS) | Origem | Prior. |
 | --- | --- | --- | --- | --- |
 | RF-DEL-001 | Fila por área | O sistema deve manter, por área, uma fila de colaboradores para delegação. | 5.1, RN-37 | Deve |
-| RF-DEL-002 | Sugestão do próximo da fila | Quando a Coordenação delegar, o sistema deve sugerir o próximo da fila da área com carga abaixo do limite; a delegação da condução fica pendente até o aceite de quem recebe. | RN-34, RN-37 | Deve |
+| RF-DEL-002 | Sugestão do próximo da fila | Quando a Coordenação delegar, o sistema deve sugerir o próximo da fila da área com carga abaixo do limite; a delegação da condução fica pendente até o aceite de quem recebe. A escolha é um botão "Designar" em cada linha da fila, com a justificativa, quando exigida, escrita antes (decisão do Bruno de 14/12/2026). | RN-34, RN-37 | Deve |
 | RF-DEL-003 | Carga de condução | O sistema deve contar a carga de condução a partir do status Apresentação, sem contar contas do backlog em abordagem. | RN-78, RN-43 | Deve |
 | RF-DEL-004 | Carga cheia com justificativa | Se o colaborador escolhido estiver com carga cheia, então o sistema deve avisar e exigir justificativa para seguir. | RN-34, RN-38 | Deve |
 | RF-DEL-005 | Designado ao fim da fila | Quando um colaborador for designado, o sistema deve movê-lo para o fim da fila da área. | RN-37 (rodízio, decisão 4A do Prometheus) | Deve |
 | RF-DEL-006 | Exceção da fila esgotada | Quando a fila da área se esgotar, o sistema deve registrar a decisão da gestão como exceção. | RN-38 | Deve |
 | RF-DEL-007 | Limite de projetos executados | O sistema deve aplicar o limite de 5 projetos simultâneos na delegação da execução. | RN-35 | Deve |
-| RF-DEL-008 | Aceite da delegação | Quando a condução ou a execução for delegada, o sistema deve avisar quem recebe e permitir aceitar ou recusar com motivo; o aceite torna a pessoa Líder (condução) ou responsável pela execução e marca a data da delegação, e quem delegou e a Coordenação podem cancelar a pendente; enquanto ela pende, o Líder (condução) ou o responsável pela execução não se troca à mão. | RN-02, C14 | Deve |
+| RF-DEL-008 | Aceite da delegação | Quando a condução ou a execução for delegada, o sistema deve avisar quem recebe e permitir aceitar ou recusar com motivo; o aceite torna a pessoa Líder (condução) ou responsável pela execução e marca a data da delegação, e quem delegou e a Coordenação podem cancelar a pendente; enquanto ela pende, o Líder (condução) ou o responsável pela execução não se troca à mão. O cancelamento automático (prospecção encerrada) grava o motivo e avisa o designado por e-mail; a sugestão de redirecionamento fechada pelo sistema grava o motivo. | RN-02, C14 | Deve |
 | RF-DEL-009 | Redirecionamento | Se a área principal da qualificação não for a do Líder, o sistema deve sugerir o redirecionamento aos colaboradores aptos ligados à área, e o primeiro que assumir, com carga abaixo do limite, vira Líder; a troca manual da área principal fecha a sugestão aberta, sem abrir outra. | RN-33, RN-34 | Deve |
 
 ## NDA. Formalizar NDA
@@ -118,7 +118,7 @@ Fichas completas em [RF-EXT.md](RF-EXT.md) (RF-EXT-001 a 012), da especificaçã
 
 | ID | Nome | Enunciado (EARS) | Origem | Prior. |
 | --- | --- | --- | --- | --- |
-| RF-APR-001 | Registro da apresentação ou visita | O sistema deve registrar a data da apresentação ou visita e as percepções; se o registro for feito depois do dia da reunião, então deve marcar o atraso. | RN-53 | Deveria |
+| RF-APR-001 | Registro da apresentação ou visita | O sistema deve registrar a data da apresentação ou visita e as percepções; se o registro for feito depois do dia da reunião, então deve marcar o atraso. Com o formato diferente de on-line, a data da visita e os ambientes visitados são obrigatórios; a data do resumo à empresa é exigida para sair da Apresentação. | RN-53 | Deveria |
 | RF-TEC-001 | Estimativa rápida | O sistema deve registrar a faixa da estimativa rápida (D-26) e a data de apresentação formal à empresa. | RN-62, RN-65 | Deve |
 | RF-TEC-002 | Justificativa abaixo do limite | Se o valor estimado for menor que R$ 200 mil (parâmetro), então o sistema deve exigir justificativa estratégica. | RN-12 | Deve |
 | RF-TEC-003 | Aviso acima do ticket | Se a faixa ficar acima do ticket médio de referência, então o sistema deve avisar a Coordenação. | RN-11 | Deveria |
