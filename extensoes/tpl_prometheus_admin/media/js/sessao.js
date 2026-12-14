@@ -5,7 +5,9 @@
  * Com uma janela aberta, o aviso vai para o alto dela, e só para lá. As abas da mesma pessoa dividem o último uso pelo
  * localStorage (só ele e o limite do dia); antes de avisar ou de encerrar, a aba pergunta os prazos ao servidor, que
  * decide. Ao vencer, a página vai para a entrada, onde o servidor encerra a sessão com a mensagem do motivo. O aviso
- * na tela (lugar, alerta e frase) fica no sessao-aviso.js.
+ * na tela (lugar, alerta e frase) fica no sessao-aviso.js. Digitar, escolher ou marcar num formulário conta como uso:
+ * avisa o servidor (tarefa `uso`) no máximo uma vez por minuto, também a partir da página de uma janela; e a pílula do
+ * cabeçalho (override do mod_user) mostra o tempo até o prazo mais perto, com os dois prazos no menu do usuário.
  */
 (() => {
   'use strict';
@@ -35,9 +37,25 @@
     }
   };
 
+  // Intervalo técnico entre dois avisos de uso, não regra de negócio.
+  const INTERVALO_DO_USO = 60000;
+
+  /** Chama `avisar` quando alguém digita, escolhe ou marca um campo de um formulário da página. */
+  const ouvirUso = (avisar) => {
+    const oUso = (evento) => {
+      if (evento.target && evento.target.closest && evento.target.closest('form')) {
+        avisar();
+      }
+    };
+
+    document.addEventListener('input', oUso, true);
+    document.addEventListener('change', oUso, true);
+  };
+
   if (daPaginaDeFora()) {
     publicar(opcoes);
     window.parent.PrometheusSessao.receber(opcoes);
+    ouvirUso(() => window.parent.PrometheusSessao.usar());
 
     return;
   }
@@ -54,6 +72,7 @@
   let conferindo = false;
   let ultimaConferencia = 0;
   let alertaDeErro = null;
+  let ultimoAvisoDeUso = 0;
 
   const receber = (prazos) => {
     estado.ultimoUso = Math.max(estado.ultimoUso, prazos.ultimoUso);
@@ -93,7 +112,7 @@
         return null;
       }
 
-      return pedir('prazos', undefined, true).then(() => null);
+      return pedir('prazos', undefined, true);
     }
 
     const prazos = json && json.success && Array.isArray(json.data) ? json.data[0] : null;
@@ -212,9 +231,23 @@
     }
   };
 
+  /** Digitar conta como uso: o servidor decide; a sessão vencida o recusa, e a página vai à entrada (pedir()). */
+  const usar = () => {
+    if (Date.now() - ultimoAvisoDeUso < INTERVALO_DO_USO) {
+      return;
+    }
+
+    ultimoAvisoDeUso = Date.now();
+    const corpo = new FormData();
+    corpo.append(opcoes.token, '1');
+    pedir('uso', corpo);
+  };
+
   const contar = () => {
     const prazo = fim();
     const restante = prazo.instante - agora();
+
+    Aviso.mostrarPrazos({ prazo, restante: Math.max(restante, 0), estado, opcoes, agora: agora() });
 
     if (restante <= 0) {
       if (Date.now() - ultimaConferencia > 10000) {
@@ -245,7 +278,8 @@
     avisar(prazo, restante);
   };
 
-  window.PrometheusSessao = { receber };
+  window.PrometheusSessao = { receber, usar };
+  ouvirUso(usar);
   publicar(opcoes);
   window.addEventListener('storage', (evento) => {
     if (evento.key === chave && evento.newValue) {
