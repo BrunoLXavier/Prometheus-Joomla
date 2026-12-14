@@ -123,6 +123,8 @@ Esta tarefa depende do `ProspeccoesService` da tarefa 3.6: faça a 3.6 antes, ou
 
 ### Tarefa 3.10: testes (depois da verificação do Bruno)
 
+> Desde 14/12/2026 (decisão 13A), a 3.10 roda depois do acabamento da 3a e cobre também ele; a atualização testada no CI parte do 1.2.0. Ver `docs/planos/2026-12-14-acabamento-3a.md`, tarefa 3.10.
+
 - [ ] Unidade: `Questionario`, `ResultadoDoQuestionario`, `RequisitosDaTriagem`, `RequisitosDaApresentacao`, `Temperatura`, `RegistroDaApresentacao`, `SugestaoDaFila`, `Delegacao`, dispensa, casos de uso com dublês; meta de 80% das linhas de `Dominio/` e `Aplicacao/`.
 - [ ] Integração: tabelas, sementes (questionário versão 2, workflow, requisitos), transição recusada e aceita, dispensa, delegação com troca de Líder e fila, carga pelo evento, atualização do 1.1.0 para o 1.2.0.
 - [ ] Ajustes pendentes da entrega 2: `COMMIT` e `VERSAO` de `ferramentas/montar-pacote-anterior.sh` para o 1.1.0; foto da versão anterior chaveada por id; grupo 8 fixo trocado pela busca do grupo; asserção `'31'` fraca reforçada.
@@ -156,5 +158,6 @@ Esta tarefa depende do `ProspeccoesService` da tarefa 3.6: faça a 3.6 antes, ou
 - [x] 3.7 Prospecções: Apresentação e temperatura
 - [x] 3.8 Delegação
 - [x] 3.9 Pacote, instalação e roteiro
-- [ ] Verificado pelo Bruno
-- [ ] 3.10 Testes
+- [x] Verificado pelo Bruno (14/12/2026; respostas do questionário em `docs/verificacao/entrega-3a.md`, seção 5)
+- [ ] Acabamento da 3a (tarefas 3.11 a 3.19): `docs/especificacoes/2026-12-14-acabamento-3a.md` e `docs/planos/2026-12-14-acabamento-3a.md` (decisão 13A: o acabamento vem antes dos testes)
+- [ ] 3.10 Testes, depois do acabamento e da verificação dele, cobrindo também o acabamento (tarefa 3.10 do plano do acabamento)
