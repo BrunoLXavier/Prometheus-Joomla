@@ -176,6 +176,26 @@ O mockup aprovado e a tela divergem nestes pontos, que ficaram de fora desta rod
 - Janela Preencher (Pessoas): o Líder não aparece só para leitura.
 - Dispensa ou exceção recusada: o motivo digitado se perde e precisa ser digitado de novo.
 
+### 5.2 Respostas do Bruno (14/12/2026)
+
+Resposta ao questionário de 14/12/2026: **1A 2B 3C 4C 5A 6C 7A 8C 9B 10A 11A 12B 13A**. Cada uma vira comportamento no acabamento da 3a (`docs/especificacoes/2026-12-14-acabamento-3a.md`, plano `docs/planos/2026-12-14-acabamento-3a.md`), verificado pelo roteiro `docs/verificacao/entrega-3a-acabamento.md`.
+
+| # | Resposta |
+| --- | --- |
+| 1 (PEN-210) | Digitar conta como uso e o cabeçalho mostra a contagem; o parâmetro próprio, o rascunho e o "Sair" de todas as abas não se fazem |
+| 2 (PEN-211) | Quem não tem colaborador ativo escolhe o Líder entre os aptos a conduzir |
+| 3 (PEN-212) | Só "Seguir com a prospecção" libera a Apresentação; "Fora do perfil" e "Encaminhar ou coexecutar" encerram (status Não aderente, escolha do agente a confirmar) |
+| 4 (PEN-213) | Fora do on-line, visita e ambientes obrigatórios; o resumo à empresa exigido para sair da Apresentação |
+| 5 | Herança do grupo de dispensa confirmada |
+| 6 | Prospecção encerrada só leitura, menos Observações (seção nova, escolha do agente a confirmar) e o Histórico, que é só consulta |
+| 7 | "Consultar" e "Novo" continuam acima do campo |
+| 8 | "Responder às questões" da temperatura só para o Líder |
+| 9 | Botão "Designar" em cada linha da fila |
+| 10 | E-mail ao designado e motivo automático no cancelamento automático |
+| 11 (5.1) | As cinco diferenças do mockup corrigidas |
+| 12 (PEN-214) | Todos os menores agora, antes dos testes |
+| 13 | Acabamento, depois a tarefa 3.10; a rodada 3b em paralelo |
+
 ## 6. Requisitos de componentes ainda não instalados (decisão 8A)
 
 As transições da Triagem e da Apresentação passam sem estes requisitos; cada componente os traz pelo evento dos requisitos da transição quando chegar.
