@@ -7,6 +7,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\GrupoDaPessoa;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada as Recusa;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao as Apresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem as Triagem;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento as Encerramento;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -72,6 +73,10 @@ final class ChavesDosTextos
         Recusa::DATA_FUTURA           => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DATA_FUTURA',
         Recusa::REGUA_INVALIDA        => 'COM_PROMETHEUS_PROSPECCOES_ERRO_REGUA_INVALIDA',
         Recusa::PONTE_INDISPONIVEL    => 'COM_PROMETHEUS_PROSPECCOES_ERRO_PONTE_INDISPONIVEL',
+        Recusa::TRANSICAO_NEGADA      => 'COM_PROMETHEUS_PROSPECCOES_ERRO_TRANSICAO_NEGADA',
+        Recusa::SO_OBSERVACOES        => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES',
+        Recusa::DECISAO_FORA_DA_TRIAGEM => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DECISAO_FORA_DA_TRIAGEM',
+        Recusa::DECISAO_COM_PENDENCIAS  => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DECISAO_COM_PENDENCIAS',
     ];
 
     /** Requisito do quadro => descrição. */
@@ -85,6 +90,7 @@ final class ChavesDosTextos
         Apresentacao::PASTA_E_CANAL           => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_PASTA_E_CANAL',
         Apresentacao::LIDER_DESIGNADO         => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_LIDER_DESIGNADO',
         Apresentacao::TEMPERATURA_CALCULADA   => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_TEMPERATURA_CALCULADA',
+        Encerramento::ENCAMINHAMENTO_NA_JUSTIFICATIVA => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_ENCAMINHAMENTO',
     ];
 
     /** Seção da ficha => título. */
@@ -98,6 +104,7 @@ final class ChavesDosTextos
         'apresentacao'  => 'COM_PROMETHEUS_PROSPECCOES_SECAO_APRESENTACAO',
         'pasta'         => 'COM_PROMETHEUS_PROSPECCOES_SECAO_PASTA',
         'temperatura'   => 'COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA',
+        'observacoes'   => 'COM_PROMETHEUS_PROSPECCOES_SECAO_OBSERVACOES',
     ];
 
     /** Grupo da pessoa vinculada => nome. */

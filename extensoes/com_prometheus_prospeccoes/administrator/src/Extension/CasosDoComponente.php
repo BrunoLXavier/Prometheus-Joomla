@@ -11,6 +11,7 @@ use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\DecidirAderencia;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarLigacoes;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
@@ -60,6 +61,11 @@ final class CasosDoComponente
     public function mudarDeStatus(): MudarDeStatus
     {
         return new MudarDeStatus($this->portas(), $this->bloqueio(), $this->avaliarTemperatura());
+    }
+
+    public function decidirAderencia(): DecidirAderencia
+    {
+        return new DecidirAderencia($this->portas(), $this->mudarDeStatus());
     }
 
     public function transicaoForaDoQuadro(): TransicaoForaDoQuadro

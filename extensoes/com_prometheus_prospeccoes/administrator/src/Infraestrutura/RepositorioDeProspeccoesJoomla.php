@@ -108,12 +108,14 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
         $empresa = $this->empresas->dados((int) $linha->empresa_id);
 
         return new FotoDaProspeccao($this->pessoas($id), self::qualificacao($linha), [
-            'porte'       => (string) ($empresa['porte'] ?? ''),
-            'uf'          => (string) ($empresa['uf'] ?? ''),
-            'liderId'     => (int) $linha->lider_id,
-            'temperatura' => (string) $linha->temperatura,
-            'linkPasta'   => trim((string) $linha->link_pasta),
-            'linkCanal'   => trim((string) $linha->link_canal),
+            'porte'         => (string) ($empresa['porte'] ?? ''),
+            'uf'            => (string) ($empresa['uf'] ?? ''),
+            'liderId'       => (int) $linha->lider_id,
+            'temperatura'   => (string) $linha->temperatura,
+            'linkPasta'     => trim((string) $linha->link_pasta),
+            'linkCanal'     => trim((string) $linha->link_canal),
+            'decisao'       => (string) $linha->decisao_aderencia,
+            'justificativa' => (string) $linha->justificativa_aderencia,
         ], self::registroDaApresentacao($linha));
     }
 
