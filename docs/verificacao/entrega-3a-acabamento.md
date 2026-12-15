@@ -153,16 +153,16 @@ Igual ao da 3a (seção 2.4 de `entrega-3a.md`). Nada de menu muda.
 
 | Item | Resultado |
 | --- | --- |
-| Commit instalado e SHA-256 do pacote 1.2.1 | |
-| Cópia antes (banco e arquivos) | |
-| Consulta prévia das três colunas da dispensa (devem estar vazias) | |
-| Contagem prévia das prospecções na Triagem com a decisão Fora do perfil ou Encaminhar gravada no 1.2.0 | |
-| Atualização pela CLI (saída) | |
-| Comparação do núcleo com o Joomla oficial | |
-| Versões das extensões depois | |
-| Valores protegidos, tipos dos parâmetros e requisitos novos depois | |
-| Conta e grupo de teste do M-05 | |
-| Site e administração respondem | |
+| Commit instalado e SHA-256 do pacote 1.2.1 | 15/12/2026, `main` em `2dfae57` (filho de `ba3d8ac`, só documentos da rodada 3b; nada em `extensoes/`). Pacote montado na AL_XAVIER com SHA-256 `162d88bfbc3c53c733b2f67d442060d49075266aeec692365b819b37fa58f39e`, igual ao do contêiner da nuvem. |
+| Cópia antes (banco e arquivos) | `C:\Projetos\Prometheus-Joomla-copias\2026-12-15_1807`: `bd.sql` (1.034.653 bytes, dump completo) e `site.tgz` (29.184.663 bytes, lido de volta sem erro). |
+| Consulta prévia das três colunas da dispensa (devem estar vazias) | 0 dispensas com `motivo_inativacao`, `checked_out` ou `checked_out_time` preenchido. |
+| Contagem prévia das prospecções na Triagem com a decisão Fora do perfil ou Encaminhar gravada no 1.2.0 | 0. O passo E-05 não se aplica na AL_XAVIER. |
+| Atualização pela CLI (saída) | `[OK] Extension installed successfully.` (código 0), como www-data e `umask 022`. |
+| Comparação do núcleo com o Joomla oficial | Joomla 6.2.0, soma oficial conferida: Alterados 0, Faltando 0, Sobrando 0 (34 pastas de extensão ignoradas, as mesmas do 1.2.0). Núcleo intocado. |
+| Versões das extensões depois | Pacote e biblioteca 1.2.1; Prospecções 1.3.1, Demandas 1.2.1, Delegação 1.0.1; Configuração, Regras, Empresas e Colaboradores 1.3.1; Auditoria e Contatos 1.2.1; Termos 1.1.0; `plg_workflow_prometheus` 1.1.1, `plg_system_prometheusficha` 1.3.1, `plg_system_prometheusbloqueio` 1.1.1, `plg_user_prometheussenha` 1.1.1, os outros plugins 1.0.0; template 1.1.1. Tudo ativo; a biblioteca foi reinstalada com outro `extension_id` (281 → 285), como esperado. |
+| Valores protegidos, tipos dos parâmetros e requisitos novos depois | Os três valores de `decisao_coordenacao` protegidos e ativos; `cotacao.ptax_url` do tipo `url_https` e `temperatura.minimo_quente` do tipo `limitado`; requisitos `resumo_a_empresa` e `encaminhamento_na_justificativa` ativos; modelo de e-mail `cancelada_automatica` gravado. |
+| Conta e grupo de teste do M-05 | Não criados: criar conta na AL_XAVIER exige o seu ok. Sem eles, o M-05 fica como conferido no descartável (seção 4, M18). |
+| Site e administração respondem | Site e administração com 200; log do Joomla sem erro fatal nem aviso. |
 
 ## 5. Para você confirmar (escolhas do agente)
 
