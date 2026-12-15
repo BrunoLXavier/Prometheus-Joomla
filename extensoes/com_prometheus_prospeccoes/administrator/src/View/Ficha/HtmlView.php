@@ -202,6 +202,26 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
+     * @return  list<string>  As seções da janela que têm o Editar: na prospecção encerrada, só as Observações.
+     */
+    public function editaveis(): array
+    {
+        return $this->encerrada() ? ProspeccoesComponent::SECOES_EDITAVEIS_NO_FINAL : $this->secoes;
+    }
+
+    /**
+     * Se quem vê executa a transição: core.execute.transition no ativo dela, que o Administrador ajusta no
+     * com_workflow (M19); o servidor confere de novo.
+     */
+    public function podeTransicao(int $transicaoId): bool
+    {
+        return $this->transita && $this->getCurrentUser()->authorise(
+            'core.execute.transition',
+            ProspeccoesComponent::OPCAO . '.transition.' . $transicaoId
+        );
+    }
+
+    /**
      * @return  string  O endereço da página de uma janela da ficha (sem o tmpl, que janela() põe).
      */
     public function pagina(string $layout, string $mais = ''): string

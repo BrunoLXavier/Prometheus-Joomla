@@ -12,13 +12,19 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 /**
  * A régua das 7 etapas (RI-52, RI-10): no computador, uma faixa que quebra o texto e nunca rola; no celular, "Etapa N
  * de 7" com o nome, desde quando está nela, a barra e um botão por etapa feita. A etapa já feita abre na janela o que
- * se registrou nela.
+ * se registrou nela. Na prospecção encerrada (RN-72), a etapa final tem o nome do status, e só são feitas as etapas de
+ * que ela saiu (pelo histórico): a Não aderente da Triagem não passou pela Apresentação.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
-$etapas = ProspeccoesComponent::ETAPAS;
-$atual  = (int) array_search($this->prospeccao['etapa'], $etapas, true);
-$total  = \count($etapas);
+$etapas    = ProspeccoesComponent::ETAPAS;
+$atual     = (int) array_search($this->prospeccao['etapa'], $etapas, true);
+$total     = \count($etapas);
+$encerrada = $this->encerrada();
+$feita     = fn (int $k, string $etapa) => $k < $atual
+    && (!$encerrada || isset($this->datas['saidas'][$etapa]));
+$nomeDe    = fn (int $k, string $etapa) => $encerrada && $k === $atual
+    ? Rotulos::status($this->prospeccao['status']) : Rotulos::etapa($etapa);
 ?>
 <nav class="mb-3" aria-label="<?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_REGUA'); ?>">
     <p class="d-md-none mb-1">
@@ -26,7 +32,7 @@ $total  = \count($etapas);
             'COM_PROMETHEUS_PROSPECCOES_ETAPA_N_DE',
             $atual + 1,
             $total,
-            $this->escape(Rotulos::etapa($etapas[$atual]))
+            $this->escape($nomeDe($atual, $etapas[$atual]))
         ); ?>
         <?php if ($this->desde() !== '') : ?>
             <span class="small">
@@ -37,7 +43,7 @@ $total  = \count($etapas);
     <progress class="d-md-none w-100" max="<?php echo $total; ?>" value="<?php echo $atual + 1; ?>"></progress>
     <ul class="d-md-none list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
         <?php foreach (array_slice($etapas, 0, $atual, true) as $k => $etapa) :
-            if (!isset(DadosDaProspeccao::SECOES_DA_ETAPA[$etapa])) {
+            if (!$feita($k, $etapa) || !isset(DadosDaProspeccao::SECOES_DA_ETAPA[$etapa])) {
                 continue;
             }
             ?>
@@ -55,13 +61,13 @@ $total  = \count($etapas);
     </ul>
     <ol class="d-none d-md-flex list-unstyled gap-1 mb-0">
         <?php foreach ($etapas as $k => $etapa) :
-            $nome  = $this->escape(Rotulos::etapa($etapa));
-            $feita = $k < $atual;
-            $cor   = $feita ? 'bg-success text-white' : ($k === $atual ? 'bg-primary text-white fw-bold' : 'border');
+            $nome = $this->escape($nomeDe($k, $etapa));
+            $fez  = $feita($k, $etapa);
+            $cor  = $fez ? 'bg-success text-white' : ($k === $atual ? 'bg-primary text-white fw-bold' : 'border');
             ?>
             <li class="flex-fill w-100 small p-2 rounded <?php echo $cor; ?>"
                 <?php echo $k === $atual ? 'aria-current="step"' : ''; ?>>
-                <?php if ($feita && isset(DadosDaProspeccao::SECOES_DA_ETAPA[$etapa])) : ?>
+                <?php if ($fez && isset(DadosDaProspeccao::SECOES_DA_ETAPA[$etapa])) : ?>
                     <button type="button" class="btn btn-link p-0 text-white text-start small"
                         title="<?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_ETAPA'); ?>"
                         <?php echo $this->janela(

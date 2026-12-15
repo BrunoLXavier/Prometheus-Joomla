@@ -33,6 +33,9 @@ $botoes    = [
 ];
 // A temperatura abre a avaliação, onde se responde às questões; as outras seções abrem os campos delas.
 $abrir     = fn (string $secao) => $secao === 'temperatura' ? $this->pagina('temperatura') : $this->secao($secao);
+// Só as transições que quem vê executa (a permissão de cada uma no com_workflow).
+$principal = $this->podeTransicao($quadro['principal']) ? $quadro['principal'] : 0;
+$outras    = array_filter($quadro['outras'], fn (array $t) => $this->podeTransicao($t['id']));
 $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospeccao.mudarStatus&id='
     . $this->prospeccao['id']);
 ?>
@@ -130,16 +133,16 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                 <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_CONFERENCIA'); ?>
             </p>
         <?php endif; ?>
-        <?php if ($this->transita && ($quadro['principal'] > 0 || $quadro['outras'] !== [])) : ?>
+        <?php if ($principal > 0 || $outras !== []) : ?>
             <form action="<?php echo $acao; ?>" method="post" class="d-flex flex-wrap gap-2 mt-3">
-                <?php if ($quadro['principal'] > 0) : ?>
+                <?php if ($principal > 0) : ?>
                     <button type="submit" class="btn btn-success" name="transicao"
-                        value="<?php echo (int) $quadro['principal']; ?>"
+                        value="<?php echo (int) $principal; ?>"
                         <?php echo $pendentes === [] ? '' : 'disabled'; ?>>
                         <?php echo Text::sprintf('COM_PROMETHEUS_PROSPECCOES_MUDAR_PARA', $this->escape($proximo)); ?>
                     </button>
                 <?php endif; ?>
-                <?php foreach ($quadro['outras'] as $transicao) : ?>
+                <?php foreach ($outras as $transicao) : ?>
                     <?php if ($transicao['final']) :
                         $confirmar = $this->pagina('confirmar', '&transicao=' . (int) $transicao['id']);
                         ?>

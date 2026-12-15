@@ -6,7 +6,7 @@
 -- (UTC) em que o servidor gravou as percepções, que dá a marca de atraso. A temperatura (D-28): as seis respostas
 -- (código do valor no domínio resposta_temperatura_q1 a _q6), e a última avaliação, com a soma, o fator, os pontos, o
 -- mínimo de Quente que valia, quando e em que momento ('respostas', 'registro' ou o código do status a que a
--- prospecção chegou).
+-- prospecção chegou). As observações (decisão 6C) são a única seção que se edita em status final.
 CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo` VARCHAR(20) NOT NULL,
@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `temperatura_corte` DECIMAL(8,3) NULL,
   `temperatura_avaliada_em` DATETIME NULL,
   `temperatura_momento` VARCHAR(30) NULL,
+  `observacoes` TEXT NULL,
   `situacao` VARCHAR(12) NOT NULL DEFAULT 'ativo',
   `motivo_inativacao` TEXT NULL,
   `checked_out` INT UNSIGNED NULL,

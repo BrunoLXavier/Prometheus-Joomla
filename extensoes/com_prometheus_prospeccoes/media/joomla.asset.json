@@ -9,6 +9,12 @@
       "type": "script",
       "uri": "com_prometheus_prospeccoes/fechar.js",
       "attributes": {"defer": true}
+    },
+    {
+      "name": "com_prometheus_prospeccoes.triagem",
+      "type": "script",
+      "uri": "com_prometheus_prospeccoes/triagem.js",
+      "attributes": {"defer": true}
     }
   ]
 }

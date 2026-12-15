@@ -28,14 +28,13 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
         'percepcoes_registradas_em', 'temperatura_soma', 'temperatura_fator', 'temperatura_pontos',
         'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento'];
 
-    /** Os textos longos, até 2000 caracteres. */
-    private const TEXTOS = ['justificativa_aderencia', 'ambientes_visitados', 'percepcoes_oportunidades'];
+    /** Os textos longos e o limite de caracteres de cada um. */
+    private const TEXTOS = ['justificativa_aderencia' => 2000, 'ambientes_visitados' => 2000,
+        'percepcoes_oportunidades' => 2000, 'observacoes' => 4000];
 
     /** As respostas da avaliação de temperatura, de 0 a 2 pontos ou vazias. */
     private const RESPOSTAS = ['temperatura_q1', 'temperatura_q2', 'temperatura_q3', 'temperatura_q4',
         'temperatura_q5', 'temperatura_q6'];
-
-    private const TEXTO = 2000;
 
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
@@ -102,8 +101,8 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
 
     private function textosNoLimite(): bool
     {
-        foreach (self::TEXTOS as $campo) {
-            if (mb_strlen((string) $this->$campo) > self::TEXTO) {
+        foreach (self::TEXTOS as $campo => $limite) {
+            if (mb_strlen((string) $this->$campo) > $limite) {
                 return false;
             }
         }

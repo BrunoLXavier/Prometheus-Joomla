@@ -28,7 +28,7 @@ class ProspeccaoModel extends ModeloDeFicha
 
     public const SECOES = [
         'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
-        'temperatura',
+        'temperatura', 'observacoes',
     ];
 
     /** Campo => ação de que depende. */
@@ -65,18 +65,30 @@ class ProspeccaoModel extends ModeloDeFicha
             }
         }
 
+        $this->travarSemAcao($form);
+        AvaliacaoNaTela::rotularQuestoes($form);
+
+        return $form;
+    }
+
+    /**
+     * Campo cuja ação o usuário não tem fica só para leitura e não se grava; a decisão da Coordenação, também fora da
+     * Triagem (decisão 3C): depois dela, é história.
+     */
+    private function travarSemAcao(Form $form): void
+    {
         $usuario = $this->getCurrentUser();
+        $id      = Factory::getApplication()->getInput()->getInt('id', 0);
+        $triagem = ($this->componente()->prospeccao($id)['status'] ?? '') === ProspeccoesComponent::ETAPAS[0];
 
         foreach (self::CAMPOS_COM_ACAO as $campo => $acao) {
-            if ($form->getField($campo) && !$usuario->authorise($acao, self::OPCAO)) {
+            $fixo = $campo === 'decisao_aderencia' && !$triagem;
+
+            if ($form->getField($campo) && ($fixo || !$usuario->authorise($acao, self::OPCAO))) {
                 $form->setFieldAttribute($campo, 'readonly', 'true');
                 $form->setFieldAttribute($campo, 'filter', 'unset');
             }
         }
-
-        AvaliacaoNaTela::rotularQuestoes($form);
-
-        return $form;
     }
 
     /**
@@ -123,6 +135,13 @@ class ProspeccaoModel extends ModeloDeFicha
             array_keys($form->getFieldset($this->secao()))
         );
         $daSecao = array_intersect_key($data, array_flip(['id', ...$campos]));
+
+        // Na prospecção encerrada, só as Observações (RN-72); o controlador já recusa, mas quem grava é o modelo.
+        if (!$this->componente()->secaoEditavel((int) ($daSecao['id'] ?? 0), $this->secao())) {
+            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES'));
+
+            return false;
+        }
 
         if (isset($daSecao['agente_negocios_id']) && !$this->agenteAceito($daSecao)) {
             $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_AGENTE_INATIVO'));
@@ -177,6 +196,12 @@ class ProspeccaoModel extends ModeloDeFicha
 
         return $colaboradores instanceof ColaboradoresService
             && ($colaboradores->colaborador($agente)['situacao'] ?? '') === 'ativo';
+    }
+
+    private function componente(): ProspeccoesComponent
+    {
+        /** @var ProspeccoesComponent */
+        return Factory::getApplication()->bootComponent(self::OPCAO);
     }
 
     protected function canDelete($record)
