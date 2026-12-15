@@ -115,9 +115,11 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                 <ul class="list-unstyled mb-0 mt-2">
                     <?php foreach ($feitos as $item) : ?>
                         <?php
-                        $aba   = $this->abaDoFeito((string) $item['codigo']);
-                        $linha = $item['feito'] !== '' ? $item['feito'] : ($aba?->feitos[$item['codigo']] ?? '');
-                        // O feito vem escapado de quem o produz; a explicação é texto simples.
+                        // Dispensado, o dado não existe: vale o texto da dispensa. O feito vem escapado de quem o
+                        // produz; a explicação é texto simples.
+                        $aba   = $item['dispensado'] ? null : $this->abaDoFeito((string) $item['codigo']);
+                        $linha = $item['dispensado'] ? Text::_('COM_PROMETHEUS_PROSPECCOES_FEITO_DISPENSADO')
+                            : ($item['feito'] !== '' ? $item['feito'] : ($aba?->feitos[$item['codigo']] ?? ''));
                         $linha = $linha !== '' ? $linha : $this->escape($item['explicacao']);
                         $verAvaliacao = $item['secao'] === 'temperatura' && !$item['dispensado'];
                         ?>

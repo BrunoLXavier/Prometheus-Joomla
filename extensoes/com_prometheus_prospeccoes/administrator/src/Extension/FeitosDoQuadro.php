@@ -44,27 +44,52 @@ final class FeitosDoQuadro
             return [];
         }
 
-        $feitos = [
-            RequisitosDaTriagem::EMPRESA_PORTE_UF       => Text::_('COM_PROMETHEUS_PROSPECCOES_FEITO_EMPRESA_PORTE_UF'),
-            RequisitosDaTriagem::AREA_E_NATUREZA        => Text::sprintf(
-                'COM_PROMETHEUS_PROSPECCOES_FEITO_AREA_E_NATUREZA',
-                Rotulos::valor('area', (string) $linha->area),
-                Rotulos::valor('natureza_servico', (string) $linha->natureza)
-            ),
-            RequisitosDaApresentacao::LIDER_DESIGNADO   => Text::sprintf(
-                'COM_PROMETHEUS_PROSPECCOES_FEITO_LIDER_DESIGNADO',
-                Rotulos::colaborador((int) $linha->lider_id)
-            ),
-        ];
+        $porte  = Text::_('COM_PROMETHEUS_PROSPECCOES_FEITO_EMPRESA_PORTE_UF');
+        $feitos = [RequisitosDaTriagem::EMPRESA_PORTE_UF => $porte]
+            + $this->doEnquadramento($linha) + $this->daTemperatura($linha);
+        $lider  = Rotulos::colaborador((int) $linha->lider_id);
 
-        if ((string) $linha->temperatura !== '' && $linha->temperatura_avaliada_em !== null) {
-            $feitos[RequisitosDaApresentacao::TEMPERATURA_CALCULADA] = Text::sprintf(
-                'COM_PROMETHEUS_PROSPECCOES_FEITO_TEMPERATURA',
-                Rotulos::valor('temperatura', (string) $linha->temperatura),
-                HTMLHelper::_('date', (string) $linha->temperatura_avaliada_em, Text::_('DATE_FORMAT_LC4'))
+        if ($lider !== '') {
+            $feitos[RequisitosDaApresentacao::LIDER_DESIGNADO] = Text::sprintf(
+                'COM_PROMETHEUS_PROSPECCOES_FEITO_LIDER_DESIGNADO',
+                $lider
             );
         }
 
         return array_map(fn (string $texto) => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8'), $feitos);
+    }
+
+    /**
+     * Só o que existe: sem um dos dois, sem a parte dele; sem nenhum, sem linha (a explicação toma o lugar).
+     *
+     * @return  array<string, string>
+     */
+    private function doEnquadramento(object $linha): array
+    {
+        $partes = array_filter([
+            Rotulos::valor('area', (string) $linha->area),
+            Rotulos::valor('natureza_servico', (string) $linha->natureza),
+        ]);
+
+        return $partes === [] ? [] : [RequisitosDaTriagem::AREA_E_NATUREZA => Text::sprintf(
+            'COM_PROMETHEUS_PROSPECCOES_FEITO_AREA_E_NATUREZA',
+            implode(' · ', $partes)
+        )];
+    }
+
+    /**
+     * @return  array<string, string>
+     */
+    private function daTemperatura(object $linha): array
+    {
+        if ((string) $linha->temperatura === '' || $linha->temperatura_avaliada_em === null) {
+            return [];
+        }
+
+        return [RequisitosDaApresentacao::TEMPERATURA_CALCULADA => Text::sprintf(
+            'COM_PROMETHEUS_PROSPECCOES_FEITO_TEMPERATURA',
+            Rotulos::valor('temperatura', (string) $linha->temperatura),
+            HTMLHelper::_('date', (string) $linha->temperatura_avaliada_em, Text::_('DATE_FORMAT_LC4'))
+        )];
     }
 }

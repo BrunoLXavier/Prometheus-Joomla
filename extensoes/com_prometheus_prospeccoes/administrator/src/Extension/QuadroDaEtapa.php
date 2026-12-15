@@ -87,7 +87,10 @@ final class QuadroDaEtapa
             $itens[]  = [
                 'codigo'        => $r['codigo'],
                 'requisito'     => $r['id'],
-                'descricao'     => $resposta->descricao ?? self::semResposta($r['codigo']),
+                'descricao'     => $resposta->descricao ?? self::semResposta(
+                    $r['codigo'],
+                    \in_array($r['codigo'], $dispensados, true)
+                ),
                 'explicacao'    => $resposta?->explicacao() ?? '',
                 'feito'         => $feitos[$r['codigo']] ?? '',
                 'cumprido'      => (bool) $resposta?->cumprido,
@@ -103,14 +106,17 @@ final class QuadroDaEtapa
     }
 
     /**
-     * O requisito que ninguém respondeu: o rótulo dele, nunca o código interno; sem rótulo, "um item desta etapa".
+     * O requisito que ninguém respondeu (ou que foi dispensado e não se perguntou): o rótulo dele, nunca o código
+     * interno; sem rótulo, "um item desta etapa".
      */
-    private static function semResposta(string $codigo): string
+    private static function semResposta(string $codigo, bool $dispensado): string
     {
         $chave  = ChavesDosTextos::REQUISITOS[$codigo] ?? '';
         $rotulo = $chave === '' ? Text::_('COM_PROMETHEUS_PROSPECCOES_QUADRO_ITEM_DA_ETAPA') : Text::_($chave);
 
-        return Text::sprintf('COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_RESPOSTA', $rotulo);
+        // O dispensado não se pergunta a ninguém: é só o nome, sem dizer que falta conferência.
+        return $dispensado && $chave !== ''
+            ? $rotulo : Text::sprintf('COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_RESPOSTA', $rotulo);
     }
 
     /**
