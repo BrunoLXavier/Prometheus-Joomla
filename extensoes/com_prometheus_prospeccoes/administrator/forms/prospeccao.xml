@@ -177,14 +177,6 @@
     </fieldset>
     <fieldset name="triagem" label="COM_PROMETHEUS_PROSPECCOES_SECAO_TRIAGEM">
         <field
-            name="justificativa_aderencia"
-            type="textarea"
-            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL"
-            rows="3"
-            maxlength="2000"
-            filter="string"
-        />
-        <field
             name="decisao_aderencia"
             type="Dominio"
             dominio="decisao_coordenacao"
@@ -192,6 +184,25 @@
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
         </field>
+        <field
+            name="justificativa_aderencia"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
+    </fieldset>
+    <fieldset name="observacoes" label="COM_PROMETHEUS_PROSPECCOES_SECAO_OBSERVACOES">
+        <field
+            name="observacoes"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_OBSERVACOES_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_OBSERVACOES_DESC"
+            rows="6"
+            maxlength="4000"
+            filter="string"
+        />
     </fieldset>
     <fieldset name="apresentacao" label="COM_PROMETHEUS_PROSPECCOES_SECAO_APRESENTACAO">
         <field

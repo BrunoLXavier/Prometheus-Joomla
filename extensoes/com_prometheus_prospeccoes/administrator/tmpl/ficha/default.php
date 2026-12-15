@@ -7,7 +7,8 @@
 /**
  * Ficha da prospecção (mockup "Ficha: etapa atual"): os avisos de outros componentes (o redirecionamento da
  * condução), a régua, o cabeçalho curto e o quadro da etapa atual, em uma coluna. A recusa de uma transição leva à
- * pendência pelo id prometheus-requisito-<código>.
+ * pendência pelo id prometheus-requisito-<código>. Encerrada (mockup "Ficha encerrada"), o bloco do encerramento e as
+ * Observações tomam o lugar do quadro.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -19,5 +20,5 @@
     <?php endforeach; ?>
     <?php echo $this->loadTemplate('regua'); ?>
     <?php echo $this->loadTemplate('cabecalho'); ?>
-    <?php echo $this->loadTemplate('quadro'); ?>
+    <?php echo $this->loadTemplate($this->encerrada() ? 'encerrada' : 'quadro'); ?>
 </div>

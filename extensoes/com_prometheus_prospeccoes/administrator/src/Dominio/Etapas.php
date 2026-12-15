@@ -30,6 +30,9 @@ final class Etapas
     /** Os status finais, todos na etapa Encerramento. */
     public const FINAIS = [self::ACEITA, self::RECUSADA, self::DESISTENCIA, self::NAO_ADERENTE];
 
+    /** As seções da ficha que ainda se editam numa prospecção em status final (RN-72, decisão 6C). */
+    public const SECOES_EDITAVEIS_NO_FINAL = ['observacoes'];
+
     /** Todos os status, na ordem dos estágios do fluxo. */
     public const STATUS = [
         self::TRIAGEM, self::APRESENTACAO, self::DEMANDAS_IDENTIFICADAS, self::DEFINIR_FOMENTO,
@@ -75,5 +78,13 @@ final class Etapas
     public static function final(string $status): bool
     {
         return \in_array($status, self::FINAIS, true);
+    }
+
+    /**
+     * Se a seção da ficha se edita no status: todas antes do encerramento; no status final, só as Observações.
+     */
+    public static function secaoEditavel(string $status, string $secao): bool
+    {
+        return !self::final($status) || \in_array($secao, self::SECOES_EDITAVEIS_NO_FINAL, true);
     }
 }

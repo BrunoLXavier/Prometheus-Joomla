@@ -8,9 +8,11 @@ use Joomla\CMS\Language\LanguageFactoryInterface;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 use Prometheus\Component\Configuracao\Administrator\Extension\ItemDaSemente;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\DecisaoDaCoordenacao as Decisao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla as Temperatura;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -50,9 +52,9 @@ final class SementeDasProspeccoes
             'parceiro_de_pdi'                    => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_PAPEL_PARCEIRO_DE_PDI', false],
         ]],
         'decisao_coordenacao' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO', [
-            'seguir_com_a_prospeccao'  => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_SEGUIR', false],
-            'fora_do_perfil'           => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_FORA', false],
-            'encaminhar_ou_coexecutar' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_ENCAMINHAR', false],
+            Decisao::SEGUIR     => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_SEGUIR', true],
+            Decisao::FORA       => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_FORA', true],
+            Decisao::ENCAMINHAR => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_DECISAO_ENCAMINHAR', true],
         ]],
         'tag'               => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_TAG', []],
         'formato_apresentacao' => ['COM_PROMETHEUS_PROSPECCOES_SEMENTE_FORMATO', [
@@ -115,10 +117,17 @@ final class SementeDasProspeccoes
         ],
     ];
 
+    /**
+     * Valores que passaram a protegidos depois de semeados (a decisão da Coordenação, decisão 3C): a semente os marca
+     * a cada instalação e atualização, porque a marca de semeado impede regravá-los.
+     */
+    private const PROTEGIDOS_DEPOIS = ['decisao_coordenacao' => Decisao::CODIGOS];
+
     /** Transição => requisitos. */
     private const REQUISITOS = [
         Etapas::TRIAGEM . '>' . Etapas::APRESENTACAO                     => RequisitosDaTriagem::SECOES,
         Etapas::APRESENTACAO . '>' . Etapas::DEMANDAS_IDENTIFICADAS      => RequisitosDaApresentacao::SECOES,
+        Etapas::TRIAGEM . '>' . Etapas::NAO_ADERENTE                     => RequisitosDoEncerramento::SECOES,
     ];
 
     /**
@@ -150,6 +159,10 @@ final class SementeDasProspeccoes
 
         foreach (self::DOMINIOS as $dominio => [$chave, $valores]) {
             $this->semearDominio($semeados, $dominio, $chave, $valores);
+        }
+
+        foreach (self::PROTEGIDOS_DEPOIS as $dominio => $codigos) {
+            array_map(fn (string $codigo) => $this->configuracao->protegerValor($dominio, $codigo), $codigos);
         }
 
         if ($this->regras === null) {

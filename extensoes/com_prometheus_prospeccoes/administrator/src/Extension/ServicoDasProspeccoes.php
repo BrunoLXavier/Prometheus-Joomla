@@ -92,6 +92,39 @@ trait ServicoDasProspeccoes
         }
     }
 
+    /**
+     * Se a seção da ficha se edita no status gravado (RN-72, decisão 6C): na prospecção encerrada, só as Observações.
+     */
+    public function secaoEditavel(int $id, string $secao): bool
+    {
+        $status = (string) ($this->consulta()->prospeccao($id)['status'] ?? '');
+
+        return $status === '' || Etapas::secaoEditavel($status, $secao);
+    }
+
+    /**
+     * A decisão da Coordenação, na transação da gravação da seção Triagem (DecidirAderencia), com o bloqueio pego de
+     * novo: o save() do núcleo já devolveu o da seção.
+     *
+     * @param   string  $antes  A decisão gravada antes da seção.
+     *
+     * @return  bool  Se a decisão encerrou a prospecção.
+     *
+     * @throws  ProspeccaoRecusada  A recusa do caso de uso, sem tradução: quem grava a seção a mostra na janela.
+     */
+    public function decidirAderencia(int $id, string $antes): bool
+    {
+        try {
+            return $this->container->get(PosseTemporaria::class)->executar(
+                $id,
+                $this->usuario(),
+                fn () => $this->casos()->decidirAderencia()->executar($id, $antes, $this->usuario())
+            );
+        } catch (SemBloqueio) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::EM_EDICAO);
+        }
+    }
+
     public function prospeccao(int $id): ?array
     {
         $prospeccao = $this->consulta()->prospeccao($id);

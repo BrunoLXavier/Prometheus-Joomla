@@ -22,6 +22,16 @@ interface FluxoDaProspeccao
     public function excecaoPara(string $status): ?int;
 
     /**
+     * @return  int|null  A transição do quadro (não a de exceção) entre os dois status; null se não há.
+     */
+    public function transicaoDoQuadro(string $de, string $para): ?int;
+
+    /**
+     * Se a pessoa executa a transição: core.execute.transition no ativo dela, que herda do componente (M19).
+     */
+    public function podeExecutar(int $transicaoId, int $usuarioId): bool;
+
+    /**
      * Executa a transição com a conferência dos requisitos e o histórico.
      *
      * @return  bool  Se foi feita.

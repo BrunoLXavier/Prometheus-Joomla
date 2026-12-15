@@ -4,7 +4,8 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
 
 /**
  * O que a prospecção precisa para sair da Triagem para a Apresentação (manual, seção 7.4; RN-26, RN-33, RN-60, C09).
- * O Líder com delegação aceita é conferido pela Delegação.
+ * O Líder com delegação aceita é conferido pela Delegação. A decisão da Coordenação só se cumpre com "Seguir com a
+ * prospecção" (decisão 3C).
  */
 final class RequisitosDaTriagem
 {

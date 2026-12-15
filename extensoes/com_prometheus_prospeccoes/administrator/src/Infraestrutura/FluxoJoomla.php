@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Infraestrutura;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\CMS\Workflow\Workflow;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Database\ParameterType;
@@ -70,6 +71,35 @@ final class FluxoJoomla implements FluxoDaProspeccao
         }
 
         return null;
+    }
+
+    public function transicaoDoQuadro(string $de, string $para): ?int
+    {
+        $origem  = $this->estagios->estagio($de);
+        $destino = $this->estagios->estagio($para);
+        $linhas  = $this->db->setQuery(
+            $this->consultaDasTransicoes()
+                ->where($this->db->quoteName('t.from_stage_id') . ' = :de')
+                ->where($this->db->quoteName('t.to_stage_id') . ' = :para')
+                ->bind(':de', $origem, ParameterType::INTEGER)
+                ->bind(':para', $destino, ParameterType::INTEGER)
+        )->loadObjectList();
+
+        foreach ($linhas as $linha) {
+            if ($this->daLinha($linha)?->excecao === false) {
+                return (int) $linha->id;
+            }
+        }
+
+        return null;
+    }
+
+    public function podeExecutar(int $transicaoId, int $usuarioId): bool
+    {
+        $opcao = explode('.', Contexto::PROSPECCOES_PROSPECCAO)[0];
+
+        return Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($usuarioId)
+            ->authorise('core.execute.transition', $opcao . '.transition.' . $transicaoId);
     }
 
     public function executar(int $id, int $transicaoId): bool

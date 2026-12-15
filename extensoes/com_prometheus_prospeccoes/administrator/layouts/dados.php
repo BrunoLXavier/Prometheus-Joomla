@@ -11,16 +11,18 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
  * Os dados da prospecção seção por seção, só para leitura (a janela "Dados da prospecção", a da etapa já feita e a
- * consulta de outro componente). Os valores chegam escapados (DadosDaProspeccao). Com `editar`, cada seção tem o
- * Editar, que troca a janela pelos campos dela (a tarefa faz o check-out).
+ * consulta de outro componente). Os valores chegam escapados (DadosDaProspeccao). Com `editar`, cada seção de
+ * `editaveis` (todas, sem ela) tem o Editar, que troca a janela pelos campos dela (a tarefa faz o check-out).
  *
- * @var array{dados: array<string, list<array{string, string}>>, secoes: list<string>, editar: string} $displayData
+ * @var array{dados: array<string, list<array{string, string}>>, secoes: list<string>, editar: string,
+ *            editaveis?: list<string>} $displayData
  */
-$editar = $displayData['editar'];
-$links  = [];
+$editar    = $displayData['editar'];
+$editaveis = $displayData['editaveis'] ?? $displayData['secoes'];
+$links     = [];
 
 foreach ($displayData['secoes'] as $secao) {
-    $links[$secao] = $editar === '' ? '' : htmlspecialchars(
+    $links[$secao] = $editar === '' || !\in_array($secao, $editaveis, true) ? '' : htmlspecialchars(
         Route::_($editar . '&secao=' . $secao . '&tmpl=component', false),
         ENT_QUOTES,
         'UTF-8'
