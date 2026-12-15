@@ -193,6 +193,8 @@ O rádio por linha sai, e com ele o nome do colaborador sem escape do `radiobasi
   - o designado recebe o e-mail do modelo novo `com_prometheus_delegacao.cancelada_automatica` (`com_mails`, nos três idiomas, no idioma de quem recebe), com a prospecção, a empresa, a área e o motivo.
 - Quando a sugestão do redirecionamento se fecha, pela troca da área principal ou pelo encerramento, a resposta grava o motivo automático: "Fechada pelo sistema: a área principal mudou para <área>" ou "… a prospecção foi encerrada". Não há e-mail, porque não há designado.
 - A falha do e-mail não desfaz o cancelamento: vai para o log, como os outros avisos.
+- A delegação é escrita sob a posse da prospecção (o bloqueio de edição de quem muda o status), porque a delegação não tem check-out próprio.
+- Se a delegação aberta mudar ao mesmo tempo, em outra gravação (uma delegação nova no lugar da sugestão, por exemplo), o banco desfaz a mudança de status inteira: nada se grava, quem editava continua com a prospecção aberta para edição e lê que outra gravação ligada à prospecção foi feita ao mesmo tempo. A resposta à delegação que chega no meio (aceite, recusa ou cancelamento) não atrapalha: já não há delegação aberta a cancelar.
 - O Histórico da ficha e "Minhas delegações › Respondidas" mostram o motivo.
 
 ### Padrão de telas e dispensa (7A, 5A)
