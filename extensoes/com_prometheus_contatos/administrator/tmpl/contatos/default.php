@@ -51,7 +51,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <?php echo HTMLHelper::_(
                                 'searchtools.sort',
                                 'COM_PROMETHEUS_CONTATOS_CAMPO_EMPRESAS_LABEL',
-                                'quantas_empresas',
+                                'primeira_empresa',
                                 $direcao,
                                 $ordem
                             ); ?>

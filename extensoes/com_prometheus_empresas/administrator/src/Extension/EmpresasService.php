@@ -57,4 +57,13 @@ interface EmpresasService
      * @throws  \DomainException  Outra recusa do cálculo.
      */
     public function empresaNova(string $raiz): ?array;
+
+    /**
+     * Para a lista dos Contatos ordenar a coluna Empresas pela razão social, sem ler a tabela das Empresas.
+     *
+     * @param   list<int>  $ids  Empresas, ativas ou inativas.
+     *
+     * @return  list<int>  As mesmas empresas, em ordem alfabética da razão social (a da matriz, se empata).
+     */
+    public function ordemPelaRazaoSocial(array $ids): array;
 }

@@ -21,6 +21,16 @@ interface FonteDosCampos extends RepositorioDeDominios
     public function rotulo(string $dominio, string $codigo, string $idioma = ''): string;
 
     /**
+     * @param   string  $dominio  Código do domínio.
+     * @param   string  $idioma   Tag do idioma; vazio, o de quem vê.
+     *
+     * @return  list<string>  Os códigos de todos os valores do domínio, ativos e inativos (um registro antigo pode
+     *                        guardar um já inativo), na ordem alfabética do rótulo no idioma pedido (com a queda para
+     *                        o pt-BR). Para as listas ordenarem a coluna de domínio pelo texto exibido.
+     */
+    public function ordemDosRotulos(string $dominio, string $idioma = ''): array;
+
+    /**
      * @return  list<Moeda>  As moedas ativas, na ordem do cadastro.
      */
     public function moedasAtivas(): array;

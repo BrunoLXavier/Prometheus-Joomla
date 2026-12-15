@@ -113,6 +113,11 @@ class EmpresasComponent extends MVCComponent implements
         return $this->consulta()->buscar($texto, $limite);
     }
 
+    public function ordemPelaRazaoSocial(array $ids): array
+    {
+        return $this->consulta()->ordemPelaRazaoSocial($ids);
+    }
+
     public function sigla(string $raiz): ?string
     {
         return $this->casos()->siglas(0)->daRaiz($raiz);

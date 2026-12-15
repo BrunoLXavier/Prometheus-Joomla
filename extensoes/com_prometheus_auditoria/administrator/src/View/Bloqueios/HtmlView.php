@@ -27,15 +27,14 @@ class HtmlView extends BaseHtmlView
     public array $itens = [];
 
     /**
-     * Estado da lista (a ordem escolhida); o formulário das ferramentas de busca, abaixo, só tem a ordem.
+     * Estado da lista (a ordem escolhida) e, em $filterForm, o formulário das ferramentas de busca, que só tem a
+     * ordem.
      *
      * @var \Joomla\Registry\Registry
      */
     public $state;
 
-    /**
-     * @var \Joomla\CMS\Form\Form|null
-     */
+    /** @var \Joomla\CMS\Form\Form|null */
     public $filterForm;
 
     /**

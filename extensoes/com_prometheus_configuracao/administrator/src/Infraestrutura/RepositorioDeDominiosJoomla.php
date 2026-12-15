@@ -74,6 +74,22 @@ final class RepositorioDeDominiosJoomla implements RepositorioDeDominios
     }
 
     /**
+     * @return  list<string>  Os códigos de todos os valores do domínio, na ordem do rótulo no idioma pedido (o
+     *                        pt-BR, se falta), e na do domínio quando o rótulo empata.
+     */
+    public function ordemDosRotulos(string $dominio, string $idioma = ''): array
+    {
+        $db       = $this->db;
+        $consulta = $this->consulta($dominio)
+            ->clear('select')
+            ->select($db->quoteName('v.codigo'))
+            ->order(ColunaDoIdioma::expressao('rotulo', 'v', $idioma))
+            ->order($db->quoteName(['v.ordem', 'v.codigo']));
+
+        return array_map('strval', $db->setQuery($consulta)->loadColumn());
+    }
+
+    /**
      * Busca nos valores ativos de um domínio ativo: pelo começo do código, com ou sem a máscara (o texto sem pontos,
      * traços, barras e espaços), ou por parte do rótulo no idioma de quem vê.
      *
