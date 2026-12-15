@@ -67,8 +67,8 @@ trait TarefasDoQuadro
             $this->app->enqueueMessage(MensagemDaRecusa::de($e), 'error');
         }
 
-        $motivo = (string) ($dados['motivo'] ?? '');
-        $this->guardarDigitado('excecao.' . $id, ['para' => $para, 'motivo' => $motivo], $feito);
+        $digitado = (string) ($dados['motivo'] ?? '');
+        $this->guardarDigitado('excecao.' . $id, ['para' => $para, 'motivo' => $digitado], $feito);
         $this->voltarDoQuadro($id, $feito, 'excecao', 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_FEITA');
     }
 
