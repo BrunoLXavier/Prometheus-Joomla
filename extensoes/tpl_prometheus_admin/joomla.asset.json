@@ -144,12 +144,25 @@
       }
     },
     {
+      "name": "template.prometheus_admin.sessao-pedidos",
+      "type": "script",
+      "uri": "sessao-pedidos.js",
+      "dependencies": [
+        "core",
+        "template.prometheus_admin.sessao-aviso"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
       "name": "template.prometheus_admin.sessao",
       "type": "script",
       "uri": "sessao.js",
       "dependencies": [
         "core",
-        "template.prometheus_admin.sessao-aviso"
+        "template.prometheus_admin.sessao-aviso",
+        "template.prometheus_admin.sessao-pedidos"
       ],
       "attributes": {
         "defer": true
