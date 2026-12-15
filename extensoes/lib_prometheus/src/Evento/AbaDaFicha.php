@@ -7,6 +7,9 @@ namespace Prometheus\Biblioteca\Evento;
  */
 final class AbaDaFicha
 {
+    /** @var list<AcaoDoRequisito> */
+    public array $acoes = [];
+
     /**
      * @param   string  $chave   Identificador da aba (letras, dígitos e sublinhado).
      * @param   string  $titulo  Chave de idioma do título; quem monta a ficha a traduz.
@@ -22,5 +25,18 @@ final class AbaDaFicha
         if (!preg_match('/^[a-z][a-z0-9_]*$/', $chave)) {
             throw new \InvalidArgumentException('chave');
         }
+    }
+
+    /**
+     * Junta as ações que a extensão oferece ao quadro da etapa; só as que o usuário pode fazer (quem oferece confere a
+     * ACL dele).
+     *
+     * @param   list<AcaoDoRequisito>  $acoes  As ações.
+     */
+    public function comAcoes(array $acoes): self
+    {
+        $this->acoes = $acoes;
+
+        return $this;
     }
 }

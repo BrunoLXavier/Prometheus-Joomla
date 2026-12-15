@@ -12,6 +12,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\AcaoDoRequisito;
 use Joomla\CMS\User\UserFactoryInterface;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\DatasDasEtapas;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
@@ -134,6 +135,22 @@ class HtmlView extends BaseHtmlView
 
         return 'data-joomla-dialog="' . $this->escape($opcoes) . '" data-close-on-message data-reload-on-close'
             . ' data-checkin-url="' . $this->escape(Route::_($liberar, false)) . '"';
+    }
+
+    /**
+     * A ação que uma extensão oferece, pela aba dela, para cumprir o requisito (M31).
+     */
+    public function acaoDoRequisito(string $codigo): ?AcaoDoRequisito
+    {
+        foreach ($this->abas as $aba) {
+            foreach ($aba->acoes as $acao) {
+                if ($acao->requisito === $codigo) {
+                    return $acao;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
