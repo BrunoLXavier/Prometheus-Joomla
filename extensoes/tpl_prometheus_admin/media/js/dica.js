@@ -88,6 +88,17 @@
     }
   });
 
+  // A linha nova do subformulário é cópia do modelo e traz o id do resumo do modelo: cada cópia ganha o seu (M4).
+  let copias = 0;
+
+  document.addEventListener('subform-row-add', (evento) => {
+    evento.detail.row.querySelectorAll('[data-prometheus-dica]').forEach((dica) => {
+      const id = `prometheus-dica-copia-${++copias}`;
+      resumoDe(dica).id = id;
+      dica.querySelector('[data-prometheus-dica-botao]').setAttribute('aria-describedby', id);
+    });
+  });
+
   document.addEventListener('keydown', (evento) => {
     if (evento.key === 'Escape' && aberta) {
       fechar();
