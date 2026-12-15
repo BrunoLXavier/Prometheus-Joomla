@@ -26,6 +26,7 @@ final class DelegacaoRecusada extends \DomainException
     public const JA_E_LIDER           = 'LIDER_JA';
     public const CARGA_CHEIA          = 'CARGA_CHEIA';
     public const CARGA_MUDOU          = 'CARGA_MUDOU';
+    public const SIMULTANEA           = 'SIMULTANEA';
 
     /**
      * @param   string  $codigo  Uma das constantes desta classe.

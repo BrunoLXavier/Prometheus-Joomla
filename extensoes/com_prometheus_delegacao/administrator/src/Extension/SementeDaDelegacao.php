@@ -20,7 +20,7 @@ use Prometheus\Component\Delegacao\Administrator\Infraestrutura\AvisosPorEmail;
 
 /**
  * A semente da Delegação, a cada instalação: os domínios da situação e do tipo da delegação (protegidos: o código
- * depende deles) e da decisão da fila esgotada, e os três modelos de e-mail do com_mails, que o Administrador edita
+ * depende deles) e da decisão da fila esgotada, e os quatro modelos de e-mail do com_mails, que o Administrador edita
  * em Sistema › Modelos de e-mail. Cada código semeado se anota: o que o Administrador excluiu não volta.
  */
 final class SementeDaDelegacao
@@ -57,6 +57,10 @@ final class SementeDaDelegacao
         AvisosPorEmail::CANCELADA => [
             'COM_PROMETHEUS_DELEGACAO_EMAIL_CANCELADA_SUBJECT',
             'COM_PROMETHEUS_DELEGACAO_EMAIL_CANCELADA_BODY',
+        ],
+        AvisosPorEmail::CANCELADA_AUTOMATICA => [
+            'COM_PROMETHEUS_DELEGACAO_EMAIL_CANCELADA_AUTOMATICA_SUBJECT',
+            'COM_PROMETHEUS_DELEGACAO_EMAIL_CANCELADA_AUTOMATICA_BODY',
         ],
     ];
 

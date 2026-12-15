@@ -40,12 +40,16 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
             ->bind(':id', $id, ParameterType::INTEGER));
     }
 
-    public function aberta(int $prospeccaoId): ?array
+    public function aberta(int $prospeccaoId, bool $travar = false): ?array
     {
-        $db = $this->db;
+        $db       = $this->db;
+        $consulta = $db->createQuery();
 
-        return $this->linha($db->createQuery()->where($db->quoteName('aberta_de') . ' = :prospeccao')
-            ->bind(':prospeccao', $prospeccaoId, ParameterType::INTEGER));
+        // A consulta que trava leva o inteiro no texto: o FOR UPDATE acrescentado a ela perderia o bind.
+        return $travar
+            ? $this->linha($consulta->where($db->quoteName('aberta_de') . ' = ' . $prospeccaoId), true)
+            : $this->linha($consulta->where($db->quoteName('aberta_de') . ' = :prospeccao')
+                ->bind(':prospeccao', $prospeccaoId, ParameterType::INTEGER));
     }
 
     public function inserir(array $linha): int
@@ -83,7 +87,11 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
                 ->bind(':colaborador', $colaboradorId, ParameterType::INTEGER);
         }
 
-        $db->setQuery($consulta)->execute();
+        try {
+            $db->setQuery($consulta)->execute();
+        } catch (\RuntimeException $erro) {
+            throw ConflitoDeGravacao::de($erro) ?? $erro;
+        }
 
         return $db->getAffectedRows() > 0;
     }
@@ -170,12 +178,11 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
     /**
      * @return  array<string, mixed>|null
      */
-    private function linha(QueryInterface $consulta): ?array
+    private function linha(QueryInterface $consulta, bool $travar = false): ?array
     {
         $db    = $this->db;
-        $linha = $db->setQuery(
-            $consulta->select($db->quoteName(self::COLUNAS))->from($db->quoteName(Tabelas::DELEGACOES))
-        )->loadAssoc();
+        $consulta->select($db->quoteName(self::COLUNAS))->from($db->quoteName(Tabelas::DELEGACOES));
+        $linha = $db->setQuery($travar ? $consulta . ' FOR UPDATE' : $consulta)->loadAssoc();
 
         if (!\is_array($linha)) {
             return null;

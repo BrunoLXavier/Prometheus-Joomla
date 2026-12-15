@@ -1,0 +1,1 @@
+-- O banco não muda: o modelo de e-mail novo (cancelada_automatica) se grava pela semente, a cada instalação.
