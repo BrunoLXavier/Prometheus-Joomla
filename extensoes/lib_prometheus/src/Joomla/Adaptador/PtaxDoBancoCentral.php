@@ -6,6 +6,7 @@ use Joomla\CMS\Http\HttpFactory;
 use Prometheus\Biblioteca\Cotacao\CotacaoExterna;
 use Prometheus\Biblioteca\Cotacao\CotacaoExternaFalhou;
 use Prometheus\Biblioteca\Cotacao\UltimoFechamentoDaPtax;
+use Prometheus\Biblioteca\Parametro\UrlHttps;
 use Prometheus\Biblioteca\Valor\Cotacao;
 use Prometheus\Biblioteca\Valor\Moeda;
 use Prometheus\Biblioteca\Valor\ParDeMoedas;
@@ -59,18 +60,15 @@ final class PtaxDoBancoCentral implements CotacaoExterna
      */
     private function endereco(Moeda $moeda, \DateTimeImmutable $data): string
     {
-        $base = parse_url($this->urlBase);
-
-        if (
-            !\is_array($base) || ($base['scheme'] ?? '') !== 'https' || ($base['host'] ?? '') === ''
-            || isset($base['user']) || isset($base['pass'])
-        ) {
+        try {
+            $base = UrlHttps::doTexto($this->urlBase);
+        } catch (\DomainException) {
             throw new CotacaoExternaFalhou(CotacaoExternaFalhou::CONFIGURACAO, 'cotacao.ptax_url precisa ser https');
         }
 
         $inicio = $data->modify('-' . self::JANELA_EM_DIAS . ' days');
 
-        return rtrim($this->urlBase, '/') . '/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,'
+        return $base . '/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,'
             . 'dataFinalCotacao=@dataFinalCotacao)?@moeda=\'' . $moeda->codigoIso . '\'&@dataInicial=\''
             . $inicio->format('m-d-Y') . '\'&@dataFinalCotacao=\'' . $data->format('m-d-Y') . '\'&$format=json';
     }
@@ -86,11 +84,14 @@ final class PtaxDoBancoCentral implements CotacaoExterna
             $resposta = HttpFactory::getHttp(['follow_location' => false, 'timeout' => self::ESPERA])
                 ->get($endereco, ['Accept' => 'application/json'], self::ESPERA);
         } catch (\Throwable $erro) {
-            throw new CotacaoExternaFalhou(CotacaoExternaFalhou::FORA_DO_AR, $erro->getMessage(), $erro);
+            $motivo = preg_match('/time[d ]?-?\s?out/i', $erro->getMessage()) === 1
+                ? CotacaoExternaFalhou::TEMPO_ESGOTADO : CotacaoExternaFalhou::FORA_DO_AR;
+
+            throw new CotacaoExternaFalhou($motivo, $erro->getMessage(), $erro);
         }
 
         if ($resposta->getStatusCode() !== 200) {
-            throw new CotacaoExternaFalhou(CotacaoExternaFalhou::FORA_DO_AR, 'HTTP ' . $resposta->getStatusCode());
+            throw new CotacaoExternaFalhou(CotacaoExternaFalhou::ERRO_HTTP, 'HTTP ' . $resposta->getStatusCode());
         }
 
         // A venda entra como texto: passar pelo ponto flutuante do PHP alteraria o decimal que o serviço entregou.

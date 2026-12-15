@@ -13,8 +13,9 @@ use Prometheus\Component\Regras\Administrator\Aplicacao\Porta\PessoasDaDispensa;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Quem abre a lista Dispensas, que é a única tela das Regras fora do core.manage: quem tem core.manage nas Regras ou
- * quem está no grupo de dispensa de algum requisito ativo, porque quem concede encerra a própria (EncerrarDispensa).
+ * Quem abre a lista Dispensas, que é a única tela das Regras fora do core.manage: quem tem core.manage nas Regras,
+ * quem está no grupo de dispensa de algum requisito ativo ou quem tem dispensa ativa concedida por ele (mesmo que
+ * tenha saído dos grupos), porque quem concede encerra a própria (EncerrarDispensa). Este último só vê as dele.
  */
 final class AcessoAsDispensas
 {
@@ -28,8 +29,26 @@ final class AcessoAsDispensas
             return true;
         }
 
-        $id = (int) $usuario->id;
+        return $this->estaNoGrupoDeDispensa((int) $usuario->id) || $this->temDispensaAtiva((int) $usuario->id);
+    }
 
+    /**
+     * @return  bool  Se a lista de quem a abre se limita às dispensas que ele concedeu: sem core.manage e fora de
+     *                todos os grupos de dispensa, entra só por ter dispensa ativa.
+     */
+    public function soAsDele(User $usuario, string $opcao): bool
+    {
+        return !$usuario->authorise('core.manage', $opcao) && !$this->estaNoGrupoDeDispensa((int) $usuario->id)
+            && $this->temDispensaAtiva((int) $usuario->id);
+    }
+
+    public function encerraQualquer(User $usuario): bool
+    {
+        return $this->pessoas->ehAdministrador((int) $usuario->id);
+    }
+
+    private function estaNoGrupoDeDispensa(int $id): bool
+    {
         foreach ($this->gruposDeDispensa() as $grupo) {
             if ($this->pessoas->estaNoGrupo($id, $grupo)) {
                 return true;
@@ -39,9 +58,20 @@ final class AcessoAsDispensas
         return false;
     }
 
-    public function encerraQualquer(User $usuario): bool
+    private function temDispensaAtiva(int $id): bool
     {
-        return $this->pessoas->ehAdministrador((int) $usuario->id);
+        $db    = $this->db;
+        $ativa = 'ativa';
+
+        return (int) $db->setQuery(
+            $db->createQuery()
+                ->select('COUNT(*)')
+                ->from($db->quoteName(RepositorioDeRequisitosJoomla::DISPENSAS))
+                ->where($db->quoteName('concedida_por') . ' = :id')
+                ->where($db->quoteName('situacao') . ' = :ativa')
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->bind(':ativa', $ativa)
+        )->loadResult() > 0;
     }
 
     /**
