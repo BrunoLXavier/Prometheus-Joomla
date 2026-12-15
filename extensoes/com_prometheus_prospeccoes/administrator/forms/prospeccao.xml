@@ -15,6 +15,14 @@
         </field>
     </fieldset>
     <fieldset name="pessoas" label="COM_PROMETHEUS_PROSPECCOES_SECAO_PESSOAS">
+        <!-- Só leitura, no alto: o Líder muda pela delegação aceita; o valor vem da visão e nada disto se grava. -->
+        <field
+            name="lider_nome"
+            type="text"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LIDER_LABEL"
+            readonly="true"
+            filter="unset"
+        />
         <field
             name="agente_negocios_id"
             type="Relacao"
@@ -177,14 +185,6 @@
     </fieldset>
     <fieldset name="triagem" label="COM_PROMETHEUS_PROSPECCOES_SECAO_TRIAGEM">
         <field
-            name="justificativa_aderencia"
-            type="textarea"
-            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL"
-            rows="3"
-            maxlength="2000"
-            filter="string"
-        />
-        <field
             name="decisao_aderencia"
             type="Dominio"
             dominio="decisao_coordenacao"
@@ -192,6 +192,25 @@
             >
             <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
         </field>
+        <field
+            name="justificativa_aderencia"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
+    </fieldset>
+    <fieldset name="observacoes" label="COM_PROMETHEUS_PROSPECCOES_SECAO_OBSERVACOES">
+        <field
+            name="observacoes"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_OBSERVACOES_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_OBSERVACOES_DESC"
+            rows="6"
+            maxlength="4000"
+            filter="string"
+        />
     </fieldset>
     <fieldset name="apresentacao" label="COM_PROMETHEUS_PROSPECCOES_SECAO_APRESENTACAO">
         <field
@@ -216,6 +235,9 @@
             name="data_visita"
             type="calendar"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_VISITA_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_VISITA_DESC"
+            required="true"
+            showon="formato_apresentacao!:on_line"
             showtime="false"
             translateformat="true"
             filter="string"
@@ -224,6 +246,9 @@
             name="ambientes_visitados"
             type="textarea"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_AMBIENTES_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_AMBIENTES_DESC"
+            required="true"
+            showon="formato_apresentacao!:on_line"
             rows="2"
             maxlength="2000"
             filter="string"
@@ -241,6 +266,7 @@
             name="data_resumo_cliente"
             type="calendar"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_RESUMO_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_RESUMO_DESC"
             showtime="false"
             translateformat="true"
             filter="string"

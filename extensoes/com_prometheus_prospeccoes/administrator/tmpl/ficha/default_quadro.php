@@ -13,12 +13,11 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
  * O quadro da etapa atual (RF-PRO-014): "Para chegar a <próxima etapa>", com o ⓘ de como a etapa funciona, quantos
- * feitos e a barra; cada pendência com
- * o ⓘ da regra, o "Preencher" (ou "Registrar a apresentação" e "Avaliar a temperatura", que abre a avaliação) da
- * seção, o "Escolher" do Líder (a tela Delegar a condução, ou o link de quem confere o requisito) e, para o grupo de
- * dispensa, o
- * "Dispensar"; os feitos recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as
- * outras transições (a que leva a um status final abre antes a janela de confirmação).
+ * feitos e a barra; cada pendência com o ⓘ da regra, o "Preencher" (ou "Registrar a apresentação" e "Avaliar a
+ * temperatura", que abre a avaliação e só aparece para o Líder) da seção, o "Escolher" do Líder (a tela Delegar a
+ * condução, ou o link de quem confere o requisito) e, para o grupo de dispensa, o "Dispensar"; os feitos
+ * recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as outras
+ * transições (a que leva a um status final abre antes a janela de confirmação).
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -27,15 +26,11 @@ $proximo   = $quadro['proximo'] ? Rotulos::status($quadro['proximo']) : '';
 $feitos    = array_filter($quadro['itens'], fn (array $i) => $i['cumprido'] || $i['dispensado']);
 $pendentes = array_filter($quadro['itens'], fn (array $i) => !$i['cumprido'] && !$i['dispensado']);
 $total     = \count($quadro['itens']);
-$botoes    = [
-    'apresentacao' => 'COM_PROMETHEUS_PROSPECCOES_REGISTRAR_APRESENTACAO',
-    'temperatura'  => 'COM_PROMETHEUS_PROSPECCOES_AVALIAR_TEMPERATURA',
-];
 // A temperatura abre a avaliação, onde se responde às questões; as outras seções abrem os campos delas.
 $abrir     = fn (string $secao) => $secao === 'temperatura' ? $this->pagina('temperatura') : $this->secao($secao);
-// O questionário se responde nas Demandas, com a permissão de registrar demanda.
-$responde     = $this->getCurrentUser()->authorise('core.create', 'com_prometheus_demandas');
-$questionario = 'index.php?option=com_prometheus_demandas&view=questionario&prospeccao=' . $this->prospeccao['id'];
+// Só as transições que quem vê executa (a permissão de cada uma no com_workflow).
+$principal = $this->podeTransicao($quadro['principal']) ? $quadro['principal'] : 0;
+$outras    = array_filter($quadro['outras'], fn (array $t) => $this->podeTransicao($t['id']));
 $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospeccao.mudarStatus&id='
     . $this->prospeccao['id']);
 ?>
@@ -60,23 +55,30 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
         <?php endif; ?>
         <?php foreach ($pendentes as $item) :
             $secao   = (string) $item['secao'];
-            $rotulo  = Text::_($botoes[$secao] ?? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER');
+            $rotulo  = Text::_(ChavesDosTextos::botao((string) $item['codigo'], $secao));
             $titulo  = Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
+            $tituloDaDispensa = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_DISPENSAR_TITULO', $item['descricao']);
+            // A ação que outra extensão oferece ao requisito (o "Responder" do questionário, das Demandas, M31).
+            $oferecida = $this->acaoDoRequisito((string) $item['codigo']);
             ?>
             <div class="d-flex flex-wrap gap-2 align-items-start border-top py-2" tabindex="-1"
                 id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
                 <span class="icon-exclamation-circle text-danger mt-1" aria-hidden="true"></span>
-                <span class="flex-fill fw-bold"><?php echo $this->escape($item['descricao'])
-                    . Dica::comResumo((string) $item['descricao'], (string) $item['dica']); ?></span>
+                <span class="col">
+                    <span class="fw-bold"><?php echo $this->escape($item['descricao'])
+                        . Dica::comResumo((string) $item['descricao'], (string) $item['dica']); ?></span>
+                    <?php if ($item['explicacao'] !== '') : ?>
+                        <span class="d-block small text-body-secondary">
+                            <?php echo $this->escape($item['explicacao']); ?>
+                        </span>
+                    <?php endif; ?>
+                </span>
                 <span class="d-flex flex-wrap gap-2">
-                    <?php if ($item['codigo'] === 'questionario_respondido' && $responde) : ?>
+                    <?php if ($oferecida !== null) : ?>
                         <button type="button" class="btn btn-sm btn-primary"
-                            <?php echo $this->janela(
-                                $questionario,
-                                Text::_('COM_PROMETHEUS_PROSPECCOES_QUESTIONARIO')
-                            ); ?>>
-                            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_RESPONDER'); ?>
+                            <?php echo $this->janela($oferecida->url, $oferecida->titulo); ?>>
+                            <?php echo $this->escape($oferecida->rotulo); ?>
                         </button>
                     <?php elseif ($secao === 'lider' || ($secao === '' && $item['link'] !== '')) : ?>
                         <?php // O Líder se escolhe na Delegação (só para quem delega); o link vem de quem confere. ?>
@@ -87,13 +89,13 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                                 <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ESCOLHER'); ?>
                             </a>
                         <?php endif; ?>
-                    <?php elseif ($this->edita && $secao !== '') : ?>
+                    <?php elseif ($this->edita && $secao !== '' && ($secao !== 'temperatura' || $this->ehLider)) : ?>
                         <button type="button" class="btn btn-sm btn-primary"
                             <?php echo $this->janela($abrir($secao), $titulo); ?>><?php echo $rotulo; ?></button>
                     <?php endif; ?>
                     <?php if ($item['podeDispensar']) : ?>
                         <button type="button" class="btn btn-sm btn-outline-secondary"
-                            <?php echo $this->janela($dispensa, Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSAR')); ?>>
+                            <?php echo $this->janela($dispensa, $tituloDaDispensa); ?>>
                             <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSAR'); ?>
                         </button>
                     <?php endif; ?>
@@ -107,21 +109,44 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                 </summary>
                 <ul class="list-unstyled mb-0 mt-2">
                     <?php foreach ($feitos as $item) : ?>
-                        <li id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
+                        <?php
+                        // Dispensado, o dado não existe: vale o texto da dispensa. O feito vem escapado de quem o
+                        // produz; a explicação é texto simples.
+                        $aba   = $item['dispensado'] ? null : $this->abaDoFeito((string) $item['codigo']);
+                        $linha = $item['dispensado'] ? Text::_('COM_PROMETHEUS_PROSPECCOES_FEITO_DISPENSADO')
+                            : ($item['feito'] !== '' ? $item['feito'] : ($aba?->feitos[$item['codigo']] ?? ''));
+                        $linha = $linha !== '' ? $linha : $this->escape($item['explicacao']);
+                        $verAvaliacao = $item['secao'] === 'temperatura' && !$item['dispensado'];
+                        ?>
+                        <li class="mb-1" id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
                             <span class="icon-check text-success" aria-hidden="true"></span>
                             <?php echo $this->escape($item['descricao']); ?>
-                            <?php if ($item['secao'] === 'temperatura' && !$item['dispensado']) : ?>
-                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
-                                    <?php echo $this->janela(
-                                        $this->pagina('temperatura'),
-                                        Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA')
-                                    ); ?>>
-                                    <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_AVALIACAO'); ?>
-                                </button>
-                            <?php endif; ?>
                             <?php if ($item['dispensado']) : ?>
                                 <span class="badge bg-secondary">
                                     <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSADO'); ?>
+                                </span>
+                            <?php endif; ?>
+                            <?php if ($linha !== '' || $aba !== null || $verAvaliacao) : ?>
+                                <span class="d-block small text-body-secondary ms-4">
+                                    <?php echo $linha; ?>
+                                    <?php if ($aba !== null) : ?>
+                                        <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
+                                            <?php echo $this->janela(
+                                                $this->pagina('aba', '&aba=' . $aba->chave),
+                                                Text::_($aba->titulo)
+                                            ); ?>>
+                                            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_AS_RESPOSTAS'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                    <?php if ($verAvaliacao) : ?>
+                                        <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
+                                            <?php echo $this->janela(
+                                                $this->pagina('temperatura'),
+                                                Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA')
+                                            ); ?>>
+                                            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_AVALIACAO'); ?>
+                                        </button>
+                                    <?php endif; ?>
                                 </span>
                             <?php endif; ?>
                         </li>
@@ -134,16 +159,16 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                 <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_CONFERENCIA'); ?>
             </p>
         <?php endif; ?>
-        <?php if ($this->transita && ($quadro['principal'] > 0 || $quadro['outras'] !== [])) : ?>
+        <?php if ($principal > 0 || $outras !== []) : ?>
             <form action="<?php echo $acao; ?>" method="post" class="d-flex flex-wrap gap-2 mt-3">
-                <?php if ($quadro['principal'] > 0) : ?>
+                <?php if ($principal > 0) : ?>
                     <button type="submit" class="btn btn-success" name="transicao"
-                        value="<?php echo (int) $quadro['principal']; ?>"
+                        value="<?php echo (int) $principal; ?>"
                         <?php echo $pendentes === [] ? '' : 'disabled'; ?>>
                         <?php echo Text::sprintf('COM_PROMETHEUS_PROSPECCOES_MUDAR_PARA', $this->escape($proximo)); ?>
                     </button>
                 <?php endif; ?>
-                <?php foreach ($quadro['outras'] as $transicao) : ?>
+                <?php foreach ($outras as $transicao) : ?>
                     <?php if ($transicao['final']) :
                         $confirmar = $this->pagina('confirmar', '&transicao=' . (int) $transicao['id']);
                         ?>

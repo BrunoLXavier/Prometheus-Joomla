@@ -37,6 +37,17 @@ final class EmpresasJoomla implements EmpresasDaProspeccao
     }
 
     /**
+     * @param   list<int>  $ids  Empresas.
+     *
+     * @return  array<int, array{id: int, cnpj: string, raiz: string, razaoSocial: string, sigla: string, uf: string,
+     *          porte: string, situacao: string}>  De uma vez só; vazio sem as Empresas.
+     */
+    public function dadosDe(array $ids): array
+    {
+        return (array) $this->servico()?->empresas($ids);
+    }
+
+    /**
      * @return  string  A sigla atual da raiz; vazio sem as Empresas ou sem sigla.
      */
     public function sigla(string $raiz): string

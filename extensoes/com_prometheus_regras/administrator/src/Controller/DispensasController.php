@@ -53,6 +53,20 @@ class DispensasController extends ListaDasRegras
 
         if ($feitas > 0) {
             $this->setMessage(Text::plural('COM_PROMETHEUS_REGRAS_N_DISPENSAS_ENCERRADAS', $feitas));
+            $this->sairSeSemAcesso();
+        }
+    }
+
+    /**
+     * Quem entrou só por ter dispensa ativa perde a tela ao encerrar a última: a volta vai ao painel, não a um 403.
+     */
+    private function sairSeSemAcesso(): void
+    {
+        /** @var RegrasComponent $regras */
+        $regras = $this->app->bootComponent($this->option);
+
+        if (!$regras->podeVerAsDispensas()) {
+            $this->setRedirect(Route::_('index.php', false), $this->message);
         }
     }
 

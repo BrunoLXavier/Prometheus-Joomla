@@ -5,7 +5,9 @@
  * Com uma janela aberta, o aviso vai para o alto dela, e só para lá. As abas da mesma pessoa dividem o último uso pelo
  * localStorage (só ele e o limite do dia); antes de avisar ou de encerrar, a aba pergunta os prazos ao servidor, que
  * decide. Ao vencer, a página vai para a entrada, onde o servidor encerra a sessão com a mensagem do motivo. O aviso
- * na tela (lugar, alerta e frase) fica no sessao-aviso.js.
+ * na tela (lugar, alerta e frase) fica no sessao-aviso.js, e os pedidos ao servidor, no sessao-pedidos.js. Digitar, escolher ou marcar num formulário conta como uso:
+ * avisa o servidor (tarefa `uso`) no máximo uma vez por minuto, também a partir da página de uma janela; e a pílula do
+ * cabeçalho (override do mod_user) mostra o tempo até o prazo mais perto, com os dois prazos no menu do usuário.
  */
 (() => {
   'use strict';
@@ -16,7 +18,8 @@
     return;
   }
 
-  const chave = `prometheus.sessao.${opcoes.usuario}`;
+  const estado = { ultimoUso: opcoes.ultimoUso, fimDoDia: opcoes.fimDoDia, inatividade: opcoes.inatividade };
+  const { chave, publicar, pedir, erro: mostrarErro } = window.PrometheusSessaoPedidos(opcoes, estado);
 
   // A página dentro de uma janela só repassa os prazos que recebeu: quem conta e avisa é a página de fora.
   const daPaginaDeFora = () => {
@@ -27,17 +30,25 @@
     }
   };
 
-  const publicar = (prazos) => {
-    try {
-      localStorage.setItem(chave, JSON.stringify({ ultimoUso: prazos.ultimoUso, fimDoDia: prazos.fimDoDia }));
-    } catch (erro) {
-      // Sem localStorage, cada aba segue o servidor quando pergunta.
-    }
+  // Intervalo técnico entre dois avisos de uso, não regra de negócio.
+  const INTERVALO_DO_USO = 60000;
+
+  /** Chama `avisar` quando alguém digita, escolhe ou marca um campo de um formulário da página. */
+  const ouvirUso = (avisar) => {
+    const oUso = (evento) => {
+      if (evento.target && evento.target.closest && evento.target.closest('form')) {
+        avisar();
+      }
+    };
+
+    document.addEventListener('input', oUso, true);
+    document.addEventListener('change', oUso, true);
   };
 
   if (daPaginaDeFora()) {
     publicar(opcoes);
     window.parent.PrometheusSessao.receber(opcoes);
+    ouvirUso(() => window.parent.PrometheusSessao.usar());
 
     return;
   }
@@ -45,7 +56,6 @@
   const Aviso = window.PrometheusSessaoAviso;
   const desvio = opcoes.agora - Date.now();
   const agora = () => Date.now() + desvio;
-  const estado = { ultimoUso: opcoes.ultimoUso, fimDoDia: opcoes.fimDoDia, inatividade: opcoes.inatividade };
   let aviso = null;
   let focoNoBotao = false;
   let focoSaiuEm = 0;
@@ -53,7 +63,8 @@
   let conferidoPara = null;
   let conferindo = false;
   let ultimaConferencia = 0;
-  let alertaDeErro = null;
+  let ultimoAvisoDeUso = 0;
+  let usando = false;
 
   const receber = (prazos) => {
     estado.ultimoUso = Math.max(estado.ultimoUso, prazos.ultimoUso);
@@ -66,64 +77,6 @@
 
     return { instante: peloDia ? estado.fimDoDia : fimDaInatividade, peloDia };
   };
-
-  const irParaEntrada = () => {
-    window.location.href = opcoes.entrada;
-  };
-
-  // O com_ajax (format=json) responde success false a quem não é mais usuário, mas também a uma falha fora do plugin:
-  // só a segunda recusa seguida, numa nova consulta, leva à entrada. A falha que o plugin relata (`erro`: token
-  // recusado, erro interno) aparece na tela; erro passageiro (5xx, resposta estranha, sem rede) mantém a contagem e a
-  // aba pergunta de novo. Devolve os prazos, ou null.
-  const pedir = (tarefa, corpo, confirmando = false) => fetch(`${opcoes.pedido}&tarefa=${tarefa}`, {
-    method: corpo ? 'POST' : 'GET', body: corpo, credentials: 'same-origin', headers: { Accept: 'application/json' },
-  }).then((resposta) => {
-    if (resposta.status === 401 || resposta.status === 403) {
-      irParaEntrada();
-
-      return null;
-    }
-
-    return resposta.ok ? resposta.json() : null;
-  }).then((json) => {
-    if (json && json.success === false) {
-      if (confirmando) {
-        irParaEntrada();
-
-        return null;
-      }
-
-      return pedir('prazos', undefined, true).then(() => null);
-    }
-
-    const prazos = json && json.success && Array.isArray(json.data) ? json.data[0] : null;
-
-    if (prazos && prazos.erro) {
-      alertaDeErro = Aviso.erro(Aviso.lugar(), prazos.erro, alertaDeErro);
-
-      return null;
-    }
-
-    if (prazos && prazos.encerrada) {
-      irParaEntrada();
-
-      return null;
-    }
-
-    if (prazos) {
-      // O servidor decide: o último uso dele vale mesmo se for anterior ao que esta aba tinha.
-      estado.ultimoUso = prazos.ultimoUso;
-      estado.fimDoDia = prazos.fimDoDia;
-      publicar(prazos);
-
-      if (alertaDeErro) {
-        alertaDeErro.remove();
-        alertaDeErro = null;
-      }
-    }
-
-    return prazos;
-  }).catch(() => null);
 
   const conferir = () => {
     if (conferindo) {
@@ -150,10 +103,17 @@
     corpo.append(opcoes.token, '1');
     botao.disabled = true;
     pedir('continuarConectado', corpo).then((prazos) => {
-      if (prazos) {
+      // Os prazos da consulta de confirmação não provam a renovação: o aviso fica e a falha aparece.
+      if (prazos && !prazos.confirmacao) {
         tirarAviso();
-      } else {
-        botao.disabled = false;
+
+        return;
+      }
+
+      botao.disabled = false;
+
+      if (prazos) {
+        mostrarErro(Joomla.Text._('TPL_PROMETHEUS_ADMIN_SESSAO_NAO_RENOVOU'));
       }
     });
   };
@@ -212,9 +172,29 @@
     }
   };
 
+  /** Digitar conta como uso: o servidor decide; a sessão vencida o recusa, e a página vai à entrada (pedir()). */
+  const usar = () => {
+    if (usando || Date.now() - ultimoAvisoDeUso < INTERVALO_DO_USO) {
+      return;
+    }
+
+    usando = true;
+    const corpo = new FormData();
+    corpo.append(opcoes.token, '1');
+    // O minuto só conta depois de uma resposta boa: a falha deixa tentar de novo no próximo evento de digitação.
+    pedir('uso', corpo, false, true).then((prazos) => {
+      usando = false;
+
+      // Falhou: nova tentativa só dali a 5 s, para o erro permanente não gerar um pedido por tecla.
+      ultimoAvisoDeUso = Date.now() - (prazos && !prazos.confirmacao ? 0 : INTERVALO_DO_USO - 5000);
+    });
+  };
+
   const contar = () => {
     const prazo = fim();
     const restante = prazo.instante - agora();
+
+    Aviso.mostrarPrazos({ prazo, restante: Math.max(restante, 0), estado, opcoes, agora: agora() });
 
     if (restante <= 0) {
       if (Date.now() - ultimaConferencia > 10000) {
@@ -245,7 +225,8 @@
     avisar(prazo, restante);
   };
 
-  window.PrometheusSessao = { receber };
+  window.PrometheusSessao = { receber, usar };
+  ouvirUso(usar);
   publicar(opcoes);
   window.addEventListener('storage', (evento) => {
     if (evento.key === chave && evento.newValue) {

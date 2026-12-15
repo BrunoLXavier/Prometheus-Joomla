@@ -19,6 +19,8 @@ use Joomla\CMS\Session\Session;
  * "Novo" aparece quando a busca não acha, abre o cadastro do dono na janela e, salvo, o registro volta escolhido
  * (BotoesDaRelacao). Os dois só aparecem para quem tem a permissão no dono, que o servidor dele confere de novo.
  *
+ * O atributo opcional filtro ("chave=valor", só letras minúsculas, dígitos e sublinhado) vai na busca do dono.
+ *
  * <field name="empresa_id" type="Relacao" componente="com_prometheus_empresas" entidade="empresa" novo="true"
  *     consultar="true" addfieldprefix="Prometheus\Biblioteca\Joomla\Campo" />
  */
@@ -46,7 +48,7 @@ class RelacaoField extends ListField
     {
         $url = Route::_(
             'index.php?option=' . $this->componente() . '&task=' . $this->entidade() . '.buscar&format=json&'
-            . Session::getFormToken() . '=1',
+            . $this->filtro() . Session::getFormToken() . '=1',
             false
         );
 
@@ -83,6 +85,17 @@ class RelacaoField extends ListField
         }
 
         return $opcoes;
+    }
+
+    /**
+     * @return  string  O filtro da busca com o "&" no fim; vazio sem filtro.
+     */
+    private function filtro(): string
+    {
+        $filtro = (string) $this->element['filtro'];
+
+        return $filtro === '' ? '' : (preg_match('/^[a-z_]+=[a-z0-9_]+$/', $filtro) ? $filtro . '&'
+            : throw new \UnexpectedValueException('filtro'));
     }
 
     private function componente(): string

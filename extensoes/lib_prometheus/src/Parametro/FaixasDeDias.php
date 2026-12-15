@@ -5,12 +5,12 @@ namespace Prometheus\Biblioteca\Parametro;
 /**
  * Valor de parâmetro em faixas de dias (tipo faixas do com_prometheus_regras): "60=1.0; 120=0.8; 180=0.6; 0.4" quer
  * dizer até 60 dias, 1,0; até 120, 0,8; até 180, 0,6; acima, 0,4 (a última parte, sem limite). Os dias crescem; o
- * número de cada faixa tem até duas casas inteiras e três decimais, com ponto ou vírgula. O mesmo formato vale para a
- * conferência ao gravar a vigência e para quem lê o parâmetro.
+ * número de cada faixa (o fator) vai de 0 a 9,999: uma casa inteira e até três decimais, com ponto ou vírgula. O
+ * mesmo formato vale para a conferência ao gravar a vigência e para quem lê o parâmetro.
  */
 final class FaixasDeDias
 {
-    private const NUMERO = '/^\d{1,2}(?:\.\d{1,3})?$/';
+    private const NUMERO = '/^\d(?:\.\d{1,3})?$/';
 
     private const DIAS = '/^\d{1,5}$/';
 

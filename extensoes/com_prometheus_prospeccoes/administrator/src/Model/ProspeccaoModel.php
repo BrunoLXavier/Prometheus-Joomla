@@ -28,7 +28,7 @@ class ProspeccaoModel extends ModeloDeFicha
 
     public const SECOES = [
         'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
-        'temperatura',
+        'temperatura', 'observacoes',
     ];
 
     /** Campo => ação de que depende. */
@@ -65,18 +65,30 @@ class ProspeccaoModel extends ModeloDeFicha
             }
         }
 
+        $this->travarSemAcao($form);
+        AvaliacaoNaTela::rotularQuestoes($form);
+
+        return $form;
+    }
+
+    /**
+     * Campo cuja ação o usuário não tem fica só para leitura e não se grava; a decisão da Coordenação, também fora da
+     * Triagem (decisão 3C): depois dela, é história.
+     */
+    private function travarSemAcao(Form $form): void
+    {
         $usuario = $this->getCurrentUser();
+        $id      = Factory::getApplication()->getInput()->getInt('id', 0);
+        $triagem = ($this->componente()->prospeccao($id)['status'] ?? '') === ProspeccoesComponent::ETAPAS[0];
 
         foreach (self::CAMPOS_COM_ACAO as $campo => $acao) {
-            if ($form->getField($campo) && !$usuario->authorise($acao, self::OPCAO)) {
+            $fixo = $campo === 'decisao_aderencia' && !$triagem;
+
+            if ($form->getField($campo) && ($fixo || !$usuario->authorise($acao, self::OPCAO))) {
                 $form->setFieldAttribute($campo, 'readonly', 'true');
                 $form->setFieldAttribute($campo, 'filter', 'unset');
             }
         }
-
-        AvaliacaoNaTela::rotularQuestoes($form);
-
-        return $form;
     }
 
     /**
@@ -109,6 +121,30 @@ class ProspeccaoModel extends ModeloDeFicha
     }
 
     /**
+     * Fora do on-line, a data da visita e os ambientes são obrigatórios (decisão 4C): os campos nascem obrigatórios
+     * e escondidos pelo showon quando o formato é on-line (o campo escondido não vai no envio), e a conferência
+     * tira a obrigação de quem o grava on-line.
+     *
+     * @param   Form                       $form   Formulário.
+     * @param   array<string, mixed>       $data   Dados enviados.
+     * @param   string|null                $group  Grupo.
+     *
+     * @return  array<string, mixed>|false
+     */
+    public function validate($form, $data, $group = null)
+    {
+        $formato = (string) ($data['formato_apresentacao'] ?? '');
+
+        if (!$this->componente()->formatoPresencial($formato)) {
+            foreach (['data_visita', 'ambientes_visitados'] as $campo) {
+                $form->setFieldAttribute($campo, 'required', 'false');
+            }
+        }
+
+        return parent::validate($form, $data, $group);
+    }
+
+    /**
      * Grava só os campos da seção (os outros ficam como estão no banco); o que só os casos de uso gravam sai antes.
      *
      * @param   array<string, mixed>  $data  Dados enviados.
@@ -123,6 +159,22 @@ class ProspeccaoModel extends ModeloDeFicha
             array_keys($form->getFieldset($this->secao()))
         );
         $daSecao = array_intersect_key($data, array_flip(['id', ...$campos]));
+
+        // Na prospecção encerrada, só as Observações (RN-72), e a Temperatura só do Líder (RN-70): o controlador já
+        // recusa, mas quem grava é o modelo.
+        $pedida = (int) ($daSecao['id'] ?? 0);
+
+        if (!$this->componente()->secaoEditavel($pedida, $this->secao())) {
+            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES'));
+
+            return false;
+        }
+
+        if ($this->secao() === 'temperatura' && !$this->componente()->ehLider($pedida)) {
+            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_LIDER_NA_TEMPERATURA'));
+
+            return false;
+        }
 
         if (isset($daSecao['agente_negocios_id']) && !$this->agenteAceito($daSecao)) {
             $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_AGENTE_INATIVO'));
@@ -177,6 +229,12 @@ class ProspeccaoModel extends ModeloDeFicha
 
         return $colaboradores instanceof ColaboradoresService
             && ($colaboradores->colaborador($agente)['situacao'] ?? '') === 'ativo';
+    }
+
+    private function componente(): ProspeccoesComponent
+    {
+        /** @var ProspeccoesComponent */
+        return Factory::getApplication()->bootComponent(self::OPCAO);
     }
 
     protected function canDelete($record)

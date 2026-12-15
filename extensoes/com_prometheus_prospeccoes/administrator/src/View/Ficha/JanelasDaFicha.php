@@ -9,6 +9,7 @@ use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\View\DadosDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
@@ -64,6 +65,25 @@ trait JanelasDaFicha
             'empresas', 'temperatura' => null,
             default     => throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404),
         };
+    }
+
+    /**
+     * A consulta dos dados aberta como página (a referência a esta prospecção, sem a janela, M8): o título com a
+     * identificação e o Voltar, como as leituras das outras fichas (VisaoDeLeitura).
+     */
+    private function titularALeituraComoPagina(): void
+    {
+        $emJanela = Factory::getApplication()->getInput()->getCmd('tmpl', '') === 'component';
+
+        if ($this->getLayout() !== 'dados' || $emJanela) {
+            return;
+        }
+
+        ToolbarHelper::title(
+            Text::sprintf('COM_PROMETHEUS_PROSPECCOES_CONSULTA_DE', $this->escape($this->prospeccao['identificacao'])),
+            'eye'
+        );
+        ToolbarHelper::back();
     }
 
     /**
@@ -137,8 +157,9 @@ trait JanelasDaFicha
 
         foreach ($quadro['itens'] as $item) {
             if ((int) $item['requisito'] === $requisito && !$item['cumprido'] && !$item['dispensado']) {
-                $this->requisito = $item;
+                $this->requisito = $item + ['proximo' => Rotulos::status((string) $quadro['proximo'])];
                 $this->form      = $this->formulario('dispensa');
+                $this->form->bind($this->digitado('dispensar.' . $this->prospeccao['id'] . '.' . $requisito));
                 $this->form->setValue('requisito', null, $requisito);
 
                 return;
@@ -158,6 +179,7 @@ trait JanelasDaFicha
         }
 
         $this->form = $this->formulario('excecao');
+        $this->form->bind($this->digitado('excecao.' . $this->prospeccao['id']));
         $campo      = $this->form->getField('para');
 
         if (!$campo instanceof ListField) {
@@ -190,6 +212,24 @@ trait JanelasDaFicha
         }
 
         throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+    }
+
+    /**
+     * @return  array<string, string>  O que se digitou na recusa anterior desta janela; a leitura o limpa.
+     */
+    private function digitado(string $chave): array
+    {
+        $app = Factory::getApplication();
+
+        if (!$app instanceof CMSApplication) {
+            return [];
+        }
+
+        $chave = ProspeccoesComponent::OPCAO . '.digitado.' . $chave;
+        $dados = (array) $app->getUserState($chave, []);
+        $app->setUserState($chave, null);
+
+        return $dados;
     }
 
     private function formulario(string $nome): Form

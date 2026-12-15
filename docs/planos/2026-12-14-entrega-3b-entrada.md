@@ -1,6 +1,6 @@
 # Entrega 3, rodada 3b, a Entrada (etapas 3 a 7): plano
 
-Data: 2026-12-14 · Especificação: `docs/especificacoes/2026-12-14-entrega-3b-entrada.md` · Situação: rascunho
+Data: 2026-12-14 · Especificação: `docs/especificacoes/2026-12-14-entrega-3b-entrada.md` · Situação: aprovado (Bruno, 15/12/2026)
 
 > **Para agentes:** execute com `superpowers:subagent-driven-development`, como os planos da 3a e do acabamento: cada tarefa em contexto novo, um PR por tarefa, sem teto de linhas, em commits legíveis (ADR 0011). Use a skill `joomla-prometheus` em todo código Joomla e `verification-before-completion` antes de dizer pronto. **Testes automatizados não entram nos PRs das tarefas 3.20 a 3.27** (AGENTS.md, seção 9). A conferência de cada tarefa usa os checks e um Joomla descartável no contêiner (AGENTS.md, seção 15), com o pacote 1.2.1 instalado antes. Os testes vêm na tarefa 3.28, depois da verificação do Bruno. Leia junto a especificação e o mockup (`docs/especificacoes/mockups/2026-12-14-entrada-3b.html`): a nota acima de cada tela diz o comportamento.
 
@@ -234,7 +234,7 @@ Conferência: o Líder com 5 execuções cai para a fila; a recusa devolve à Co
 ## Andamento
 
 - [x] Mockups aprovados (14/12/2026)
-- [ ] Especificação e plano aprovados
+- [x] Especificação e plano aprovados (15/12/2026)
 - [ ] 3.20 Workflow e requisitos
 - [ ] 3.21 Valor, trilha e Solução técnica
 - [ ] 3.22 Ticket médio e Comercial

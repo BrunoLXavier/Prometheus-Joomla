@@ -5,10 +5,14 @@ namespace Prometheus\Component\Demandas\Administrator\Extension;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
+use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\AcaoDoRequisito;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
@@ -83,20 +87,46 @@ class DemandasComponent extends MVCComponent implements
         }
 
         $this->carregarIdioma();
-        $id     = $event->getIdDoRegistro();
-        $pasta  = JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts';
-        $layout = new FileLayout('questionario-da-ficha', $pasta);
-        $event->addResult(new AbaDaFicha(
+        $id       = $event->getIdDoRegistro();
+        $resposta = $this->respostas()->ultima($id);
+        $pasta    = JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts';
+        $layout   = new FileLayout('questionario-da-ficha', $pasta);
+        $responde = Factory::getApplication()->getIdentity()?->authorise('core.create', self::OPCAO)
+            && $this->prospeccoes()->status($id) === ResponderQuestionario::TRIAGEM;
+        $aba = (new AbaDaFicha(
             'questionario',
             'COM_PROMETHEUS_DEMANDAS_ABA_QUESTIONARIO',
             20,
             $layout->render([
-                'resposta'   => $this->respostas()->ultima($id),
+                'resposta'   => $resposta,
                 'prospeccao' => $id,
-                'responde'   => Factory::getApplication()->getIdentity()?->authorise('core.create', self::OPCAO)
-                    && $this->prospeccoes()->status($id) === ResponderQuestionario::TRIAGEM,
+                'responde'   => $responde,
             ])
-        ));
+        ))->comAcoes($responde ? [new AcaoDoRequisito(
+            'questionario_respondido',
+            'index.php?option=' . self::OPCAO . '&view=questionario&prospeccao=' . $id,
+            Text::_('COM_PROMETHEUS_DEMANDAS_QUESTIONARIO'),
+            Text::_('COM_PROMETHEUS_DEMANDAS_RESPONDER')
+        )] : [])->comFeitos($resposta === null ? [] : ['questionario_respondido' => $this->respondidoEm($resposta)]);
+        // M31: o "Responder" do quadro da Triagem vem daqui, com a URL e a ACL das Demandas.
+        $event->addResult($aba);
+    }
+
+    /**
+     * @param   array{versao: int, quando: string, quem: int}  $resposta  A última resposta.
+     *
+     * @return  string  "Versão 2, em 03/12/2026 por Ana.", já escapado: o que cumpriu o requisito do questionário.
+     */
+    private function respondidoEm(array $resposta): string
+    {
+        $quem = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($resposta['quem'])->name;
+
+        return htmlspecialchars(Text::sprintf(
+            'COM_PROMETHEUS_DEMANDAS_RESPONDIDO_EM',
+            $resposta['versao'],
+            HTMLHelper::_('date', $resposta['quando'], Text::_('DATE_FORMAT_LC5')),
+            (string) $quem
+        ), ENT_QUOTES, 'UTF-8');
     }
 
     /**

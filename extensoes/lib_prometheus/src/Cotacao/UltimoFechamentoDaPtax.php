@@ -18,7 +18,7 @@ final class UltimoFechamentoDaPtax
      * @return  array{valor: string, data: string}|null  Venda como decimal com ponto e o dia (AAAA-MM-DD); null sem
      *                                                   boletim de fechamento.
      *
-     * @throws  CotacaoExternaFalhou  Boletim de fechamento sem venda legível.
+     * @throws  CotacaoExternaFalhou  Boletim de fechamento sem data ou sem venda legível.
      */
     public static function de(array $boletins): ?array
     {
@@ -50,11 +50,13 @@ final class UltimoFechamentoDaPtax
         $hora  = $boletim['dataHoraCotacao'] ?? null;
         $venda = $boletim['cotacaoVenda'] ?? null;
 
-        if (
-            !\is_string($tipo) || !str_starts_with($tipo, 'Fechamento') || !\is_string($hora)
-            || !preg_match('/^\d{4}-\d{2}-\d{2}/', $hora)
-        ) {
+        if (!\is_string($tipo) || !str_starts_with($tipo, 'Fechamento')) {
             return null;
+        }
+
+        // Fechamento sem data legível é resposta inválida, não "sem boletim".
+        if (!\is_string($hora) || !preg_match('/^\d{4}-\d{2}-\d{2}/', $hora)) {
+            throw new CotacaoExternaFalhou(CotacaoExternaFalhou::RESPOSTA_INVALIDA, 'dataHoraCotacao ilegível');
         }
 
         if (

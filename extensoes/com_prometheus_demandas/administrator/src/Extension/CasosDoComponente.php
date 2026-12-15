@@ -16,6 +16,7 @@ use Prometheus\Component\Demandas\Administrator\Aplicacao\RegistrarDemanda;
 use Prometheus\Component\Demandas\Administrator\Aplicacao\ResponderQuestionario;
 use Prometheus\Component\Demandas\Administrator\Aplicacao\TrilhaDaDemanda;
 use Prometheus\Component\Demandas\Administrator\Aplicacao\VizinhosDaDemanda;
+use Prometheus\Component\Demandas\Administrator\Infraestrutura\ColaboradoresJoomla;
 use Prometheus\Component\Demandas\Administrator\Infraestrutura\ProspeccoesJoomla;
 use Prometheus\Component\Demandas\Administrator\Infraestrutura\RegrasDoQuestionarioJoomla;
 use Prometheus\Component\Demandas\Administrator\Infraestrutura\RepositorioDeDemandasJoomla;
@@ -70,7 +71,11 @@ final class CasosDoComponente
         return new PortasDaDemanda(
             $this->questionario(),
             new RepositorioDeDemandasJoomla($this->db),
-            new VizinhosDaDemanda(new ProspeccoesJoomla(), new RegrasDoQuestionarioJoomla()),
+            new VizinhosDaDemanda(
+                new ProspeccoesJoomla(),
+                new RegrasDoQuestionarioJoomla(),
+                new ColaboradoresJoomla()
+            ),
             new TrilhaDaDemanda(
                 new AuditoriaJoomla($this->db, $this->relogio),
                 new TransacaoJoomla($this->db),

@@ -63,6 +63,27 @@ class ParametrosModel extends ListaDasRegras
     }
 
     /**
+     * O valor ordena os numéricos primeiro, por número, e os outros depois, como texto (M2): "9" vem antes de "10".
+     *
+     * @return  list<string>
+     */
+    protected function termosDaOrdem(string $ordem, string $direcao): array
+    {
+        if ($ordem !== 'valor') {
+            return parent::termosDaOrdem($ordem, $direcao);
+        }
+
+        $valor    = $this->getDatabase()->quoteName('v.valor');
+        $numerico = $valor . " REGEXP '^-?[0-9]+([.][0-9]+)?$'";
+
+        return [
+            $numerico . ' DESC',
+            'CASE WHEN ' . $numerico . ' THEN CAST(' . $valor . ' AS DECIMAL(40,10)) END ' . $direcao,
+            $valor . ' ' . $direcao,
+        ];
+    }
+
+    /**
      * O início da primeira vigência futura de cada parâmetro; os marcadores são ligados em ampliar().
      */
     private function inicioDaProxima(): QueryInterface

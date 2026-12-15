@@ -2,6 +2,7 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Controller;
 
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
@@ -24,6 +25,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 class ProspeccaoController extends ControladorDeFicha
 {
     use TarefasDoQuadro;
+    use SecaoNaFicha;
 
     protected const string OPCAO = ProspeccoesComponent::OPCAO;
 
@@ -43,12 +45,16 @@ class ProspeccaoController extends ControladorDeFicha
     {
         $this->checkToken();
 
-        $id      = $this->input->getInt('id');
-        $secao   = $this->secaoPedida();
-        $dados   = (array) $this->input->post->get('jform', [], 'array');
-        $usuario = (int) $this->app->getIdentity()->id;
-        $novas   = $this->criaTags($id, $secao, $dados);
-        $gravou  = false;
+        $id    = $this->input->getInt('id', 0);
+        $secao = $this->secaoPedida();
+        $dados = (array) $this->input->post->get('jform', [], 'array');
+
+        if ($this->secaoRecusada($id, $secao)) {
+            return false;
+        }
+
+        $novas  = $this->criaTags($id, $secao, $dados);
+        $gravou = false;
 
         // Sem o bloqueio, a recusa (mensagem e volta) já foi feita, e nada se criou.
         if ($novas && !$this->retomarPosse($id)) {
@@ -57,10 +63,10 @@ class ProspeccaoController extends ControladorDeFicha
 
         try {
             $this->componente()->casos()->transacao()->executar(
-                function () use ($key, $urlVar, $id, $secao, $dados, $usuario, $novas, &$gravou): void {
-                    $antes  = $this->antesDaSecao($id, $secao);
+                function () use ($key, $urlVar, $id, $secao, $dados, $novas, &$gravou): void {
+                    $antes  = ['dados' => $dados] + $this->antesDaSecao($id, $secao);
                     $gravou = $this->gravarSecao($key, $urlVar, $dados, $novas)
-                        && $this->depoisDaSecao($id, $secao, ['dados' => $dados, 'apresentacao' => $antes], $usuario);
+                        && $this->depoisDaSecao($id, $secao, $antes, (int) $this->app->getIdentity()->id);
                 }
             );
         } catch (GravacaoDesfeita) {
@@ -71,11 +77,7 @@ class ProspeccaoController extends ControladorDeFicha
             return false;
         }
 
-        if ($gravou) {
-            $this->setRedirect($this->depoisDaJanela($id));
-        }
-
-        return $gravou;
+        return $this->fecharDepoisDeGravar($id, $gravou);
     }
 
     /**
@@ -169,14 +171,15 @@ class ProspeccaoController extends ControladorDeFicha
 
     /**
      * O que a seção grava além dos campos dela, na mesma transação: as pessoas ou as empresas vinculadas; o instante
-     * das percepções, no registro da apresentação; a temperatura, depois das respostas.
+     * das percepções, no registro da apresentação; a temperatura, depois das respostas; a decisão da Coordenação.
      *
-     * @param   array{dados: array<string, mixed>, apresentacao: ?RegistroDaApresentacao}  $antes  O que veio do
-     *          formulário e a apresentação como estava antes da gravação.
+     * @param   array{dados: array<string, mixed>, apresentacao: ?RegistroDaApresentacao, decisao: string}  $antes  O
+     *          que veio do formulário, a apresentação e a decisão como estavam antes da gravação.
      *
      * @return  bool  Sempre true: a recusa vem como exceção.
      *
-     * @throws  ProspeccaoRecusada  Pessoa ou empresa que não pode entrar, data futura, prospecção encerrada.
+     * @throws  ProspeccaoRecusada  Pessoa ou empresa que não pode entrar, data futura, prospecção encerrada, decisão
+     *                              recusada.
      */
     private function depoisDaSecao(int $id, string $secao, array $antes, int $usuario): bool
     {
@@ -193,6 +196,7 @@ class ProspeccaoController extends ControladorDeFicha
             ),
             'temperatura'  => $casos->avaliarTemperatura()->depoisDasRespostas($id, $usuario),
             'qualificacao' => $this->componente()->avisarMudanca($id),
+            'triagem'      => $this->decidir($id, $antes['decisao']),
             default        => null,
         };
 
@@ -200,11 +204,18 @@ class ProspeccaoController extends ControladorDeFicha
     }
 
     /**
-     * A apresentação como estava antes da gravação da seção dela: o caso de uso compara as percepções.
+     * A apresentação e a decisão como estavam antes da gravação da seção delas: os casos de uso comparam.
+     *
+     * @return  array{apresentacao: ?RegistroDaApresentacao, decisao: string}
      */
-    private function antesDaSecao(int $id, string $secao): ?RegistroDaApresentacao
+    private function antesDaSecao(int $id, string $secao): array
     {
-        return $secao === 'apresentacao' ? $this->componente()->casos()->repositorio()->apresentacao($id) : null;
+        $casos = $this->componente()->casos();
+
+        return [
+            'apresentacao' => $secao === 'apresentacao' ? $casos->registrarApresentacao()->antes($id) : null,
+            'decisao'      => $secao === 'triagem' ? $casos->decidirAderencia()->antes($id) : '',
+        ];
     }
 
     /**
@@ -218,8 +229,16 @@ class ProspeccaoController extends ControladorDeFicha
 
         $this->holdEditId($contexto, $id);
         $this->app->setUserState($contexto . '.data', $dados);
-        // A recusa toma o lugar do "salvo" que o save() do núcleo já tinha posto, antes de a transação ser desfeita.
-        $this->setRedirect($this->getRedirectUrlToItem($id, 'id'), Text::_(ChavesDosTextos::erro($e->codigo)), 'error');
+        // A recusa vem antes do que já está na fila (os requisitos pendentes da decisão) e toma o lugar do "salvo" que
+        // o save() do núcleo já tinha posto, antes de a transação ser desfeita.
+        $fila = $this->app instanceof CMSApplication ? $this->app->getMessageQueue(true) : [];
+        $this->app->enqueueMessage(Text::sprintf(ChavesDosTextos::erro($e->codigo), $e->quem), 'error');
+
+        foreach ($fila as $mensagem) {
+            $this->app->enqueueMessage($mensagem['message'], $mensagem['type']);
+        }
+
+        $this->setRedirect($this->getRedirectUrlToItem($id, 'id'), '', 'error');
     }
 
     /**

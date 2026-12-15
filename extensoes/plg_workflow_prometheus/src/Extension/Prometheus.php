@@ -8,6 +8,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 use Prometheus\Biblioteca\Auditoria\HistoricoNaoGravado;
+use Prometheus\Biblioteca\Bloqueio\GravacaoSimultanea;
 use Prometheus\Biblioteca\Evento\RegistroMudouEvent;
 use Prometheus\Biblioteca\Joomla\Fluxo\TransicaoComHistorico;
 
@@ -130,8 +131,13 @@ final class Prometheus extends CMSPlugin implements SubscriberInterface
         } catch (\Throwable $erro) {
             Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
             Log::add('transição: ' . $erro::class . ': ' . $erro->getMessage(), Log::ERROR, 'prometheus');
-            $this->getApplication()->enqueueMessage(Text::_('PLG_WORKFLOW_PROMETHEUS_DEPOIS_INDISPONIVEL'), 'error');
-            TransicaoComHistorico::avisarRecusa();
+
+            // A gravação simultânea não é falha de quem ouve: quem pediu a transição diz o motivo (simultanea()).
+            if (!$erro instanceof GravacaoSimultanea) {
+                $mensagem = Text::_('PLG_WORKFLOW_PROMETHEUS_DEPOIS_INDISPONIVEL');
+                $this->getApplication()->enqueueMessage($mensagem, 'error');
+                TransicaoComHistorico::avisarRecusa();
+            }
 
             throw new HistoricoNaoGravado('depois da transição', 0, $erro);
         }

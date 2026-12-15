@@ -12,6 +12,7 @@ use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
 use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Regras\Administrator\Aplicacao\Porta\ParametrosComVigencia;
 use Prometheus\Component\Regras\Administrator\Dominio\TipoDoParametro;
+use Prometheus\Component\Regras\Administrator\Dominio\ValorRecusado;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -85,6 +86,60 @@ final class RepositorioDeParametrosJoomla implements ParametrosComVigencia
         $id = $this->idDe($codigo) ?? throw new VigenciaRecusada(VigenciaRecusada::SEM_VIGENCIA);
 
         return TipoDoParametro::from((string) $this->coluna('tipo', $id));
+    }
+
+    /**
+     * Muda o tipo de um parâmetro já semeado (RegrasService::acertarTipo()), se as vigências que ainda valem ou vão
+     * valer (as que não acabaram) cabem no tipo novo. Idempotente.
+     *
+     * @return  bool  Se o parâmetro ficou com o tipo; false se não existe ou se uma vigência não cabe nele.
+     */
+    public function acertarTipo(string $codigo, TipoDoParametro $tipo): bool
+    {
+        $id = $this->idDe($codigo);
+
+        if ($id === null) {
+            return false;
+        }
+
+        if ((string) $this->coluna('tipo', $id) === $tipo->value) {
+            return true;
+        }
+
+        $agora = $this->texto(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+
+        foreach ($this->linhasAtivas($id) as $linha) {
+            $vale = $linha->fim === null || (string) $linha->fim > $agora;
+
+            if ($vale && !$this->cabe($tipo, (string) $linha->valor)) {
+                return false;
+            }
+        }
+
+        $db        = $this->db;
+        $valorTipo = $tipo->value;
+
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName(self::PARAMETROS))
+                ->set($db->quoteName('tipo') . ' = :tipo')
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':tipo', $valorTipo)
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->execute();
+
+        return true;
+    }
+
+    private function cabe(TipoDoParametro $tipo, string $valor): bool
+    {
+        try {
+            $tipo->normalizar($valor);
+
+            return true;
+        } catch (ValorRecusado) {
+            return false;
+        }
     }
 
     public function moedaDe(string $codigo): ?string

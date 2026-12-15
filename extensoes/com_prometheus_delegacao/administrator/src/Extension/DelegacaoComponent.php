@@ -7,6 +7,7 @@ use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Bloqueio\GravacaoSimultanea;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\CargaDoColaboradorEvent;
@@ -23,6 +24,7 @@ use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
+use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 use Prometheus\Component\Delegacao\Administrator\Infraestrutura\Tabelas;
 use Psr\Container\ContainerInterface;
 
@@ -110,7 +112,8 @@ class DelegacaoComponent extends MVCComponent implements
                     Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER'),
                     $cumprido,
                     $delegar
-                ))->comDica(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_DICA')));
+                ))->comDica(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_DICA'))
+                    ->comExplicacao(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_EXPLICACAO')));
             }
         }
     }
@@ -145,6 +148,8 @@ class DelegacaoComponent extends MVCComponent implements
     /**
      * A prospecção mudou de status ou de área: fecha a pendente da encerrada e a sugestão que já não vale, na transação
      * e em nome de quem gravou.
+     *
+     * @throws  GravacaoSimultanea  Outra transação respondeu à delegação aberta no meio desta, que o banco desfez.
      */
     public function registroMudou(RegistroMudouEvent $event): void
     {
@@ -154,8 +159,12 @@ class DelegacaoComponent extends MVCComponent implements
 
         $usuario = (int) Factory::getApplication()->getIdentity()?->id;
 
-        foreach ($event->getIds() as $id) {
-            $this->casos()->redirecionar()->depoisDaMudanca($id, $usuario);
+        try {
+            foreach ($event->getIds() as $id) {
+                $this->casos()->redirecionar()->depoisDaMudanca($id, $usuario);
+            }
+        } catch (DelegacaoRecusada $e) {
+            throw $e->codigo === DelegacaoRecusada::SIMULTANEA ? new GravacaoSimultanea($e->codigo, 0, $e) : $e;
         }
     }
 

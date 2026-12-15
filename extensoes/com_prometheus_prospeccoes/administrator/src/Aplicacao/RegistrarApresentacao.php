@@ -20,6 +20,17 @@ final class RegistrarApresentacao
     }
 
     /**
+     * O registro como está gravado, para o controlador guardar antes da gravação da seção e passar a executar().
+     *
+     * @throws  ProspeccaoRecusada  Prospecção inexistente.
+     */
+    public function antes(int $id): RegistroDaApresentacao
+    {
+        return $this->portas->prospeccoes->apresentacao($id)
+            ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
+    }
+
+    /**
      * @param   RegistroDaApresentacao  $antes  Como estava antes da gravação da seção.
      *
      * @throws  ProspeccaoRecusada  Prospecção inexistente ou encerrada ou data futura.

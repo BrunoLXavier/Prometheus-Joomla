@@ -53,13 +53,16 @@ final class DadosDaProspeccao
             ],
             'triagem'       => [
                 [
-                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL',
-                    self::texto((string) $item->justificativa_aderencia),
-                ],
-                [
                     'COM_PROMETHEUS_PROSPECCOES_CAMPO_DECISAO_LABEL',
                     self::dominio('decisao_coordenacao', $item->decisao_aderencia),
                 ],
+                [
+                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL',
+                    self::texto((string) $item->justificativa_aderencia),
+                ],
+            ],
+            'observacoes'   => [
+                ['COM_PROMETHEUS_PROSPECCOES_CAMPO_OBSERVACOES_LABEL', nl2br(self::texto((string) $item->observacoes))],
             ],
             'apresentacao'  => self::apresentacao($item),
             'pasta'         => [

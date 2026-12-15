@@ -92,6 +92,9 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_demandas_resposta_item` (
   `opcao` VARCHAR(1000) NOT NULL,
   `sigla` VARCHAR(12) NULL,
   `papel` VARCHAR(100) NULL,
+  `pontos_aderencia` VARCHAR(500) NULL,
+  `pontos_area` VARCHAR(500) NULL,
+  `pontos_natureza` VARCHAR(500) NULL,
   PRIMARY KEY (`id`),
   KEY `idx_resposta` (`resposta_id`),
   CONSTRAINT `fk_prometheus_demandas_item_resposta` FOREIGN KEY (`resposta_id`)

@@ -108,9 +108,9 @@ final class Senha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * index.php?option=com_ajax&group=user&plugin=prometheussenha&format=json&tarefa=prazos|continuarConectado. Quem
-     * não entrou não chega aqui: o com_ajax da administração recusa o visitante, com success false. A falha do plugin
-     * volta como `erro`, para que o navegador não a tome por sessão encerrada.
+     * index.php?option=com_ajax&group=user&plugin=prometheussenha&format=json&tarefa=prazos|continuarConectado|uso.
+     * Quem não entrou não chega aqui: o com_ajax da administração recusa o visitante, com success false. A falha do
+     * plugin volta como `erro`, para que o navegador não a tome por sessão encerrada.
      */
     public function responderAoAviso(AjaxEvent $event): void
     {

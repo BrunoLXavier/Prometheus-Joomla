@@ -27,7 +27,14 @@ final class TransacaoJoomla implements Transacao
             $trabalho();
             $this->db->transactionCommit(true);
         } catch (\Throwable $e) {
-            $this->db->transactionRollback(true);
+            try {
+                $this->db->transactionRollback(true);
+            } catch (\Throwable) {
+                // O servidor já desfez tudo (impasse, leitura desatualizada): o ponto de salvamento não existe mais
+                // (1305) e o driver não baixou a profundidade. O rollback completo zera a contagem, para a gravação
+                // seguinte da requisição começar numa transação de verdade; vale o erro original, não o do ponto.
+                $this->db->transactionRollback();
+            }
 
             throw $e;
         }

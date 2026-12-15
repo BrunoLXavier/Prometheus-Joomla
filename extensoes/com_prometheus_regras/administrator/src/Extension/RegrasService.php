@@ -97,4 +97,14 @@ interface RegrasService
      * @param   int     $grupoDispensa  Grupo que pode dispensar; 0 para nenhum.
      */
     public function semearRequisito(int $transicaoId, string $codigo, string $componente, int $grupoDispensa): void;
+
+    /**
+     * Muda o tipo de um parâmetro já semeado (a semente não muda o tipo de quem tem vigência), se as vigências que
+     * ainda valem cabem no tipo novo; senão registra no log e deixa como está. Idempotente; as vigências e os valores
+     * não mudam. Chamado pelo script do componente dono do parâmetro, na atualização.
+     *
+     * @param   string  $codigo  Código do parâmetro.
+     * @param   string  $tipo    Tipo novo (TipoDoParametro: por exemplo url_https ou limitado).
+     */
+    public function acertarTipo(string $codigo, string $tipo): void;
 }

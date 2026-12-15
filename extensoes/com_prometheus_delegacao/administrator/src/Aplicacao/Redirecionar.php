@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Delegacao\Administrator\Aplicacao;
 
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
+use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\AvisosDaDelegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 use Prometheus\Component\Delegacao\Administrator\Dominio\Redirecionamento;
@@ -46,7 +47,7 @@ final class Redirecionar
                 return;
             }
 
-            $this->fechar($aberta, $usuarioId);
+            $this->fechar($aberta, $prospeccao, $usuarioId);
         }
 
         if ($abre) {
@@ -74,11 +75,17 @@ final class Redirecionar
 
     /**
      * A prospecção mudou de status ou de área (na transação de quem gravou): a prospecção encerrada cancela a
-     * pendente (RF-DEL-008), e a sugestão que já não vale se fecha, em nome de quem gravou.
+     * pendente (RF-DEL-008, com o aviso ao designado), e a sugestão que já não vale se fecha, em nome de quem gravou;
+     * os dois gravam o motivo do sistema (decisão 10A). A leitura trava a aberta pelo índice de aberta_de, na última
+     * versão confirmada: a resposta que chegou no meio (aceite, recusa, cancelamento) a tira do índice, e não há nada
+     * a fechar. A aberta gravada por outra transação depois da primeira leitura desta (uma delegação nova no lugar da
+     * sugestão, ou a mesma alterada) faz o banco desfazer a transação inteira de quem gravou (1020; 1213 no impasse).
+     *
+     * @throws  DelegacaoRecusada  SIMULTANEA: a delegação aberta mudou no meio da gravação.
      */
     public function depoisDaMudanca(int $prospeccaoId, int $usuarioId): void
     {
-        $aberta     = $this->portas->delegacoes->aberta($prospeccaoId);
+        $aberta     = $this->portas->delegacoes->aberta($prospeccaoId, true);
         $prospeccao = $this->portas->vizinhos->prospeccoes->prospeccao($prospeccaoId);
 
         if ($aberta === null || $prospeccao === null) {
@@ -86,13 +93,27 @@ final class Redirecionar
         }
 
         $sugerida = $aberta['situacao'] === Delegacao::SUGERIDA;
-        $fecha    = $sugerida
-            ? !Redirecionamento::valeAinda((string) $aberta['area'], $prospeccao['area'], $prospeccao['encerrada'])
-            : $prospeccao['encerrada'];
+        $vale     = $sugerida
+            ? Redirecionamento::valeAinda((string) $aberta['area'], $prospeccao['area'], $prospeccao['encerrada'])
+            : !$prospeccao['encerrada'];
 
-        if ($fecha) {
-            $de = $sugerida ? Delegacao::SUGERIDA : Delegacao::PENDENTE;
-            $this->respostas->gravar($aberta, $de, new Resposta(Delegacao::CANCELADA), $usuarioId);
+        if ($vale) {
+            return;
+        }
+
+        $motivo = $sugerida ? $this->motivoDaSugestao($prospeccao) : $this->portas->avisos->motivoAutomatico(
+            AvisosDaDelegacao::MOTIVO_PENDENTE_ENCERRADA,
+            $prospeccao['nomeDoStatus']
+        );
+        $this->respostas->gravar(
+            $aberta,
+            $sugerida ? Delegacao::SUGERIDA : Delegacao::PENDENTE,
+            new Resposta(Delegacao::CANCELADA, $motivo),
+            $usuarioId
+        );
+
+        if (!$sugerida) {
+            $this->portas->avisos->canceladaAutomatica((int) $aberta['id']);
         }
     }
 
@@ -119,11 +140,29 @@ final class Redirecionar
 
     /**
      * @param   array<string, mixed>  $aberta
+     * @param   array<string, mixed>  $prospeccao  Como o serviço das Prospecções a devolve.
      */
-    private function fechar(array $aberta, int $usuarioId): void
+    private function fechar(array $aberta, array $prospeccao, int $usuarioId): void
     {
-        $this->portas->trilha->transacao->executar(function () use ($aberta, $usuarioId): void {
-            $this->respostas->gravar($aberta, Delegacao::SUGERIDA, new Resposta(Delegacao::CANCELADA), $usuarioId);
+        $motivo = $this->motivoDaSugestao($prospeccao);
+
+        $this->portas->trilha->transacao->executar(function () use ($aberta, $motivo, $usuarioId): void {
+            $this->respostas->gravar(
+                $aberta,
+                Delegacao::SUGERIDA,
+                new Resposta(Delegacao::CANCELADA, $motivo),
+                $usuarioId
+            );
         });
+    }
+
+    /**
+     * @param   array<string, mixed>  $prospeccao
+     */
+    private function motivoDaSugestao(array $prospeccao): string
+    {
+        return $prospeccao['encerrada']
+            ? $this->portas->avisos->motivoAutomatico(AvisosDaDelegacao::MOTIVO_SUGESTAO_ENCERRADA)
+            : $this->portas->avisos->motivoAutomatico(AvisosDaDelegacao::MOTIVO_SUGESTAO_AREA, $prospeccao['area']);
     }
 }

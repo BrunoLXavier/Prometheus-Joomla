@@ -32,6 +32,18 @@ final class BuscaDaPtax
     /** Fonte do cadastro de cotações. */
     private const CONFIGURACAO = Fontes::CONFIGURACAO;
 
+    /** Motivo da falha da fonte (CotacaoExternaFalhou) => chave da mensagem da tela. */
+    private const MENSAGEM_DA_FALHA = [
+        CotacaoExternaFalhou::CONFIGURACAO      => 'LIB_PROMETHEUS_PTAX_ERRO_CONFIGURACAO',
+        CotacaoExternaFalhou::RESPOSTA_INVALIDA => 'LIB_PROMETHEUS_PTAX_ERRO_RESPOSTA_INVALIDA',
+        CotacaoExternaFalhou::TEMPO_ESGOTADO    => 'LIB_PROMETHEUS_PTAX_ERRO_TEMPO_ESGOTADO',
+        CotacaoExternaFalhou::ERRO_HTTP         => 'LIB_PROMETHEUS_PTAX_ERRO_HTTP',
+        CotacaoExternaFalhou::FORA_DO_AR        => 'LIB_PROMETHEUS_PTAX_ERRO_FORA_DO_AR',
+    ];
+
+    /** O "disponível" já calculado nesta requisição (PHP não guarda estado entre requisições). */
+    private static ?bool $disponivelNaRequisicao = null;
+
     public function __construct(
         private readonly ParametrosDaPtax $parametros = new ParametrosDaPtax(),
         private readonly ?CotacaoExterna $externa = null
@@ -43,7 +55,12 @@ final class BuscaDaPtax
      */
     public function disponivel(?FonteDosCampos $fonte): bool
     {
-        return $fonte !== null && $this->parametros->ligada() && $this->baseEhReal($fonte);
+        if ($fonte === null) {
+            return false;
+        }
+
+        // Cada campo de dinheiro da tela pergunta de novo: a resposta vale pela requisição inteira.
+        return self::$disponivelNaRequisicao ??= $this->parametros->ligada() && $this->baseEhReal($fonte);
     }
 
     /**
@@ -114,11 +131,9 @@ final class BuscaDaPtax
         } catch (CotacaoExternaFalhou $erro) {
             $this->registrar($erro);
 
-            return ['erro' => Text::_(match ($erro->motivo) {
-                CotacaoExternaFalhou::CONFIGURACAO      => 'LIB_PROMETHEUS_PTAX_ERRO_CONFIGURACAO',
-                CotacaoExternaFalhou::RESPOSTA_INVALIDA => 'LIB_PROMETHEUS_PTAX_ERRO_RESPOSTA_INVALIDA',
-                default                                 => 'LIB_PROMETHEUS_PTAX_ERRO_FORA_DO_AR',
-            })];
+            $chave = self::MENSAGEM_DA_FALHA[$erro->motivo] ?? self::MENSAGEM_DA_FALHA[$erro::FORA_DO_AR];
+
+            return ['erro' => Text::_($chave)];
         } catch (\DomainException) {
             return ['erro' => Text::_('LIB_PROMETHEUS_PTAX_ERRO_PEDIDO')];
         }
@@ -152,9 +167,12 @@ final class BuscaDaPtax
             return false;
         }
 
-        // A ação cotacao.criar vale só nas Cotações; nos outros cadastros, quem pode gravar o registro.
-        return $usuario->authorise('core.edit', $opcao) || $usuario->authorise('core.create', $opcao)
-            || ($opcao === self::CONFIGURACAO && $usuario->authorise('prometheus.cotacao_criar', $opcao));
+        // Nas Cotações, a ação cotacao.criar; nos outros cadastros, quem pode gravar o registro.
+        if ($opcao === self::CONFIGURACAO) {
+            return $usuario->authorise('prometheus.cotacao_criar', $opcao);
+        }
+
+        return $usuario->authorise('core.edit', $opcao) || $usuario->authorise('core.create', $opcao);
     }
 
     private function baseEhReal(FonteDosCampos $fonte): bool

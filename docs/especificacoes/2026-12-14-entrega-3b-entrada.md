@@ -1,6 +1,6 @@
 # Entrega 3, rodada 3b, a Entrada (etapas 3 a 7): especificação
 
-Data: 2026-12-14 · Pedido por: Bruno Xavier · Situação: rascunho (mockups aprovados em 14/12/2026; especificação e plano aguardam a aprovação)
+Data: 2026-12-14 · Pedido por: Bruno Xavier · Situação: aprovada (mockups em 14/12/2026; especificação e plano em 15/12/2026, com as escolhas do agente)
 
 ## Objetivo
 
@@ -91,7 +91,7 @@ Questionário de 14/12/2026. O Bruno aprovou os mockups, que mostram as recomend
 | 7 | Proposta de Desistência | A: adiada para a entrega 6; Desistência só manual |
 | 8 | Trilha simplificada | A: selo no cabeçalho, janela dos critérios e dispensas no quadro |
 
-Escolhas do agente, que o Bruno pode corrigir:
+Escolhas do agente, aprovadas pelo Bruno com a especificação (15/12/2026):
 
 - **Causa na decisão da Coordenação que encerra (PEN-215, opção b):** ao gravar "Fora do perfil" ou "Encaminhar ou coexecutar" na Triagem, a mesma janela pede a causa principal, a data e as lições. Assim a decisão não fica recusada por falta da causa noutra seção. A causa vem sugerida pela decisão ("Fora do perfil" sugere "Fora de perfil"), e a pessoa pode trocar.
 - **Primeiro item do handoff:** "Responsável pela execução delegado" conta sozinho quando a delegação da execução é aceita. Não se marca à mão. O handoff mostra os outros seis itens.

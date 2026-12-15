@@ -193,6 +193,8 @@ O rádio por linha sai, e com ele o nome do colaborador sem escape do `radiobasi
   - o designado recebe o e-mail do modelo novo `com_prometheus_delegacao.cancelada_automatica` (`com_mails`, nos três idiomas, no idioma de quem recebe), com a prospecção, a empresa, a área e o motivo.
 - Quando a sugestão do redirecionamento se fecha, pela troca da área principal ou pelo encerramento, a resposta grava o motivo automático: "Fechada pelo sistema: a área principal mudou para <área>" ou "… a prospecção foi encerrada". Não há e-mail, porque não há designado.
 - A falha do e-mail não desfaz o cancelamento: vai para o log, como os outros avisos.
+- A delegação é escrita sob a posse da prospecção (o bloqueio de edição de quem muda o status), porque a delegação não tem check-out próprio.
+- Se a delegação aberta mudar ao mesmo tempo, em outra gravação (uma delegação nova no lugar da sugestão, por exemplo), o banco desfaz a mudança de status inteira: nada se grava, quem editava continua com a prospecção aberta para edição e lê que outra gravação ligada à prospecção foi feita ao mesmo tempo. A resposta à delegação que chega no meio (aceite, recusa ou cancelamento) não atrapalha: já não há delegação aberta a cancelar.
 - O Histórico da ficha e "Minhas delegações › Respondidas" mostram o motivo.
 
 ### Padrão de telas e dispensa (7A, 5A)
@@ -245,7 +247,7 @@ Nenhum corrompe dado. Cada um tem a correção decidida; os ambíguos trazem a d
 | --- | --- | --- | --- |
 | M21 | Duplicações | `com_prometheus_regras` (`services/provider.php`) e `tpl_prometheus_admin` (override do `mod_menu`) | `PessoasDaDispensaJoomla` registrado uma vez (`share`); `MenusHelper::loadPreset('prometheus')` carregado uma vez, fora do laço |
 | M22 | N+1 em `daRaiz` | `com_prometheus_prospeccoes`, `ConsultaDasProspeccoes.php` | Uma consulta com o status junto; as empresas da raiz pedidas de uma vez ao serviço das Empresas. Junto, o docblock órfão da `identificacao()` volta ao lugar |
-| M23 | Código da tag nova pode colidir com valor inativo | `com_prometheus_prospeccoes`, `TagsNovas.php` | Se o código achado tem outro rótulo, ganha sufixo (`-2`, `-3`…) até ficar livre; se tem o mesmo rótulo e está inativo, a tag nova é recusada com a mensagem de valor inativo (não se reativa sozinho) |
+| M23 | Código da tag nova pode colidir com valor inativo | `com_prometheus_prospeccoes`, `TagsNovas.php` | Se o código achado tem outro rótulo, ganha sufixo (`_2`, `_3`…) até ficar livre (o `CodigoEstavel` só aceita `[a-z0-9_]`, por isso sublinhado e não hífen); se tem o mesmo rótulo e está inativo, a tag nova é recusada com a mensagem de valor inativo (não se reativa sozinho) |
 | M24 | `temperatura.minimo_quente` sem limites no cadastro | `com_prometheus_regras` (tipo) e `com_prometheus_prospeccoes` (leitor) | A vigência só grava número de 0 a 99.999,999, o que a coluna da pontuação guarda. Cada fator das faixas de `temperatura.fator_tempo` fica entre 0 e 9,999, para a soma máxima caber na coluna (revisão da 3.7, menor 5). Tipo acertado na atualização, como no M13 |
 | M25 | Régua repetida em dois lugares | `AvaliarTemperatura.php` e `AvaliacaoNaTela.php` | Um método só, na Aplicação, que lê os três parâmetros pela porta e monta a régua |
 | M26 | Lógica de tela na `Extension` | `AvaliacaoNaTela.php` | Decisão: a conta sai para um caso de uso de consulta na Aplicação, que devolve um array pronto para a tela. A `Extension` só liga a visão a ele, sem instanciar adaptador nem rodar regra |

@@ -21,6 +21,8 @@ class ContratosModel extends ListaDoCadastro
 
     protected const ORDENAVEIS = ['a.data', 'a.numero', 'e.razao_social', 'a.natureza', 'a.origem', 'a.situacao'];
 
+    protected const DOMINIOS = ['a.natureza' => 'natureza_servico', 'a.origem' => 'origem_contrato'];
+
     protected const string DIRECAO = 'DESC';
 
     protected const FILTROS = ['origem', 'empresa_id', 'data_de', 'data_ate'];

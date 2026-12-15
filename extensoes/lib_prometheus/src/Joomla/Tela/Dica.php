@@ -21,7 +21,10 @@ final class Dica
 {
     public const SUFIXO = '_DICA';
 
-    /** Numera os resumos da página, para o aria-describedby de cada ícone apontar só para o seu. */
+    /**
+     * Numera os resumos da página, para o aria-describedby de cada ícone apontar só para o seu. A linha clonada de um
+     * subformulário ganha o id dela no dica.js do template.
+     */
     private static int $contador = 0;
 
     /**

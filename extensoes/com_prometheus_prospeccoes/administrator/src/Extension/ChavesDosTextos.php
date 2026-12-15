@@ -7,6 +7,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\GrupoDaPessoa;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada as Recusa;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao as Apresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem as Triagem;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento as Encerramento;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -72,6 +73,13 @@ final class ChavesDosTextos
         Recusa::DATA_FUTURA           => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DATA_FUTURA',
         Recusa::REGUA_INVALIDA        => 'COM_PROMETHEUS_PROSPECCOES_ERRO_REGUA_INVALIDA',
         Recusa::PONTE_INDISPONIVEL    => 'COM_PROMETHEUS_PROSPECCOES_ERRO_PONTE_INDISPONIVEL',
+        Recusa::TRANSICAO_NEGADA      => 'COM_PROMETHEUS_PROSPECCOES_ERRO_TRANSICAO_NEGADA',
+        Recusa::SO_OBSERVACOES        => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES',
+        Recusa::DECISAO_FORA_DA_TRIAGEM => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DECISAO_FORA_DA_TRIAGEM',
+        Recusa::DECISAO_COM_PENDENCIAS  => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DECISAO_COM_PENDENCIAS',
+        Recusa::TAG_INATIVA             => 'COM_PROMETHEUS_PROSPECCOES_ERRO_TAG_INATIVA',
+        Recusa::SO_LIDER_NA_TEMPERATURA => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_LIDER_NA_TEMPERATURA',
+        Recusa::SIMULTANEA              => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SIMULTANEA',
     ];
 
     /** Requisito do quadro => descrição. */
@@ -82,9 +90,11 @@ final class ChavesDosTextos
         Triagem::AREA_E_NATUREZA            => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_AREA_E_NATUREZA',
         Triagem::DECISAO_DA_COORDENACAO     => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_DECISAO_DA_COORDENACAO',
         Apresentacao::APRESENTACAO_REGISTRADA => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_APRESENTACAO_REGISTRADA',
+        Apresentacao::RESUMO_A_EMPRESA        => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_RESUMO_A_EMPRESA',
         Apresentacao::PASTA_E_CANAL           => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_PASTA_E_CANAL',
         Apresentacao::LIDER_DESIGNADO         => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_LIDER_DESIGNADO',
         Apresentacao::TEMPERATURA_CALCULADA   => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_TEMPERATURA_CALCULADA',
+        Encerramento::ENCAMINHAMENTO_NA_JUSTIFICATIVA => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_ENCAMINHAMENTO',
     ];
 
     /** Seção da ficha => título. */
@@ -98,6 +108,7 @@ final class ChavesDosTextos
         'apresentacao'  => 'COM_PROMETHEUS_PROSPECCOES_SECAO_APRESENTACAO',
         'pasta'         => 'COM_PROMETHEUS_PROSPECCOES_SECAO_PASTA',
         'temperatura'   => 'COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA',
+        'observacoes'   => 'COM_PROMETHEUS_PROSPECCOES_SECAO_OBSERVACOES',
     ];
 
     /** Grupo da pessoa vinculada => nome. */
@@ -114,5 +125,30 @@ final class ChavesDosTextos
     public static function erro(string $codigo): string
     {
         return self::ERROS[$codigo] ?? 'COM_PROMETHEUS_PROSPECCOES_ERRO_CAMPOS';
+    }
+
+    /**
+     * @return  string  A chave do botão da pendência no quadro: o da apresentação e o da temperatura têm texto próprio
+     *          (o resumo à empresa, que também abre a apresentação, é só "Preencher"); as outras, o genérico.
+     */
+    public static function botao(string $codigo, string $secao): string
+    {
+        $proprios = [
+            'apresentacao' => 'COM_PROMETHEUS_PROSPECCOES_REGISTRAR_APRESENTACAO',
+            'temperatura'  => 'COM_PROMETHEUS_PROSPECCOES_AVALIAR_TEMPERATURA',
+        ];
+
+        return $codigo === Apresentacao::RESUMO_A_EMPRESA
+            ? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER' : ($proprios[$secao] ?? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER');
+    }
+
+    /**
+     * @return  string  A chave da linha que explica o requisito no quadro; vazia para o que não é desta extensão.
+     */
+    public static function explicacao(string $codigo): string
+    {
+        $chave = self::REQUISITOS[$codigo] ?? '';
+
+        return $chave === '' ? '' : $chave . '_EXPLICACAO';
     }
 }

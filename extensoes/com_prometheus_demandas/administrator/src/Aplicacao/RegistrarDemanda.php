@@ -9,8 +9,8 @@ use Prometheus\Component\Demandas\Administrator\Dominio\PortaDeEntrada;
 
 /**
  * Registra a demanda (RF-PRO-001, RF-DEM-001, RF-DEM-009, RN-01 a RN-03, RN-22): grava a demanda e cria a prospecção
- * em Triagem pelas Prospecções, com quem registra como Líder; respondido o questionário no registro, a resposta e a
- * qualificação entram na mesma transação, ou nada se grava.
+ * em Triagem pelas Prospecções, com o Líder (quem registra, se tem colaborador ativo; senão o escolhido); respondido o
+ * questionário no registro, a resposta e a qualificação entram na mesma transação, ou nada se grava.
  */
 final class RegistrarDemanda
 {
@@ -23,14 +23,15 @@ final class RegistrarDemanda
     }
 
     /**
-     * @param   int  $liderId  O colaborador de quem registra; 0 se a conta não é de um colaborador.
+     * @param   int  $liderEscolhido  O Líder escolhido no formulário; 0 se não veio. Só a conta sem colaborador
+     *                                ativo o escolhe (RN-02, decisão 2B); quem tem colaborador ativo é o Líder.
      *
      * @return  int  O id da prospecção criada.
      *
-     * @throws  DemandaRecusada   Porta, anterior, data ou colaborador que não servem, ou o questionário recusado.
+     * @throws  DemandaRecusada   Porta, anterior, data ou Líder que não servem, ou o questionário recusado.
      * @throws  \DomainException  A recusa das Prospecções (empresa inativa, pessoa que não pode entrar).
      */
-    public function executar(NovaDemanda $nova, int $usuarioId, int $liderId): int
+    public function executar(NovaDemanda $nova, int $usuarioId, int $liderEscolhido = 0): int
     {
         $prospeccoes = $this->portas->vizinhos->prospeccoes;
         $agora       = $this->portas->trilha->relogio->agora();
@@ -47,9 +48,7 @@ final class RegistrarDemanda
             throw new DemandaRecusada(DemandaRecusada::CONTATO_FUTURO);
         }
 
-        if ($liderId <= 0) {
-            throw new DemandaRecusada(DemandaRecusada::SEM_COLABORADOR);
-        }
+        $liderId = $this->lider($usuarioId, $liderEscolhido);
 
         $prospeccaoId = 0;
         $this->portas->trilha->transacao->executar(
@@ -59,6 +58,27 @@ final class RegistrarDemanda
         );
 
         return $prospeccaoId;
+    }
+
+    /**
+     * @throws  DemandaRecusada  Líder escolhido por quem tem colaborador ativo, sem escolha de quem não tem, ou
+     *                           escolhido que não é ativo e apto a conduzir.
+     */
+    private function lider(int $usuarioId, int $escolhido): int
+    {
+        $colaboradores = $this->portas->vizinhos->colaboradores;
+        $proprio       = $colaboradores->ativoDoUsuario($usuarioId);
+
+        if ($proprio > 0) {
+            return $escolhido === 0 ? $proprio : throw new DemandaRecusada(DemandaRecusada::LIDER_INDEVIDO);
+        }
+
+        if ($escolhido <= 0) {
+            throw new DemandaRecusada(DemandaRecusada::SEM_COLABORADOR);
+        }
+
+        return $colaboradores->aptoAConduzir($escolhido) ? $escolhido
+            : throw new DemandaRecusada(DemandaRecusada::LIDER_INVALIDO);
     }
 
     private function gravar(NovaDemanda $nova, int $usuarioId, int $liderId, \DateTimeImmutable $agora): int

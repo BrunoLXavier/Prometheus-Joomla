@@ -18,11 +18,16 @@ final class FotoDaProspeccao
 
     public readonly bool $pastaECanal;
 
+    /** A decisão da Coordenação como gravada (domínio decisao_coordenacao), com ou sem o resultado que a pede. */
+    public readonly string $decisao;
+
+    public readonly string $justificativa;
+
     /**
      * @param   list<array{grupo: string, pontoFocal: bool}>  $pessoas       As pessoas.
      * @param   Qualificacao                                  $qualificacao  O questionário.
      * @param   array{porte: string, uf: string, liderId: int, temperatura: string, linkPasta: string,
-     *                linkCanal: string}                      $campos        O resto.
+     *                linkCanal: string, decisao: string, justificativa: string}  $campos  O resto.
      * @param   RegistroDaApresentacao                        $apresentacao  O registro da apresentação.
      */
     public function __construct(
@@ -31,10 +36,12 @@ final class FotoDaProspeccao
         array $campos,
         public readonly RegistroDaApresentacao $apresentacao
     ) {
-        $this->porte       = $campos['porte'];
-        $this->uf          = $campos['uf'];
-        $this->liderId     = $campos['liderId'];
-        $this->temperatura = $campos['temperatura'];
-        $this->pastaECanal = $campos['linkPasta'] !== '' && $campos['linkCanal'] !== '';
+        $this->porte         = $campos['porte'];
+        $this->uf            = $campos['uf'];
+        $this->liderId       = $campos['liderId'];
+        $this->temperatura   = $campos['temperatura'];
+        $this->pastaECanal   = $campos['linkPasta'] !== '' && $campos['linkCanal'] !== '';
+        $this->decisao       = $campos['decisao'];
+        $this->justificativa = $campos['justificativa'];
     }
 }

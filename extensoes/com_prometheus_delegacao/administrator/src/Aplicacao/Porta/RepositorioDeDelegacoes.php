@@ -16,9 +16,15 @@ interface RepositorioDeDelegacoes
     public function delegacao(int $id): ?array;
 
     /**
+     * @param   bool  $travar  Leitura que trava a linha (a prospecção que muda de status), na última versão confirmada;
+     *                         a aberta gravada por outra transação depois da primeira leitura desta desfaz esta
+     *                         transação inteira.
+     *
      * @return  array<string, mixed>|null  A pendente ou a sugestão aberta da prospecção (uma só, pelo banco).
+     *
+     * @throws  DelegacaoRecusada  SIMULTANEA: com $travar, a linha mudou no meio (o banco desfez a transação).
      */
-    public function aberta(int $prospeccaoId): ?array;
+    public function aberta(int $prospeccaoId, bool $travar = false): ?array;
 
     /**
      * @param   array<string, mixed>  $linha  As colunas da delegação.

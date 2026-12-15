@@ -28,9 +28,11 @@ trait TarefasDoQuadro
     {
         $this->checkToken();
 
-        $id        = $this->input->getInt('id');
-        $transicao = $this->input->getInt('transicao');
+        $id        = $this->input->getInt('id', 0);
+        $transicao = $this->input->getInt('transicao', 0);
+        // A permissão do componente e a da transição, que o Administrador ajusta no com_workflow (M19).
         $this->exigirAcao('core.execute.transition');
+        $this->exigirAcao('core.execute.transition', $this->option . '.transition.' . $transicao);
 
         $feito = $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()->mudarDeStatus()
             ->executar($id, $transicao, $usuario));
@@ -65,6 +67,8 @@ trait TarefasDoQuadro
             $this->app->enqueueMessage(MensagemDaRecusa::de($e), 'error');
         }
 
+        $digitado = (string) ($dados['motivo'] ?? '');
+        $this->guardarDigitado('excecao.' . $id, ['para' => $para, 'motivo' => $digitado], $feito);
         $this->voltarDoQuadro($id, $feito, 'excecao', 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_FEITA');
     }
 
@@ -90,6 +94,11 @@ trait TarefasDoQuadro
             $this->app->enqueueMessage($e->getMessage(), 'error');
         }
 
+        $this->guardarDigitado(
+            'dispensar.' . $id . '.' . $requisito,
+            ['motivo' => (string) ($dados['motivo'] ?? '')],
+            $feito
+        );
         $this->voltarDoQuadro(
             $id,
             $feito,
@@ -99,19 +108,33 @@ trait TarefasDoQuadro
     }
 
     /**
-     * @throws  NotAllowed  Sem a ação no componente.
+     * A recusa devolve a janela com o que se digitou (o motivo): fica no estado do usuário até a janela ser aberta de
+     * novo, que o lê e o limpa (JanelasDaFicha); gravado com sucesso, não fica nada.
+     *
+     * @param   array<string, string>  $valores  Campo => valor digitado.
      */
-    private function exigirAcao(string $acao): void
+    private function guardarDigitado(string $chave, array $valores, bool $feito): void
     {
-        if (!$this->app->getIdentity()->authorise($acao, $this->option)) {
+        $this->app->setUserState(ProspeccoesComponent::OPCAO . '.digitado.' . $chave, $feito ? null : $valores);
+    }
+
+    /**
+     * @param   string  $ativo  Onde se confere; sem ele, no componente.
+     *
+     * @throws  NotAllowed  Sem a ação.
+     */
+    private function exigirAcao(string $acao, string $ativo = ''): void
+    {
+        if (!$this->app->getIdentity()->authorise($acao, $ativo === '' ? $this->option : $ativo)) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }
 
     /**
-     * Só se dispensa o que está pendente no quadro da etapa atual da prospecção (nem cumprido, nem já dispensado).
+     * Só se dispensa o que está pendente no quadro da etapa atual da prospecção (nem cumprido, nem já dispensado); na
+     * prospecção encerrada, nada (RN-72).
      *
-     * @throws  \DomainException  Prospecção que não existe ou requisito fora do quadro dela.
+     * @throws  \DomainException  Prospecção que não existe ou encerrada, ou requisito fora do quadro dela.
      */
     private function exigirPendenciaDoQuadro(int $id, int $requisito): void
     {
@@ -119,6 +142,10 @@ trait TarefasDoQuadro
         $componente = $this->app->bootComponent($this->option);
         $prospeccao = $componente->prospeccao($id)
             ?? throw new \DomainException(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_INEXISTENTE'));
+
+        if ($prospeccao['encerrada']) {
+            throw new \DomainException(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_JA_ENCERRADA'));
+        }
 
         foreach ($componente->quadro($id, (string) $prospeccao['status'])['itens'] as $item) {
             if ((int) $item['requisito'] === $requisito && !$item['cumprido'] && !$item['dispensado']) {

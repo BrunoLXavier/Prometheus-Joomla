@@ -35,6 +35,8 @@ class ParametroModel extends FichaDasRegras
         'texto'    => ['COM_PROMETHEUS_REGRAS_TIPO_TEXTO', 'COM_PROMETHEUS_REGRAS_TIPO_TEXTO_DESC'],
         'faixas'   => ['COM_PROMETHEUS_REGRAS_TIPO_FAIXAS', 'COM_PROMETHEUS_REGRAS_TIPO_FAIXAS_DESC'],
         'por_codigo' => ['COM_PROMETHEUS_REGRAS_TIPO_POR_CODIGO', 'COM_PROMETHEUS_REGRAS_TIPO_POR_CODIGO_DESC'],
+        'url_https' => ['COM_PROMETHEUS_REGRAS_TIPO_URL_HTTPS', 'COM_PROMETHEUS_REGRAS_TIPO_URL_HTTPS_DESC'],
+        'limitado' => ['COM_PROMETHEUS_REGRAS_TIPO_LIMITADO', 'COM_PROMETHEUS_REGRAS_TIPO_LIMITADO_DESC'],
     ];
 
     /**
@@ -50,7 +52,7 @@ class ParametroModel extends FichaDasRegras
 
         // A ajuda diz o formato do tipo; número se digita no formato do idioma.
         $form->setFieldAttribute('valor', 'description', self::TIPOS[$tipo][1] ?? self::TIPOS['texto'][1]);
-        $texto = \in_array($tipo, ['texto', 'faixas', 'por_codigo'], true);
+        $texto = \in_array($tipo, ['texto', 'faixas', 'por_codigo', 'url_https'], true);
         $form->setFieldAttribute('valor', 'inputmode', $texto ? 'text' : 'decimal');
 
         return $form;

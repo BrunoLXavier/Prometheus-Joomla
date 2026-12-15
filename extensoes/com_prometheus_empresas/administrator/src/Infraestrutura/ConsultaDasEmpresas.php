@@ -41,6 +41,52 @@ final class ConsultaDasEmpresas
     }
 
     /**
+     * @param   list<int>  $ids  Empresas.
+     *
+     * @return  array<int, array<string, mixed>>  Id => empresa, numa só consulta.
+     */
+    public function empresas(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $db     = $this->db;
+        $linhas = $db->setQuery(
+            $this->consulta()->whereIn($db->quoteName('e.id'), array_map('intval', $ids))
+        )->loadObjectList();
+        $mapa   = [];
+
+        foreach ($linhas as $linha) {
+            $mapa[(int) $linha->id] = $this->empresaDaLinha($linha);
+        }
+
+        return $mapa;
+    }
+
+    /**
+     * @param   list<int>  $ids  Empresas.
+     *
+     * @return  list<int>  As mesmas empresas, pela razão social, depois pela raiz e pela ordem do CNPJ.
+     */
+    public function ordemPelaRazaoSocial(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $db = $this->db;
+
+        return array_map('intval', $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('id'))
+                ->from($db->quoteName(Tabelas::EMPRESAS))
+                ->whereIn($db->quoteName('id'), array_map('intval', $ids))
+                ->order($db->quoteName(['razao_social', 'raiz', 'ordem']))
+        )->loadColumn());
+    }
+
+    /**
      * @return  list<array{id: int, rotulo: string}>
      */
     public function buscar(string $texto, int $limite): array

@@ -26,6 +26,36 @@ $responder = Route::_(
 );
 $quem      = $resposta === null ? '' : (string) Factory::getContainer()->get(UserFactoryInterface::class)
     ->loadUserById((int) $resposta['quem'])->name;
+
+/**
+ * Os pontos que a opção deu, por dimensão ("Aderência: Dentro do perfil 1; Área: ..."); sem pontos gravados na resposta
+ * anterior a eles, o texto diz isso, nunca zero.
+ *
+ * @param   array<string, string>|null  $pontos  Dimensão => "resultado=pontos", separados por vírgula.
+ */
+$pontosDoItem = static function (?array $pontos): string {
+    if ($pontos === null) {
+        return Text::_('COM_PROMETHEUS_DEMANDAS_PONTOS_NAO_GRAVADOS');
+    }
+
+    $partes = [];
+
+    foreach (Rotulos::DIMENSOES as $dimensao => $dominio) {
+        $itens = [];
+
+        foreach (array_filter(explode(',', $pontos[$dimensao] ?? '')) as $par) {
+            [$resultado, $valor] = array_pad(explode('=', $par, 2), 2, '0');
+            $itens[]             = Rotulos::valor($dominio, $resultado) . ' ' . $valor;
+        }
+
+        if ($itens !== []) {
+            $partes[] = Text::_(Rotulos::NOMES[$dimensao]) . ': ' . implode(', ', $itens);
+        }
+    }
+
+    return Text::sprintf('COM_PROMETHEUS_DEMANDAS_PONTOS_DA_OPCAO', $partes === [] ? '—' : implode('; ', $partes));
+};
+
 $linhas    = $resposta === null ? [] : [
     'COM_PROMETHEUS_DEMANDAS_DIMENSAO_ADERENCIA' => Rotulos::valor('resultado_aderencia', $resposta['aderencia']),
     'COM_PROMETHEUS_DEMANDAS_AREA_PRINCIPAL'     => Rotulos::valor('area', $resposta['area']),
@@ -62,6 +92,10 @@ $linhas    = $resposta === null ? [] : [
                     <?php echo htmlspecialchars($item['enunciado'], ENT_QUOTES, 'UTF-8'); ?>
                     <br>
                     <strong><?php echo htmlspecialchars($escolha, ENT_QUOTES, 'UTF-8'); ?></strong>
+                    <br>
+                    <small class="text-muted">
+                        <?php echo htmlspecialchars($pontosDoItem($item['pontos']), ENT_QUOTES, 'UTF-8'); ?>
+                    </small>
                 </li>
             <?php endforeach; ?>
         </ol>

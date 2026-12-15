@@ -79,17 +79,20 @@ final class QuadroDaEtapa
             $respostas[$resposta->codigo] = $resposta;
         }
 
-        $itens = [];
+        $itens  = [];
+        $feitos = (new FeitosDoQuadro($this->db))->de($id);
 
         foreach ($requisitos as $r) {
             $resposta = $respostas[$r['codigo']] ?? null;
             $itens[]  = [
                 'codigo'        => $r['codigo'],
                 'requisito'     => $r['id'],
-                'descricao'     => $resposta->descricao ?? Text::sprintf(
-                    'COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_RESPOSTA',
-                    $r['codigo']
+                'descricao'     => $resposta->descricao ?? self::semResposta(
+                    $r['codigo'],
+                    \in_array($r['codigo'], $dispensados, true)
                 ),
+                'explicacao'    => $resposta?->explicacao() ?? '',
+                'feito'         => $feitos[$r['codigo']] ?? '',
                 'cumprido'      => (bool) $resposta?->cumprido,
                 'dispensado'    => \in_array($r['codigo'], $dispensados, true),
                 'podeDispensar' => $this->regras->podeDispensar($r['id']),
@@ -100,6 +103,20 @@ final class QuadroDaEtapa
         }
 
         return [$itens, $evento->passouPelaPonte() ? $evento->semConferencia() : ['plg_system_prometheusficha']];
+    }
+
+    /**
+     * O requisito que ninguém respondeu (ou que foi dispensado e não se perguntou): o rótulo dele, nunca o código
+     * interno; sem rótulo, "um item desta etapa".
+     */
+    private static function semResposta(string $codigo, bool $dispensado): string
+    {
+        $chave  = ChavesDosTextos::REQUISITOS[$codigo] ?? '';
+        $rotulo = $chave === '' ? Text::_('COM_PROMETHEUS_PROSPECCOES_QUADRO_ITEM_DA_ETAPA') : Text::_($chave);
+
+        // O dispensado não se pergunta a ninguém: é só o nome, sem dizer que falta conferência.
+        return $dispensado && $chave !== ''
+            ? $rotulo : Text::sprintf('COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_RESPOSTA', $rotulo);
     }
 
     /**

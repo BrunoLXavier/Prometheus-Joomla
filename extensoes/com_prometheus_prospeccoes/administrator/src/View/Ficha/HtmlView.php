@@ -29,6 +29,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 class HtmlView extends BaseHtmlView
 {
     use JanelasDaFicha;
+    use OfertasDeOutrasExtensoes;
 
     /**
      * @var array{id: int, codigo: string, identificacao: string, empresaId: int, liderId: int, status: string,
@@ -67,6 +68,9 @@ class HtmlView extends BaseHtmlView
     /** Se quem vê edita as seções (o Editar e o Preencher). */
     public bool $edita = false;
 
+    /** Se quem vê é o Líder da prospecção: só ele responde às questões da temperatura (decisão 8C). */
+    public bool $ehLider = false;
+
     /** Se quem vê muda o status pelo quadro. */
     public bool $transita = false;
 
@@ -95,6 +99,7 @@ class HtmlView extends BaseHtmlView
         $this->prospeccao = $prospeccao;
         $this->item       = $item;
         $this->edita      = $usuario->authorise('core.edit', ProspeccoesComponent::OPCAO);
+        $this->ehLider    = $componente->ehLider($id);
         $this->transita   = $usuario->authorise('core.execute.transition', ProspeccoesComponent::OPCAO);
         $this->excecao    = $usuario->authorise('prometheus.transicao_excecao', ProspeccoesComponent::OPCAO)
             && $componente->destinosDaExcecao($prospeccao['status']) !== [];
@@ -103,6 +108,7 @@ class HtmlView extends BaseHtmlView
 
         if ($this->getLayout() !== 'default') {
             $this->prepararJanela();
+            $this->titularALeituraComoPagina();
         } else {
             $this->quadro  = $componente->quadro($id, $prospeccao['status']);
             $abas          = $this->abasDasOutrasExtensoes($id);
@@ -182,6 +188,26 @@ class HtmlView extends BaseHtmlView
         $etapas = ProspeccoesComponent::ETAPAS;
 
         return $this->prospeccao['etapa'] === $etapas[array_key_last($etapas)];
+    }
+
+    /**
+     * @return  list<string>  As seções da janela que têm o Editar: na prospecção encerrada, só as Observações.
+     */
+    public function editaveis(): array
+    {
+        return $this->encerrada() ? ProspeccoesComponent::SECOES_EDITAVEIS_NO_FINAL : $this->secoes;
+    }
+
+    /**
+     * Se quem vê executa a transição: core.execute.transition no ativo dela, que o Administrador ajusta no
+     * com_workflow (M19); o servidor confere de novo.
+     */
+    public function podeTransicao(int $transicaoId): bool
+    {
+        return $this->transita && $this->getCurrentUser()->authorise(
+            'core.execute.transition',
+            ProspeccoesComponent::OPCAO . '.transition.' . $transicaoId
+        );
     }
 
     /**

@@ -97,6 +97,11 @@ class ConfiguracaoComponent extends MVCComponent implements
         return $this->dominios()->rotulo($dominio, $codigo, $idioma);
     }
 
+    public function ordemDosRotulos(string $dominio, string $idioma = ''): array
+    {
+        return $this->dominios()->ordemDosRotulos($dominio, $idioma);
+    }
+
     public function buscarValores(string $dominio, string $texto, int $limite): array
     {
         return $this->dominios()->buscarValores($dominio, $texto, $limite);
@@ -186,6 +191,11 @@ class ConfiguracaoComponent extends MVCComponent implements
     public function semearValores(string $dominio, array $valores): void
     {
         (new SementeDeDominios($this->getMVCFactory()))->valores($dominio, $valores);
+    }
+
+    public function protegerValor(string $dominio, string $codigo): void
+    {
+        (new SementeDeDominios($this->getMVCFactory()))->proteger($dominio, $codigo);
     }
 
     public function criarValor(string $dominio, ItemDaSemente $valor): void

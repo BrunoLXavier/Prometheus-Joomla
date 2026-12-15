@@ -54,7 +54,8 @@ final class TempoDaSessao
 
     /**
      * A cada requisição da administração, sem exceção: também o pedido do aviso passa pela conferência, e só não conta
-     * como uso. A sessão aberta antes de o plugin contar começa a contar agora.
+     * como uso por ela (o `uso` e o "Continuar conectado" renovam a inatividade no responder()). A sessão aberta
+     * antes de o plugin contar começa a contar agora.
      */
     public function conferir(): void
     {
@@ -90,16 +91,17 @@ final class TempoDaSessao
     }
 
     /**
-     * Resposta do aviso: os prazos e, em "Continuar conectado" (POST com o token), a renovação da inatividade, só
-     * se a sessão ainda vale. O limite do dia não muda. A sessão vencida já terminou na conferência (conferir()): o
-     * pedido chega aqui só com a sessão valendo. O token recusado volta como `erro`, não como exceção: no formato
-     * json, o com_ajax responde toda exceção com success false, que o navegador guarda para quem não é mais usuário.
+     * Resposta do aviso: os prazos e, em "Continuar conectado" e em "uso" (digitar numa tela; POST com o token), a
+     * renovação da inatividade, só se a sessão ainda vale. O limite do dia não muda. A sessão vencida já terminou na
+     * conferência (conferir()): o pedido chega aqui só com a sessão valendo. O token recusado volta como `erro`, não
+     * como exceção: no formato json, o com_ajax responde toda exceção com success false, que o navegador guarda para
+     * quem não é mais usuário.
      *
      * @return  array<string, mixed>
      */
     public function responder(string $tarefa): array
     {
-        if ($tarefa === 'continuarConectado') {
+        if (\in_array($tarefa, ['continuarConectado', 'uso'], true)) {
             if ($this->app->getInput()->getMethod() !== 'POST' || !Session::checkToken()) {
                 return ['erro' => Text::_('JINVALID_TOKEN_NOTICE')];
             }

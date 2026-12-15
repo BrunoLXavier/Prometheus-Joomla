@@ -7,7 +7,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
-use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
+use Prometheus\Component\Demandas\Administrator\Infraestrutura\ColaboradoresJoomla;
 use Prometheus\Component\Demandas\Administrator\Infraestrutura\ProspeccoesJoomla;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 
@@ -17,18 +17,17 @@ use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 
 /**
  * O que o registro da demanda pergunta aos Cadastros e às Prospecções, só pelos serviços deles: o Líder (o colaborador
- * de quem registra) e o bloco da empresa (UF, porte, empresa nova e as prospecções da mesma raiz do CNPJ, RF-DEM-007).
+ * ativo de quem registra) e o bloco da empresa (UF, porte, empresa nova e as prospecções da mesma raiz do CNPJ,
+ * RF-DEM-007).
  */
 final class EmpresaDaDemanda
 {
     /**
-     * @return  int  O colaborador do usuário; 0 sem colaborador ligado a ele.
+     * @return  int  O colaborador ativo do usuário; 0 sem colaborador ativo ligado a ele.
      */
     public static function liderDe(int $usuarioId): int
     {
-        $colaboradores = Factory::getApplication()->bootComponent('com_prometheus_colaboradores');
-
-        return $colaboradores instanceof ColaboradoresService ? $colaboradores->doUsuario($usuarioId) : 0;
+        return (new ColaboradoresJoomla())->ativoDoUsuario($usuarioId);
     }
 
     /**
@@ -44,6 +43,8 @@ final class EmpresaDaDemanda
             return ['uf' => '', 'porte' => '', 'nova' => '', 'prospeccoes' => []];
         }
 
+        // M18: a lista da mesma raiz só aparece a quem consulta prospecções (core.manage nelas).
+        $consulta    = Factory::getApplication()->getIdentity()->authorise('core.manage', 'com_prometheus_prospeccoes');
         $prospeccoes = array_map(
             fn (array $p) => [
                 'id'        => $p['id'],
@@ -57,7 +58,7 @@ final class EmpresaDaDemanda
                     'janela' => true,
                 ]),
             ],
-            (new ProspeccoesJoomla())->servico()->daRaiz($empresaId)
+            $consulta ? (new ProspeccoesJoomla())->servico()->daRaiz($empresaId) : []
         );
 
         return [

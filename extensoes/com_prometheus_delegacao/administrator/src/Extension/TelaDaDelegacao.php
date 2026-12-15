@@ -24,8 +24,8 @@ final class TelaDaDelegacao
 
     /**
      * @return  array{limite: int, erro: string, esgotada: bool, sugerido: int, linhas: list<array{id: int,
-     *          nome: string, posicao: int, carga: int, principal: bool, cheio: bool}>}  A fila de condução da área,
-     *          com a carga de cada um; erro: a recusa traduzida (sem o limite, por exemplo).
+     *          nome: string, posicao: int, carga: int, principal: bool, cheio: bool, exige: bool}>}  A fila de
+     *          condução da área, com a carga de cada um; erro: a recusa traduzida (sem o limite, por exemplo).
      */
     public function fila(string $area): array
     {
@@ -47,6 +47,7 @@ final class TelaDaDelegacao
                 'carga'     => $c->carga,
                 'principal' => $c->principal,
                 'cheio'     => $c->cheio($fila->limite),
+                'exige'     => $fila->exigeJustificativa($c),
             ], $fila->candidatos),
         ];
     }

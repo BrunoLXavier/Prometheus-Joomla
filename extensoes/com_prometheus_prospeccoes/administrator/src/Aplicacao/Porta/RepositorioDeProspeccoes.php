@@ -58,20 +58,22 @@ interface RepositorioDeProspeccoes
     public function marcarPercepcoes(int $id, \DateTimeImmutable $quando): ?string;
 
     /**
-     * @return  array{respostas: array<string, string|null>, abertura: string}|null  As respostas da avaliação de
-     *          temperatura e o dia do registro; null se a prospecção não existe.
+     * @return  array{respostas: array<string, string|null>, abertura: string, avaliada: bool}|null  As respostas da
+     *          avaliação de temperatura, o dia do registro e se já há uma avaliação completa gravada; null se a
+     *          prospecção não existe.
      */
     public function respostasDaTemperatura(int $id): ?array;
 
     /**
-     * Grava a avaliação (null: sem as seis respostas, a temperatura fica vazia), quando e em que momento.
+     * Grava a avaliação (null: sem as seis respostas, a temperatura fica vazia), quando e em que momento; sem o
+     * momento e o instante, os gravados ficam como estão.
      *
      * @return  array{temperatura: string|null, temperatura_pontos: string|null}  Como estava, para a auditoria.
      */
     public function gravarTemperatura(
         int $id,
         ?AvaliacaoDaTemperatura $avaliacao,
-        string $momento,
-        \DateTimeImmutable $quando
+        ?string $momento,
+        ?\DateTimeImmutable $quando
     ): array;
 }

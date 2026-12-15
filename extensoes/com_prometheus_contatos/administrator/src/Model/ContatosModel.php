@@ -6,6 +6,7 @@ use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
+use Prometheus\Biblioteca\Joomla\Campo\OrdemPorRotulo;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
@@ -24,7 +25,7 @@ class ContatosModel extends ModeloDeLista
 {
     protected const string OPCAO = ContatosComponent::OPCAO;
 
-    private const ORDENAVEIS = ['a.nome', 'a.email', 'a.created', 'quantas_empresas', 'a.finalidade', 'a.situacao'];
+    private const ORDENAVEIS = ['a.nome', 'a.email', 'a.created', 'primeira_empresa', 'a.finalidade', 'a.situacao'];
 
     /** Situação do filtro => situações que a lista mostra. */
     private const SITUACOES = [
@@ -86,10 +87,6 @@ class ContatosModel extends ModeloDeLista
         $consulta = $db->createQuery()
             ->select($db->quoteName(['a.id', 'a.nome', 'a.email', 'a.finalidade', 'a.situacao', 'a.checked_out']))
             ->select($db->quoteName(['a.checked_out_time', 'u.name'], ['checked_out_time', 'editor']))
-            // A coluna Empresas mostra os nomes, que são das Empresas (só pelo serviço): ordena pela quantidade.
-            ->select('(SELECT COUNT(*) FROM ' . $db->quoteName('#__prometheus_contatos_contato_empresa', 'v')
-                . ' WHERE ' . $db->quoteName('v.contato_id') . ' = ' . $db->quoteName('a.id') . ') AS '
-                . $db->quoteName('quantas_empresas'))
             ->from($db->quoteName('#__prometheus_contatos_contato', 'a'))
             ->join(
                 'LEFT',
@@ -99,7 +96,7 @@ class ContatosModel extends ModeloDeLista
             ->whereIn($db->quoteName('a.situacao'), $situacoes, ParameterType::STRING)
             // O anonimizado vai para o fim: o nome neutro não é por que se ordenar.
             ->order($db->quoteName('a.situacao') . " = 'anonimizado'")
-            ->order($db->quoteName($ordem) . ' ' . $direcao);
+            ->order($this->expressaoDaOrdem($ordem) . ' ' . $direcao);
 
         $this->filtrar($consulta);
         $this->buscar($consulta);
@@ -138,6 +135,49 @@ class ContatosModel extends ModeloDeLista
         }
 
         return $itens;
+    }
+
+    /**
+     * A empresa que a coluna Empresas mostra primeiro (a de menor id).
+     */
+    private function primeiraEmpresa(): string
+    {
+        $db = $this->getDatabase();
+
+        return '(SELECT MIN(' . $db->quoteName('v.empresa_id') . ') FROM '
+            . $db->quoteName('#__prometheus_contatos_contato_empresa', 'v') . ' WHERE '
+            . $db->quoteName('v.contato_id') . ' = ' . $db->quoteName('a.id') . ')';
+    }
+
+    /**
+     * A finalidade ordena pelo rótulo (M1) e as Empresas pela razão social da primeira empresa ligada (M3); a razão
+     * social é das Empresas, que só se alcançam pelo serviço: ele ordena os ids e a consulta usa FIELD().
+     */
+    private function expressaoDaOrdem(string $ordem): string
+    {
+        $db = $this->getDatabase();
+
+        return match ($ordem) {
+            'a.finalidade'     => OrdemPorRotulo::expressao($ordem, 'finalidade_tratamento'),
+            'primeira_empresa' => $this->ordemDasEmpresas(),
+            default            => $db->quoteName($ordem),
+        };
+    }
+
+    private function ordemDasEmpresas(): string
+    {
+        $db       = $this->getDatabase();
+        $empresas = Factory::getApplication()->bootComponent('com_prometheus_empresas');
+        $ligadas  = array_map('intval', $db->setQuery(
+            $db->createQuery()
+                ->select('DISTINCT ' . $db->quoteName('empresa_id'))
+                ->from($db->quoteName('#__prometheus_contatos_contato_empresa'))
+        )->loadColumn());
+        $ordem    = $empresas instanceof EmpresasService ? $empresas->ordemPelaRazaoSocial($ligadas) : [];
+
+        return $ordem === []
+            ? $db->quoteName('a.nome')
+            : 'FIELD(' . $this->primeiraEmpresa() . ', ' . implode(', ', $ordem) . ')';
     }
 
     private function filtrar(QueryInterface $consulta): void

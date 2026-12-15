@@ -12,8 +12,9 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
  * Janela "Temperatura" (mockup): as seis questões da avaliação, a resposta e os pontos de cada uma, o resultado com a
- * conta e quando foi calculado. A temperatura nunca se escolhe; quem edita a prospecção responde às questões
- * ("Responder"), e o cálculo se refaz ao gravar. Lista embutida numa janela: sem seleção, em cartões no celular.
+ * conta e quando foi calculado. A temperatura nunca se escolhe; só o Líder da prospecção responde às questões
+ * ("Responder às questões"), e o cálculo se refaz ao gravar; os outros veem a avaliação só para leitura, com o nome
+ * de quem responde. Lista embutida numa janela: sem seleção, em cartões no celular.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -36,6 +37,13 @@ if ($conta !== '') {
 
 if ($quando !== '') {
     $resumo['COM_PROMETHEUS_PROSPECCOES_TEMPERATURA_AVALIADA'] = $this->escape($quando);
+}
+
+if (!$this->ehLider) {
+    $resumo['COM_PROMETHEUS_PROSPECCOES_TEMPERATURA_QUEM_RESPONDE'] = $this->escape(Text::sprintf(
+        'COM_PROMETHEUS_PROSPECCOES_TEMPERATURA_QUEM_RESPONDE_VALOR',
+        Rotulos::colaborador((int) $this->prospeccao['liderId'])
+    ));
 }
 ?>
 <div class="p-3">
@@ -69,7 +77,7 @@ if ($quando !== '') {
             <dd class="col-12 col-md-9"><?php echo $valorEmHtml; ?></dd>
         <?php endforeach; ?>
     </dl>
-    <?php if ($this->edita && !$this->encerrada()) : ?>
+    <?php if ($this->edita && !$this->encerrada() && $this->ehLider) : ?>
         <a class="btn btn-primary" href="<?php echo $this->escape($avaliar); ?>">
             <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_RESPONDER_TEMPERATURA'); ?>
         </a>

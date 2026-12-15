@@ -65,12 +65,12 @@ final class Qualificacao
     }
 
     /**
-     * Se a decisão cumpre o que a reunião semanal pede: uma decisão de fato, nunca o próprio "Avaliar na reunião
-     * semanal" (o código do resultado, que um registro antigo poderia guardar).
+     * Se a decisão cumpre o que a reunião semanal pede para seguir à Apresentação: só "Seguir com a prospecção"; as
+     * outras encerram a prospecção (decisão 3C).
      */
     public function decidida(): bool
     {
-        return $this->decisao !== '' && $this->decisao !== self::AVALIAR;
+        return $this->decisao === DecisaoDaCoordenacao::SEGUIR;
     }
 
     public function pedeDecisao(): bool

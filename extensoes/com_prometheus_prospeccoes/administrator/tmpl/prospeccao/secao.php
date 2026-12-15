@@ -7,25 +7,42 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 
 /**
  * Janela "Preencher" (mockup): os campos de uma seção da prospecção. Salvar grava e volta à ficha; Cancelar devolve o
  * bloqueio sem gravar. Em edição por outra pessoa, só para leitura e sem Salvar. Na apresentação, quando as
- * percepções foram gravadas, com a marca de atraso.
+ * percepções foram gravadas, com a marca de atraso. Na prospecção encerrada, o aviso de que só as Observações se
+ * editam. Na Triagem, o aviso da decisão que encerra, que o script do componente põe abaixo do campo e mostra.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao\HtmlView $this
  */
 $acao = 'index.php?option=com_prometheus_prospeccoes&view=prospeccao&layout=secao&tmpl=component&secao='
     . $this->secao . '&id=' . (int) $this->item->id;
+// O texto do Salvar quando a decisão encerra a prospecção; o script troca um pelo outro.
+$encerrar = $this->decisaoQueEncerra ? ' data-prometheus-encerrar="'
+    . $this->escape(Text::_('COM_PROMETHEUS_PROSPECCOES_SALVAR_E_ENCERRAR')) . '"' : '';
+$encerram = implode(' ', ProspeccoesComponent::DECISOES_QUE_ENCERRAM);
 ?>
 <form action="<?php echo Route::_($acao); ?>" method="post" name="adminForm" id="item-form" class="form-validate p-3">
+    <?php if ($this->encerrada) : ?>
+        <div class="alert alert-info" role="status">
+            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES'); ?>
+        </div>
+    <?php endif; ?>
     <?php echo $this->form->renderFieldset($this->secao); ?>
+    <?php if ($this->decisaoQueEncerra) : ?>
+        <div class="alert alert-warning d-none" role="status" data-prometheus-aviso-decisao=""
+            data-prometheus-encerram="<?php echo $this->escape($encerram); ?>">
+            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DECISAO_AVISO'); ?>
+        </div>
+    <?php endif; ?>
     <?php if ($this->percepcoesGravadas !== '') : ?>
         <p class="small"><?php echo $this->percepcoesGravadas; ?></p>
     <?php endif; ?>
     <div class="d-flex flex-wrap gap-2">
         <?php if (!$this->soLeitura) : ?>
-            <button type="submit" class="btn btn-primary" name="task" value="prospeccao.save">
+            <button type="submit" class="btn btn-primary" name="task" value="prospeccao.save"<?php echo $encerrar; ?>>
                 <?php echo Text::_('JSAVE'); ?>
             </button>
         <?php endif; ?>

@@ -30,8 +30,8 @@ final class QuestionarioNaTela
     /**
      * @param   array<int, int>  $escolhas  Posição da pergunta => posição da opção.
      *
-     * @return  array{erro: string, faltam: list<int>, itens: array<int, array<string, string>>,
-     *                resultado: array<string, mixed>}
+     * @return  array{erro: string, faltam: list<int>, itens: array<int, array{enunciado: string, opcao: string,
+     *                sigla: string, papel: string, pontos: array<string, string>}>, resultado: array<string, mixed>}
      */
     public function revisar(int $versaoId, array $escolhas): array
     {

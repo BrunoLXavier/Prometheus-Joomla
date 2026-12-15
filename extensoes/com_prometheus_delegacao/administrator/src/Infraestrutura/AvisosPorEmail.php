@@ -2,6 +2,8 @@
 
 namespace Prometheus\Component\Delegacao\Administrator\Infraestrutura;
 
+use Joomla\Application\ApplicationEvents;
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageFactoryInterface;
@@ -15,6 +17,7 @@ use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\AvisosDaDelegacao;
+use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesService;
 
@@ -32,12 +35,14 @@ final class AvisosPorEmail implements AvisosDaDelegacao
     public const RECEBIDA  = 'com_prometheus_delegacao.recebida';
     public const RECUSADA  = 'com_prometheus_delegacao.recusada';
     public const CANCELADA = 'com_prometheus_delegacao.cancelada';
+    public const CANCELADA_AUTOMATICA = 'com_prometheus_delegacao.cancelada_automatica';
 
     /** Modelo => as marcas que o texto pode usar. */
     public const MARCAS = [
         self::RECEBIDA  => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'link'],
         self::RECUSADA  => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'motivo', 'link'],
         self::CANCELADA => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'motivo', 'link'],
+        self::CANCELADA_AUTOMATICA => ['nome', 'prospeccao', 'empresa', 'area', 'motivo', 'link'],
     ];
 
     public function __construct(private readonly DatabaseInterface $db)
@@ -67,6 +72,44 @@ final class AvisosPorEmail implements AvisosDaDelegacao
                 }
             }
         });
+    }
+
+    /**
+     * O e-mail sai só ao designado, e só depois da resposta da requisição: o encerramento acontece dentro da transação
+     * da mudança de status, que pode ser desfeita; na hora de enviar, a delegação tem de continuar cancelada.
+     */
+    public function canceladaAutomatica(int $delegacaoId): void
+    {
+        $enviado = false;
+        $enviar  = function () use ($delegacaoId, &$enviado): void {
+            if ($enviado) {
+                return;
+            }
+
+            $enviado = true;
+            $this->avisar($delegacaoId, function (\stdClass $d): void {
+                if ($d->situacao === Delegacao::CANCELADA && $d->designado > 0) {
+                    $this->enviar(self::CANCELADA_AUTOMATICA, $d->designado, $this->marcas($d, 0, 'ficha'));
+                }
+            });
+        };
+        $app     = Factory::getApplication();
+
+        if (!$app instanceof CMSWebApplicationInterface) {
+            $enviar();
+
+            return;
+        }
+
+        // A página renderizada dispara onAfterRespond; o redirecionamento, o evento do Joomla\Application.
+        foreach (['onAfterRespond', ApplicationEvents::AFTER_RESPOND] as $evento) {
+            $app->getDispatcher()->addListener($evento, $enviar);
+        }
+    }
+
+    public function motivoAutomatico(string $motivo, string $dado = ''): string
+    {
+        return (new MotivosAutomaticos())->texto($motivo, $dado);
     }
 
     /**
@@ -143,17 +186,17 @@ final class AvisosPorEmail implements AvisosDaDelegacao
     }
 
     /**
-     * @return  \stdClass|null  prospeccao_id, delegado_por, área, designado (a conta do colaborador designado) e o
-     *                         motivo.
+     * @return  \stdClass|null  prospeccao_id, delegado_por, área, situação, designado (a conta do colaborador
+     *                         designado) e o motivo.
      */
     private function dados(int $delegacaoId): ?\stdClass
     {
         $db    = $this->db;
         $linha = $db->setQuery(
             $db->createQuery()
-                ->select(
-                    $db->quoteName(['d.prospeccao_id', 'd.colaborador_id', 'd.delegado_por', 'd.area', 'r.motivo'])
-                )
+                ->select($db->quoteName([
+                    'd.prospeccao_id', 'd.colaborador_id', 'd.delegado_por', 'd.area', 'd.situacao', 'r.motivo',
+                ]))
                 ->from($db->quoteName(Tabelas::DELEGACOES, 'd'))
                 ->join('LEFT', $db->quoteName(Tabelas::RESPOSTAS, 'r'), $db->quoteName('r.delegacao_id') . ' = '
                     . $db->quoteName('d.id'))

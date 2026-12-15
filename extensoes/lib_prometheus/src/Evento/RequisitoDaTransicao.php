@@ -10,6 +10,9 @@ final class RequisitoDaTransicao
     /** O resumo da regra, já traduzido, para o ⓘ da pendência (no quadro e na recusa); vazio se não houver. */
     private string $dica = '';
 
+    /** A linha que explica o requisito no quadro da ficha, já traduzida; vazia se não houver. */
+    private string $explicacao = '';
+
     /**
      * @param   string  $codigo     Código do requisito pedido (o do cadastro no com_prometheus_regras).
      * @param   string  $descricao  O que falta, já traduzido por quem impõe.
@@ -30,6 +33,19 @@ final class RequisitoDaTransicao
         $copia->dica = $dica;
 
         return $copia;
+    }
+
+    public function comExplicacao(string $explicacao): self
+    {
+        $copia             = clone $this;
+        $copia->explicacao = $explicacao;
+
+        return $copia;
+    }
+
+    public function explicacao(): string
+    {
+        return $this->explicacao;
     }
 
     public function dica(): string

@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "prometheus_admin",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Identidade da Firjan SENAI, camada responsiva e peças comuns das telas (ADR 0016) sobre o Atum. O index.php herdado do Atum só usa o template.user: redefinido aqui, ele traz o tema do Prometheus antes do user.css do Administrador. Os scripts das telas entram pela área de mensagens (html/layouts/joomla/system/message.php).",
   "license": "Proprietária",
   "assets": [
@@ -144,12 +144,25 @@
       }
     },
     {
+      "name": "template.prometheus_admin.sessao-pedidos",
+      "type": "script",
+      "uri": "sessao-pedidos.js",
+      "dependencies": [
+        "core",
+        "template.prometheus_admin.sessao-aviso"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
       "name": "template.prometheus_admin.sessao",
       "type": "script",
       "uri": "sessao.js",
       "dependencies": [
         "core",
-        "template.prometheus_admin.sessao-aviso"
+        "template.prometheus_admin.sessao-aviso",
+        "template.prometheus_admin.sessao-pedidos"
       ],
       "attributes": {
         "defer": true

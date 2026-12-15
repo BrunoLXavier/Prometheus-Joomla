@@ -50,6 +50,9 @@ $respondido   = (string) $this->form->getValue('respostas') !== '';
                         <ul class="mb-0" data-prometheus-anteriores></ul>
                     </div>
                 </div>
+                <?php if ($this->form->getField('lider_id')) : ?>
+                    <?php echo $this->form->renderField('lider_id'); ?>
+                <?php endif; ?>
                 <?php echo $this->form->renderField('prospeccao_anterior_id'); ?>
                 <?php echo $this->form->renderField('descricao'); ?>
                 <h2 class="h5" id="prometheus-pessoas">

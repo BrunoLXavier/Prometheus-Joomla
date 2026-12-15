@@ -26,9 +26,8 @@ use Prometheus\Biblioteca\Joomla\Campo\FonteDeRelacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\DecisaoDaCoordenacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
@@ -73,7 +72,11 @@ class ProspeccoesComponent extends MVCComponent implements
     public const ETAPAS = Etapas::ORDEM;
 
     /** Código do requisito => seção da ficha onde se cumpre. */
-    public const SECOES_DOS_REQUISITOS = RequisitosDaTriagem::SECOES + RequisitosDaApresentacao::SECOES;
+    public const SECOES_DOS_REQUISITOS = RequisitosDasTransicoes::SECOES;
+
+    /** Para a tela: as seções que se editam na prospecção encerrada e as decisões da Coordenação que a encerram. */
+    public const SECOES_EDITAVEIS_NO_FINAL = Etapas::SECOES_EDITAVEIS_NO_FINAL;
+    public const DECISOES_QUE_ENCERRAM     = [DecisaoDaCoordenacao::FORA, DecisaoDaCoordenacao::ENCAMINHAR];
 
     /**
      * Sem categorias, lote nem associações: o fluxo é o único recurso do núcleo em uso.
@@ -145,19 +148,11 @@ class ProspeccoesComponent extends MVCComponent implements
         }
 
         $this->carregarIdioma();
-        $foto      = $this->casos()->repositorio()->foto($event->getIdDoRegistro());
-        $cumpridos = $foto === null ? [] : RequisitosDaTriagem::cumpridos($foto)
-            + RequisitosDaApresentacao::cumpridos($foto);
-        $ficha     = 'index.php?option=' . self::OPCAO . '&view=ficha&id=' . $event->getIdDoRegistro();
+        $id        = $event->getIdDoRegistro();
+        $cumpridos = RequisitosDasTransicoes::cumpridos($this->casos()->repositorio()->foto($id));
 
         foreach ($event->codigosDe(self::OPCAO) as $codigo) {
-            $chave = ChavesDosTextos::REQUISITOS[$codigo] ?? '';
-            $event->addResult((new RequisitoDaTransicao(
-                $codigo,
-                $chave === '' ? $codigo : Text::_($chave),
-                $cumpridos[$codigo] ?? false,
-                $ficha . '#prometheus-requisito-' . $codigo, // A pendência no quadro, onde fica o "Preencher".
-            ))->comDica($chave === '' ? '' : Text::_($chave . '_DICA')));
+            $event->addResult(RequisitosDasTransicoes::resposta($id, $codigo, $cumpridos[$codigo] ?? false));
         }
     }
 

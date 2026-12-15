@@ -103,6 +103,11 @@ class EmpresasComponent extends MVCComponent implements
         return $this->consulta()->empresa($id);
     }
 
+    public function empresas(array $ids): array
+    {
+        return $this->consulta()->empresas($ids);
+    }
+
     public function ativa(int $id): bool
     {
         return ($this->consulta()->empresa($id)['situacao'] ?? '') === 'ativo';
@@ -111,6 +116,11 @@ class EmpresasComponent extends MVCComponent implements
     public function buscar(string $texto, int $limite = 20): array
     {
         return $this->consulta()->buscar($texto, $limite);
+    }
+
+    public function ordemPelaRazaoSocial(array $ids): array
+    {
+        return $this->consulta()->ordemPelaRazaoSocial($ids);
     }
 
     public function sigla(string $raiz): ?string

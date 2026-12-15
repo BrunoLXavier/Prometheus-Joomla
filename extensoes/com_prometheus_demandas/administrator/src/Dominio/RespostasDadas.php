@@ -69,8 +69,9 @@ final class RespostasDadas
     }
 
     /**
-     * @return  array<int, array{enunciado: string, opcao: string, sigla: string, papel: string}>  Posição da pergunta
-     *          => o texto da versão, só das respondidas.
+     * @return  array<int, array{enunciado: string, opcao: string, sigla: string, papel: string,
+     *          pontos: array<string, string>}>  Posição da pergunta => o texto da versão e os pontos da opção por
+     *          dimensão ("resultado=pontos", separados por vírgula; vazio sem pontos), só das respondidas.
      */
     public function itens(): array
     {
@@ -82,6 +83,7 @@ final class RespostasDadas
                 'opcao'     => $opcao->texto,
                 'sigla'     => $opcao->sigla,
                 'papel'     => $this->versao->perguntas[$i]->papel,
+                'pontos'    => $this->pontosPorDimensao($opcao),
             ];
         }
 
@@ -109,6 +111,20 @@ final class RespostasDadas
     public function escolhas(): array
     {
         return $this->escolhas;
+    }
+
+    /**
+     * @return  array<string, string>  Dimensão => os pontos da opção nela.
+     */
+    private function pontosPorDimensao(Opcao $opcao): array
+    {
+        $porDimensao = array_fill_keys(array_keys(Ponto::DOMINIOS), []);
+
+        foreach ($opcao->pontos as $ponto) {
+            $porDimensao[$ponto->dimensao][] = $ponto->resultado . '=' . $ponto->pontos;
+        }
+
+        return array_map(fn (array $pontos) => implode(',', $pontos), $porDimensao);
     }
 
     /**

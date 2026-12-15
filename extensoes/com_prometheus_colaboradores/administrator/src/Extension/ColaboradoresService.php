@@ -30,9 +30,11 @@ interface ColaboradoresService
     public function fila(string $area, string $tipo): array;
 
     /**
+     * @param   bool  $aptoConduzir  Só os aptos a conduzir (o Líder escolhido no registro da demanda).
+     *
      * @return  list<array{id: int, rotulo: string}>  Os colaboradores ativos com o texto no nome.
      */
-    public function buscar(string $texto, int $limite): array;
+    public function buscar(string $texto, int $limite, bool $aptoConduzir = false): array;
 
     /**
      * O colaborador designado vai para o fim da fila da área, com a data da última designação (RF-DEL-005), na

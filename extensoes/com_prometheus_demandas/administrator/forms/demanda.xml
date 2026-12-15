@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Registrar demanda (RF-PRO-001, RF-DEM-001, 002, 007): a porta, a empresa (com o bloco das prospecções da raiz),
      a anterior (só na porta 4), a data do contato, a descrição e as pessoas. O Líder é quem registra (só leitura, na
-     tela) e as respostas do questionário chegam da janela, num campo oculto. -->
+     tela), salvo para a conta sem colaborador ativo, que o escolhe no campo lider_id (o modelo o tira do formulário de
+     quem tem colaborador). As respostas do questionário chegam da janela, num campo oculto. -->
 <form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
     <fieldset name="demanda">
         <field
@@ -33,6 +34,20 @@
             consultar="true"
             label="COM_PROMETHEUS_DEMANDAS_CAMPO_EMPRESA_LABEL"
             description="COM_PROMETHEUS_DEMANDAS_CAMPO_EMPRESA_DESC"
+            required="true"
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_DEMANDAS_SELECIONE</option>
+        </field>
+        <field
+            name="lider_id"
+            type="Relacao"
+            componente="com_prometheus_colaboradores"
+            entidade="colaborador"
+            filtro="apto=conduzir"
+            consultar="true"
+            label="COM_PROMETHEUS_DEMANDAS_CAMPO_LIDER_LABEL"
+            description="COM_PROMETHEUS_DEMANDAS_CAMPO_LIDER_DESC"
             required="true"
             filter="integer"
             >
