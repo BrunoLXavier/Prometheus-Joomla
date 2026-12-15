@@ -12,7 +12,6 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
-use Prometheus\Biblioteca\Evento\AcaoDoRequisito;
 use Joomla\CMS\User\UserFactoryInterface;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\DatasDasEtapas;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
@@ -30,6 +29,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 class HtmlView extends BaseHtmlView
 {
     use JanelasDaFicha;
+    use OfertasDeOutrasExtensoes;
 
     /**
      * @var array{id: int, codigo: string, identificacao: string, empresaId: int, liderId: int, status: string,
@@ -104,6 +104,7 @@ class HtmlView extends BaseHtmlView
 
         if ($this->getLayout() !== 'default') {
             $this->prepararJanela();
+            $this->titularALeituraComoPagina();
         } else {
             $this->quadro  = $componente->quadro($id, $prospeccao['status']);
             $abas          = $this->abasDasOutrasExtensoes($id);
@@ -135,22 +136,6 @@ class HtmlView extends BaseHtmlView
 
         return 'data-joomla-dialog="' . $this->escape($opcoes) . '" data-close-on-message data-reload-on-close'
             . ' data-checkin-url="' . $this->escape(Route::_($liberar, false)) . '"';
-    }
-
-    /**
-     * A ação que uma extensão oferece, pela aba dela, para cumprir o requisito (M31).
-     */
-    public function acaoDoRequisito(string $codigo): ?AcaoDoRequisito
-    {
-        foreach ($this->abas as $aba) {
-            foreach ($aba->acoes as $acao) {
-                if ($acao->requisito === $codigo) {
-                    return $acao;
-                }
-            }
-        }
-
-        return null;
     }
 
     /**

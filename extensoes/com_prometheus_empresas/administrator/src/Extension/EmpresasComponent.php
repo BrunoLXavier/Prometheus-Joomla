@@ -103,6 +103,11 @@ class EmpresasComponent extends MVCComponent implements
         return $this->consulta()->empresa($id);
     }
 
+    public function empresas(array $ids): array
+    {
+        return $this->consulta()->empresas($ids);
+    }
+
     public function ativa(int $id): bool
     {
         return ($this->consulta()->empresa($id)['situacao'] ?? '') === 'ativo';

@@ -28,6 +28,7 @@ final class ProspeccaoRecusada extends \DomainException
     public const SO_OBSERVACOES          = 'so_observacoes';
     public const DECISAO_FORA_DA_TRIAGEM = 'decisao_fora_da_triagem';
     public const DECISAO_COM_PENDENCIAS  = 'decisao_com_pendencias';
+    public const TAG_INATIVA             = 'tag_inativa';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {

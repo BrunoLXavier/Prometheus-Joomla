@@ -2,6 +2,8 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
+use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\FotoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
@@ -41,5 +43,22 @@ final class RequisitosDasTransicoes
         return $campo !== '' ? '#jform_' . $campo
             : 'index.php?option=' . ProspeccoesComponent::OPCAO . '&view=ficha&id=' . $id . '#prometheus-requisito-'
                 . $codigo;
+    }
+
+    /**
+     * A resposta ao evento dos requisitos: o texto, o ⓘ e a linha que explica, nos três idiomas.
+     */
+    public static function resposta(int $id, string $codigo, bool $cumprido): RequisitoDaTransicao
+    {
+        $chave      = ChavesDosTextos::REQUISITOS[$codigo] ?? '';
+        $explicacao = ChavesDosTextos::explicacao($codigo);
+
+        return (new RequisitoDaTransicao(
+            $codigo,
+            $chave === '' ? $codigo : Text::_($chave),
+            $cumprido,
+            self::link($id, $codigo)
+        ))->comDica($chave === '' ? '' : Text::_($chave . '_DICA'))
+            ->comExplicacao($explicacao === '' ? '' : Text::_($explicacao));
     }
 }

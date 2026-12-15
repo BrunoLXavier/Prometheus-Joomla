@@ -67,6 +67,8 @@ trait TarefasDoQuadro
             $this->app->enqueueMessage(MensagemDaRecusa::de($e), 'error');
         }
 
+        $motivo = (string) ($dados['motivo'] ?? '');
+        $this->guardarDigitado('excecao.' . $id, ['para' => $para, 'motivo' => $motivo], $feito);
         $this->voltarDoQuadro($id, $feito, 'excecao', 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_FEITA');
     }
 
@@ -92,12 +94,28 @@ trait TarefasDoQuadro
             $this->app->enqueueMessage($e->getMessage(), 'error');
         }
 
+        $this->guardarDigitado(
+            'dispensar.' . $id . '.' . $requisito,
+            ['motivo' => (string) ($dados['motivo'] ?? '')],
+            $feito
+        );
         $this->voltarDoQuadro(
             $id,
             $feito,
             'dispensar&requisito=' . $requisito,
             'COM_PROMETHEUS_PROSPECCOES_DISPENSA_FEITA'
         );
+    }
+
+    /**
+     * A recusa devolve a janela com o que se digitou (o motivo): fica no estado do usuário até a janela ser aberta de
+     * novo, que o lê e o limpa (JanelasDaFicha); gravado com sucesso, não fica nada.
+     *
+     * @param   array<string, string>  $valores  Campo => valor digitado.
+     */
+    private function guardarDigitado(string $chave, array $valores, bool $feito): void
+    {
+        $this->app->setUserState(ProspeccoesComponent::OPCAO . '.digitado.' . $chave, $feito ? null : $valores);
     }
 
     /**

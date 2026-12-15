@@ -63,14 +63,22 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
             $rotulo  = Text::_($botoes[$secao] ?? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER');
             $titulo  = Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
+            $tituloDaDispensa = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_DISPENSAR_TITULO', $item['descricao']);
             // A ação que outra extensão oferece ao requisito (o "Responder" do questionário, das Demandas, M31).
             $oferecida = $this->acaoDoRequisito((string) $item['codigo']);
             ?>
             <div class="d-flex flex-wrap gap-2 align-items-start border-top py-2" tabindex="-1"
                 id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
                 <span class="icon-exclamation-circle text-danger mt-1" aria-hidden="true"></span>
-                <span class="flex-fill fw-bold"><?php echo $this->escape($item['descricao'])
-                    . Dica::comResumo((string) $item['descricao'], (string) $item['dica']); ?></span>
+                <span class="col">
+                    <span class="fw-bold"><?php echo $this->escape($item['descricao'])
+                        . Dica::comResumo((string) $item['descricao'], (string) $item['dica']); ?></span>
+                    <?php if ($item['explicacao'] !== '') : ?>
+                        <span class="d-block small text-body-secondary">
+                            <?php echo $this->escape($item['explicacao']); ?>
+                        </span>
+                    <?php endif; ?>
+                </span>
                 <span class="d-flex flex-wrap gap-2">
                     <?php if ($oferecida !== null) : ?>
                         <button type="button" class="btn btn-sm btn-primary"
@@ -92,7 +100,7 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                     <?php endif; ?>
                     <?php if ($item['podeDispensar']) : ?>
                         <button type="button" class="btn btn-sm btn-outline-secondary"
-                            <?php echo $this->janela($dispensa, Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSAR')); ?>>
+                            <?php echo $this->janela($dispensa, $tituloDaDispensa); ?>>
                             <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSAR'); ?>
                         </button>
                     <?php endif; ?>
@@ -106,21 +114,44 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                 </summary>
                 <ul class="list-unstyled mb-0 mt-2">
                     <?php foreach ($feitos as $item) : ?>
-                        <li id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
+                        <?php
+                        // Dispensado, o dado não existe: vale o texto da dispensa. O feito vem escapado de quem o
+                        // produz; a explicação é texto simples.
+                        $aba   = $item['dispensado'] ? null : $this->abaDoFeito((string) $item['codigo']);
+                        $linha = $item['dispensado'] ? Text::_('COM_PROMETHEUS_PROSPECCOES_FEITO_DISPENSADO')
+                            : ($item['feito'] !== '' ? $item['feito'] : ($aba?->feitos[$item['codigo']] ?? ''));
+                        $linha = $linha !== '' ? $linha : $this->escape($item['explicacao']);
+                        $verAvaliacao = $item['secao'] === 'temperatura' && !$item['dispensado'];
+                        ?>
+                        <li class="mb-1" id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
                             <span class="icon-check text-success" aria-hidden="true"></span>
                             <?php echo $this->escape($item['descricao']); ?>
-                            <?php if ($item['secao'] === 'temperatura' && !$item['dispensado']) : ?>
-                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
-                                    <?php echo $this->janela(
-                                        $this->pagina('temperatura'),
-                                        Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA')
-                                    ); ?>>
-                                    <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_AVALIACAO'); ?>
-                                </button>
-                            <?php endif; ?>
                             <?php if ($item['dispensado']) : ?>
                                 <span class="badge bg-secondary">
                                     <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSADO'); ?>
+                                </span>
+                            <?php endif; ?>
+                            <?php if ($linha !== '' || $aba !== null || $verAvaliacao) : ?>
+                                <span class="d-block small text-body-secondary ms-4">
+                                    <?php echo $linha; ?>
+                                    <?php if ($aba !== null) : ?>
+                                        <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
+                                            <?php echo $this->janela(
+                                                $this->pagina('aba', '&aba=' . $aba->chave),
+                                                Text::_($aba->titulo)
+                                            ); ?>>
+                                            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_AS_RESPOSTAS'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                    <?php if ($verAvaliacao) : ?>
+                                        <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
+                                            <?php echo $this->janela(
+                                                $this->pagina('temperatura'),
+                                                Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA')
+                                            ); ?>>
+                                            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_AVALIACAO'); ?>
+                                        </button>
+                                    <?php endif; ?>
                                 </span>
                             <?php endif; ?>
                         </li>

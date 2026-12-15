@@ -233,7 +233,7 @@ class ProspeccaoController extends ControladorDeFicha
         // A recusa vem antes do que já está na fila (os requisitos pendentes da decisão) e toma o lugar do "salvo" que
         // o save() do núcleo já tinha posto, antes de a transação ser desfeita.
         $fila = $this->app instanceof CMSApplication ? $this->app->getMessageQueue(true) : [];
-        $this->app->enqueueMessage(Text::_(ChavesDosTextos::erro($e->codigo)), 'error');
+        $this->app->enqueueMessage(Text::sprintf(ChavesDosTextos::erro($e->codigo), $e->quem), 'error');
 
         foreach ($fila as $mensagem) {
             $this->app->enqueueMessage($mensagem['message'], $mensagem['type']);

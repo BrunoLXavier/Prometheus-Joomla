@@ -41,8 +41,13 @@ class DisplayController extends BaseController
         $view = strtolower((string) $this->input->get('view', $this->default_view));
         $id   = $this->input->getInt('id');
 
-        // A consulta pela referência de outro registro (Referencia::link, visão leitura) é a janela dos dados.
-        if ($view === 'leitura' && $this->input->getCmd('ficha', '') === 'prospeccao') {
+        // A consulta pela referência de outro registro (Referencia::link, visão leitura) é a janela dos dados; outra
+        // ficha não se consulta aqui, e a resposta é a mesma para o id que não existe e o que existe em outro lugar.
+        if ($view === 'leitura') {
+            if ($this->input->getCmd('ficha', '') !== 'prospeccao') {
+                throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+            }
+
             $view = 'ficha';
             $this->input->set('layout', 'dados');
         }

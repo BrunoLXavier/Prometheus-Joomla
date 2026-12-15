@@ -77,6 +77,7 @@ final class ChavesDosTextos
         Recusa::SO_OBSERVACOES        => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES',
         Recusa::DECISAO_FORA_DA_TRIAGEM => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DECISAO_FORA_DA_TRIAGEM',
         Recusa::DECISAO_COM_PENDENCIAS  => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DECISAO_COM_PENDENCIAS',
+        Recusa::TAG_INATIVA             => 'COM_PROMETHEUS_PROSPECCOES_ERRO_TAG_INATIVA',
     ];
 
     /** Requisito do quadro => descrição. */
@@ -121,5 +122,15 @@ final class ChavesDosTextos
     public static function erro(string $codigo): string
     {
         return self::ERROS[$codigo] ?? 'COM_PROMETHEUS_PROSPECCOES_ERRO_CAMPOS';
+    }
+
+    /**
+     * @return  string  A chave da linha que explica o requisito no quadro; vazia para o que não é desta extensão.
+     */
+    public static function explicacao(string $codigo): string
+    {
+        $chave = self::REQUISITOS[$codigo] ?? '';
+
+        return $chave === '' ? '' : $chave . '_EXPLICACAO';
     }
 }

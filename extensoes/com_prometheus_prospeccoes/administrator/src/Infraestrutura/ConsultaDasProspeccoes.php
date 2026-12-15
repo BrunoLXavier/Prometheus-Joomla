@@ -78,41 +78,68 @@ final class ConsultaDasProspeccoes
     }
 
     /**
+     * Numa consulta só (a prospecção com o estágio dela) e com as empresas da raiz pedidas de uma vez ao serviço das
+     * Empresas: o custo não cresce com a quantidade de prospecções.
+     *
      * @return  list<array{id: int, identificacao: string, status: string, abertura: string}>  As da mesma raiz do
      *          CNPJ, as mais novas primeiro.
      */
     public function daRaiz(int $empresaId): array
     {
-        $empresas = $this->empresas->daMesmaRaiz($empresaId);
+        $ids = $this->empresas->daMesmaRaiz($empresaId);
 
-        if ($empresas === []) {
+        if ($ids === []) {
             return [];
         }
 
-        $db     = $this->db;
-        $linhas = $db->setQuery(
+        $db       = $this->db;
+        $contexto = Contexto::PROSPECCOES_PROSPECCAO;
+        $linhas   = $db->setQuery(
             $db->createQuery()
-                ->select('*')
-                ->from($db->quoteName(Tabelas::PROSPECCOES))
-                ->whereIn($db->quoteName('empresa_id'), $empresas)
-                ->order($db->quoteName('id') . ' DESC')
+                ->select($db->quoteName('p') . '.*')
+                ->select($db->quoteName('a.stage_id', 'estagio'))
+                ->from($db->quoteName(Tabelas::PROSPECCOES, 'p'))
+                ->join('INNER', $db->quoteName('#__workflow_associations', 'a'), $db->quoteName('a.item_id') . ' = '
+                    . $db->quoteName('p.id') . ' AND ' . $db->quoteName('a.extension') . ' = :contexto')
+                ->whereIn($db->quoteName('p.empresa_id'), $ids)
+                ->bind(':contexto', $contexto)
+                ->order($db->quoteName('p.id') . ' DESC')
         )->loadObjectList();
+        $empresas = $this->empresas->dadosDe($ids);
+        $lista    = [];
 
-        return array_values(array_filter(array_map(fn (object $l) => [
-            'id'            => (int) $l->id,
-            'identificacao' => $this->identificacao($l),
-            'status'        => (string) $this->repositorio->status((int) $l->id),
-            'abertura'      => (string) $l->data_abertura,
-        ], $linhas), fn (array $p) => $p['status'] !== ''));
+        foreach ($linhas as $linha) {
+            $status = (string) $this->estagios->status((int) $linha->estagio);
+
+            if ($status !== '') {
+                $lista[] = [
+                    'id'            => (int) $linha->id,
+                    'identificacao' => $this->montarIdentificacao($linha, $empresas[(int) $linha->empresa_id] ?? null),
+                    'status'        => $status,
+                    'abertura'      => (string) $linha->data_abertura,
+                ];
+            }
+        }
+
+        return $lista;
     }
 
     /**
      * SIGLA-NNN/AAAA com a sigla atual da raiz da empresa.
+     *
+     * @param   object  $linha  A linha da prospecção.
      */
     public function identificacao(object $linha): string
     {
-        $empresa = $this->empresas->dados((int) $linha->empresa_id);
-        $sigla   = $empresa === null ? '' : ($empresa['sigla'] ?: $this->empresas->sigla($empresa['raiz']));
+        return $this->montarIdentificacao($linha, $this->empresas->dados((int) $linha->empresa_id));
+    }
+
+    /**
+     * @param   array{sigla: string, raiz: string}|null  $empresa  A empresa já lida; sem ela, só o número e o ano.
+     */
+    private function montarIdentificacao(object $linha, ?array $empresa): string
+    {
+        $sigla = $empresa === null ? '' : ($empresa['sigla'] ?: $this->empresas->sigla($empresa['raiz']));
 
         return Identificacao::exibida($sigla, (int) $linha->numero_cliente, (int) $linha->ano);
     }
