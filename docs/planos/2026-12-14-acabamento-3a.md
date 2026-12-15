@@ -279,15 +279,15 @@ O conteúdo do plano da 3a (`docs/planos/2026-12-11-entrega-3a-entrada.md`, tare
 
 ## Andamento
 
-- [ ] Especificação, plano e mockup aprovados
-- [ ] 3.11 Sessão
-- [ ] 3.12 Padrão e listas das entregas 1 e 2
-- [ ] 3.13 Regras e PTAX
-- [ ] 3.14 Demandas
-- [ ] 3.15 Prospecções: Triagem e encerramento
+- [x] Especificação, plano e mockup aprovados
+- [x] 3.11 Sessão
+- [x] 3.12 Padrão e listas das entregas 1 e 2
+- [x] 3.13 Regras e PTAX
+- [x] 3.14 Demandas
+- [x] 3.15 Prospecções: Triagem e encerramento
 - [x] 3.16 Prospecções: ficha igual ao mockup e menores
-- [ ] 3.17 Prospecções: Apresentação e temperatura
-- [ ] 3.18 Delegação
+- [x] 3.17 Prospecções: Apresentação e temperatura
+- [x] 3.18 Delegação
 - [ ] 3.19 Pacote 1.2.1, instalação e roteiro
 - [ ] Verificado pelo Bruno
 - [ ] 3.10 Testes da 3a e do acabamento
