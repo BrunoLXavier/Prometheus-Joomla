@@ -79,17 +79,17 @@ final class QuadroDaEtapa
             $respostas[$resposta->codigo] = $resposta;
         }
 
-        $itens = [];
+        $itens  = [];
+        $feitos = (new FeitosDoQuadro($this->db))->de($id);
 
         foreach ($requisitos as $r) {
             $resposta = $respostas[$r['codigo']] ?? null;
             $itens[]  = [
                 'codigo'        => $r['codigo'],
                 'requisito'     => $r['id'],
-                'descricao'     => $resposta->descricao ?? Text::sprintf(
-                    'COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_RESPOSTA',
-                    $r['codigo']
-                ),
+                'descricao'     => $resposta->descricao ?? self::semResposta($r['codigo']),
+                'explicacao'    => $resposta?->explicacao() ?? '',
+                'feito'         => $feitos[$r['codigo']] ?? '',
                 'cumprido'      => (bool) $resposta?->cumprido,
                 'dispensado'    => \in_array($r['codigo'], $dispensados, true),
                 'podeDispensar' => $this->regras->podeDispensar($r['id']),
@@ -100,6 +100,17 @@ final class QuadroDaEtapa
         }
 
         return [$itens, $evento->passouPelaPonte() ? $evento->semConferencia() : ['plg_system_prometheusficha']];
+    }
+
+    /**
+     * O requisito que ninguém respondeu: o rótulo dele, nunca o código interno; sem rótulo, "um item desta etapa".
+     */
+    private static function semResposta(string $codigo): string
+    {
+        $chave  = ChavesDosTextos::REQUISITOS[$codigo] ?? '';
+        $rotulo = $chave === '' ? Text::_('COM_PROMETHEUS_PROSPECCOES_QUADRO_ITEM_DA_ETAPA') : Text::_($chave);
+
+        return Text::sprintf('COM_PROMETHEUS_PROSPECCOES_QUADRO_SEM_RESPOSTA', $rotulo);
     }
 
     /**

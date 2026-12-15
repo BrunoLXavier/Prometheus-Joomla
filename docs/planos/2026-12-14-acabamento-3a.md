@@ -160,17 +160,17 @@ As do plano da 3a (`docs/planos/2026-12-11-entrega-3a-entrada.md`), mais:
 
 ### Tarefa 3.16: Prospecções, ficha igual ao mockup e menores (11A; M8 a M10, M18 do `daRaiz`, M22, M23)
 
-- [ ] 11A:
+- [x] 11A:
   - cabeçalho "Razão social (SIGLA) · UF", com o link de leitura;
   - linha de explicação de cada requisito (chave `<REQUISITO>_EXPLICACAO` nos três idiomas; os de fora pelo evento dos requisitos, que ganha o campo `explicacao`; o da Delegação, C14, devolve o seu na 3.18);
   - a linha dos feitos com o dado que cumpriu;
   - título e texto da janela Dispensar;
   - Líder só leitura no alto de Pessoas;
   - motivo preservado na recusa da dispensa e da exceção, pelo estado do usuário.
-- [ ] M8: título e Voltar na leitura como página. M9: o rótulo no `QUADRO_SEM_RESPOSTA`. M10: 404 para ficha desconhecida.
-- [ ] M22: `daRaiz` numa consulta, com as empresas de uma vez pelo serviço; docblock da `identificacao()`.
-- [ ] M23: sufixo no código da tag que colide; recusa do valor inativo de mesmo rótulo.
-- [ ] Conferir: as cinco diferenças lado a lado com o mockup, a 1280 e a 360 px; uma raiz com cinco prospecções (as consultas do `daRaiz` não crescem com elas); tag "Indústria" com um valor inativo "industria".
+- [x] M8: título e Voltar na leitura como página. M9: o rótulo no `QUADRO_SEM_RESPOSTA`. M10: 404 para ficha desconhecida.
+- [x] M22: `daRaiz` numa consulta, com as empresas de uma vez pelo serviço; docblock da `identificacao()`.
+- [x] M23: sufixo no código da tag que colide; recusa do valor inativo de mesmo rótulo.
+- [x] Conferir: as cinco diferenças lado a lado com o mockup, a 1280 e a 360 px; uma raiz com cinco prospecções (as consultas do `daRaiz` não crescem com elas); tag "Indústria" com um valor inativo "industria".
 
 ### Tarefa 3.17: Prospecções, Apresentação e temperatura (4C, 8C; M24 do leitor, M25 a M29)
 
@@ -285,7 +285,7 @@ O conteúdo do plano da 3a (`docs/planos/2026-12-11-entrega-3a-entrada.md`, tare
 - [ ] 3.13 Regras e PTAX
 - [ ] 3.14 Demandas
 - [ ] 3.15 Prospecções: Triagem e encerramento
-- [ ] 3.16 Prospecções: ficha igual ao mockup e menores
+- [x] 3.16 Prospecções: ficha igual ao mockup e menores
 - [ ] 3.17 Prospecções: Apresentação e temperatura
 - [ ] 3.18 Delegação
 - [ ] 3.19 Pacote 1.2.1, instalação e roteiro

@@ -9,6 +9,7 @@ use Prometheus\Biblioteca\Joomla\Mvc\FichaSoLeitura;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
+use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -61,6 +62,11 @@ class HtmlView extends BaseHtmlView
         $this->item  = $model->getItem();
         $this->secao = $model->secao();
         $this->travarSeNaoEdita($form);
+
+        if ($this->secao === 'pessoas') {
+            $form->setValue('lider_nome', null, Rotulos::colaborador((int) ($this->item->lider_id ?? 0)));
+        }
+
         $this->avisarDecisao($form);
         $this->percepcoesGravadas = $this->secao === 'apresentacao'
             ? AvaliacaoNaTela::percepcoesGravadas($this->item) : '';

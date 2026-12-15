@@ -18,6 +18,11 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
  */
 $p        = $this->prospeccao;
 $semValor = Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_VALOR');
+$empresa  = Rotulos::empresa($p['empresaId']) ?? [];
+// "Razão social (SIGLA) · UF": a razão social abre a leitura da empresa; a sigla e a UF vêm do cadastro.
+$sigla    = (string) ($empresa['sigla'] ?? '');
+$uf       = Rotulos::valor('uf', (string) ($empresa['uf'] ?? ''));
+$siglaEUf = ($sigla === '' ? '' : ' (' . $sigla . ')') . ($uf === '' ? '' : ' · ' . $uf);
 $campos   = [
     'COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESA_LABEL'     => Referencia::link([
         'nome'   => Rotulos::nomeDaEmpresa($p['empresaId']) ?: $semValor,
@@ -25,7 +30,7 @@ $campos   = [
         'ficha'  => 'empresa',
         'id'     => $p['empresaId'],
         'janela' => true,
-    ]),
+    ]) . $this->escape($siglaEUf),
     'COM_PROMETHEUS_PROSPECCOES_COLUNA_STATUS'            => '<span class="badge bg-info">'
         . $this->escape(Rotulos::status($p['status'])) . '</span>',
     'COM_PROMETHEUS_PROSPECCOES_CAMPO_LIDER_LABEL'       => Referencia::link([

@@ -152,13 +152,7 @@ class ProspeccoesComponent extends MVCComponent implements
         $cumpridos = RequisitosDasTransicoes::cumpridos($this->casos()->repositorio()->foto($id));
 
         foreach ($event->codigosDe(self::OPCAO) as $codigo) {
-            $chave = ChavesDosTextos::REQUISITOS[$codigo] ?? '';
-            $event->addResult((new RequisitoDaTransicao(
-                $codigo,
-                $chave === '' ? $codigo : Text::_($chave),
-                $cumpridos[$codigo] ?? false,
-                RequisitosDasTransicoes::link($id, $codigo),
-            ))->comDica($chave === '' ? '' : Text::_($chave . '_DICA')));
+            $event->addResult(RequisitosDasTransicoes::resposta($id, $codigo, $cumpridos[$codigo] ?? false));
         }
     }
 

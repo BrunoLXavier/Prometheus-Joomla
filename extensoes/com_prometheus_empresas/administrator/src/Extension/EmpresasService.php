@@ -17,6 +17,17 @@ interface EmpresasService
     public function empresa(int $id): ?array;
 
     /**
+     * As empresas de uma vez (uma consulta), para as listas que as mostram.
+     *
+     * @param   list<int>  $ids  Empresas.
+     *
+     * @return  array<int, array{id: int, cnpj: string, raiz: string, matriz: bool, razaoSocial: string,
+     *          nomeFantasia: string, sigla: string, uf: string, porte: string, situacao: string}>  Id => empresa; as
+     *          que não existem não entram.
+     */
+    public function empresas(array $ids): array;
+
+    /**
      * Se a empresa existe e está ativa.
      */
     public function ativa(int $id): bool;
