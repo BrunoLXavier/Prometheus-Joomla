@@ -114,7 +114,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param   AbasDaFichaEvent  $event  Pedido das abas.
+     * Falha aberta: a ficha abre sem a aba do componente que falhou (log e aviso); ver a ficha não depende de aba.
      */
     public function abasDaFicha(AbasDaFichaEvent $event): void
     {
@@ -132,7 +132,8 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param   RequisitosDaTransicaoEvent  $event  Pedido dos requisitos.
+     * Falha fechada: o componente que falha fica anotado no evento e o plugin do fluxo recusa a transição que
+     * dependia dele; sem a resposta, o requisito não se dá por cumprido.
      */
     public function requisitosDaTransicao(RequisitosDaTransicaoEvent $event): void
     {
@@ -155,8 +156,9 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     /**
      * As perguntas (exclusão definitiva, moeda base, empresa nova, carga) e o aviso de registro mudado: cada componente
-     * que ouve responde no próprio evento; a falha de um chega a quem perguntou (recusar). No aviso, o componente que
-     * não inicia (já no log) é pulado, senão travaria toda transição; a exceção de quem ouve desfaz a gravação.
+     * que ouve responde no próprio evento. Falha das perguntas: fechada (a ação é recusada, porque sem a resposta
+     * não se sabe se algo depende do registro). Falha do aviso: fechada para quem ouve (a exceção sobe e desfaz a
+     * transição) e aberta para quem não inicia (já no log; é pulado, senão travaria toda transição).
      */
     public function repassarPergunta(Event $event): void
     {
@@ -169,8 +171,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * @param   QualificacaoGravadaEvent  $event  Aviso das Prospecções; a falha de quem ouve vai para o log e não
-     *                                            desfaz a gravação do questionário.
+     * Falha aberta: é só um aviso depois da gravação; a falha de quem ouve vai para o log e não a desfaz.
      */
     public function qualificacaoGravada(QualificacaoGravadaEvent $event): void
     {
