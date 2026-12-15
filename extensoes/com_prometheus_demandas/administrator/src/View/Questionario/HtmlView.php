@@ -38,8 +38,8 @@ class HtmlView extends BaseHtmlView
     public ?Form $form = null;
 
     /**
-     * @var array{erro: string, faltam: list<int>, itens: array<int, array<string, string>>,
-     *            resultado: array<string, mixed>}
+     * @var array{erro: string, faltam: list<int>, itens: array<int, array{enunciado: string, opcao: string,
+     *            sigla: string, papel: string, pontos: array<string, string>}>, resultado: array<string, mixed>}
      */
     public array $revisao = ['erro' => '', 'faltam' => [], 'itens' => [], 'resultado' => []];
 

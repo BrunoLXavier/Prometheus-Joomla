@@ -5,6 +5,7 @@ namespace Prometheus\Component\Demandas\Administrator\Infraestrutura;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Component\Demandas\Administrator\Aplicacao\Porta\RepositorioDoQuestionario;
+use Prometheus\Component\Demandas\Administrator\Dominio\Ponto;
 use Prometheus\Component\Demandas\Administrator\Dominio\Questionario;
 use Prometheus\Component\Demandas\Administrator\Dominio\RespostasDadas;
 use Prometheus\Component\Demandas\Administrator\Dominio\ResultadoDoQuestionario;
@@ -142,12 +143,15 @@ final class RepositorioDoQuestionarioJoomla implements RepositorioDoQuestionario
 
         foreach ($respostas->itens() as $ordem => $item) {
             $itemDaLinha = (object) [
-                'resposta_id' => (int) $linha->id,
-                'ordem'       => $ordem + 1,
-                'enunciado'   => $item['enunciado'],
-                'opcao'       => $item['opcao'],
-                'sigla'       => $item['sigla'] === '' ? null : $item['sigla'],
-                'papel'       => $item['papel'] === '' ? null : $item['papel'],
+                'resposta_id'      => (int) $linha->id,
+                'ordem'            => $ordem + 1,
+                'enunciado'        => $item['enunciado'],
+                'opcao'            => $item['opcao'],
+                'sigla'            => $item['sigla'] === '' ? null : $item['sigla'],
+                'papel'            => $item['papel'] === '' ? null : $item['papel'],
+                'pontos_aderencia' => $item['pontos'][Ponto::ADERENCIA],
+                'pontos_area'      => $item['pontos'][Ponto::AREA],
+                'pontos_natureza'  => $item['pontos'][Ponto::NATUREZA],
             ];
             $this->db->insertObject(Tabelas::RESPOSTA_ITENS, $itemDaLinha);
         }
