@@ -123,17 +123,29 @@ return new class () implements ServiceProviderInterface {
             RegrasComponent::CONTEXTO_DISPENSA
         );
 
+        $container->share(PessoasDaDispensaJoomla::class, fn () => new PessoasDaDispensaJoomla());
         $container->share(
             ConcederDispensa::class,
-            fn (Container $c) => new ConcederDispensa($repositorio($c), new PessoasDaDispensaJoomla(), $portas($c))
+            fn (Container $c) => new ConcederDispensa(
+                $repositorio($c),
+                $c->get(PessoasDaDispensaJoomla::class),
+                $portas($c)
+            )
         );
         $container->share(
             EncerrarDispensa::class,
-            fn (Container $c) => new EncerrarDispensa($repositorio($c), new PessoasDaDispensaJoomla(), $portas($c))
+            fn (Container $c) => new EncerrarDispensa(
+                $repositorio($c),
+                $c->get(PessoasDaDispensaJoomla::class),
+                $portas($c)
+            )
         );
         $container->share(
             AcessoAsDispensas::class,
-            fn (Container $c) => new AcessoAsDispensas($c->get(DatabaseInterface::class), new PessoasDaDispensaJoomla())
+            fn (Container $c) => new AcessoAsDispensas(
+                $c->get(DatabaseInterface::class),
+                $c->get(PessoasDaDispensaJoomla::class)
+            )
         );
         $container->share(
             EncerrarDispensasDaEtapa::class,

@@ -4,12 +4,15 @@ namespace Prometheus\Component\Regras\Administrator\Dominio;
 
 use Prometheus\Biblioteca\Parametro\FaixasDeDias;
 use Prometheus\Biblioteca\Parametro\InteirosPorCodigo;
+use Prometheus\Biblioteca\Parametro\NumeroLimitado;
+use Prometheus\Biblioteca\Parametro\UrlHttps;
 use Prometheus\Biblioteca\Valor\Dinheiro;
 
 /**
  * Tipos de valor de um parâmetro (especificação da entrega 1, Regras). O valor é gravado como texto: inteiro sem
- * separadores, decimal com ponto, texto como digitado. Faixas de dias e inteiros por código são textos com formato
- * (FaixasDeDias e InteirosPorCodigo da biblioteca), conferidos aqui para que um erro de digitação não chegue a quem
+ * separadores, decimal com ponto, texto como digitado. Faixas de dias, inteiros por código, endereço https e número
+ * com limites são textos com formato (FaixasDeDias, InteirosPorCodigo, UrlHttps e NumeroLimitado da biblioteca),
+ * conferidos aqui para que um erro de digitação não chegue a quem
  * lê o parâmetro.
  */
 enum TipoDoParametro: string
@@ -22,6 +25,8 @@ enum TipoDoParametro: string
     case Texto    = 'texto';
     case Faixas   = 'faixas';
     case PorCodigo = 'por_codigo';
+    case UrlHttps = 'url_https';
+    case Limitado = 'limitado';
 
     /**
      * Tamanho máximo do texto curto (a coluna do valor).
@@ -45,7 +50,8 @@ enum TipoDoParametro: string
             self::Dinheiro              => Dinheiro::decimalValido($valor) && !str_starts_with($valor, '-')
                 && Dinheiro::casas($valor) <= Dinheiro::ESCALA,
             self::Texto                 => $valor !== '' && mb_strlen($valor) <= self::TAMANHO_DO_TEXTO,
-            self::Faixas, self::PorCodigo => mb_strlen($valor) <= self::TAMANHO_DO_TEXTO && $this->noFormato($valor),
+            self::Faixas, self::PorCodigo, self::UrlHttps, self::Limitado
+                => mb_strlen($valor) <= self::TAMANHO_DO_TEXTO && $this->noFormato($valor),
         };
 
         if (!$valido) {
@@ -58,7 +64,12 @@ enum TipoDoParametro: string
     private function noFormato(string $valor): bool
     {
         try {
-            $this === self::Faixas ? FaixasDeDias::doTexto($valor) : InteirosPorCodigo::doTexto($valor);
+            match ($this) {
+                self::Faixas    => FaixasDeDias::doTexto($valor),
+                self::UrlHttps  => UrlHttps::doTexto($valor),
+                self::Limitado  => NumeroLimitado::doTexto($valor),
+                default         => InteirosPorCodigo::doTexto($valor),
+            };
 
             return true;
         } catch (\DomainException) {
@@ -71,6 +82,6 @@ enum TipoDoParametro: string
      */
     public function numeroNoIdioma(): bool
     {
-        return $this === self::Decimal || $this === self::Dinheiro;
+        return $this === self::Decimal || $this === self::Dinheiro || $this === self::Limitado;
     }
 }

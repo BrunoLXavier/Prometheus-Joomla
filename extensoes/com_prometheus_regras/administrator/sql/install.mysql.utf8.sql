@@ -70,9 +70,6 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_regras_dispensa` (
   `registro_id` INT UNSIGNED NOT NULL,
   `motivo` TEXT NOT NULL,
   `situacao` VARCHAR(10) NOT NULL DEFAULT 'ativa',
-  `motivo_inativacao` TEXT NULL,
-  `checked_out` INT UNSIGNED NULL,
-  `checked_out_time` DATETIME NULL,
   `created` DATETIME NOT NULL,
   `created_by` INT UNSIGNED NOT NULL DEFAULT 0,
   `modified` DATETIME NOT NULL,
@@ -90,4 +87,5 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_regras_dispensa` (
   KEY `idx_concedida_por` (`concedida_por`),
   CONSTRAINT `fk_prometheus_regras_dispensa_requisito` FOREIGN KEY (`requisito_id`)
     REFERENCES `#__prometheus_regras_requisito_transicao` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci
+  COMMENT='Dispensa não se inativa nem tem check-out. created e created_by são preenchidos pela tabela do Joomla; o dado de negócio de quem concedeu e de quando é concedida_por e concedida_em.';

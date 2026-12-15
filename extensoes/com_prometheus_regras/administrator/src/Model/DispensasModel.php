@@ -2,6 +2,7 @@
 
 namespace Prometheus\Component\Regras\Administrator\Model;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Form\Form;
 use Joomla\Database\ParameterType;
@@ -177,10 +178,20 @@ class DispensasModel extends ModeloDeLista
                 ->bind(':requisito', $requisito, ParameterType::INTEGER);
         }
 
+        // Quem entrou só por ter dispensa ativa vê só as dele, qualquer que seja o filtro.
+        $quem = $this->soAsDele() ? (int) $this->getCurrentUser()->id : $quem;
+
         if ($quem > 0) {
             $consulta->where($db->quoteName('a.concedida_por') . ' = :quem')
                 ->bind(':quem', $quem, ParameterType::INTEGER);
         }
+    }
+
+    private function soAsDele(): bool
+    {
+        $regras = Factory::getApplication()->bootComponent(RegrasComponent::OPCAO);
+
+        return $regras instanceof RegrasComponent && $regras->soAsDispensasDele();
     }
 
     private function buscar(QueryInterface $consulta): void

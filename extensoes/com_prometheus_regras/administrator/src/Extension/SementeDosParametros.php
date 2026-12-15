@@ -27,6 +27,8 @@ use Prometheus\Component\Regras\Administrator\Table\ParametroTable;
  */
 final class SementeDosParametros
 {
+    public const PTAX_URL = 'cotacao.ptax_url';
+
     /**
      * Código => tipo, valor, regra de origem e a chave do nome. sessao.horas_maximas (16 h) e sessao.minutos_aviso
      * (5 min), do manual (docs/processo/07-artefatos-e-ferramentas.md, "Tempo da sessão").
@@ -35,8 +37,8 @@ final class SementeDosParametros
         'bloqueio.expira_minutos' => ['minutos', '15', 'RF-BAS-005', 'COM_PROMETHEUS_REGRAS_PARAMETRO_BLOQUEIO'],
         'moeda_base'              => ['texto', 'BRL', 'RD-15', 'COM_PROMETHEUS_REGRAS_PARAMETRO_MOEDA_BASE'],
         'cotacao.ptax_ligada'     => ['inteiro', '1', 'RD-16', 'COM_PROMETHEUS_REGRAS_PARAMETRO_PTAX_LIGADA'],
-        'cotacao.ptax_url'        => [
-            'texto', 'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata', 'RD-16',
+        self::PTAX_URL            => [
+            'url_https', 'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata', 'RD-16',
             'COM_PROMETHEUS_REGRAS_PARAMETRO_PTAX_URL',
         ],
         'sessao.horas_maximas'    => ['inteiro', '16', 'RS-03', 'COM_PROMETHEUS_REGRAS_PARAMETRO_SESSAO_HORAS'],

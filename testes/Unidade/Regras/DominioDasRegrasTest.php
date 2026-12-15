@@ -68,12 +68,15 @@ final class DominioDasRegrasTest extends TestCase
     }
 
     #[Test]
-    #[TestDox('RF-REG-001: só decimal e dinheiro se escrevem com o separador do idioma')]
+    #[TestDox('RF-REG-001: só decimal, dinheiro e número limitado se escrevem com o separador do idioma')]
     public function numeroNoIdioma(): void
     {
         $noIdioma = array_filter(TipoDoParametro::cases(), fn (TipoDoParametro $t) => $t->numeroNoIdioma());
 
-        self::assertSame([TipoDoParametro::Decimal, TipoDoParametro::Dinheiro], array_values($noIdioma));
+        self::assertSame(
+            [TipoDoParametro::Decimal, TipoDoParametro::Dinheiro, TipoDoParametro::Limitado],
+            array_values($noIdioma)
+        );
     }
 
     #[Test]

@@ -5,6 +5,7 @@ namespace Prometheus\Component\Regras\Administrator\Extension;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Log\Log;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
@@ -24,6 +25,7 @@ use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensasDaEtapa
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeDispensa;
 use Prometheus\Component\Regras\Administrator\Controller\MensagemDaRegra;
 use Prometheus\Component\Regras\Administrator\Dominio\RegistroDispensado;
+use Prometheus\Component\Regras\Administrator\Dominio\TipoDoParametro;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\AcessoAsDispensas;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeParametrosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeRequisitosJoomla;
@@ -132,6 +134,17 @@ class RegrasComponent extends MVCComponent implements
     }
 
     /**
+     * @return  bool  Se a lista Dispensas de quem está conectado se limita às que ele concedeu (entrou só por ter
+     *                dispensa ativa).
+     */
+    public function soAsDispensasDele(): bool
+    {
+        $usuario = Factory::getApplication()->getIdentity();
+
+        return $usuario !== null && $this->container->get(AcessoAsDispensas::class)->soAsDele($usuario, self::OPCAO);
+    }
+
+    /**
      * @return  bool  Se quem está conectado encerra qualquer dispensa (o Administrador); os outros, só as que
      *                concederam.
      */
@@ -169,6 +182,7 @@ class RegrasComponent extends MVCComponent implements
     public function semear(): void
     {
         $this->sementeDosParametros()->semear();
+        $this->acertarTipo(SementeDosParametros::PTAX_URL, TipoDoParametro::UrlHttps->value);
 
         $configuracao = Factory::getApplication()->bootComponent('com_prometheus_configuracao');
 
@@ -177,6 +191,16 @@ class RegrasComponent extends MVCComponent implements
         }
 
         (new SementeDaDispensa($configuracao))->semear();
+    }
+
+    public function acertarTipo(string $codigo, string $tipo): void
+    {
+        $novo = TipoDoParametro::tryFrom($tipo);
+
+        if ($novo === null || !$this->parametros()->acertarTipo($codigo, $novo)) {
+            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+            Log::add(self::OPCAO . ': o tipo de ' . $codigo . ' não mudou para ' . $tipo, Log::WARNING, 'prometheus');
+        }
     }
 
     public function semearParametro(string $codigo, array $semente): void
