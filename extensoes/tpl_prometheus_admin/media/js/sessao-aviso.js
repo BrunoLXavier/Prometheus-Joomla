@@ -173,6 +173,10 @@ window.PrometheusSessaoAviso = (() => {
       );
     }
 
+    if (linhaDoUso || linhaDoDia) {
+      document.querySelector('[data-prometheus-sessao-divisor]')?.classList.remove('d-none');
+    }
+
     if (linhaDoDia && estado.fimDoDia !== null) {
       escrever(
         linhaDoDia,

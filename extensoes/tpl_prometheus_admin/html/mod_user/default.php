@@ -71,7 +71,7 @@ HTMLHelper::_('bootstrap.dropdown', '.dropdown-toggle');
         </div>
         <div class="dropdown-item-text small d-none" data-prometheus-sessao-uso></div>
         <div class="dropdown-item-text small d-none" data-prometheus-sessao-dia></div>
-        <div class="dropdown-divider"></div>
+        <div class="dropdown-divider d-none" data-prometheus-sessao-divisor></div>
         <?php $uri   = Uri::getInstance(); ?>
         <?php
         $conta = 'index.php?option=com_users&task=user.edit&id=' . $user->id . '&return=' . base64_encode($uri);

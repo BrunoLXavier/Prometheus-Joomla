@@ -73,6 +73,7 @@
   let ultimaConferencia = 0;
   let alertaDeErro = null;
   let ultimoAvisoDeUso = 0;
+  let usando = false;
 
   const receber = (prazos) => {
     estado.ultimoUso = Math.max(estado.ultimoUso, prazos.ultimoUso);
@@ -93,8 +94,9 @@
   // O com_ajax (format=json) responde success false a quem não é mais usuário, mas também a uma falha fora do plugin:
   // só a segunda recusa seguida, numa nova consulta, leva à entrada. A falha que o plugin relata (`erro`: token
   // recusado, erro interno) aparece na tela; erro passageiro (5xx, resposta estranha, sem rede) mantém a contagem e a
-  // aba pergunta de novo. Devolve os prazos, ou null.
-  const pedir = (tarefa, corpo, confirmando = false) => fetch(`${opcoes.pedido}&tarefa=${tarefa}`, {
+  // aba pergunta de novo. Devolve os prazos, ou null; os da consulta de confirmação levam `confirmacao`, porque a
+  // tarefa original falhou. Com `silencioso` (o aviso automático de uso), a falha do plugin não vira alerta na tela.
+  const pedir = (tarefa, corpo, confirmando = false, silencioso = false) => fetch(`${opcoes.pedido}&tarefa=${tarefa}`, {
     method: corpo ? 'POST' : 'GET', body: corpo, credentials: 'same-origin', headers: { Accept: 'application/json' },
   }).then((resposta) => {
     if (resposta.status === 401 || resposta.status === 403) {
@@ -112,13 +114,15 @@
         return null;
       }
 
-      return pedir('prazos', undefined, true);
+      return pedir('prazos', undefined, true, silencioso).then((prazos) => (prazos && { ...prazos, confirmacao: true }));
     }
 
     const prazos = json && json.success && Array.isArray(json.data) ? json.data[0] : null;
 
     if (prazos && prazos.erro) {
-      alertaDeErro = Aviso.erro(Aviso.lugar(), prazos.erro, alertaDeErro);
+      if (!silencioso) {
+        alertaDeErro = Aviso.erro(Aviso.lugar(), prazos.erro, alertaDeErro);
+      }
 
       return null;
     }
@@ -169,10 +173,17 @@
     corpo.append(opcoes.token, '1');
     botao.disabled = true;
     pedir('continuarConectado', corpo).then((prazos) => {
-      if (prazos) {
+      // Os prazos da consulta de confirmação não provam a renovação: o aviso fica e a falha aparece.
+      if (prazos && !prazos.confirmacao) {
         tirarAviso();
-      } else {
-        botao.disabled = false;
+
+        return;
+      }
+
+      botao.disabled = false;
+
+      if (prazos) {
+        alertaDeErro = Aviso.erro(Aviso.lugar(), Joomla.Text._('TPL_PROMETHEUS_ADMIN_SESSAO_NAO_RENOVOU'), alertaDeErro);
       }
     });
   };
@@ -233,14 +244,20 @@
 
   /** Digitar conta como uso: o servidor decide; a sessão vencida o recusa, e a página vai à entrada (pedir()). */
   const usar = () => {
-    if (Date.now() - ultimoAvisoDeUso < INTERVALO_DO_USO) {
+    if (usando || Date.now() - ultimoAvisoDeUso < INTERVALO_DO_USO) {
       return;
     }
 
-    ultimoAvisoDeUso = Date.now();
+    usando = true;
     const corpo = new FormData();
     corpo.append(opcoes.token, '1');
-    pedir('uso', corpo);
+    // O minuto só conta depois de uma resposta boa: a falha deixa tentar de novo no próximo evento de digitação.
+    pedir('uso', corpo, false, true).then((prazos) => {
+      usando = false;
+
+      // Falhou: nova tentativa só dali a 5 s, para o erro permanente não gerar um pedido por tecla.
+      ultimoAvisoDeUso = Date.now() - (prazos && !prazos.confirmacao ? 0 : INTERVALO_DO_USO - 5000);
+    });
   };
 
   const contar = () => {
