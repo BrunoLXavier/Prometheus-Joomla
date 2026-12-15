@@ -4,6 +4,7 @@ namespace Prometheus\Plugin\User\Senha\Extension;
 
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -78,7 +79,7 @@ final class MotivoDoFim
             'expires'  => $validade,
             'path'     => $this->app->get('cookie_path') ?: '/',
             'domain'   => $this->app->get('cookie_domain', ''),
-            'secure'   => $this->app->isHttpsForced(),
+            'secure'   => $this->app->isHttpsForced() || Uri::getInstance()->isSsl(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);

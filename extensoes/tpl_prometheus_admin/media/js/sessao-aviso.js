@@ -128,5 +128,62 @@ window.PrometheusSessaoAviso = (() => {
     return limite.replace('%s', horaDoFim(prazo.instante, opcoes.fuso));
   };
 
-  return { lugar, montar, frase, erro };
+  const trocar = (elemento, atributo, valor) => {
+    if (elemento.getAttribute(atributo) !== valor) {
+      elemento.setAttribute(atributo, valor);
+    }
+  };
+
+  const escrever = (elemento, texto) => {
+    if (elemento.textContent !== texto) {
+      elemento.textContent = texto;
+    }
+
+    elemento.classList.remove('d-none');
+  };
+
+  /**
+   * A pílula do cabeçalho (o prazo mais perto) e os dois prazos do menu do usuário (override do mod_user); só mexe no
+   * que muda. dados: prazo ({ instante, peloDia }), restante, agora e o estado e as opções do sessao.js.
+   */
+  const mostrarPrazos = ({ prazo, restante, estado, opcoes, agora }) => {
+    const pilula = document.querySelector('[data-prometheus-sessao-pilula]');
+    const linhaDoUso = document.querySelector('[data-prometheus-sessao-uso]');
+    const linhaDoDia = document.querySelector('[data-prometheus-sessao-dia]');
+
+    if (pilula) {
+      const frase = prazo.peloDia
+        ? texto('TPL_PROMETHEUS_ADMIN_SESSAO_PILULA_DIA').replace('%s', horaDoFim(prazo.instante, opcoes.fuso))
+        : texto('TPL_PROMETHEUS_ADMIN_SESSAO_PILULA_USO').replace('%s', minutos(restante));
+
+      escrever(
+        pilula.querySelector('[data-prometheus-sessao-numero]'),
+        texto('TPL_PROMETHEUS_ADMIN_SESSAO_PILULA').replace('%d', Math.max(1, Math.ceil(restante / 60000)))
+      );
+      trocar(pilula, 'title', frase);
+      trocar(pilula, 'aria-label', frase);
+      pilula.classList.remove('d-none');
+      trocar(pilula, 'data-prometheus-aviso', opcoes.aviso && restante <= opcoes.aviso ? 'sim' : 'nao');
+    }
+
+    if (linhaDoUso) {
+      escrever(
+        linhaDoUso,
+        texto('TPL_PROMETHEUS_ADMIN_SESSAO_MENU_USO').replace('%s', minutos(estado.ultimoUso + estado.inatividade - agora))
+      );
+    }
+
+    if (linhaDoUso || linhaDoDia) {
+      document.querySelector('[data-prometheus-sessao-divisor]')?.classList.remove('d-none');
+    }
+
+    if (linhaDoDia && estado.fimDoDia !== null) {
+      escrever(
+        linhaDoDia,
+        texto('TPL_PROMETHEUS_ADMIN_SESSAO_MENU_DIA').replace('%s', horaDoFim(estado.fimDoDia, opcoes.fuso))
+      );
+    }
+  };
+
+  return { lugar, montar, frase, erro, mostrarPrazos };
 })();

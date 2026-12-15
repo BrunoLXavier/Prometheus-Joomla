@@ -170,6 +170,25 @@ body.admin {
     }
 }
 
+/* A pílula da sessão (RS-03): o prazo mais perto, ao lado do menu do usuário; com o aviso ativo, a cor de aviso. */
+#header .header-item:has(> [data-prometheus-sessao-pilula]) {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+#header [data-prometheus-sessao-pilula] > span {
+    border-color: var(--prometheus-linha-2);
+    block-size: 28px;
+    font-size: 12px;
+}
+
+#header [data-prometheus-sessao-pilula][data-prometheus-aviso="sim"] > span {
+    color: var(--bs-warning-text-emphasis);
+    background-color: var(--bs-warning-bg-subtle);
+    border-color: var(--bs-warning-border-subtle);
+}
+
 #header .page-title {
     font-weight: 600;
     letter-spacing: -.01em;

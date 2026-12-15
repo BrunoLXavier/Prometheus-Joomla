@@ -1,7 +1,8 @@
 <?php
 
 // Override de administrator/modules/mod_user/tmpl/default.php (Joomla 6.2.2): o menu do usuário termina com a versão
-// do pacote e a data da instalação (RI-54); o resto é o original.
+// do pacote e a data da instalação (RI-54), traz os dois prazos da sessão (RS-03) e, ao lado dele, a pílula com o
+// prazo mais perto, que o sessao.js do template preenche; o resto é o original.
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -20,7 +21,16 @@ use Joomla\Database\DatabaseInterface;
 /** @var \Joomla\CMS\User\User $user */
 
 $hideLinks = $app->getInput()->getBool('hidemainmenu');
-
+?>
+<?php // A classe dropdown: sem ela, o script do Atum leva o item do cabeçalho para o menu "…" nas telas estreitas. ?>
+<div class="header-item-content dropdown d-none" data-prometheus-sessao-pilula role="timer">
+    <span class="d-inline-flex align-items-center gap-1 rounded-pill border px-2 small fw-semibold text-nowrap">
+        <span class="icon-clock" aria-hidden="true"></span>
+        <span class="d-none d-md-inline"><?php echo Text::_('TPL_PROMETHEUS_ADMIN_SESSAO_ROTULO'); ?></span>
+        <span data-prometheus-sessao-numero></span>
+    </span>
+</div>
+<?php
 if ($hideLinks) {
     return;
 }
@@ -59,6 +69,9 @@ HTMLHelper::_('bootstrap.dropdown', '.dropdown-toggle');
             <span class="icon-user-circle icon-fw" aria-hidden="true"></span>
             <?php echo Text::sprintf('MOD_USER_TITLE', $user->name); ?>
         </div>
+        <div class="dropdown-item-text small d-none" data-prometheus-sessao-uso></div>
+        <div class="dropdown-item-text small d-none" data-prometheus-sessao-dia></div>
+        <div class="dropdown-divider d-none" data-prometheus-sessao-divisor></div>
         <?php $uri   = Uri::getInstance(); ?>
         <?php
         $conta = 'index.php?option=com_users&task=user.edit&id=' . $user->id . '&return=' . base64_encode($uri);
