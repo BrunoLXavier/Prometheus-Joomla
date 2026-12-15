@@ -10,9 +10,9 @@ use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
- * Delegar a condução (mockup "Delegar a condução"): a área (trocá-la recarrega a fila), a fila com posição, carga
- * contra o limite e alinhamento ao tema, com o rádio da escolha em cada linha (o sugerido já vem marcado), e a
- * justificativa.
+ * Delegar a condução (mockup "Delegar a condução"): a área (trocá-la recarrega a fila), a justificativa acima da fila
+ * (escrita antes do clique) e a fila com posição, carga contra o limite e alinhamento ao tema, com o botão "Designar"
+ * em cada linha: ele delega na hora, e o do sugerido é o primário.
  *
  * @var \Prometheus\Component\Delegacao\Administrator\View\Delegar\HtmlView $this
  */
@@ -22,6 +22,7 @@ $colunas = [
     'COM_PROMETHEUS_DELEGACAO_COLUNA_COLABORADOR',
     'COM_PROMETHEUS_DELEGACAO_COLUNA_CARGA',
     'COM_PROMETHEUS_DELEGACAO_COLUNA_ALINHAMENTO',
+    'COM_PROMETHEUS_DELEGACAO_COLUNA_DESIGNAR',
 ];
 ?>
 <div class="main-card p-3">
@@ -36,6 +37,7 @@ $colunas = [
         <?php if ($fila['linhas'] === []) : ?>
             <div class="alert alert-info"><?php echo Text::_('COM_PROMETHEUS_DELEGACAO_FILA_VAZIA'); ?></div>
         <?php else : ?>
+            <?php echo $this->form->renderField('justificativa'); ?>
             <table class="table">
                 <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_DELEGACAO_FILA'); ?></caption>
                 <thead>
@@ -52,10 +54,20 @@ $colunas = [
                                 <?php echo (int) $linha['posicao']; ?>
                             </td>
                             <th scope="row" class="d-inline-block d-md-table-cell">
-                                <?php echo $this->escolha($linha); ?>
+                                <?php echo $this->escape($linha['nome']); ?>
                                 <?php if ($linha['id'] === $fila['sugerido']) : ?>
                                     <span class="badge bg-primary">
                                         <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_SUGERIDO'); ?>
+                                    </span>
+                                <?php endif; ?>
+                                <?php if ($linha['exige']) : ?>
+                                    <span class="badge bg-warning text-dark">
+                                        <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_EXIGE_JUSTIFICATIVA'); ?>
+                                    </span>
+                                <?php endif; ?>
+                                <?php if ($linha['id'] === $this->escolhido) : ?>
+                                    <span class="badge bg-success">
+                                        <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_ESCOLHIDO'); ?>
                                     </span>
                                 <?php endif; ?>
                             </th>
@@ -77,15 +89,26 @@ $colunas = [
                                 <?php echo Text::_($linha['principal'] ? 'COM_PROMETHEUS_DELEGACAO_AREA_PRINCIPAL'
                                     : 'COM_PROMETHEUS_DELEGACAO_AREA_APOIO'); ?>
                             </td>
+                            <td class="d-grid d-md-table-cell">
+                                <?php
+                                $primario = $this->escolhido > 0 ? $linha['id'] === $this->escolhido
+                                    : $linha['id'] === $fila['sugerido'];
+                                $rotulo   = Text::sprintf('COM_PROMETHEUS_DELEGACAO_DESIGNAR_NOME', $linha['nome']);
+                                ?>
+                                <button type="submit" name="colaborador" value="<?php echo (int) $linha['id']; ?>"
+                                    class="btn <?php echo $primario ? 'btn-primary' : 'btn-secondary'; ?>"
+                                    aria-label="<?php echo $this->escape($rotulo); ?>">
+                                    <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_DESIGNAR'); ?>
+                                </button>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
-            <?php echo $this->form->renderField('justificativa'); ?>
         <?php endif; ?>
         <input type="hidden" name="prospeccao" value="<?php echo (int) $this->prospeccao['id']; ?>">
         <input type="hidden" name="area" value="<?php echo $this->escape($this->area); ?>">
-        <input type="hidden" name="task" value="">
+        <input type="hidden" name="task" value="delegacao.delegar">
         <?php echo HTMLHelper::_('form.token'); ?>
     </form>
     <p class="small text-body-secondary mb-0">

@@ -19,8 +19,8 @@ use Prometheus\Component\Delegacao\Administrator\Extension\DelegacaoComponent;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Delegar a condução (mockup "Delegar a condução"): a fila da área com a carga de cada um, o sugerido marcado, a
- * justificativa e "Registrar a fila esgotada" (layout esgotada, na janela).
+ * Delegar a condução (mockup "Delegar a condução"): a justificativa, a fila da área com a carga de cada um e o
+ * "Designar" de cada linha, e "Registrar a fila esgotada" (layout esgotada, na janela).
  */
 class HtmlView extends BaseHtmlView
 {
@@ -33,6 +33,9 @@ class HtmlView extends BaseHtmlView
     public array $fila = [];
 
     public ?Form $form = null;
+
+    /** A linha que a recusa anterior escolheu (volta marcada "Escolhido"); 0 sem recusa. */
+    public int $escolhido = 0;
 
     /**
      * @param   string|null  $tpl  Sublayout.
@@ -88,31 +91,6 @@ class HtmlView extends BaseHtmlView
         return $fonte === null ? $this->area : $fonte->rotulo('area', $this->area);
     }
 
-    /**
-     * O rádio de uma linha da fila (mockup: a escolha fica na linha, junto da carga): o campo colaborador do formulário
-     * (um formulário por linha, com só a opção dela); as linhas dividem o nome, e a escolha é uma só. Sem required: o
-     * validador do Joomla confere cada rádio pelo próprio id e barraria as linhas não escolhidas; quem fica fora da
-     * fila (inclusive nenhum) o caso de uso recusa.
-     *
-     * @param   array{id: int, nome: string}  $linha  A linha da fila.
-     */
-    public function escolha(array $linha): string
-    {
-        $id   = (int) $linha['id'];
-        $xml  = new \SimpleXMLElement(
-            '<form><field name="colaborador" type="radio" layout="joomla.form.field.radiobasic"/></form>'
-        );
-        // O sufixo evita que o rádio de uma linha (id + índice) repita o grupo de outra (12 + 0 = 120).
-        $xml->field->addAttribute('id', 'colaborador_' . $id . '_linha');
-        // O radiobasic imprime o texto da opção sem escape: o nome vai escapado para o HTML, e de novo para o XML.
-        $xml->field->addChild('option', htmlspecialchars($this->escape($linha['nome']), ENT_XML1))
-            ->addAttribute('value', (string) $id);
-        $form = new Form(DelegacaoComponent::OPCAO . '.escolha.' . $id);
-        $form->load($xml);
-
-        return $form->getInput('colaborador', null, (string) $this->form->getValue('colaborador'));
-    }
-
     private function delegar(): Form
     {
         $form     = $this->formulario('delegar');
@@ -120,8 +98,13 @@ class HtmlView extends BaseHtmlView
         $digitado = $app instanceof CMSWebApplicationInterface
             ? (array) $app->getUserState(DelegacaoComponent::DIGITADO, []) : [];
 
+        // O que a recusa guardou volta uma vez só: a próxima abertura da tela começa limpa.
+        if ($app instanceof CMSWebApplicationInterface) {
+            $app->setUserState(DelegacaoComponent::DIGITADO, null);
+        }
+
+        $this->escolhido = (int) ($digitado['colaborador'] ?? 0);
         $form->setValue('area', null, $this->area);
-        $form->setValue('colaborador', null, $this->fila['sugerido'] ?: null);
         $form->setValue('justificativa', null, (string) ($digitado['justificativa'] ?? ''));
 
         return $form;
@@ -147,12 +130,6 @@ class HtmlView extends BaseHtmlView
             Text::sprintf('COM_PROMETHEUS_DELEGACAO_DELEGAR_TITULO', $this->prospeccao['identificacao']),
             'users'
         );
-
-        if ($this->fila['linhas'] !== []) {
-            $toolbar->standardButton('delegar', 'COM_PROMETHEUS_DELEGACAO_DELEGAR', 'delegacao.delegar')
-                ->icon('icon-users')
-                ->buttonClass('btn btn-primary');
-        }
 
         $toolbar->linkButton('cancelar', 'JTOOLBAR_CANCEL')
             ->url(Route::_(

@@ -34,7 +34,11 @@ class DelegacaoController extends BaseController
     public function delegar(): bool
     {
         $pedido = $this->pedido($this->input->post->getInt('colaborador', 0));
-        $this->web()->setUserState(DelegacaoComponent::DIGITADO, ['justificativa' => $pedido->justificativa]);
+        // Na recusa, a tela volta com o texto e a linha escolhida (a visão lê e limpa).
+        $this->web()->setUserState(
+            DelegacaoComponent::DIGITADO,
+            ['justificativa' => $pedido->justificativa, 'colaborador' => $pedido->colaboradorId]
+        );
 
         return $this->executar(
             'prometheus.delegar',

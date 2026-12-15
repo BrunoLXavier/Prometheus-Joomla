@@ -110,7 +110,8 @@ class DelegacaoComponent extends MVCComponent implements
                     Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER'),
                     $cumprido,
                     $delegar
-                ))->comDica(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_DICA')));
+                ))->comDica(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_DICA'))
+                    ->comExplicacao(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_EXPLICACAO')));
             }
         }
     }

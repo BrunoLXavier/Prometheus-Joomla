@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Delegar a condução: a área (só as ativas do domínio area), o colaborador da fila (as opções vêm da fila, na
-     visão) e a justificativa, que o caso de uso exige na carga cheia, no desvio da ordem ou na fila esgotada. -->
+<!-- Delegar a condução: a área (só as ativas do domínio area) e a justificativa, que o caso de uso exige na carga
+     cheia, no desvio da ordem ou na fila esgotada. O colaborador vem do botão "Designar" de cada linha da fila. -->
 <form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
     <field
         name="area"
@@ -8,12 +8,6 @@
         dominio="area"
         label="COM_PROMETHEUS_DELEGACAO_CAMPO_AREA"
         onchange="this.form.submit();"
-    />
-    <field
-        name="colaborador"
-        type="radio"
-        label="COM_PROMETHEUS_DELEGACAO_CAMPO_COLABORADOR"
-        required="true"
     />
     <field
         name="justificativa"

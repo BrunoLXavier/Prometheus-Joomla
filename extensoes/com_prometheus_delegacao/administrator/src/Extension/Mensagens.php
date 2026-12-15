@@ -34,6 +34,7 @@ final class Mensagens
         DelegacaoRecusada::JA_E_LIDER         => 'COM_PROMETHEUS_DELEGACAO_ERRO_JA_E_LIDER',
         DelegacaoRecusada::CARGA_CHEIA        => 'COM_PROMETHEUS_DELEGACAO_ERRO_CARGA_CHEIA',
         DelegacaoRecusada::CARGA_MUDOU        => 'COM_PROMETHEUS_DELEGACAO_ERRO_CARGA_MUDOU',
+        DelegacaoRecusada::SIMULTANEA         => 'COM_PROMETHEUS_DELEGACAO_ERRO_SIMULTANEA',
     ];
 
     public static function de(DelegacaoRecusada $e): string
