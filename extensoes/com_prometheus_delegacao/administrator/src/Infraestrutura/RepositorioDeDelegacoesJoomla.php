@@ -87,7 +87,11 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
                 ->bind(':colaborador', $colaboradorId, ParameterType::INTEGER);
         }
 
-        $db->setQuery($consulta)->execute();
+        try {
+            $db->setQuery($consulta)->execute();
+        } catch (\RuntimeException $erro) {
+            throw ConflitoDeGravacao::de($erro) ?? $erro;
+        }
 
         return $db->getAffectedRows() > 0;
     }

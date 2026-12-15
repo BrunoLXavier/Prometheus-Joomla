@@ -26,9 +26,6 @@ final class VizinhosJoomla implements ProspeccoesDaDelegacao, ColaboradoresDaDel
     public const DECISOES = 'decisao_fila_esgotada';
     private const TIPO    = 'conducao';
 
-    /** Conflito de gravação simultânea: leitura desatualizada (MariaDB 11.6 ou mais) e impasse (mysqli e PDO). */
-    private const CONFLITO = [1020, 1213, 40001];
-
     public function prospeccao(int $id): ?array
     {
         return $this->prospeccoes()->prospeccao($id);
@@ -68,9 +65,7 @@ final class VizinhosJoomla implements ProspeccoesDaDelegacao, ColaboradoresDaDel
         try {
             $this->colaboradores()->designar($colaboradorId, $area, self::TIPO);
         } catch (ExecutionFailureException $erro) {
-            throw \in_array($erro->getCode(), self::CONFLITO, true)
-                ? new DelegacaoRecusada(DelegacaoRecusada::SIMULTANEA)
-                : $erro;
+            throw ConflitoDeGravacao::de($erro) ?? $erro;
         }
     }
 
