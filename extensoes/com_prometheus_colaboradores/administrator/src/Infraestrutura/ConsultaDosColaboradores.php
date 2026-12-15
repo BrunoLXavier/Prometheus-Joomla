@@ -68,14 +68,20 @@ final class ConsultaDosColaboradores
     /**
      * @return  list<array{id: int, rotulo: string}>  Os colaboradores ativos com o texto no nome (o campo de relação).
      */
-    public function buscar(string $texto, int $limite): array
+    public function buscar(string $texto, int $limite, bool $aptoConduzir = false): array
     {
         $db     = $this->db;
         $ativo  = 'ativo';
         $termo  = '%' . $db->escape(trim($texto), true) . '%';
         $nome   = 'COALESCE(' . $db->quoteName('u.name') . ', ' . $db->quoteName('c.nome') . ')';
+        $consulta = $db->createQuery();
+
+        if ($aptoConduzir) {
+            $consulta->where($db->quoteName('c.apto_conduzir') . ' = 1');
+        }
+
         $linhas = $db->setQuery(
-            $db->createQuery()
+            $consulta
                 ->select($db->quoteName('c.id'))
                 ->select($nome . ' AS ' . $db->quoteName('nome'))
                 ->from($db->quoteName(Tabelas::COLABORADORES, 'c'))

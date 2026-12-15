@@ -224,9 +224,9 @@ class ColaboradoresComponent extends MVCComponent implements
         }
     }
 
-    public function buscar(string $texto, int $limite): array
+    public function buscar(string $texto, int $limite, bool $aptoConduzir = false): array
     {
-        return $this->consulta()->buscar($texto, $limite);
+        return $this->consulta()->buscar($texto, $limite, $aptoConduzir);
     }
 
     public function rotulo(string $entidade, int $id): ?string

@@ -10,8 +10,9 @@ use Joomla\CMS\Language\Text;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A busca do campo de relação (task=colaborador.buscar&format=json, com token): os colaboradores ativos pelo nome, para
- * quem consulta colaboradores (todos os internos), como no Agente e nas pessoas da prospecção.
+ * A busca do campo de relação (task=colaborador.buscar&format=json, com token): os colaboradores ativos pelo nome (com
+ * apto=conduzir, só os aptos a conduzir), para quem consulta colaboradores (todos os internos), como no Agente e nas
+ * pessoas da prospecção.
  */
 trait BuscaDoColaborador
 {
@@ -25,7 +26,11 @@ trait BuscaDoColaborador
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
-        $achados = $this->componente()->buscar($this->input->getString('busca', ''), self::LIMITE_DA_BUSCA);
+        $achados = $this->componente()->buscar(
+            $this->input->getString('busca', ''),
+            self::LIMITE_DA_BUSCA,
+            $this->input->getCmd('apto', '') === 'conduzir'
+        );
 
         $this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
         $this->app->sendHeaders();

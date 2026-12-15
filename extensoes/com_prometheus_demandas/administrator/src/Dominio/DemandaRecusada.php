@@ -13,6 +13,8 @@ final class DemandaRecusada extends \DomainException
     public const ANTERIOR_INVALIDA      = 'anterior_invalida';
     public const CONTATO_FUTURO         = 'contato_futuro';
     public const SEM_COLABORADOR        = 'sem_colaborador';
+    public const LIDER_INDEVIDO         = 'lider_indevido';
+    public const LIDER_INVALIDO         = 'lider_invalido';
     public const SEM_VERSAO_EM_USO      = 'sem_versao_em_uso';
     public const VERSAO_MUDOU           = 'versao_mudou';
     public const FALTA_RESPOSTA         = 'falta_resposta';
