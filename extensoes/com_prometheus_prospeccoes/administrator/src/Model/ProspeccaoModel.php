@@ -121,6 +121,30 @@ class ProspeccaoModel extends ModeloDeFicha
     }
 
     /**
+     * Fora do on-line, a data da visita e os ambientes são obrigatórios (decisão 4C): os campos nascem obrigatórios
+     * e escondidos pelo showon quando o formato é on-line (o campo escondido não vai no envio), e a conferência
+     * tira a obrigação de quem o grava on-line.
+     *
+     * @param   Form                       $form   Formulário.
+     * @param   array<string, mixed>       $data   Dados enviados.
+     * @param   string|null                $group  Grupo.
+     *
+     * @return  array<string, mixed>|false
+     */
+    public function validate($form, $data, $group = null)
+    {
+        $formato = (string) ($data['formato_apresentacao'] ?? '');
+
+        if (!$this->componente()->formatoPresencial($formato)) {
+            foreach (['data_visita', 'ambientes_visitados'] as $campo) {
+                $form->setFieldAttribute($campo, 'required', 'false');
+            }
+        }
+
+        return parent::validate($form, $data, $group);
+    }
+
+    /**
      * Grava só os campos da seção (os outros ficam como estão no banco); o que só os casos de uso gravam sai antes.
      *
      * @param   array<string, mixed>  $data  Dados enviados.
@@ -136,9 +160,18 @@ class ProspeccaoModel extends ModeloDeFicha
         );
         $daSecao = array_intersect_key($data, array_flip(['id', ...$campos]));
 
-        // Na prospecção encerrada, só as Observações (RN-72); o controlador já recusa, mas quem grava é o modelo.
-        if (!$this->componente()->secaoEditavel((int) ($daSecao['id'] ?? 0), $this->secao())) {
+        // Na prospecção encerrada, só as Observações (RN-72), e a Temperatura só do Líder (RN-70): o controlador já
+        // recusa, mas quem grava é o modelo.
+        $pedida = (int) ($daSecao['id'] ?? 0);
+
+        if (!$this->componente()->secaoEditavel($pedida, $this->secao())) {
             $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES'));
+
+            return false;
+        }
+
+        if ($this->secao() === 'temperatura' && !$this->componente()->ehLider($pedida)) {
+            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_LIDER_NA_TEMPERATURA'));
 
             return false;
         }

@@ -68,6 +68,9 @@ class HtmlView extends BaseHtmlView
     /** Se quem vê edita as seções (o Editar e o Preencher). */
     public bool $edita = false;
 
+    /** Se quem vê é o Líder da prospecção: só ele responde às questões da temperatura (decisão 8C). */
+    public bool $ehLider = false;
+
     /** Se quem vê muda o status pelo quadro. */
     public bool $transita = false;
 
@@ -96,6 +99,7 @@ class HtmlView extends BaseHtmlView
         $this->prospeccao = $prospeccao;
         $this->item       = $item;
         $this->edita      = $usuario->authorise('core.edit', ProspeccoesComponent::OPCAO);
+        $this->ehLider    = $componente->ehLider($id);
         $this->transita   = $usuario->authorise('core.execute.transition', ProspeccoesComponent::OPCAO);
         $this->excecao    = $usuario->authorise('prometheus.transicao_excecao', ProspeccoesComponent::OPCAO)
             && $componente->destinosDaExcecao($prospeccao['status']) !== [];
