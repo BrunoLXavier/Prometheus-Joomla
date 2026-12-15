@@ -33,9 +33,26 @@ class PtaxField extends FormField
     }
 
     /**
+     * Em registro existente ou com a busca indisponível, o campo não desenha nada, nem o grupo de controle.
+     *
+     * @param   array<string, mixed>  $options  Opções do desenho.
+     *
+     * @return  string
+     */
+    public function renderField($options = [])
+    {
+        return $this->botao() === '' ? '' : parent::renderField($options);
+    }
+
+    /**
      * @return  string
      */
     protected function getInput()
+    {
+        return $this->botao();
+    }
+
+    private function botao(): string
     {
         if ((int) $this->form->getValue('id') !== 0 || !(new BuscaDaPtax())->disponivel(Fontes::dosCampos())) {
             return '';

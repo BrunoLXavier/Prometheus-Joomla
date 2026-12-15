@@ -11,8 +11,14 @@ final class CotacaoExternaFalhou extends \RuntimeException
     /** Endereço da fonte ausente ou fora de https. */
     public const CONFIGURACAO = 'configuracao';
 
-    /** Sem resposta no tempo limite, erro de rede ou resposta HTTP que não é 200. */
+    /** Erro de rede sem resposta (recusa de conexão, nome que não resolve). */
     public const FORA_DO_AR = 'fora_do_ar';
+
+    /** Sem resposta no tempo limite. */
+    public const TEMPO_ESGOTADO = 'tempo_esgotado';
+
+    /** Resposta HTTP que não é 200. */
+    public const ERRO_HTTP = 'erro_http';
 
     /** Resposta que não tem o formato esperado. */
     public const RESPOSTA_INVALIDA = 'resposta_invalida';
