@@ -60,6 +60,27 @@ final class SementeDeDominios
     }
 
     /**
+     * Marca protegido o valor que existe e ainda não é; o resto dele fica como está.
+     *
+     * @throws  \RuntimeException  Domínio que não existe ou valor que não gravou.
+     */
+    public function proteger(string $dominio, string $codigo): void
+    {
+        $valor  = $this->tabela('Valor');
+        $existe = $valor->load(['dominio_id' => (int) $this->dono($dominio)->id, 'codigo' => $codigo]);
+
+        if (!$existe || $valor->protegido) {
+            return;
+        }
+
+        $valor->protegido = 1;
+
+        if (!$valor->store()) {
+            throw new \RuntimeException('valor: ' . $dominio . '.' . $codigo);
+        }
+    }
+
+    /**
      * Um valor criado fora do cadastro (a tag nova digitada numa ficha): grava como a semente e avisa os plugins de
      * conteúdo como o cadastro avisaria (onContentAfterSave no contexto do valor), para a Auditoria registrar a
      * criação. O valor que já existe fica como está, sem aviso.

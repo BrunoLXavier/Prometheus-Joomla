@@ -77,6 +77,15 @@ interface ConfiguracaoService extends FonteDosCampos
     public function semearValores(string $dominio, array $valores): void;
 
     /**
+     * Marca protegido (RD-19) um valor que já existe, quando o código passa a depender dele depois da semente: a marca
+     * de semeado impede regravar o valor pela semente. Idempotente; não muda o rótulo nem a situação. O valor que não
+     * existe (excluído pelo Administrador) fica como está.
+     *
+     * @throws  \RuntimeException  Domínio que não existe ou valor que não gravou.
+     */
+    public function protegerValor(string $dominio, string $codigo): void;
+
+    /**
      * Um valor novo num domínio, criado fora do cadastro por quem grava outro registro (a tag nova da prospecção,
      * RD-19), com a mesma auditoria da criação pelo cadastro. Quem chama confere a permissão e o bloqueio e o chama
      * dentro da transação da própria gravação, para o valor sumir se ela for recusada. O código que já existe fica
