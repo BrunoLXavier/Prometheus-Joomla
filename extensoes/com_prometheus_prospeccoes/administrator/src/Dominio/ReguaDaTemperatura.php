@@ -4,18 +4,18 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
 
 use Prometheus\Biblioteca\Parametro\FaixasDeDias;
 use Prometheus\Biblioteca\Parametro\InteirosPorCodigo;
+use Prometheus\Biblioteca\Parametro\NumeroLimitado;
 
 /**
  * Os números da avaliação de temperatura (D-28, RN-70), lidos dos parâmetros com vigência: o mínimo de pontos para
  * Quente, o fator de tempo por faixa de dias desde o registro da prospecção ("60=1.0; 120=0.8; 180=0.6; 0.4") e os
  * pontos de cada resposta ("baixa=0; media=1; alta=2": o código da resposta, o mesmo nos domínios das respostas de
- * cada questão, protegido). Os formatos são os dos tipos faixas e por_codigo das Regras, que os conferem ao gravar a
- * vigência; os limites (fator até 99,999, pontos até 99, mínimo até 999,999) cabem nas colunas da avaliação.
+ * cada questão, protegido). Os formatos são os dos tipos limitado, faixas e por_codigo das Regras, que os conferem ao
+ * gravar a vigência pelo mesmo leitor da biblioteca; os limites (mínimo até 99.999,999, fator até 9,999, pontos até
+ * 99) cabem nas colunas da avaliação.
  */
 final class ReguaDaTemperatura
 {
-    private const DECIMAL = '/^\d{1,3}(?:\.\d{1,3})?$/';
-
     /**
      * @param   string                                     $minimoQuente  Decimal com ponto.
      * @param   list<array{ateDias: ?int, valor: string}>  $faixas        Em ordem; a última sem limite.
@@ -35,16 +35,14 @@ final class ReguaDaTemperatura
      */
     public static function dosParametros(array $parametros): self
     {
-        $minimo = str_replace(',', '.', trim($parametros['minimoQuente']));
-
         try {
-            return preg_match(self::DECIMAL, $minimo) ? new self(
-                $minimo,
+            return new self(
+                NumeroLimitado::doTexto(str_replace(',', '.', $parametros['minimoQuente'])),
                 FaixasDeDias::doTexto($parametros['fatorDeTempo']),
                 InteirosPorCodigo::doTexto($parametros['pontosDasRespostas'])
-            ) : throw new ProspeccaoRecusada(ProspeccaoRecusada::REGUA_INVALIDA);
-        } catch (\DomainException $e) {
-            throw $e instanceof ProspeccaoRecusada ? $e : new ProspeccaoRecusada(ProspeccaoRecusada::REGUA_INVALIDA);
+            );
+        } catch (\DomainException) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::REGUA_INVALIDA);
         }
     }
 

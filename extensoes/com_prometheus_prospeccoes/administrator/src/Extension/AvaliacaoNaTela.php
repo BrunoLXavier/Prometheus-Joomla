@@ -2,17 +2,15 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\ReguaDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Temperatura;
-use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -22,7 +20,7 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 /**
  * A avaliação de temperatura e o registro da apresentação como a tela os mostra: as respostas, a conta, quando e em
  * que momento a temperatura foi calculada, e a marca de atraso das percepções. Lê a prospecção como o
- * ProspeccaoModel a devolve.
+ * ProspeccaoModel a devolve; a régua e os pontos vêm da consulta da Aplicação, que esta classe só liga à visão.
  */
 final class AvaliacaoNaTela
 {
@@ -49,44 +47,33 @@ final class AvaliacaoNaTela
      */
     public static function respostas(\stdClass $item): array
     {
-        $regua  = self::regua();
-        $linhas = [];
+        $codigos = [];
 
         foreach (Temperatura::QUESTOES as $questao) {
-            $codigo   = (string) ($item->{'temperatura_' . $questao} ?? '');
+            $codigos[$questao] = (string) ($item->{'temperatura_' . $questao} ?? '');
+        }
+
+        $pontos = self::casos()->consultaDaTemperatura()->pontosDasRespostas($codigos);
+        $linhas = [];
+
+        foreach ($codigos as $questao => $codigo) {
             $linhas[] = [
                 'questao'  => Rotulos::valor(Temperatura::DOMINIO_DAS_QUESTOES, $questao),
                 'resposta' => $codigo === '' ? Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA')
                     : Rotulos::valor(Temperatura::PREFIXO_DAS_RESPOSTAS . $questao, $codigo),
-                'pontos'   => $codigo === '' || $regua === null ? '' : self::pontos($regua, $codigo),
+                'pontos'   => $pontos[$questao],
             ];
         }
 
         return $linhas;
     }
 
-    private static function regua(): ?ReguaDaTemperatura
+    private static function casos(): CasosDoComponente
     {
-        $parametros = new ParametrosDaTemperaturaJoomla();
+        /** @var ProspeccoesComponent $componente */
+        $componente = Factory::getApplication()->bootComponent(ProspeccoesComponent::OPCAO);
 
-        try {
-            return ReguaDaTemperatura::dosParametros([
-                'minimoQuente'       => $parametros->minimoQuente(),
-                'fatorDeTempo'       => $parametros->fatorDeTempo(),
-                'pontosDasRespostas' => $parametros->pontosDasRespostas(),
-            ]);
-        } catch (ProspeccaoRecusada) {
-            return null;
-        }
-    }
-
-    private static function pontos(ReguaDaTemperatura $regua, string $codigo): string
-    {
-        try {
-            return (string) $regua->pontos($codigo);
-        } catch (ProspeccaoRecusada) {
-            return '';
-        }
+        return $componente->casos();
     }
 
     public static function quente(string $temperatura): bool
@@ -149,7 +136,9 @@ final class AvaliacaoNaTela
             'data'         => (string) ($item->data_apresentacao ?? ''),
             'percepcoes'   => (string) ($item->percepcoes_oportunidades ?? ''),
             'percepcoesEm' => $em === null ? null : new \DateTimeImmutable((string) $em, new \DateTimeZone('UTC')),
-            'outrasDatas'  => [],
+            'visita'       => (string) ($item->data_visita ?? ''),
+            'ambientes'    => (string) ($item->ambientes_visitados ?? ''),
+            'resumo'       => (string) ($item->data_resumo_cliente ?? ''),
         ]);
     }
 

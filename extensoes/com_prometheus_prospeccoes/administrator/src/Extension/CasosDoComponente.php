@@ -10,6 +10,7 @@ use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\ConsultaDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\DecidirAderencia;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarLigacoes;
@@ -81,6 +82,11 @@ final class CasosDoComponente
     public function avaliarTemperatura(): AvaliarTemperatura
     {
         return new AvaliarTemperatura($this->portas(), new RegistroDeFalhasJoomla());
+    }
+
+    public function consultaDaTemperatura(): ConsultaDaTemperatura
+    {
+        return new ConsultaDaTemperatura(new ParametrosDaTemperaturaJoomla());
     }
 
     public function registrarApresentacao(): RegistrarApresentacao

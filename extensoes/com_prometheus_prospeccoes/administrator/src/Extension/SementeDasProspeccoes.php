@@ -108,7 +108,7 @@ final class SementeDasProspeccoes
      * cada resposta vale 0, 1 ou 2 pontos, pelo código dela (baixa, media, alta).
      */
     private const PARAMETROS = [
-        Temperatura::MINIMO_QUENTE => ['decimal', '7', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_MINIMO_QUENTE'],
+        Temperatura::MINIMO_QUENTE => ['limitado', '7', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_MINIMO_QUENTE'],
         Temperatura::FATOR_TEMPO   => [
             'faixas', '60=1.0; 120=0.8; 180=0.6; 0.4', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_FATOR_TEMPO',
         ],
@@ -176,6 +176,8 @@ final class SementeDasProspeccoes
             }
         }
 
+        $this->acertarTipos($this->regras);
+
         $proprios = array_map(
             fn (array $secoes) => array_fill_keys(array_keys($secoes), ProspeccoesComponent::OPCAO),
             self::REQUISITOS
@@ -184,6 +186,17 @@ final class SementeDasProspeccoes
         foreach (array_merge_recursive($proprios, self::REQUISITOS_DE_OUTROS) as $transicao => $requisitos) {
             $this->semearRequisitos($semeados, $transicoes[$transicao] ?? 0, $transicao, $requisitos);
         }
+    }
+
+    /**
+     * Os tipos que os parâmetros ganharam depois de semeados (decisão M24): o mínimo para Quente, número com limites
+     * (a coluna da pontuação guarda até 99.999,999), e as faixas do fator de tempo, cujo limite por fator o leitor
+     * já confere. O serviço das Regras muda só o que cabe nas vigências e não repete o que já está certo.
+     */
+    private function acertarTipos(RegrasService $regras): void
+    {
+        $regras->acertarTipo(Temperatura::MINIMO_QUENTE, 'limitado');
+        $regras->acertarTipo(Temperatura::FATOR_TEMPO, 'faixas');
     }
 
     /**

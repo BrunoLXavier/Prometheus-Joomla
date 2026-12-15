@@ -78,6 +78,7 @@ final class ChavesDosTextos
         Recusa::DECISAO_FORA_DA_TRIAGEM => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DECISAO_FORA_DA_TRIAGEM',
         Recusa::DECISAO_COM_PENDENCIAS  => 'COM_PROMETHEUS_PROSPECCOES_ERRO_DECISAO_COM_PENDENCIAS',
         Recusa::TAG_INATIVA             => 'COM_PROMETHEUS_PROSPECCOES_ERRO_TAG_INATIVA',
+        Recusa::SO_LIDER_NA_TEMPERATURA => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_LIDER_NA_TEMPERATURA',
     ];
 
     /** Requisito do quadro => descrição. */
@@ -88,6 +89,7 @@ final class ChavesDosTextos
         Triagem::AREA_E_NATUREZA            => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_AREA_E_NATUREZA',
         Triagem::DECISAO_DA_COORDENACAO     => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_DECISAO_DA_COORDENACAO',
         Apresentacao::APRESENTACAO_REGISTRADA => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_APRESENTACAO_REGISTRADA',
+        Apresentacao::RESUMO_A_EMPRESA        => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_RESUMO_A_EMPRESA',
         Apresentacao::PASTA_E_CANAL           => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_PASTA_E_CANAL',
         Apresentacao::LIDER_DESIGNADO         => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_LIDER_DESIGNADO',
         Apresentacao::TEMPERATURA_CALCULADA   => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_TEMPERATURA_CALCULADA',
@@ -122,6 +124,21 @@ final class ChavesDosTextos
     public static function erro(string $codigo): string
     {
         return self::ERROS[$codigo] ?? 'COM_PROMETHEUS_PROSPECCOES_ERRO_CAMPOS';
+    }
+
+    /**
+     * @return  string  A chave do botão da pendência no quadro: o da apresentação e o da temperatura têm texto próprio
+     *          (o resumo à empresa, que também abre a apresentação, é só "Preencher"); as outras, o genérico.
+     */
+    public static function botao(string $codigo, string $secao): string
+    {
+        $proprios = [
+            'apresentacao' => 'COM_PROMETHEUS_PROSPECCOES_REGISTRAR_APRESENTACAO',
+            'temperatura'  => 'COM_PROMETHEUS_PROSPECCOES_AVALIAR_TEMPERATURA',
+        ];
+
+        return $codigo === Apresentacao::RESUMO_A_EMPRESA
+            ? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER' : ($proprios[$secao] ?? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER');
     }
 
     /**

@@ -7,7 +7,6 @@ use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\RegistroDeFalhas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\ReguaDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Temperatura;
 
 /**
@@ -75,15 +74,18 @@ final class AvaliarTemperatura
     {
         $dados     = $this->portas->prospeccoes->respostasDaTemperatura($id)
             ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
-        $parametros = $this->portas->vizinhos->temperatura;
-        $regua     = ReguaDaTemperatura::dosParametros([
-            'minimoQuente'       => $parametros->minimoQuente(),
-            'fatorDeTempo'       => $parametros->fatorDeTempo(),
-            'pontosDasRespostas' => $parametros->pontosDasRespostas(),
-        ]);
+        $regua     = (new ConsultaDaTemperatura($this->portas->vizinhos->temperatura))->regua();
         $agora     = $this->portas->trilha->relogio->agora();
         $avaliacao = Temperatura::avaliar($dados['respostas'], Temperatura::dias($dados['abertura'], $agora), $regua);
-        $antes     = $this->portas->prospeccoes->gravarTemperatura($id, $avaliacao, $momento, $agora);
+        // O momento ("Avaliada") só se grava na passagem de incompleto a completo (M28): responder de novo uma
+        // avaliação completa não o muda. A mudança de status recalcula e grava sempre.
+        $mantem    = $momento === self::RESPOSTAS && $avaliacao !== null && $dados['avaliada'];
+        $antes     = $this->portas->prospeccoes->gravarTemperatura(
+            $id,
+            $avaliacao,
+            $mantem ? null : $momento,
+            $mantem ? null : $agora
+        );
         $depois    = [
             'temperatura'        => $avaliacao?->temperatura(),
             'temperatura_pontos' => $avaliacao?->pontos,
