@@ -288,6 +288,6 @@ O conteúdo do plano da 3a (`docs/planos/2026-12-11-entrega-3a-entrada.md`, tare
 - [x] 3.16 Prospecções: ficha igual ao mockup e menores
 - [x] 3.17 Prospecções: Apresentação e temperatura
 - [x] 3.18 Delegação
-- [ ] 3.19 Pacote 1.2.1, instalação e roteiro
-- [ ] Verificado pelo Bruno
+- [x] 3.19 Pacote 1.2.1, instalação e roteiro
+- [x] Verificado pelo Bruno (15/12/2026, 37 passos passaram)
 - [ ] 3.10 Testes da 3a e do acabamento

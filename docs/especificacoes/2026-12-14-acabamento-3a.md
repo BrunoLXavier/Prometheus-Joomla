@@ -52,11 +52,11 @@ Questionário de 14/12/2026, respondido pelo Bruno no mesmo dia: **1A 2B 3C 4C 5
 
 ### Escolhas do agente, que o Bruno pode corrigir na verificação
 
-1. **O status final da decisão é Não aderente** (3C), para "Fora do perfil" e para "Encaminhar ou coexecutar". Por quê: é o único status final que a Triagem tem pelo quadro, e a RN-39 já manda registrar o encaminhamento ao encerrar como Não aderente. A confirmar na verificação.
+1. **O status final da decisão é Não aderente** (3C), para "Fora do perfil" e para "Encaminhar ou coexecutar". Por quê: é o único status final que a Triagem tem pelo quadro, e a RN-39 já manda registrar o encaminhamento ao encerrar como Não aderente.
 2. **Encaminhamento na justificativa** (3C, RN-39): a transição Triagem → Não aderente ganha o requisito "Encaminhamento registrado na justificativa da aderência", que só pesa quando a decisão é "Encaminhar ou coexecutar". Por quê: a RN-39 o exige, e a versão congelada o cobrava (requisito `C37.encaminhamento`). Sem ele, a gravação da decisão "Encaminhar" com a justificativa vazia é recusada com a lista do que falta.
 3. **Aviso antes de encerrar** (3C): na janela da Triagem, escolher "Fora do perfil" ou "Encaminhar ou coexecutar" mostra o aviso de que salvar encerra a prospecção, e o botão passa a "Salvar e encerrar como Não aderente". Por quê: o encerramento não tem volta (RN-72), e a revisão da 3.6 já apontou a falta de confirmação antes de status final. Não abre um segundo diálogo.
 4. **Decisão só na Triagem** (3C): fora da Triagem, o campo da decisão fica só leitura. Por quê: só a Triagem tem a transição para Não aderente; depois dela, a decisão é história.
-5. **A seção Observações é nova** (6C): a prospecção da versão em Joomla não tem seção "Observações", nem a congelada tinha. Para cumprir o "permite completar o registro" da opção C, a ficha ganha a seção Observações (um texto livre de até 4.000 caracteres, sem dado pessoal sensível), editável em qualquer status, inclusive o final, por quem edita a prospecção. O "Histórico" é a janela do histórico de status e da auditoria, que nunca se edita (RN-73): continua aberta para consulta. A confirmar na verificação; se o Bruno não quiser a seção nova, a ficha encerrada fica toda só leitura.
+5. **A seção Observações é nova** (6C): a prospecção da versão em Joomla não tem seção "Observações", nem a congelada tinha. Para cumprir o "permite completar o registro" da opção C, a ficha ganha a seção Observações (um texto livre de até 4.000 caracteres, sem dado pessoal sensível), editável em qualquer status, inclusive o final, por quem edita a prospecção. O "Histórico" é a janela do histórico de status e da auditoria, que nunca se edita (RN-73): continua aberta para consulta. Confirmada pelo Bruno na verificação de 15/12/2026.
 6. **Resumo à empresa como item próprio** (4C): a data do resumo à empresa vira um requisito separado da transição Apresentação → Demanda(s) Identificada(s), com linha própria no quadro ("Resumo enviado à empresa"). A data da visita e os ambientes entram no item "Apresentação ou visita registrada". Por quê: o quadro diz exatamente o que falta. Qualquer formato diferente de "on-line", inclusive um valor que o Administrador acrescente ao domínio, conta como presencial.
 7. **Só o Líder responde à temperatura** (8C), nem a Coordenação nem o Administrador. O botão "Avaliar" da pendência "Temperatura calculada" segue a mesma regra. O recálculo automático na mudança de etapa continua para qualquer pessoa que mude o status.
 8. **Designar** (9B):
@@ -284,7 +284,7 @@ Regras alteradas por decisão do Bruno de 14/12/2026, já aplicadas no catálogo
 - **RF-DEL-008:** o cancelamento automático avisa o designado e grava o motivo (10A).
 - **RF-PRO-010:** temperatura respondida só pelo Líder (8C).
 
-Escolhas do agente acima (1 a 11) a confirmar na verificação. Nova pendência para a rodada 3b: PEN-215.
+Escolhas do agente acima (1 a 11): o Bruno confirmou na verificação de 15/12/2026 o status final Não aderente, a seção Observações editável na ficha encerrada, a decisão que encerra independente do questionário, o colaborador inativo tratado como sem colaborador e o sufixo `_2` da tag; as demais seguem como escritas. Nova pendência para a rodada 3b: PEN-215.
 
 ## Mockups
 
