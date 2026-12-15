@@ -5,6 +5,7 @@ namespace Prometheus\Biblioteca\Joomla\Fluxo;
 use Joomla\CMS\Workflow\Workflow;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Auditoria\HistoricoNaoGravado;
+use Prometheus\Biblioteca\Bloqueio\GravacaoSimultanea;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -17,13 +18,16 @@ use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
  * onWorkflowAfterTransition) fiquem juntos. Se o histórico falha, o estágio volta. O plugin recusa a transição que
  * não passa por aqui (emAndamento()).
  *
- * Guarda também se a regra das transições já avisou a recusa, para quem chamou não somar a mensagem genérica.
+ * Guarda também se a regra das transições já avisou a recusa, para quem chamou não somar a mensagem genérica, e se a
+ * transição voltou porque outra gravação chegou no meio (GravacaoSimultanea), para quem chamou dizer isso à pessoa.
  */
 final class TransicaoComHistorico
 {
     private static int $abertas = 0;
 
     private static bool $recusaAvisada = false;
+
+    private static bool $simultanea = false;
 
     /**
      * @param   Workflow           $fluxo         Fluxo do contexto.
@@ -37,14 +41,16 @@ final class TransicaoComHistorico
     {
         $feita               = false;
         self::$recusaAvisada = false;
+        self::$simultanea    = false;
         self::$abertas++;
 
         try {
             (new TransacaoJoomla($db))->executar(function () use ($fluxo, $pks, $transicao, &$feita): void {
                 $feita = $fluxo->executeTransition($pks, $transicao);
             });
-        } catch (HistoricoNaoGravado) {
-            $feita = false;
+        } catch (HistoricoNaoGravado $e) {
+            $feita            = false;
+            self::$simultanea = $e->getPrevious() instanceof GravacaoSimultanea;
         } finally {
             self::$abertas--;
         }
@@ -68,5 +74,13 @@ final class TransicaoComHistorico
     public static function recusaAvisada(): bool
     {
         return self::$recusaAvisada;
+    }
+
+    /**
+     * A última transição voltou porque outra gravação chegou no meio, e o banco desfez a transação inteira.
+     */
+    public static function simultanea(): bool
+    {
+        return self::$simultanea;
     }
 }

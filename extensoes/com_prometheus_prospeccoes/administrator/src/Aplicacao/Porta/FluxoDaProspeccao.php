@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta;
 
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Transicao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 
 /**
  * O fluxo "Prospecção" do com_workflow: estágios pelo código do status e transições com a conferência dos requisitos.
@@ -35,6 +36,8 @@ interface FluxoDaProspeccao
      * Executa a transição com a conferência dos requisitos e o histórico.
      *
      * @return  bool  Se foi feita.
+     *
+     * @throws  ProspeccaoRecusada  SIMULTANEA: outra gravação chegou no meio, e o banco desfez a transação inteira.
      */
     public function executar(int $id, int $transicaoId): bool;
 }

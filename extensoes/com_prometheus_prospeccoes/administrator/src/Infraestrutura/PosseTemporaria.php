@@ -16,7 +16,8 @@ use Prometheus\Biblioteca\Joomla\Adaptador\ExpiracaoDoBloqueio;
  * O bloqueio de edição da prospecção (RF-BAS-003) para quem escreve nela fora da edição de uma seção (a mudança de
  * status do quadro, o serviço público): pega a prospecção livre (check-out), executa e a devolve. Prospecção aberta
  * por outra pessoa fica com ela, e o caso de uso recusa (SemBloqueio); a posse vencida é encerrada antes, com
- * auditoria, como ao abrir a ficha (RF-BAS-005).
+ * auditoria, como ao abrir a ficha (RF-BAS-005). Devolve só a posse que pegou (o mesmo instante do check-out): se o
+ * banco desfez a transação de quem chama (gravação simultânea), o check-out que volta é o de antes, que fica.
  */
 final class PosseTemporaria
 {
@@ -29,13 +30,13 @@ final class PosseTemporaria
      */
     public function executar(int $prospeccaoId, int $usuarioId, \Closure $acao): mixed
     {
-        $pegou = $this->donoAtual($prospeccaoId, $usuarioId) === 0 && $this->pegar($prospeccaoId, $usuarioId);
+        $pegouEm = $this->donoAtual($prospeccaoId, $usuarioId) === 0 ? $this->pegar($prospeccaoId, $usuarioId) : null;
 
         try {
             return $acao();
         } finally {
-            if ($pegou) {
-                $this->devolver($prospeccaoId, $usuarioId);
+            if ($pegouEm !== null) {
+                $this->devolver($prospeccaoId, $usuarioId, $pegouEm);
             }
         }
     }
@@ -80,8 +81,10 @@ final class PosseTemporaria
 
     /**
      * Só pega se continua livre: a condição no UPDATE segura a corrida com quem abre a ficha agora.
+     *
+     * @return  string|null  O instante gravado no check-out, ou null se não pegou.
      */
-    private function pegar(int $id, int $usuario): bool
+    private function pegar(int $id, int $usuario): ?string
     {
         $db    = $this->db;
         $agora = Factory::getDate()->toSql();
@@ -98,13 +101,14 @@ final class PosseTemporaria
                 ->bind(':id', $id, ParameterType::INTEGER)
         )->execute();
 
-        return $db->getAffectedRows() > 0;
+        return $db->getAffectedRows() > 0 ? $agora : null;
     }
 
     /**
-     * Só solta a posse que ainda é de quem agiu.
+     * Só solta a posse que pegou: a de quem agiu, com o instante gravado no pegar(). Depois de o banco desfazer a
+     * transação de quem chama, o UPDATE se confirma sozinho; o instante impede que ele solte o check-out de antes.
      */
-    private function devolver(int $id, int $usuario): void
+    private function devolver(int $id, int $usuario, string $pegouEm): void
     {
         $db = $this->db;
 
@@ -115,8 +119,10 @@ final class PosseTemporaria
                 ->set($db->quoteName('checked_out_time') . ' = NULL')
                 ->where($db->quoteName('id') . ' = :id')
                 ->where($db->quoteName('checked_out') . ' = :usuario')
+                ->where($db->quoteName('checked_out_time') . ' = :pegouEm')
                 ->bind(':id', $id, ParameterType::INTEGER)
                 ->bind(':usuario', $usuario, ParameterType::INTEGER)
+                ->bind(':pegouEm', $pegouEm)
         )->execute();
     }
 }

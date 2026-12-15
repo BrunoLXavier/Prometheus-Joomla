@@ -30,6 +30,7 @@ final class ProspeccaoRecusada extends \DomainException
     public const DECISAO_COM_PENDENCIAS  = 'decisao_com_pendencias';
     public const TAG_INATIVA             = 'tag_inativa';
     public const SO_LIDER_NA_TEMPERATURA = 'so_lider_na_temperatura';
+    public const SIMULTANEA              = 'simultanea';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {

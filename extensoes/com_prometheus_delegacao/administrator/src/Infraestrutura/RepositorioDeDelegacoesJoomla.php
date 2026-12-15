@@ -45,11 +45,18 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
         $db       = $this->db;
         $consulta = $db->createQuery();
 
-        // A consulta que trava leva o inteiro no texto: o FOR UPDATE acrescentado a ela perderia o bind.
-        return $travar
-            ? $this->linha($consulta->where($db->quoteName('aberta_de') . ' = ' . $prospeccaoId), true)
-            : $this->linha($consulta->where($db->quoteName('aberta_de') . ' = :prospeccao')
+        if (!$travar) {
+            return $this->linha($consulta->where($db->quoteName('aberta_de') . ' = :prospeccao')
                 ->bind(':prospeccao', $prospeccaoId, ParameterType::INTEGER));
+        }
+
+        // A consulta que trava leva o inteiro no texto: o FOR UPDATE acrescentado a ela perderia o bind. A aberta que
+        // outra transação gravou depois da foto desta dá 1020, e o banco desfaz esta inteira.
+        try {
+            return $this->linha($consulta->where($db->quoteName('aberta_de') . ' = ' . $prospeccaoId), true);
+        } catch (\RuntimeException $erro) {
+            throw ConflitoDeGravacao::de($erro) ?? $erro;
+        }
     }
 
     public function inserir(array $linha): int
