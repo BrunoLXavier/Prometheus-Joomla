@@ -21,8 +21,8 @@ final class MudarDeStatus
     }
 
     /**
-     * @throws  ProspeccaoRecusada  Transição negada à pessoa, que não sai do status atual, de exceção ou recusada pelos
-     *                              requisitos.
+     * @throws  ProspeccaoRecusada  Transição negada à pessoa, que não sai do status atual, de exceção, recusada pelos
+     *                              requisitos ou desfeita por uma gravação simultânea.
      */
     public function executar(int $id, int $transicaoId, int $usuarioId): void
     {

@@ -76,8 +76,12 @@ final class Redirecionar
     /**
      * A prospecção mudou de status ou de área (na transação de quem gravou): a prospecção encerrada cancela a
      * pendente (RF-DEL-008, com o aviso ao designado), e a sugestão que já não vale se fecha, em nome de quem gravou;
-     * os dois gravam o motivo do sistema (decisão 10A). A leitura trava e vê o que outra transação acabou de
-     * confirmar: a resposta que chegou no meio (o aceite) já não deixa nada aberto, e a mudança segue sem erro.
+     * os dois gravam o motivo do sistema (decisão 10A). A leitura trava a aberta pelo índice de aberta_de, na última
+     * versão confirmada: a resposta que chegou no meio (aceite, recusa, cancelamento) a tira do índice, e não há nada
+     * a fechar. A aberta gravada por outra transação depois da primeira leitura desta (uma delegação nova no lugar da
+     * sugestão, ou a mesma alterada) faz o banco desfazer a transação inteira de quem gravou (1020; 1213 no impasse).
+     *
+     * @throws  DelegacaoRecusada  SIMULTANEA: a delegação aberta mudou no meio da gravação.
      */
     public function depoisDaMudanca(int $prospeccaoId, int $usuarioId): void
     {

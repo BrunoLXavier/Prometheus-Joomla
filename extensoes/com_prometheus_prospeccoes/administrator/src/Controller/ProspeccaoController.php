@@ -31,7 +31,6 @@ class ProspeccaoController extends ControladorDeFicha
 
     protected const string LISTA = 'prospeccoes';
 
-
     /**
      * Grava a seção; as linhas de Pessoas ou Empresas se gravam na mesma transação. As tags novas do Enquadramento
      * viram valores do domínio só com core.edit e o bloqueio de quem grava, e dentro da transação: se o save() do

@@ -13,6 +13,7 @@ use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Joomla\Fluxo\TransicaoComHistorico;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\FluxoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Transicao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -104,7 +105,13 @@ final class FluxoJoomla implements FluxoDaProspeccao
 
     public function executar(int $id, int $transicaoId): bool
     {
-        return TransicaoComHistorico::executar($this->fluxo(), [$id], $transicaoId, $this->db);
+        $feita = TransicaoComHistorico::executar($this->fluxo(), [$id], $transicaoId, $this->db);
+
+        if (!$feita && TransicaoComHistorico::simultanea()) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::SIMULTANEA);
+        }
+
+        return $feita;
     }
 
     private function fluxo(): Workflow
