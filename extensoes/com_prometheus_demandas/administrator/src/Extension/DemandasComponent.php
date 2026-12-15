@@ -5,10 +5,12 @@ namespace Prometheus\Component\Demandas\Administrator\Extension;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
+use Prometheus\Biblioteca\Evento\AcaoDoRequisito;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
@@ -86,17 +88,25 @@ class DemandasComponent extends MVCComponent implements
         $id     = $event->getIdDoRegistro();
         $pasta  = JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts';
         $layout = new FileLayout('questionario-da-ficha', $pasta);
-        $event->addResult(new AbaDaFicha(
+        $responde = Factory::getApplication()->getIdentity()?->authorise('core.create', self::OPCAO)
+            && $this->prospeccoes()->status($id) === ResponderQuestionario::TRIAGEM;
+        $aba = (new AbaDaFicha(
             'questionario',
             'COM_PROMETHEUS_DEMANDAS_ABA_QUESTIONARIO',
             20,
             $layout->render([
                 'resposta'   => $this->respostas()->ultima($id),
                 'prospeccao' => $id,
-                'responde'   => Factory::getApplication()->getIdentity()?->authorise('core.create', self::OPCAO)
-                    && $this->prospeccoes()->status($id) === ResponderQuestionario::TRIAGEM,
+                'responde'   => $responde,
             ])
-        ));
+        ))->comAcoes($responde ? [new AcaoDoRequisito(
+            'questionario_respondido',
+            'index.php?option=' . self::OPCAO . '&view=questionario&prospeccao=' . $id,
+            Text::_('COM_PROMETHEUS_DEMANDAS_QUESTIONARIO'),
+            Text::_('COM_PROMETHEUS_DEMANDAS_RESPONDER')
+        )] : []);
+        // M31: o "Responder" do quadro da Triagem vem daqui, com a URL e a ACL das Demandas.
+        $event->addResult($aba);
     }
 
     /**

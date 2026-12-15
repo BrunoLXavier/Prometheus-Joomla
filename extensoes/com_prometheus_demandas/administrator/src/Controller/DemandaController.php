@@ -19,8 +19,8 @@ use Prometheus\Component\Demandas\Administrator\Model\DemandaModel;
 
 /**
  * Registrar demanda (RF-PRO-001, RF-DEM-001, 002, 007): o formulário valida os campos, o caso de uso confere a porta,
- * a anterior e a data, e grava a demanda, a prospecção em Triagem (Líder = quem registra) e, se veio, a resposta do
- * questionário, juntas ou nenhuma. Tudo com core.create.
+ * a anterior e a data, e grava a demanda, a prospecção em Triagem (Líder = quem registra, ou o escolhido por quem não
+ * tem colaborador ativo) e, se veio, a resposta do questionário, juntas ou nenhuma. Tudo com core.create.
  */
 class DemandaController extends ControladorDeFicha
 {
@@ -144,7 +144,7 @@ class DemandaController extends ControladorDeFicha
             $id = $this->componente()->casos()->registrarDemanda()->executar(
                 $this->novaDemanda($validos, $dados),
                 (int) $this->app->getIdentity()->id,
-                EmpresaDaDemanda::liderDe((int) $this->app->getIdentity()->id)
+                (int) ($dados['lider_id'] ?? 0)
             );
         } catch (DemandaRecusada $e) {
             $this->voltar($dados, Mensagens::de($e), 'error');

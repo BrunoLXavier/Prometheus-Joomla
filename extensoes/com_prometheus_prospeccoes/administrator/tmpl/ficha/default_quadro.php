@@ -33,9 +33,6 @@ $botoes    = [
 ];
 // A temperatura abre a avaliação, onde se responde às questões; as outras seções abrem os campos delas.
 $abrir     = fn (string $secao) => $secao === 'temperatura' ? $this->pagina('temperatura') : $this->secao($secao);
-// O questionário se responde nas Demandas, com a permissão de registrar demanda.
-$responde     = $this->getCurrentUser()->authorise('core.create', 'com_prometheus_demandas');
-$questionario = 'index.php?option=com_prometheus_demandas&view=questionario&prospeccao=' . $this->prospeccao['id'];
 $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospeccao.mudarStatus&id='
     . $this->prospeccao['id']);
 ?>
@@ -63,6 +60,8 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
             $rotulo  = Text::_($botoes[$secao] ?? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER');
             $titulo  = Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
+            // A ação que outra extensão oferece ao requisito (o "Responder" do questionário, das Demandas, M31).
+            $oferecida = $this->acaoDoRequisito((string) $item['codigo']);
             ?>
             <div class="d-flex flex-wrap gap-2 align-items-start border-top py-2" tabindex="-1"
                 id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
@@ -70,13 +69,10 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                 <span class="flex-fill fw-bold"><?php echo $this->escape($item['descricao'])
                     . Dica::comResumo((string) $item['descricao'], (string) $item['dica']); ?></span>
                 <span class="d-flex flex-wrap gap-2">
-                    <?php if ($item['codigo'] === 'questionario_respondido' && $responde) : ?>
+                    <?php if ($oferecida !== null) : ?>
                         <button type="button" class="btn btn-sm btn-primary"
-                            <?php echo $this->janela(
-                                $questionario,
-                                Text::_('COM_PROMETHEUS_PROSPECCOES_QUESTIONARIO')
-                            ); ?>>
-                            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_RESPONDER'); ?>
+                            <?php echo $this->janela($oferecida->url, $oferecida->titulo); ?>>
+                            <?php echo $this->escape($oferecida->rotulo); ?>
                         </button>
                     <?php elseif ($secao === 'lider' || ($secao === '' && $item['link'] !== '')) : ?>
                         <?php // O Líder se escolhe na Delegação (só para quem delega); o link vem de quem confere. ?>
