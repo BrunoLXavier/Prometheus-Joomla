@@ -104,7 +104,8 @@ final class FaixaDaFicha
             false
         );
 
-        return '<p class="mb-0 mt-2"><a class="btn btn-primary btn-sm" href="' . $this->escapar($url) . '">'
+        return '<p class="mb-0 mt-2"><a class="btn btn-primary btn-sm text-decoration-none" href="'
+            . $this->escapar($url) . '">'
             . '<span class="icon-refresh" aria-hidden="true"></span> '
             . Text::_('PLG_SYSTEM_PROMETHEUSBLOQUEIO_TENTAR_DE_NOVO') . '</a></p>';
     }

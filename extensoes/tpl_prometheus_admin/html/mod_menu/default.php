@@ -92,8 +92,11 @@ $recolocar = static function (NodeInterface $fonte, NodeInterface $destino, stri
     }
 };
 
+// O preset se lê uma vez, para todos os itens que voltam.
+$preset = $voltam === [] ? null : MenusHelper::loadPreset('prometheus', false);
+
 foreach ($voltam as $link) {
-    $recolocar(MenusHelper::loadPreset('prometheus', false), $root, $link);
+    $recolocar($preset, $root, $link);
 }
 
 // As Versões do questionário pedem prometheus.questionario, não só core.manage nas Demandas: sem ela, o item sai, e
