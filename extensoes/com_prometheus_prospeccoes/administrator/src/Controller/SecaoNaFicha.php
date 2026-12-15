@@ -12,8 +12,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
  * O que a edição de uma seção pede além do ciclo do núcleo: a prospecção encerrada só edita as Observações (RN-72,
- * decisão 6C), ao abrir e ao gravar, mesmo pela URL direta; e a decisão da Coordenação gravada na Triagem, que pode
- * encerrar a prospecção (RN-60, decisão 3C).
+ * decisão 6C) e a Temperatura só se responde como Líder (decisão 8C), ao abrir e ao gravar, mesmo pela URL direta; e
+ * a decisão da Coordenação gravada na Triagem, que pode encerrar a prospecção (RN-60, decisão 3C).
  */
 trait SecaoNaFicha
 {
@@ -32,11 +32,7 @@ trait SecaoNaFicha
     {
         $id = $this->input->getInt('id', 0);
 
-        if (!$this->componente()->secaoEditavel($id, $this->secaoPedida())) {
-            return $this->recusarNoFinal($id);
-        }
-
-        return parent::edit($key, $urlVar);
+        return $this->secaoRecusada($id, $this->secaoPedida()) ? false : parent::edit($key, $urlVar);
     }
 
     /**
@@ -66,16 +62,24 @@ trait SecaoNaFicha
     }
 
     /**
-     * Seção que não se edita na prospecção encerrada, mesmo pela URL direta: volta à ficha com o motivo.
+     * Seção que quem pede não edita, mesmo pela URL direta: na prospecção encerrada, as que não são as Observações
+     * (RN-72); a Temperatura, de quem não é o Líder da prospecção (RN-70, decisão 8C). Volta à ficha com o motivo.
+     *
+     * @return  bool  Se recusou (o redirecionamento já está posto).
      */
-    private function recusarNoFinal(int $id): bool
+    private function secaoRecusada(int $id, string $secao): bool
     {
-        $this->setRedirect(
-            $this->depoisDaJanela($id),
-            Text::_(ChavesDosTextos::erro(ProspeccaoRecusada::SO_OBSERVACOES)),
-            'error'
-        );
+        $componente = $this->componente();
+        $codigo     = match (true) {
+            !$componente->secaoEditavel($id, $secao)         => ProspeccaoRecusada::SO_OBSERVACOES,
+            $secao === 'temperatura' && !$componente->ehLider($id) => ProspeccaoRecusada::SO_LIDER_NA_TEMPERATURA,
+            default                                          => '',
+        };
 
-        return false;
+        if ($codigo !== '') {
+            $this->setRedirect($this->depoisDaJanela($id), Text::_(ChavesDosTextos::erro($codigo)), 'error');
+        }
+
+        return $codigo !== '';
     }
 }

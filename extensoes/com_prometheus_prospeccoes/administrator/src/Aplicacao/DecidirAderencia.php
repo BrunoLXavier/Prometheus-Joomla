@@ -19,6 +19,14 @@ final class DecidirAderencia
     }
 
     /**
+     * @return  string  A decisão como está gravada, para o controlador guardar antes da gravação da seção.
+     */
+    public function antes(int $id): string
+    {
+        return $this->portas->prospeccoes->foto($id)->decisao ?? '';
+    }
+
+    /**
      * @param   string  $antes  A decisão como estava antes da gravação da seção.
      *
      * @return  bool  Se a decisão encerrou a prospecção.

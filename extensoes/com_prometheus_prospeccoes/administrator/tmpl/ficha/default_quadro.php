@@ -13,12 +13,11 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 
 /**
  * O quadro da etapa atual (RF-PRO-014): "Para chegar a <próxima etapa>", com o ⓘ de como a etapa funciona, quantos
- * feitos e a barra; cada pendência com
- * o ⓘ da regra, o "Preencher" (ou "Registrar a apresentação" e "Avaliar a temperatura", que abre a avaliação) da
- * seção, o "Escolher" do Líder (a tela Delegar a condução, ou o link de quem confere o requisito) e, para o grupo de
- * dispensa, o
- * "Dispensar"; os feitos recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as
- * outras transições (a que leva a um status final abre antes a janela de confirmação).
+ * feitos e a barra; cada pendência com o ⓘ da regra, o "Preencher" (ou "Registrar a apresentação" e "Avaliar a
+ * temperatura", que abre a avaliação e só aparece para o Líder) da seção, o "Escolher" do Líder (a tela Delegar a
+ * condução, ou o link de quem confere o requisito) e, para o grupo de dispensa, o "Dispensar"; os feitos
+ * recolhidos; no pé, "Mudar para <próxima etapa>" (desabilitado enquanto faltar alguma) e as outras
+ * transições (a que leva a um status final abre antes a janela de confirmação).
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -27,10 +26,6 @@ $proximo   = $quadro['proximo'] ? Rotulos::status($quadro['proximo']) : '';
 $feitos    = array_filter($quadro['itens'], fn (array $i) => $i['cumprido'] || $i['dispensado']);
 $pendentes = array_filter($quadro['itens'], fn (array $i) => !$i['cumprido'] && !$i['dispensado']);
 $total     = \count($quadro['itens']);
-$botoes    = [
-    'apresentacao' => 'COM_PROMETHEUS_PROSPECCOES_REGISTRAR_APRESENTACAO',
-    'temperatura'  => 'COM_PROMETHEUS_PROSPECCOES_AVALIAR_TEMPERATURA',
-];
 // A temperatura abre a avaliação, onde se responde às questões; as outras seções abrem os campos delas.
 $abrir     = fn (string $secao) => $secao === 'temperatura' ? $this->pagina('temperatura') : $this->secao($secao);
 // Só as transições que quem vê executa (a permissão de cada uma no com_workflow).
@@ -60,7 +55,7 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
         <?php endif; ?>
         <?php foreach ($pendentes as $item) :
             $secao   = (string) $item['secao'];
-            $rotulo  = Text::_($botoes[$secao] ?? 'COM_PROMETHEUS_PROSPECCOES_PREENCHER');
+            $rotulo  = Text::_(ChavesDosTextos::botao((string) $item['codigo'], $secao));
             $titulo  = Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
             $tituloDaDispensa = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_DISPENSAR_TITULO', $item['descricao']);
@@ -94,7 +89,7 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                                 <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ESCOLHER'); ?>
                             </a>
                         <?php endif; ?>
-                    <?php elseif ($this->edita && $secao !== '') : ?>
+                    <?php elseif ($this->edita && $secao !== '' && ($secao !== 'temperatura' || $this->ehLider)) : ?>
                         <button type="button" class="btn btn-sm btn-primary"
                             <?php echo $this->janela($abrir($secao), $titulo); ?>><?php echo $rotulo; ?></button>
                     <?php endif; ?>

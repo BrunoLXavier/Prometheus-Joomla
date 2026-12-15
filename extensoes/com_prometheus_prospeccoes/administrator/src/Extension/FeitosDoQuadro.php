@@ -34,7 +34,8 @@ final class FeitosDoQuadro
         $db    = $this->db;
         $linha = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['area', 'natureza', 'temperatura', 'lider_id', 'temperatura_avaliada_em']))
+                ->select($db->quoteName(['area', 'natureza', 'temperatura', 'lider_id', 'temperatura_avaliada_em',
+                    'data_resumo_cliente']))
                 ->from($db->quoteName(Tabelas::PROSPECCOES))
                 ->where($db->quoteName('id') . ' = :id')
                 ->bind(':id', $id, ParameterType::INTEGER)
@@ -46,7 +47,7 @@ final class FeitosDoQuadro
 
         $porte  = Text::_('COM_PROMETHEUS_PROSPECCOES_FEITO_EMPRESA_PORTE_UF');
         $feitos = [RequisitosDaTriagem::EMPRESA_PORTE_UF => $porte]
-            + $this->doEnquadramento($linha) + $this->daTemperatura($linha);
+            + $this->doEnquadramento($linha) + $this->daTemperatura($linha) + $this->doResumo($linha);
         $lider  = Rotulos::colaborador((int) $linha->lider_id);
 
         if ($lider !== '') {
@@ -74,6 +75,21 @@ final class FeitosDoQuadro
         return $partes === [] ? [] : [RequisitosDaTriagem::AREA_E_NATUREZA => Text::sprintf(
             'COM_PROMETHEUS_PROSPECCOES_FEITO_AREA_E_NATUREZA',
             implode(' · ', $partes)
+        )];
+    }
+
+    /**
+     * @return  array<string, string>  A data do envio do resumo à empresa (só a data, sem fuso).
+     */
+    private function doResumo(object $linha): array
+    {
+        if ($linha->data_resumo_cliente === null) {
+            return [];
+        }
+
+        return [RequisitosDaApresentacao::RESUMO_A_EMPRESA => Text::sprintf(
+            'COM_PROMETHEUS_PROSPECCOES_FEITO_RESUMO_A_EMPRESA',
+            HTMLHelper::_('date', (string) $linha->data_resumo_cliente, Text::_('DATE_FORMAT_LC4'), null)
         )];
     }
 

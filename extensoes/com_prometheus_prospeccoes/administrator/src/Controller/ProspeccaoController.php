@@ -50,8 +50,8 @@ class ProspeccaoController extends ControladorDeFicha
         $secao = $this->secaoPedida();
         $dados = (array) $this->input->post->get('jform', [], 'array');
 
-        if (!$this->componente()->secaoEditavel($id, $secao)) {
-            return $this->recusarNoFinal($id);
+        if ($this->secaoRecusada($id, $secao)) {
+            return false;
         }
 
         $novas  = $this->criaTags($id, $secao, $dados);
@@ -211,11 +211,11 @@ class ProspeccaoController extends ControladorDeFicha
      */
     private function antesDaSecao(int $id, string $secao): array
     {
-        $repositorio = $this->componente()->casos()->repositorio();
+        $casos = $this->componente()->casos();
 
         return [
-            'apresentacao' => $secao === 'apresentacao' ? $repositorio->apresentacao($id) : null,
-            'decisao'      => $secao === 'triagem' ? (string) $repositorio->foto($id)?->decisao : '',
+            'apresentacao' => $secao === 'apresentacao' ? $casos->registrarApresentacao()->antes($id) : null,
+            'decisao'      => $secao === 'triagem' ? $casos->decidirAderencia()->antes($id) : '',
         ];
     }
 

@@ -68,6 +68,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->avisarDecisao($form);
+        $this->acompanharObrigacaoDaVisita();
         $this->percepcoesGravadas = $this->secao === 'apresentacao'
             ? AvaliacaoNaTela::percepcoesGravadas($this->item) : '';
         $this->setLayout('secao');
@@ -114,6 +115,19 @@ class HtmlView extends BaseHtmlView
             $ativos = $this->getDocument()->getWebAssetManager();
             $ativos->getRegistry()->addExtensionRegistryFile(ProspeccoesComponent::OPCAO);
             $ativos->useScript('com_prometheus_prospeccoes.triagem');
+        }
+    }
+
+    /**
+     * Na apresentação editável, o script que liga a obrigação da visita ao formato (o showon esconde os campos no
+     * on-line).
+     */
+    private function acompanharObrigacaoDaVisita(): void
+    {
+        if ($this->secao === 'apresentacao' && !$this->soLeitura) {
+            $ativos = $this->getDocument()->getWebAssetManager();
+            $ativos->getRegistry()->addExtensionRegistryFile(ProspeccoesComponent::OPCAO);
+            $ativos->useScript('com_prometheus_prospeccoes.apresentacao');
         }
     }
 

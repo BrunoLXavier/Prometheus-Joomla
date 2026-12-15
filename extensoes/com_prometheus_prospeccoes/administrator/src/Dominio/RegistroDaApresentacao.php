@@ -4,12 +4,17 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
 
 /**
  * O registro da apresentação ou visita (RF-APR-001, RN-53, C16): o formato, a data, as percepções e oportunidades e
- * o instante em que o servidor as gravou. Completo com formato, data e percepções. As percepções gravadas depois do
- * dia da apresentação (em America/Sao_Paulo) ganham a marca de atraso, que fica no registro. As datas não são
- * futuras.
+ * o instante em que o servidor as gravou, a data da visita e os ambientes visitados e a data do resumo à empresa.
+ * Completo com formato, data e percepções; qualquer formato diferente de "on-line" é presencial e pede também a data
+ * da visita e os ambientes (decisão 4C). O resumo à empresa é outro requisito (RequisitosDaApresentacao). As
+ * percepções gravadas depois do dia da apresentação (em America/Sao_Paulo) ganham a marca de atraso, que fica no
+ * registro. As datas não são futuras.
  */
 final class RegistroDaApresentacao
 {
+    /** O código do formato que não pede visita; o domínio o protege. */
+    public const ON_LINE = 'on_line';
+
     public readonly string $formato;
 
     public readonly string $data;
@@ -18,12 +23,19 @@ final class RegistroDaApresentacao
 
     public readonly ?\DateTimeImmutable $percepcoesEm;
 
+    public readonly string $visita;
+
+    public readonly string $ambientes;
+
+    public readonly string $resumo;
+
     /** @var list<string> */
     public readonly array $datas;
 
     /**
      * @param   array{formato: string, data: string, percepcoes: string, percepcoesEm: ?\DateTimeImmutable,
-     *                outrasDatas: list<string>}  $campos  Datas em AAAA-MM-DD ('' sem data); o instante, em UTC.
+     *                visita: string, ambientes: string, resumo: string}  $campos  Datas em AAAA-MM-DD ('' sem
+     *                data); o instante, em UTC.
      */
     public function __construct(array $campos)
     {
@@ -31,12 +43,29 @@ final class RegistroDaApresentacao
         $this->data         = $campos['data'];
         $this->percepcoes   = trim($campos['percepcoes']);
         $this->percepcoesEm = $campos['percepcoesEm'];
-        $this->datas        = array_values(array_filter([$campos['data'], ...$campos['outrasDatas']]));
+        $this->visita       = $campos['visita'];
+        $this->ambientes    = trim($campos['ambientes']);
+        $this->resumo       = $campos['resumo'];
+        $this->datas        = array_values(array_filter([$campos['data'], $campos['visita'], $campos['resumo']]));
     }
 
     public function completo(): bool
     {
-        return $this->formato !== '' && $this->data !== '' && $this->percepcoes !== '';
+        return $this->formato !== '' && $this->data !== '' && $this->percepcoes !== ''
+            && (!$this->presencial() || ($this->visita !== '' && $this->ambientes !== ''));
+    }
+
+    /**
+     * Se o formato pede a visita: qualquer um diferente de "on-line", inclusive o que o Administrador acrescentar.
+     */
+    public function presencial(): bool
+    {
+        return self::formatoPresencial($this->formato);
+    }
+
+    public static function formatoPresencial(string $formato): bool
+    {
+        return $formato !== '' && $formato !== self::ON_LINE;
     }
 
     /**
