@@ -95,12 +95,20 @@ abstract class ListaDasRegras extends ModeloDeLista
             )
             ->where($db->quoteName('a.situacao') . ' = :situacao')
             ->bind(':situacao', $situacao)
-            ->order($db->quoteName($ordem) . ' ' . $direcao);
+            ->order($this->termosDaOrdem($ordem, $direcao));
 
         $this->buscar($consulta);
         $this->ampliar($consulta);
 
         return $consulta;
+    }
+
+    /**
+     * @return  list<string>  Os termos do ORDER BY da coluna; a lista com ordem própria os sobrescreve.
+     */
+    protected function termosDaOrdem(string $ordem, string $direcao): array
+    {
+        return [$this->getDatabase()->quoteName($ordem) . ' ' . $direcao];
     }
 
     /**

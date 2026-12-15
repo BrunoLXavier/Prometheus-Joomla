@@ -23,6 +23,8 @@ class EmpresasModel extends ListaDoCadastro
 
     protected const ORDENAVEIS = ['nome', 'a.cnpj', 'sigla', 'a.uf', 'a.porte', 'segmento', 'a.situacao'];
 
+    protected const DOMINIOS = ['a.uf' => 'uf', 'a.porte' => 'porte', 'segmento' => 'segmento_cnae'];
+
     protected const FILTROS = ['segmento', 'porte', 'uf', 'tipo'];
 
     /**

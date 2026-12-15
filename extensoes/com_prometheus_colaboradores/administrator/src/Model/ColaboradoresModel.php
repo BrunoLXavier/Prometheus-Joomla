@@ -6,6 +6,7 @@ use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
+use Prometheus\Biblioteca\Joomla\Campo\OrdemPorRotulo;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresComponent;
 
@@ -105,7 +106,7 @@ class ColaboradoresModel extends ModeloDeLista
                 $db->quoteName('e.id') . ' = ' . $db->quoteName('a.checked_out')
             )
             ->whereIn($db->quoteName('a.situacao'), $situacoes, ParameterType::STRING)
-            ->order(($ordem === 'nome' ? $nome : $db->quoteName($ordem)) . ' ' . $direcao);
+            ->order($this->expressaoDaOrdem($ordem, $nome) . ' ' . $direcao);
 
         $this->filtrar($consulta);
         $this->buscar($consulta, $nome);
@@ -135,6 +136,18 @@ class ColaboradoresModel extends ModeloDeLista
         }
 
         return $itens;
+    }
+
+    /**
+     * A área principal ordena pelo rótulo que a tela mostra (M1); o nome, pelo da conta quando há.
+     */
+    private function expressaoDaOrdem(string $ordem, string $nome): string
+    {
+        return match ($ordem) {
+            'nome'           => $nome,
+            'area_principal' => OrdemPorRotulo::expressao($ordem, 'area'),
+            default          => $this->getDatabase()->quoteName($ordem),
+        };
     }
 
     private function filtrar(QueryInterface $consulta): void

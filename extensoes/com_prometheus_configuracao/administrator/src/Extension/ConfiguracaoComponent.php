@@ -97,6 +97,11 @@ class ConfiguracaoComponent extends MVCComponent implements
         return $this->dominios()->rotulo($dominio, $codigo, $idioma);
     }
 
+    public function ordemDosRotulos(string $dominio, string $idioma = ''): array
+    {
+        return $this->dominios()->ordemDosRotulos($dominio, $idioma);
+    }
+
     public function buscarValores(string $dominio, string $texto, int $limite): array
     {
         return $this->dominios()->buscarValores($dominio, $texto, $limite);

@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Empresas\Administrator\Model;
 
 use Joomla\Database\QueryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\OrdemPorRotulo;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
@@ -42,6 +43,13 @@ abstract class ListaDoCadastro extends ModeloDeLista
      * @var list<string>
      */
     protected const ORDENAVEIS = ['a.codigo'];
+
+    /**
+     * Coluna de domínio => código do domínio: a lista ordena pelo rótulo exibido, não pelo código (M1).
+     *
+     * @var array<string, string>
+     */
+    protected const DOMINIOS = [];
 
     protected const string DIRECAO = 'ASC';
 
@@ -107,7 +115,7 @@ abstract class ListaDoCadastro extends ModeloDeLista
                 $db->quoteName('#__users', 'u'),
                 $db->quoteName('u.id') . ' = ' . $db->quoteName('a.checked_out')
             )
-            ->order($db->quoteName($ordem) . ' ' . $direcao);
+            ->order($this->expressaoDaOrdem($ordem) . ' ' . $direcao);
 
         if ($filtro !== static::TODOS) {
             $consulta->where($db->quoteName('a.situacao') . ' = :situacao')->bind(':situacao', $situacao);
@@ -117,6 +125,15 @@ abstract class ListaDoCadastro extends ModeloDeLista
         $this->ampliar($consulta);
 
         return $consulta;
+    }
+
+    private function expressaoDaOrdem(string $ordem): string
+    {
+        $dominio = static::DOMINIOS[$ordem] ?? null;
+
+        return $dominio === null
+            ? $this->getDatabase()->quoteName($ordem)
+            : OrdemPorRotulo::expressao($ordem, $dominio);
     }
 
     /**
