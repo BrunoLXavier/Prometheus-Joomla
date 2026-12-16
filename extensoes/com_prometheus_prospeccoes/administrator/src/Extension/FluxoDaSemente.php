@@ -7,6 +7,7 @@ use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\Database\DatabaseDriver;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
@@ -16,25 +17,21 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * O fluxo "Prospecção" no com_workflow (RF-PRO-002): um estágio por status, as transições das etapas 1 e 2 e as de
- * encerramento delas, e uma transição de exceção para cada status, de qualquer estágio (fora do quadro, RF-PRO-012),
+ * O fluxo "Prospecção" no com_workflow (RF-PRO-002): um estágio por status, as transições do quadro que saem de cada
+ * um (Etapas::SAIDAS) e uma transição de exceção para cada status, de qualquer estágio (fora do quadro, RF-PRO-012),
  * menos Aceita, que pede o contrato. Grava o estágio de cada status (EstagiosDoFluxo), pelo id. Idempotente: com o
- * fluxo criado, nada muda (o Administrador o mantém no com_workflow).
+ * fluxo criado, só acrescenta a transição do quadro que falta entre dois estágios (as etapas 3 a 7 chegaram depois),
+ * sem apagar nem renumerar nada; a que ele já tratou se anota, e a que o Administrador excluir não volta.
  */
 final class FluxoDaSemente
 {
-    private const TRANSICOES = [
-        [Etapas::TRIAGEM, Etapas::APRESENTACAO],
-        [Etapas::TRIAGEM, Etapas::NAO_ADERENTE],
-        [Etapas::TRIAGEM, Etapas::DESISTENCIA],
-        [Etapas::APRESENTACAO, Etapas::DEMANDAS_IDENTIFICADAS],
-        [Etapas::APRESENTACAO, Etapas::DESISTENCIA],
-    ];
-
     private MVCFactoryInterface $fabrica;
 
-    public function __construct(private readonly DatabaseDriver $db, private readonly EstagiosDoFluxo $estagios)
-    {
+    public function __construct(
+        private readonly DatabaseDriver $db,
+        private readonly EstagiosDoFluxo $estagios,
+        private readonly CodigosSemeadosJoomla $marcas
+    ) {
         $fluxos = Factory::getApplication()->bootComponent('com_workflow');
 
         if (!$fluxos instanceof MVCFactoryServiceInterface) {
@@ -45,20 +42,41 @@ final class FluxoDaSemente
     }
 
     /**
+     * Sem transação: a tabela das transições grava o ativo da ACL num conjunto aninhado, que trava a tabela dos
+     * ativos (LOCK TABLES), e isso confirma a transação aberta. Se parar no meio, a próxima instalação completa.
+     *
      * @return  array<string, int>  "de>para" => id de cada transição do quadro (também do fluxo que já existia).
      *
      * @throws  \RuntimeException  Fluxo, estágio ou transição que não gravou.
      */
     public function semear(): array
     {
-        $existente = $this->fabrica->createTable('Workflow', 'Administrator');
+        $fluxo = $this->fabrica->createTable('Workflow', 'Administrator');
+        $novo  = !$fluxo->load(['extension' => self::contexto()]);
 
-        if ($existente->load(['extension' => self::contexto()])) {
-            $this->mapearPelosTitulos((int) $existente->id);
-
-            return $this->transicoesExistentes();
+        if ($novo) {
+            $fluxoId = $this->criarFluxo();
+        } else {
+            $fluxoId = (int) $fluxo->id;
+            $this->mapearPelosTitulos($fluxoId);
         }
 
+        $this->acrescentarTransicoes($fluxoId);
+
+        if ($novo) {
+            foreach (array_diff(Etapas::STATUS, [Etapas::ACEITA]) as $para) {
+                $this->transicao($fluxoId, [-1, $this->estagios->estagio($para)], ChavesDosTextos::EXCECOES[$para]);
+            }
+        }
+
+        return $this->transicoesExistentes();
+    }
+
+    /**
+     * @return  int  O id do fluxo novo, com os estágios gravados no mapa.
+     */
+    private function criarFluxo(): int
+    {
         $fluxo = $this->fabrica->createTable('Workflow', 'Administrator');
 
         if (
@@ -70,21 +88,53 @@ final class FluxoDaSemente
             throw new \RuntimeException('fluxo');
         }
 
-        $estagios = $this->criarEstagios((int) $fluxo->id);
-        $this->estagios->gravar($estagios);
-        $ids      = [];
+        $this->estagios->gravar($this->criarEstagios((int) $fluxo->id));
 
-        foreach (self::TRANSICOES as [$de, $para]) {
-            $titulo                 = ChavesDosTextos::TRANSICOES[$de . '>' . $para];
-            $ids[$de . '>' . $para] = $this->transicao((int) $fluxo->id, [$estagios[$de], $estagios[$para]], $titulo);
+        return (int) $fluxo->id;
+    }
+
+    /**
+     * Cria cada transição do quadro que ainda não tem nenhuma (ligada ou desligada) entre os mesmos estágios e anota
+     * as que tratou.
+     */
+    private function acrescentarTransicoes(int $fluxoId): void
+    {
+        $semeados   = $this->marcas->todos();
+        $existentes = $this->paresDoQuadro($fluxoId);
+
+        foreach (Etapas::SAIDAS as $de => $destinos) {
+            foreach ($destinos as $para) {
+                $chave    = $de . '>' . $para;
+                $estagios = [$this->estagios->estagio($de), $this->estagios->estagio($para)];
+
+                if (isset($semeados['transicao:' . $chave]) || \in_array(0, $estagios, true)) {
+                    continue;
+                }
+
+                if (!\in_array($estagios, $existentes, true)) {
+                    $this->transicao($fluxoId, $estagios, ChavesDosTextos::TRANSICOES[$chave]);
+                }
+
+                $this->marcas->marcar(['transicao:' . $chave]);
+            }
         }
+    }
 
-        foreach (array_diff(Etapas::STATUS, [Etapas::ACEITA]) as $para) {
-            $titulo = ChavesDosTextos::EXCECOES[$para];
-            $this->transicao((int) $fluxo->id, [-1, $estagios[$para]], $titulo);
-        }
+    /**
+     * @return  list<array{0: int, 1: int}>  Os estágios de origem e de destino de cada transição do quadro do fluxo.
+     */
+    private function paresDoQuadro(int $fluxoId): array
+    {
+        $db     = $this->db;
+        $linhas = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['from_stage_id', 'to_stage_id']))
+                ->from($db->quoteName('#__workflow_transitions'))
+                ->where($db->quoteName('workflow_id') . ' = ' . $fluxoId)
+                ->where($db->quoteName('from_stage_id') . ' > 0')
+        )->loadObjectList();
 
-        return $ids;
+        return array_map(fn (object $l) => [(int) $l->from_stage_id, (int) $l->to_stage_id], $linhas);
     }
 
     /**
@@ -115,7 +165,7 @@ final class FluxoDaSemente
     /**
      * @param   array{0: int, 1: int}  $estagios  De (-1 na de exceção) e para.
      */
-    private function transicao(int $fluxoId, array $estagios, string $titulo): int
+    private function transicao(int $fluxoId, array $estagios, string $titulo): void
     {
         [$de, $para] = $estagios;
         $transicao   = $this->fabrica->createTable('Transition', 'Administrator');
@@ -129,8 +179,6 @@ final class FluxoDaSemente
         ) {
             throw new \RuntimeException('transição: ' . $titulo);
         }
-
-        return (int) $transicao->id;
     }
 
     /**

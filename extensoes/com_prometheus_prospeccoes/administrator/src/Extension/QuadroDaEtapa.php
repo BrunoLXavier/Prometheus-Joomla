@@ -38,7 +38,7 @@ final class QuadroDaEtapa
     public function de(int $id, string $status): array
     {
         $transicoes = $this->transicoesDe($status);
-        $proximo    = Etapas::proximo($status);
+        $proximo    = Etapas::principal($status);
         $principal  = 0;
         $outras     = [];
 

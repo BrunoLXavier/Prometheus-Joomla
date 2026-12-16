@@ -6,7 +6,11 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\GrupoDaPessoa;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada as Recusa;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao as Apresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaProposta as Proposta;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica as SolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem as Triagem;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoAceite as Aceite;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoComercial as Comercial;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento as Encerramento;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -34,11 +38,21 @@ final class ChavesDosTextos
 
     /** "de>para" => título da transição do quadro. */
     public const TRANSICOES = [
-        'triagem>apresentacao'                => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_APRESENTAR',
-        'triagem>nao_aderente'                => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_NAO_ADERENTE',
-        'triagem>desistencia'                 => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
-        'apresentacao>demandas_identificadas' => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DEMANDAS',
-        'apresentacao>desistencia'            => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
+        'triagem>apresentacao'                   => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_APRESENTAR',
+        'triagem>nao_aderente'                   => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_NAO_ADERENTE',
+        'triagem>desistencia'                    => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
+        'apresentacao>demandas_identificadas'    => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DEMANDAS',
+        'apresentacao>desistencia'               => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
+        'demandas_identificadas>definir_fomento' => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DEFINIR_FOMENTO',
+        'demandas_identificadas>recusada'        => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_RECUSAR',
+        'demandas_identificadas>desistencia'     => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
+        'definir_fomento>proposta_em_elaboracao' => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_PROPOSTA',
+        'definir_fomento>desistencia'            => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
+        'proposta_em_elaboracao>em_avaliacao'    => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_EM_AVALIACAO',
+        'proposta_em_elaboracao>desistencia'     => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
+        'em_avaliacao>aceita'                    => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_ACEITA',
+        'em_avaliacao>recusada'                  => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_RECUSAR',
+        'em_avaliacao>desistencia'               => 'COM_PROMETHEUS_PROSPECCOES_TRANSICAO_DESISTIR',
     ];
 
     /** Status de destino => título da transição fora do quadro. */
@@ -95,6 +109,19 @@ final class ChavesDosTextos
         Apresentacao::LIDER_DESIGNADO         => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_LIDER_DESIGNADO',
         Apresentacao::TEMPERATURA_CALCULADA   => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_TEMPERATURA_CALCULADA',
         Encerramento::ENCAMINHAMENTO_NA_JUSTIFICATIVA => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_ENCAMINHAMENTO',
+        SolucaoTecnica::ESTIMATIVA_RAPIDA         => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_ESTIMATIVA_RAPIDA',
+        SolucaoTecnica::DATA_APRESENTACAO_FORMAL  => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_DATA_APRESENTACAO_FORMAL',
+        SolucaoTecnica::JUSTIFICATIVA_ESTRATEGICA => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_JUSTIFICATIVA_ESTRATEGICA',
+        Comercial::CONTRATACAO_DEFINIDA           => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_CONTRATACAO_DEFINIDA',
+        Comercial::PAPEL_DE_CADA_EMPRESA          => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_PAPEL_DE_CADA_EMPRESA',
+        Comercial::VALOR_POR_FONTE                => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_VALOR_POR_FONTE',
+        Proposta::PRAZO_EM_MESES                  => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_PRAZO_EM_MESES',
+        Proposta::BOLSISTAS_PREVISTOS             => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_BOLSISTAS_PREVISTOS',
+        Proposta::POTENCIAL_DE_PI                 => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_POTENCIAL_DE_PI',
+        Proposta::REGISTRO_NOS_SISTEMAS           => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_REGISTRO_NOS_SISTEMAS',
+        Aceite::VALOR_FINAL                       => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_VALOR_FINAL',
+        Aceite::EVIDENCIA_DO_ACEITE               => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_EVIDENCIA_DO_ACEITE',
+        Aceite::DATA_DA_DECISAO                   => 'COM_PROMETHEUS_PROSPECCOES_REQUISITO_DATA_DA_DECISAO',
     ];
 
     /** Seção da ficha => título. */
