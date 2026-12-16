@@ -2,12 +2,17 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
+use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\FotoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento;
+use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -15,13 +20,26 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerrame
 
 /**
  * Os requisitos das transições que as Prospecções conferem, juntos: a seção de cada um, se está cumprido no registro
- * gravado e aonde leva o "→ Ir" da recusa.
+ * gravado e aonde leva o "→ Ir" da recusa. O requisito que não se aplica (RN-12, a visita on-line) e o que a trilha
+ * simplificada dispensa (a marca do requisito nas Regras, RN-67) contam como cumpridos, com o motivo na linha que
+ * explica, que o quadro mostra entre os feitos; nenhuma dispensa se cria.
  */
 final class RequisitosDasTransicoes
 {
     /** Código do requisito => seção da ficha onde se cumpre. */
     public const SECOES = RequisitosDaTriagem::SECOES + RequisitosDaApresentacao::SECOES
-        + RequisitosDoEncerramento::SECOES;
+        + RequisitosDoEncerramento::SECOES + RequisitosDaSolucaoTecnica::SECOES;
+
+    /** O motivo do requisito dispensado pela trilha simplificada. */
+    public const TRILHA = 'COM_PROMETHEUS_PROSPECCOES_FEITO_TRILHA';
+
+    /** Requisito => o motivo por que não se aplica. */
+    private const NAO_SE_APLICA = [
+        RequisitosDaApresentacao::VISITA_E_AMBIENTES =>
+            'COM_PROMETHEUS_PROSPECCOES_FEITO_VISITA_NAO_SE_APLICA',
+        RequisitosDaSolucaoTecnica::JUSTIFICATIVA_ESTRATEGICA =>
+            'COM_PROMETHEUS_PROSPECCOES_FEITO_JUSTIFICATIVA_NAO_SE_APLICA',
+    ];
 
     /**
      * @return  array<string, bool>  Código => cumprido; nenhum sem a prospecção.
@@ -29,7 +47,61 @@ final class RequisitosDasTransicoes
     public static function cumpridos(?FotoDaProspeccao $foto): array
     {
         return $foto === null ? [] : RequisitosDaTriagem::cumpridos($foto)
-            + RequisitosDaApresentacao::cumpridos($foto) + RequisitosDoEncerramento::cumpridos($foto);
+            + RequisitosDaApresentacao::cumpridos($foto) + RequisitosDoEncerramento::cumpridos($foto)
+            + RequisitosDaSolucaoTecnica::cumpridos($foto);
+    }
+
+    /**
+     * Responde ao evento os requisitos pedidos a este componente.
+     */
+    public static function responder(RequisitosDaTransicaoEvent $event, int $id, ?FotoDaProspeccao $foto): void
+    {
+        $cumpridos = self::cumpridos($foto);
+        $motivos   = self::motivos($foto, $event->getTransicao());
+
+        foreach ($event->codigosDe(ProspeccoesComponent::OPCAO) as $codigo) {
+            $motivo = $motivos[$codigo] ?? '';
+            $event->addResult(self::resposta($id, $codigo, $motivo !== '' || ($cumpridos[$codigo] ?? false), $motivo));
+        }
+    }
+
+    /**
+     * @return  array<string, string>  Código => a chave do motivo por que conta como feito sem o dado.
+     */
+    private static function motivos(?FotoDaProspeccao $foto, int $transicao): array
+    {
+        if ($foto === null) {
+            return [];
+        }
+
+        $naoSeAplicam = [
+            ...RequisitosDaApresentacao::naoSeAplicam($foto),
+            ...RequisitosDaSolucaoTecnica::naoSeAplicam($foto),
+        ];
+        $motivos      = array_intersect_key(self::NAO_SE_APLICA, array_flip($naoSeAplicam));
+
+        if ($foto->solucaoTecnica?->trilha->atende()) {
+            $motivos = array_fill_keys(self::dispensaveisPelaTrilha($transicao), self::TRILHA) + $motivos;
+        }
+
+        return $motivos;
+    }
+
+    /**
+     * @return  list<string>  Os requisitos da transição com a marca "dispensável pela trilha"; nenhum sem as Regras.
+     */
+    private static function dispensaveisPelaTrilha(int $transicao): array
+    {
+        $regras = ComponentHelper::isEnabled('com_prometheus_regras')
+            ? Factory::getApplication()->bootComponent('com_prometheus_regras') : null;
+
+        if (!$regras instanceof RegrasService) {
+            return [];
+        }
+
+        $marcados = array_filter($regras->requisitos($transicao), fn (array $r) => $r['dispensavelPelaTrilha']);
+
+        return array_values(array_map(fn (array $r) => $r['codigo'], $marcados));
     }
 
     /**
@@ -46,12 +118,13 @@ final class RequisitosDasTransicoes
     }
 
     /**
-     * A resposta ao evento dos requisitos: o texto, o ⓘ e a linha que explica, nos três idiomas.
+     * A resposta ao evento dos requisitos: o texto, o ⓘ e a linha que explica (ou, no que conta como feito sem o
+     * dado, o motivo), nos três idiomas.
      */
-    public static function resposta(int $id, string $codigo, bool $cumprido): RequisitoDaTransicao
+    public static function resposta(int $id, string $codigo, bool $cumprido, string $motivo = ''): RequisitoDaTransicao
     {
         $chave      = ChavesDosTextos::REQUISITOS[$codigo] ?? '';
-        $explicacao = ChavesDosTextos::explicacao($codigo);
+        $explicacao = $motivo !== '' ? $motivo : ChavesDosTextos::explicacao($codigo);
 
         return (new RequisitoDaTransicao(
             $codigo,

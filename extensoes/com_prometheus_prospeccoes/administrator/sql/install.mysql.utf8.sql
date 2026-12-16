@@ -6,7 +6,11 @@
 -- (UTC) em que o servidor gravou as percepções, que dá a marca de atraso. A temperatura (D-28): as seis respostas
 -- (código do valor no domínio resposta_temperatura_q1 a _q6), e a última avaliação, com a soma, o fator, os pontos, o
 -- mínimo de Quente que valia, quando e em que momento ('respostas', 'registro' ou o código do status a que a
--- prospecção chegou). As observações (decisão 6C) são a única seção que se edita em status final.
+-- prospecção chegou). As observações (decisão 6C) são a única seção que se edita em status final. A Solução técnica
+-- (etapa 3): a faixa mínima e a máxima em dinheiro (valor, moeda e, fora da moeda base, cotação e data da cotação), o
+-- prazo em meses, a data da apresentação formal, a justificativa estratégica e a última faixa máxima avisada (na moeda
+-- base). O Valor e a trilha simplificada se calculam na leitura, nunca se gravam; a contratação (domínio
+-- modelo_contratacao) e o potencial de propriedade intelectual (1 sim, 0 não) entram na trilha.
 CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo` VARCHAR(20) NOT NULL,
@@ -49,6 +53,20 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `temperatura_corte` DECIMAL(8,3) NULL,
   `temperatura_avaliada_em` DATETIME NULL,
   `temperatura_momento` VARCHAR(30) NULL,
+  `faixa_minima_valor` DECIMAL(20,4) NULL,
+  `faixa_minima_moeda` CHAR(3) NULL,
+  `faixa_minima_cotacao` DECIMAL(20,8) NULL,
+  `faixa_minima_data_cotacao` DATE NULL,
+  `faixa_maxima_valor` DECIMAL(20,4) NULL,
+  `faixa_maxima_moeda` CHAR(3) NULL,
+  `faixa_maxima_cotacao` DECIMAL(20,8) NULL,
+  `faixa_maxima_data_cotacao` DATE NULL,
+  `prazo_meses` SMALLINT UNSIGNED NULL,
+  `data_apresentacao_formal` DATE NULL,
+  `justificativa_estrategica` TEXT NULL,
+  `faixa_avisada` DECIMAL(20,4) NULL,
+  `contratacao` VARCHAR(100) NULL,
+  `potencial_pi` TINYINT UNSIGNED NULL,
   `observacoes` TEXT NULL,
   `situacao` VARCHAR(12) NOT NULL DEFAULT 'ativo',
   `motivo_inativacao` TEXT NULL,

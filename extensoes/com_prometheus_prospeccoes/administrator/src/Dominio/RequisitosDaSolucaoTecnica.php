@@ -22,4 +22,32 @@ final class RequisitosDaSolucaoTecnica
 
     /** Os que a trilha simplificada dispensa (a marca do requisito nas Regras). */
     public const DISPENSAVEIS_PELA_TRILHA = [self::DATA_APRESENTACAO_FORMAL];
+
+    /**
+     * @return  array<string, bool>  Código => cumprido; nenhum sem a Solução técnica na foto.
+     */
+    public static function cumpridos(FotoDaProspeccao $foto): array
+    {
+        $solucao = $foto->solucaoTecnica;
+
+        if ($solucao === null) {
+            return array_fill_keys(array_keys(self::SECOES), false);
+        }
+
+        return [
+            self::ESTIMATIVA_RAPIDA         => $solucao->estimativa->completa(),
+            self::DATA_APRESENTACAO_FORMAL  => $solucao->dataFormal !== '',
+            self::JUSTIFICATIVA_ESTRATEGICA => $solucao->justificativa !== '' || !$solucao->pedeJustificativa(),
+        ];
+    }
+
+    /**
+     * @return  list<string>  Os requisitos que não se aplicam: a justificativa, com o Valor no mínimo ou acima (RN-12).
+     */
+    public static function naoSeAplicam(FotoDaProspeccao $foto): array
+    {
+        $solucao = $foto->solucaoTecnica;
+
+        return $solucao !== null && !$solucao->pedeJustificativa() ? [self::JUSTIFICATIVA_ESTRATEGICA] : [];
+    }
 }

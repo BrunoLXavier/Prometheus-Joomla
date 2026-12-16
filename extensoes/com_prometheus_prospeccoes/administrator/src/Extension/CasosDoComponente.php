@@ -18,6 +18,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarApresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarEstimativa;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TransicaoForaDoQuadro;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrilhaDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
@@ -92,6 +93,11 @@ final class CasosDoComponente
     public function registrarApresentacao(): RegistrarApresentacao
     {
         return new RegistrarApresentacao($this->portas());
+    }
+
+    public function registrarEstimativa(): RegistrarEstimativa
+    {
+        return new RegistrarEstimativa($this->portas());
     }
 
     public function gravarLigacoes(): GravarLigacoes

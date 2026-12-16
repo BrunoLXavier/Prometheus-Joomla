@@ -4,7 +4,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
 
 /**
  * O que os requisitos das transições leem da prospecção, como gravado no banco no momento da conferência (dentro da
- * transação da transição), com o porte e a UF lidos da empresa.
+ * transação da transição), com o porte e a UF lidos da empresa e, a partir da etapa 3, a Solução técnica.
  */
 final class FotoDaProspeccao
 {
@@ -23,11 +23,15 @@ final class FotoDaProspeccao
 
     public readonly string $justificativa;
 
+    /** A Solução técnica, com o Valor e a trilha simplificada; null quando quem montou a foto não a leu. */
+    public readonly ?SolucaoTecnica $solucaoTecnica;
+
     /**
      * @param   list<array{grupo: string, pontoFocal: bool}>  $pessoas       As pessoas.
      * @param   Qualificacao                                  $qualificacao  O questionário.
      * @param   array{porte: string, uf: string, liderId: int, temperatura: string, linkPasta: string,
-     *                linkCanal: string, decisao: string, justificativa: string}  $campos  O resto.
+     *                linkCanal: string, decisao: string, justificativa: string,
+     *                solucaoTecnica?: ?SolucaoTecnica}  $campos  O resto.
      * @param   RegistroDaApresentacao                        $apresentacao  O registro da apresentação.
      */
     public function __construct(
@@ -43,5 +47,6 @@ final class FotoDaProspeccao
         $this->pastaECanal   = $campos['linkPasta'] !== '' && $campos['linkCanal'] !== '';
         $this->decisao       = $campos['decisao'];
         $this->justificativa = $campos['justificativa'];
+        $this->solucaoTecnica = $campos['solucaoTecnica'] ?? null;
     }
 }

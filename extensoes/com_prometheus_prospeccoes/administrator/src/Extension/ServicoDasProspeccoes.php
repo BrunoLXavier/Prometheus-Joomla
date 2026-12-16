@@ -16,6 +16,7 @@ use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresServ
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Qualificacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PosseTemporaria;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\SolucaoTecnicaJoomla;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -116,6 +117,24 @@ trait ServicoDasProspeccoes
 
         return $lider > 0 && $colaboradores instanceof ColaboradoresService
             && $colaboradores->doUsuario($this->usuario()) === $lider;
+    }
+
+    /**
+     * Se a prospecção atende agora os critérios da trilha simplificada (RN-67), calculada na leitura.
+     */
+    public function naTrilhaSimplificada(int $id): bool
+    {
+        return (bool) (new SolucaoTecnicaJoomla())->doId($id)?->trilha->atende();
+    }
+
+    /**
+     * O Valor e a trilha para a tela.
+     */
+    public function solucaoNaTela(): SolucaoTecnicaNaTela
+    {
+        $this->carregarIdioma();
+
+        return new SolucaoTecnicaNaTela();
     }
 
     /**
