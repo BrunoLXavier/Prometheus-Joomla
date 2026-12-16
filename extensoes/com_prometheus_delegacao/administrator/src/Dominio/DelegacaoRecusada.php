@@ -27,11 +27,13 @@ final class DelegacaoRecusada extends \DomainException
     public const CARGA_CHEIA          = 'CARGA_CHEIA';
     public const CARGA_MUDOU          = 'CARGA_MUDOU';
     public const SIMULTANEA           = 'SIMULTANEA';
+    public const PASSAGEM_INCOMPLETA  = 'PASSAGEM_INCOMPLETA';
 
     /**
      * @param   string  $codigo  Uma das constantes desta classe.
+     * @param   string  $tipo    O tipo da delegação recusada (Delegacao::TIPOS), para a mensagem que o cita.
      */
-    public function __construct(public readonly string $codigo)
+    public function __construct(public readonly string $codigo, public readonly string $tipo = Delegacao::CONDUCAO)
     {
         parent::__construct($codigo);
     }

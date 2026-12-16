@@ -3,21 +3,52 @@
 namespace Prometheus\Component\Delegacao\Administrator\Dominio;
 
 /**
- * A fila de condução de uma área com a carga de cada um (RF-DEL-002, RN-34, RN-37, RN-38): sugere o primeiro, na
- * ordem da fila, com carga abaixo do limite; ninguém abaixo do limite é a fila esgotada. Escolher alguém com a carga
- * cheia, fora da ordem da fila ou com a fila esgotada exige justificativa, e o desvio fica registrado.
+ * A fila de condução ou de execução de uma área com a carga de cada um (RF-DEL-002, RN-34, RN-35, RN-37, RN-38):
+ * sugere o primeiro, na ordem, com carga abaixo do limite; ninguém abaixo do limite é a fila esgotada. Escolher
+ * alguém com a carga cheia, fora da ordem ou com a fila esgotada exige justificativa, e o desvio fica registrado.
  */
 final class SugestaoDaFila
 {
     /**
      * @param   list<Candidato>     $candidatos  Na ordem da fila.
      * @param   array<int, string>  $nomes       Colaborador => nome, para as telas.
+     * @param   int                 $foraDaFila  O candidato que não é da fila (o Líder, na execução); 0 sem ele.
      */
     public function __construct(
         public readonly array $candidatos,
         public readonly int $limite,
-        public readonly array $nomes = []
+        public readonly array $nomes = [],
+        public readonly int $foraDaFila = 0
     ) {
+    }
+
+    /**
+     * A execução (RN-35, decisão 4A): o Líder da prospecção primeiro, se apto a executar, e depois a fila de execução
+     * da área, sem repeti-lo; a sugestão é o primeiro abaixo do limite, então o Líder com a carga cheia passa a vez.
+     *
+     * @param   Candidato|null      $lider  O Líder, com a posição que ele tem na fila (0 se não está nela).
+     * @param   list<Candidato>     $fila   A fila de execução da área, na ordem.
+     * @param   array<int, string>  $nomes  Colaborador => nome.
+     */
+    public static function daExecucao(?Candidato $lider, array $fila, int $limite, array $nomes): self
+    {
+        $outros     = array_values(array_filter(
+            $fila,
+            fn (Candidato $c) => $c->colaboradorId !== $lider?->colaboradorId
+        ));
+        $todos      = $lider === null ? $outros : [$lider, ...$outros];
+        $foraDaFila = $lider !== null && \count($outros) === \count($fila) ? $lider->colaboradorId : 0;
+
+        return new self(
+            array_map(
+                fn (Candidato $c, int $i) => new Candidato($c->colaboradorId, $i + 1, $c->carga, $c->principal),
+                $todos,
+                array_keys($todos)
+            ),
+            $limite,
+            $nomes,
+            $foraDaFila
+        );
     }
 
     public function sugerido(): ?Candidato

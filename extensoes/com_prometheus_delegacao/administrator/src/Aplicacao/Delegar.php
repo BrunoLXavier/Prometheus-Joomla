@@ -7,10 +7,11 @@ use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 
 /**
- * Delegar a condução (RF-DEL-001 a 006, RN-34, RN-37, RN-38): a Coordenação escolhe alguém da fila de condução da
- * área; carga cheia, fora da ordem da fila ou fila esgotada exige justificativa, e o desvio fica gravado. A delegação
- * fica pendente até a resposta; o designado vai para o fim da fila agora (especificação, "designado ao fim da fila na
- * delegação") e recebe o aviso por e-mail depois da gravação. A sugestão de redirecionamento aberta se fecha.
+ * Delegar a condução ou a execução (RF-DEL-001 a 007, RN-34, RN-35, RN-37, RN-38): a Coordenação escolhe alguém da
+ * fila da área (na execução, o Líder vem primeiro); carga cheia, fora da ordem da fila ou fila esgotada exige
+ * justificativa, e o desvio fica gravado. A delegação fica pendente até a resposta; o designado vai para o fim da fila
+ * agora (especificação, "designado ao fim da fila na delegação") e recebe o aviso por e-mail depois da gravação. A
+ * sugestão de redirecionamento aberta se fecha.
  */
 final class Delegar
 {
@@ -22,25 +23,29 @@ final class Delegar
     }
 
     /**
+     * @param   string  $tipo  Delegacao::TIPOS: a condução, enquanto a prospecção não se encerra, ou a execução, só na
+     *                         Aceita com a passagem completa (o Líder sugerido primeiro, RN-35, decisão 4A).
+     *
      * @return  int  A delegação.
      *
      * @throws  DelegacaoRecusada | \DomainException  Recusa da delegação ou da fila (traduzida).
      */
-    public function executar(PedidoDeDelegacao $pedido, int $usuarioId): int
+    public function executar(PedidoDeDelegacao $pedido, int $usuarioId, string $tipo = Delegacao::CONDUCAO): int
     {
-        $prospeccao = ProspeccaoAberta::de($this->portas->vizinhos->prospeccoes, $pedido->prospeccaoId);
+        $prospeccao = ProspeccaoAberta::doTipo($this->portas->vizinhos->prospeccoes, $pedido->prospeccaoId, $tipo);
         $area       = $pedido->area !== '' ? $pedido->area : $prospeccao['area'];
 
         if ($area === '') {
-            throw new DelegacaoRecusada(DelegacaoRecusada::SEM_AREA);
+            throw new DelegacaoRecusada(DelegacaoRecusada::SEM_AREA, $tipo);
         }
 
-        $fila      = $this->filas->de($area);
+        $fila      = $this->filas->de($area, $tipo, $prospeccao['liderId']);
         $escolhido = $fila->candidato($pedido->colaboradorId)
-            ?? throw new DelegacaoRecusada(DelegacaoRecusada::FORA_DA_FILA);
+            ?? throw new DelegacaoRecusada(DelegacaoRecusada::FORA_DA_FILA, $tipo);
         $exige     = $fila->exigeJustificativa($escolhido);
         $linha     = [
             'prospeccao_id'  => $prospeccao['id'],
+            'tipo'           => $tipo,
             'colaborador_id' => $escolhido->colaboradorId,
             'area'           => $area,
             'situacao'       => Delegacao::PENDENTE,
@@ -51,7 +56,7 @@ final class Delegar
             'justificativa'  => $exige ? Delegacao::texto($pedido->justificativa, DelegacaoRecusada::SEM_JUSTIFICATIVA)
                 : null,
         ] + $fila->desvios($escolhido);
-        $id        = $this->gravar($linha, $usuarioId);
+        $id        = $this->gravar($linha, $usuarioId, $fila->foraDaFila !== $escolhido->colaboradorId);
 
         $this->portas->avisos->recebida($id);
 
@@ -59,22 +64,38 @@ final class Delegar
     }
 
     /**
-     * @param   array<string, mixed>  $linha  A delegação a gravar.
+     * @param   array<string, mixed>  $linha    A delegação a gravar.
+     * @param   bool                  $daFila   Se o escolhido está na fila (o Líder de fora dela não muda fila).
      *
      * @return  int  A delegação.
      */
-    private function gravar(array $linha, int $usuarioId): int
+    private function gravar(array $linha, int $usuarioId, bool $daFila): int
     {
         $id = 0;
 
-        $this->portas->trilha->transacao->executar(function () use (&$id, $linha, $usuarioId): void {
-            $this->fecharSugestao((int) $linha['prospeccao_id'], $usuarioId);
-            // A fila se trava antes da inserção: duas delegações na mesma área não chegam a travar uma à outra.
-            $this->portas->vizinhos->colaboradores->designar((int) $linha['colaborador_id'], (string) $linha['area']);
+        $this->portas->trilha->transacao->executar(function () use (&$id, $linha, $usuarioId, $daFila): void {
+            $prospeccao = (int) $linha['prospeccao_id'];
+            $tipo       = (string) $linha['tipo'];
+            $this->fecharSugestao($prospeccao, $usuarioId, $tipo);
+
+            if ($daFila) {
+                // A fila se trava antes da inserção: duas delegações na mesma área não chegam a travar uma à outra.
+                $this->portas->vizinhos->colaboradores->designar(
+                    (int) $linha['colaborador_id'],
+                    (string) $linha['area'],
+                    $tipo
+                );
+            }
+
+            // A passagem perguntada de novo na transação: o contrato mudado no meio não deixa a execução passar.
+            if ($tipo === Delegacao::EXECUCAO) {
+                ProspeccaoAberta::conferirPassagem($this->portas->vizinhos->prospeccoes, $prospeccao);
+            }
+
             $id = $this->portas->delegacoes->inserir($linha + ['delegado_por' => $usuarioId]);
 
             if ($linha['justificativa'] === null) {
-                $this->conferirCarga((int) $linha['colaborador_id'], (int) $linha['limite']);
+                $this->conferirCarga((int) $linha['colaborador_id'], (int) $linha['limite'], $tipo);
             }
 
             $this->portas->trilha->auditar($id, AcaoAuditada::CRIACAO, $usuarioId, [[], $linha]);
@@ -89,28 +110,29 @@ final class Delegar
      *
      * @throws  DelegacaoRecusada  CARGA_MUDOU.
      */
-    private function conferirCarga(int $colaboradorId, int $limite): void
+    private function conferirCarga(int $colaboradorId, int $limite, string $tipo): void
     {
-        $outras = ($this->filas->cargas([$colaboradorId], true)[$colaboradorId] ?? 0) - 1;
+        $outras = ($this->filas->cargas([$colaboradorId], true, $tipo)[$colaboradorId] ?? 0) - 1;
 
         if ($outras >= $limite) {
-            throw new DelegacaoRecusada(DelegacaoRecusada::CARGA_MUDOU);
+            throw new DelegacaoRecusada(DelegacaoRecusada::CARGA_MUDOU, $tipo);
         }
     }
 
     /**
-     * A delegação da Coordenação fecha a sugestão de redirecionamento aberta; com outra pendente, recusa.
+     * A delegação da Coordenação fecha a sugestão de redirecionamento aberta (só a condução tem); com outra pendente
+     * do mesmo tipo, recusa.
      */
-    private function fecharSugestao(int $prospeccaoId, int $usuarioId): void
+    private function fecharSugestao(int $prospeccaoId, int $usuarioId, string $tipo): void
     {
-        $aberta = $this->portas->delegacoes->aberta($prospeccaoId);
+        $aberta = $this->portas->delegacoes->aberta($prospeccaoId, false, $tipo);
 
         if ($aberta === null) {
             return;
         }
 
         if ($aberta['situacao'] !== Delegacao::SUGERIDA) {
-            throw new DelegacaoRecusada(DelegacaoRecusada::PENDENTE_EXISTENTE);
+            throw new DelegacaoRecusada(DelegacaoRecusada::PENDENTE_EXISTENTE, $tipo);
         }
 
         $this->respostas->gravar($aberta, Delegacao::SUGERIDA, new Resposta(Delegacao::CANCELADA), $usuarioId);

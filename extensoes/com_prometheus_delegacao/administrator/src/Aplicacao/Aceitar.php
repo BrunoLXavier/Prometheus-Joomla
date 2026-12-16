@@ -2,34 +2,48 @@
 
 namespace Prometheus\Component\Delegacao\Administrator\Aplicacao;
 
+use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 
 /**
- * O aceite (RF-DEL-008, RN-02): quem recebeu vira o Líder da prospecção, com a data da resposta. A pendente só se
- * aceita uma vez; cancelada ou respondida antes, o aceite é recusado e o Líder não muda.
+ * O aceite (RF-DEL-007, RF-DEL-008, RN-02): na condução, quem recebeu vira o Líder da prospecção; na execução, o
+ * responsável pela execução, com a data do aceite (C31), gravados pelas Prospecções na mesma transação, que ainda
+ * exigem a Aceita e a passagem completa (RN-30). A pendente só se aceita uma vez; cancelada ou respondida antes, o
+ * aceite é recusado e a prospecção não muda.
  */
 final class Aceitar
 {
     public function __construct(
         private readonly PortasDaDelegacao $portas,
-        private readonly RespostaDaDelegacao $respostas
+        private readonly RespostaDaDelegacao $respostas,
+        private readonly Relogio $relogio
     ) {
     }
 
     /**
-     * @throws  DelegacaoRecusada | \DomainException  Recusa da delegação ou da troca do Líder (traduzida).
+     * @throws  DelegacaoRecusada | \DomainException  Recusa da delegação ou das Prospecções (traduzida).
      */
     public function executar(int $id, int $usuarioId): void
     {
         $linha       = DelegacaoDoDesignado::de($this->portas, $id, $usuarioId);
         $prospeccoes = $this->portas->vizinhos->prospeccoes;
-        $prospeccao  = ProspeccaoAberta::de($prospeccoes, (int) $linha['prospeccao_id']);
+        $tipo        = (string) ($linha['tipo'] ?? Delegacao::CONDUCAO);
+        $prospeccao  = ProspeccaoAberta::doTipo($prospeccoes, (int) $linha['prospeccao_id'], $tipo);
+        $designado   = (int) $linha['colaborador_id'];
 
-        $transacao = $this->portas->trilha->transacao;
-        $transacao->executar(function () use ($linha, $prospeccao, $usuarioId, $prospeccoes): void {
-            $this->respostas->gravar($linha, Delegacao::PENDENTE, new Resposta(Delegacao::ACEITA), $usuarioId);
-            $prospeccoes->trocarLider($prospeccao['id'], (int) $linha['colaborador_id']);
-        });
+        $this->portas->trilha->transacao->executar(
+            function () use ($linha, $prospeccao, $usuarioId, $prospeccoes, $tipo, $designado): void {
+                $this->respostas->gravar($linha, Delegacao::PENDENTE, new Resposta(Delegacao::ACEITA), $usuarioId);
+
+                if ($tipo === Delegacao::EXECUCAO) {
+                    $prospeccoes->gravarResponsavelPelaExecucao($prospeccao['id'], $designado, $this->relogio->agora());
+
+                    return;
+                }
+
+                $prospeccoes->trocarLider($prospeccao['id'], $designado);
+            }
+        );
     }
 }

@@ -7,9 +7,9 @@ use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 
 /**
- * A fila esgotada sem designar (RN-38, RF-DEL-006): com todos da fila com a carga cheia, a gestão registra a decisão
- * (postergar, buscar parceiro: domínio decisao_fila_esgotada) e a justificativa, como exceção. Ninguém é designado e
- * o Líder não muda.
+ * A fila esgotada sem designar (RN-38, RF-DEL-006), na condução ou na execução: com todos da fila com a carga cheia,
+ * a gestão registra a decisão (postergar, buscar parceiro: domínio decisao_fila_esgotada) e a justificativa, como
+ * exceção. Ninguém é designado e o Líder não muda.
  */
 final class RegistrarFilaEsgotada
 {
@@ -20,16 +20,15 @@ final class RegistrarFilaEsgotada
     /**
      * @throws  DelegacaoRecusada
      */
-    public function executar(PedidoDeDelegacao $pedido, string $decisao, int $usuarioId): int
-    {
-        $prospeccao = ProspeccaoAberta::de($this->portas->vizinhos->prospeccoes, $pedido->prospeccaoId);
-        $area       = $pedido->area !== '' ? $pedido->area : $prospeccao['area'];
-
-        if ($area === '') {
-            throw new DelegacaoRecusada(DelegacaoRecusada::SEM_AREA);
-        }
-
-        $fila = $this->filas->de($area);
+    public function executar(
+        PedidoDeDelegacao $pedido,
+        string $decisao,
+        int $usuarioId,
+        string $tipo = Delegacao::CONDUCAO
+    ): int {
+        $prospeccao = ProspeccaoAberta::doTipo($this->portas->vizinhos->prospeccoes, $pedido->prospeccaoId, $tipo);
+        $area       = $this->area($pedido, $prospeccao['area']);
+        $fila       = $this->filas->de($area, $tipo, $prospeccao['liderId']);
 
         if (!$fila->esgotada()) {
             throw new DelegacaoRecusada(DelegacaoRecusada::FILA_NAO_ESGOTADA);
@@ -41,6 +40,7 @@ final class RegistrarFilaEsgotada
 
         $linha = [
             'prospeccao_id' => $prospeccao['id'],
+            'tipo'          => $tipo,
             'area'          => $area,
             'situacao'      => Delegacao::EXCECAO,
             'origem'        => Delegacao::DELEGADA,
@@ -57,5 +57,17 @@ final class RegistrarFilaEsgotada
         });
 
         return $id;
+    }
+
+    /**
+     * A área do pedido ou, sem ela, a da prospecção.
+     *
+     * @throws  DelegacaoRecusada  SEM_AREA: nenhuma das duas.
+     */
+    private function area(PedidoDeDelegacao $pedido, string $daProspeccao): string
+    {
+        $area = $pedido->area !== '' ? $pedido->area : $daProspeccao;
+
+        return $area !== '' ? $area : throw new DelegacaoRecusada(DelegacaoRecusada::SEM_AREA);
     }
 }

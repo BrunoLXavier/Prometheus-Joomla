@@ -16,7 +16,8 @@ use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 
 /**
  * As delegações em #__prometheus_delegacao_delegacao e as respostas em #__prometheus_delegacao_resposta (UTC). O
- * índice único de aberta_de segura a corrida de duas pendentes; a situação muda só se ainda é a lida.
+ * índice único de aberta_de e tipo segura a corrida de duas pendentes do mesmo tipo; a situação muda só se ainda é a
+ * lida.
  */
 final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
 {
@@ -25,8 +26,8 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
     /** Impasse do InnoDB: o código do MySQL (mysqli) e o SQLSTATE (PDO). */
     private const IMPASSE = [1213, 40001];
 
-    private const COLUNAS = ['id', 'prospeccao_id', 'colaborador_id', 'area', 'situacao', 'origem', 'delegado_por',
-        'delegado_em'];
+    private const COLUNAS = ['id', 'prospeccao_id', 'tipo', 'colaborador_id', 'area', 'situacao', 'origem',
+        'delegado_por', 'delegado_em'];
 
     public function __construct(private readonly DatabaseInterface $db, private readonly Relogio $relogio)
     {
@@ -40,17 +41,17 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
             ->bind(':id', $id, ParameterType::INTEGER));
     }
 
-    public function aberta(int $prospeccaoId, bool $travar = false): ?array
+    public function aberta(int $prospeccaoId, bool $travar = false, string $tipo = Delegacao::CONDUCAO): ?array
     {
         $db       = $this->db;
-        $consulta = $db->createQuery();
+        $consulta = $db->createQuery()->where($db->quoteName('tipo') . ' = ' . $db->quote($tipo));
 
         if (!$travar) {
             return $this->linha($consulta->where($db->quoteName('aberta_de') . ' = :prospeccao')
                 ->bind(':prospeccao', $prospeccaoId, ParameterType::INTEGER));
         }
 
-        // A consulta que trava leva o inteiro no texto: o FOR UPDATE acrescentado a ela perderia o bind. A aberta que
+        // A consulta que trava leva os valores no texto: o FOR UPDATE acrescentado a ela perderia o bind. A aberta que
         // outra transação gravou depois da foto desta dá 1020, e o banco desfaz esta inteira.
         try {
             return $this->linha($consulta->where($db->quoteName('aberta_de') . ' = ' . $prospeccaoId), true);
@@ -115,8 +116,11 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
         $this->db->insertObject(Tabelas::RESPOSTAS, $linha);
     }
 
-    public function pendentesPara(array $colaboradorIds, bool $travar = false): array
-    {
+    public function pendentesPara(
+        array $colaboradorIds,
+        bool $travar = false,
+        ?string $tipo = Delegacao::CONDUCAO
+    ): array {
         if ($colaboradorIds === []) {
             return [];
         }
@@ -130,6 +134,11 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
             ->where($db->quoteName('colaborador_id') . ' IN (' . $ids . ')')
             ->where($db->quoteName('situacao') . ' = ' . $db->quote($situacao))
             ->group($db->quoteName('colaborador_id'));
+
+        if ($tipo !== null) {
+            $consulta->where($db->quoteName('tipo') . ' = ' . $db->quote($tipo));
+        }
+
         // A leitura que trava vê o que outra transação acabou de confirmar, não a foto do começo desta; a consulta leva
         // os valores no texto (inteiros e o valor citado), porque o FOR UPDATE acrescentado ao texto perderia os binds.
         $linhas    = $this->travando($travar ? $consulta . ' FOR UPDATE' : (string) $consulta);
@@ -166,6 +175,7 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
     {
         $db       = $this->db;
         $situacao = Delegacao::ACEITA;
+        $tipo     = Delegacao::CONDUCAO;
 
         return (int) $db->setQuery(
             $db->createQuery()
@@ -175,10 +185,12 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
                     $db->quoteName('prospeccao_id') . ' = :prospeccao',
                     $db->quoteName('colaborador_id') . ' = :colaborador',
                     $db->quoteName('situacao') . ' = :situacao',
+                    $db->quoteName('tipo') . ' = :tipo',
                 ])
                 ->bind(':prospeccao', $prospeccaoId, ParameterType::INTEGER)
                 ->bind(':colaborador', $colaboradorId, ParameterType::INTEGER)
                 ->bind(':situacao', $situacao)
+                ->bind(':tipo', $tipo)
         )->loadResult() > 0;
     }
 

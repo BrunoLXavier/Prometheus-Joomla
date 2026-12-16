@@ -22,9 +22,12 @@ use Prometheus\Biblioteca\Evento\RegistroMudouEvent;
 use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
+use Prometheus\Biblioteca\Joomla\Email\ModeloDoComMails;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
+use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
+use Prometheus\Component\Delegacao\Administrator\Infraestrutura\AvisosPorEmail;
 use Prometheus\Component\Delegacao\Administrator\Infraestrutura\Tabelas;
 use Psr\Container\ContainerInterface;
 
@@ -33,10 +36,10 @@ use Psr\Container\ContainerInterface;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Componente da Delegação (RF-DEL-001 a 009, RN-34, 36 a 38, RN-78): a delegação da condução pela fila da área, a
- * resposta do designado, que troca o Líder pelas Prospecções, e o redirecionamento quando a área da qualificação não é
- * a do Líder. Responde a carga de condução de cada colaborador, o requisito "Líder com delegação aceita" e o aviso do
- * redirecionamento no alto da ficha.
+ * Componente da Delegação (RF-DEL-001 a 009, RN-34 a 38, RN-78): a delegação da condução e da execução pela fila da
+ * área, a resposta do designado, que troca o Líder ou grava o responsável pela execução pelas Prospecções, e o
+ * redirecionamento quando a área da qualificação não é a do Líder. Responde as cargas de cada colaborador, o requisito
+ * "Líder com delegação aceita", o aviso do redirecionamento no alto da ficha e a execução pendente na Aceita.
  */
 class DelegacaoComponent extends MVCComponent implements
     BootableExtensionInterface,
@@ -73,15 +76,18 @@ class DelegacaoComponent extends MVCComponent implements
     }
 
     /**
-     * A carga de condução: as prospecções a partir da Apresentação em que é Líder, mais as delegações pendentes para
-     * ele (RN-34, RN-78).
+     * A carga de condução (as prospecções a partir da Apresentação em que é Líder, mais as delegações de condução
+     * pendentes, RN-34, RN-78) e a de execução (as execuções aceitas, mais as pendentes, RN-35).
      */
     public function cargaDoColaborador(CargaDoColaboradorEvent $event): void
     {
+        $filas  = $this->casos()->filas();
         $cargas = [];
 
-        foreach ($this->casos()->filas()->cargas($event->getIds()) as $id => $quantas) {
-            $cargas[$id] = ['conducao' => $quantas];
+        foreach (Delegacao::TIPOS as $tipo) {
+            foreach ($filas->cargas($event->getIds(), false, $tipo) as $id => $quantas) {
+                $cargas[$id][$tipo] = $quantas;
+            }
         }
 
         $event->addResult($cargas);
@@ -119,7 +125,8 @@ class DelegacaoComponent extends MVCComponent implements
     }
 
     /**
-     * No alto da ficha da prospecção, o redirecionamento sugerido, com "Assumir a condução" para quem pode.
+     * No alto da ficha da prospecção, o redirecionamento sugerido, com "Assumir a condução" para quem pode. Na Aceita,
+     * a delegação da execução pendente, para o quadro e o cabeçalho (sem botão próprio na ficha).
      */
     public function abasDaFicha(AbasDaFichaEvent $event): void
     {
@@ -128,12 +135,20 @@ class DelegacaoComponent extends MVCComponent implements
         }
 
         $usuario  = Factory::getApplication()->getIdentity();
-        $sugestao = $this->casos()->redirecionar()->aberta($event->getIdDoRegistro());
+        $id       = $event->getIdDoRegistro();
+        $sugestao = $this->casos()->redirecionar()->aberta($id);
 
         if ($sugestao !== null) {
             $this->carregarIdioma();
             $html = (new AvisoDoRedirecionamento($this->casos()))->html($sugestao, $usuario);
             $event->addResult(new AbaDaFicha('aviso_redirecionamento', 'COM_PROMETHEUS_DELEGACAO', 0, $html));
+        }
+
+        $execucao = $this->casos()->repositorio()->aberta($id, false, Delegacao::EXECUCAO);
+
+        if ($execucao !== null) {
+            $this->carregarIdioma();
+            $event->addResult((new ExecucaoPendenteNaFicha($this->casos()))->aba($execucao, $usuario));
         }
     }
 
@@ -181,6 +196,7 @@ class DelegacaoComponent extends MVCComponent implements
         }
 
         (new SementeDaDelegacao($configuracao, $db, new CodigosSemeadosJoomla($db, Tabelas::SEMEADOS)))->semear();
+        (new ModeloDoComMails($db))->acertarMarcas(self::OPCAO, AvisosPorEmail::MARCAS);
     }
 
     public function carregarIdioma(): void

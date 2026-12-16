@@ -17,6 +17,7 @@ use Prometheus\Component\Delegacao\Administrator\Aplicacao\TrilhaDaDelegacao;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\VizinhosDaDelegacao;
 use Prometheus\Testes\Unidade\Dubles\AuditoriaEmMemoria;
 use Prometheus\Testes\Unidade\Dubles\DelegacoesEmMemoria;
+use Prometheus\Testes\Unidade\Dubles\RelogioParado;
 use Prometheus\Testes\Unidade\Dubles\TransacaoEmMemoria;
 use Prometheus\Testes\Unidade\Dubles\VizinhosDaDelegacaoEmMemoria;
 
@@ -78,7 +79,7 @@ final class CenarioDaDelegacao
 
     public function aceitar(): Aceitar
     {
-        return new Aceitar($this->portas, $this->respostas());
+        return new Aceitar($this->portas, $this->respostas(), new RelogioParado('2026-12-16 13:00:00'));
     }
 
     public function recusar(): Recusar

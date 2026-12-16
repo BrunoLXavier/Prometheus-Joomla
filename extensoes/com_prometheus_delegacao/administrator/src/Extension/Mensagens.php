@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Delegacao\Administrator\Extension;
 
 use Joomla\CMS\Language\Text;
+use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -35,10 +36,20 @@ final class Mensagens
         DelegacaoRecusada::CARGA_CHEIA        => 'COM_PROMETHEUS_DELEGACAO_ERRO_CARGA_CHEIA',
         DelegacaoRecusada::CARGA_MUDOU        => 'COM_PROMETHEUS_DELEGACAO_ERRO_CARGA_MUDOU',
         DelegacaoRecusada::SIMULTANEA         => 'COM_PROMETHEUS_DELEGACAO_ERRO_SIMULTANEA',
+        DelegacaoRecusada::PASSAGEM_INCOMPLETA => 'COM_PROMETHEUS_DELEGACAO_ERRO_PASSAGEM_INCOMPLETA',
+    ];
+
+    /** Na execução, as recusas que citam a fila, a carga ou o limite da execução. */
+    private const CHAVES_DA_EXECUCAO = [
+        DelegacaoRecusada::FORA_DA_FILA       => 'COM_PROMETHEUS_DELEGACAO_ERRO_FORA_DA_FILA_EXECUCAO',
+        DelegacaoRecusada::SEM_LIMITE         => 'COM_PROMETHEUS_DELEGACAO_ERRO_SEM_LIMITE_EXECUCAO',
+        DelegacaoRecusada::PENDENTE_EXISTENTE => 'COM_PROMETHEUS_DELEGACAO_ERRO_PENDENTE_EXISTENTE_EXECUCAO',
     ];
 
     public static function de(DelegacaoRecusada $e): string
     {
-        return Text::_(self::CHAVES[$e->codigo] ?? 'JERROR_AN_ERROR_HAS_OCCURRED');
+        $daExecucao = $e->tipo === Delegacao::EXECUCAO ? (self::CHAVES_DA_EXECUCAO[$e->codigo] ?? null) : null;
+
+        return Text::_($daExecucao ?? self::CHAVES[$e->codigo] ?? 'JERROR_AN_ERROR_HAS_OCCURRED');
     }
 }

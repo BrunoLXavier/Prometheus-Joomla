@@ -35,14 +35,17 @@ final class DelegacoesEmMemoria implements RepositorioDeDelegacoes, AvisosDaDele
         return $this->linhas[$id] ?? null;
     }
 
-    public function aberta(int $prospeccaoId, bool $travar = false): ?array
+    public function aberta(int $prospeccaoId, bool $travar = false, string $tipo = Delegacao::CONDUCAO): ?array
     {
         if ($travar && $this->simultanea) {
             throw new DelegacaoRecusada(DelegacaoRecusada::SIMULTANEA);
         }
 
         foreach ($this->linhas as $linha) {
-            if ($linha['prospeccao_id'] === $prospeccaoId && $this->abre($linha['situacao'])) {
+            if (
+                $linha['prospeccao_id'] === $prospeccaoId && $this->abre($linha['situacao'])
+                && ($linha['tipo'] ?? Delegacao::CONDUCAO) === $tipo
+            ) {
                 return $linha;
             }
         }
@@ -52,7 +55,9 @@ final class DelegacoesEmMemoria implements RepositorioDeDelegacoes, AvisosDaDele
 
     public function inserir(array $linha): int
     {
-        if ($this->abre($linha['situacao']) && $this->aberta((int) $linha['prospeccao_id']) !== null) {
+        $tipo = (string) ($linha['tipo'] ?? Delegacao::CONDUCAO);
+
+        if ($this->abre($linha['situacao']) && $this->aberta((int) $linha['prospeccao_id'], false, $tipo) !== null) {
             throw new DelegacaoRecusada(DelegacaoRecusada::PENDENTE_EXISTENTE);
         }
 
@@ -82,14 +87,21 @@ final class DelegacoesEmMemoria implements RepositorioDeDelegacoes, AvisosDaDele
         $this->respostas[] = [$delegacaoId, $situacao, $motivo, $usuarioId];
     }
 
-    public function pendentesPara(array $colaboradorIds, bool $travar = false): array
-    {
+    public function pendentesPara(
+        array $colaboradorIds,
+        bool $travar = false,
+        ?string $tipo = Delegacao::CONDUCAO
+    ): array {
         $pendentes = [];
 
         foreach ($this->linhas as $linha) {
             $colaborador = (int) $linha['colaborador_id'];
 
-            if ($linha['situacao'] === Delegacao::PENDENTE && \in_array($colaborador, $colaboradorIds, true)) {
+            $doTipo      = $tipo === null || ($linha['tipo'] ?? Delegacao::CONDUCAO) === $tipo;
+
+            $pendente    = $linha['situacao'] === Delegacao::PENDENTE;
+
+            if ($doTipo && $pendente && \in_array($colaborador, $colaboradorIds, true)) {
                 $pendentes[$colaborador] = ($pendentes[$colaborador] ?? 0) + 1;
             }
         }
