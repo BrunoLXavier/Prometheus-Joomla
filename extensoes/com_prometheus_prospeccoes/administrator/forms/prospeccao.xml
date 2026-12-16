@@ -200,6 +200,41 @@
             maxlength="2000"
             filter="string"
         />
+        <!-- A decisão que encerra leva a Não aderente na mesma gravação (PEN-215): a causa principal, sugerida pela
+             decisão, a data e as lições vão junto. Obrigatórios só quando a decisão encerra: o showon não tira a
+             obrigação, por isso o triagem.js a acompanha na tela e o validate() do modelo, no servidor; o requisito
+             da saída sem conversão confere de novo. -->
+        <field
+            name="causa_nao_conversao"
+            type="Dominio"
+            dominio="motivo_nao_conversao"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_CAUSA_LABEL"
+            required="true"
+            showon="decisao_aderencia:fora_do_perfil,encaminhar_ou_coexecutar"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="data_decisao"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_DESC"
+            required="true"
+            showon="decisao_aderencia:fora_do_perfil,encaminhar_ou_coexecutar"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="licoes_aprendidas"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LICOES_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_LICOES_DESC"
+            showon="decisao_aderencia:fora_do_perfil,encaminhar_ou_coexecutar"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
     </fieldset>
     <fieldset name="observacoes" label="COM_PROMETHEUS_PROSPECCOES_SECAO_OBSERVACOES">
         <field
@@ -594,6 +629,38 @@
             maxlength="500"
             filter="string"
         />
+        <field
+            name="data_decisao"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_DESC"
+            required="true"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="licoes_aprendidas"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LICOES_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_LICOES_DESC"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
+    </fieldset>
+    <!-- O encerramento sem conversão (RN-21, decisão 3A): a janela grava estes campos e muda para Recusada,
+         Desistência ou Não aderente de uma vez. A data e as lições são as do aceite. -->
+    <fieldset name="encerramento" label="COM_PROMETHEUS_PROSPECCOES_SECAO_ENCERRAMENTO">
+        <field
+            name="causa_nao_conversao"
+            type="Dominio"
+            dominio="motivo_nao_conversao"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_CAUSA_LABEL"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
         <field
             name="data_decisao"
             type="calendar"

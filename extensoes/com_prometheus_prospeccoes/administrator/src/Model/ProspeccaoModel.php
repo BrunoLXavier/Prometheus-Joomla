@@ -20,9 +20,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Table\ProspeccaoTable;
 
 /**
  * A edição por seção da prospecção (RF-PRO-013): o formulário só com os campos da seção pedida, no ciclo AdminModel →
- * Table. A área, as áreas de apoio e a natureza só se trocam com prometheus.enquadrar (RN-26, RN-33); a decisão da
- * Coordenação, com prometheus.decidir_aderencia (RN-60). As pessoas, as empresas vinculadas, as fontes de receita e os
- * parceiros de PD&I vêm das tabelas próprias.
+ * Table; o campo cuja ação o usuário não tem fica só para leitura (CamposTravados). As pessoas, as empresas
+ * vinculadas, as fontes de receita e os parceiros de PD&I vêm das tabelas próprias.
  */
 class ProspeccaoModel extends ModeloDeFicha
 {
@@ -30,19 +29,11 @@ class ProspeccaoModel extends ModeloDeFicha
 
     public const SECOES = [
         'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
-        'temperatura', 'solucao_tecnica', 'comercial', 'proposta', 'aceite', 'observacoes',
+        'temperatura', 'solucao_tecnica', 'comercial', 'proposta', 'aceite', 'encerramento', 'observacoes',
     ];
 
     /** Os campos de dinheiro (DinheiroField), cada um em quatro colunas (ColunasDoDinheiro). */
     private const DINHEIRO = ['faixa_minima', 'faixa_maxima', 'valor_final'];
-
-    /** Campo => ação de que depende. */
-    private const CAMPOS_COM_ACAO = [
-        'area'              => 'prometheus.enquadrar',
-        'areas_apoio'       => 'prometheus.enquadrar',
-        'natureza'          => 'prometheus.enquadrar',
-        'decisao_aderencia' => 'prometheus.decidir_aderencia',
-    ];
 
     public $typeAlias = ProspeccoesComponent::CONTEXTO;
 
@@ -74,24 +65,12 @@ class ProspeccaoModel extends ModeloDeFicha
         return $form;
     }
 
-    /**
-     * Campo cuja ação o usuário não tem fica só para leitura e não se grava; a decisão da Coordenação, também fora da
-     * Triagem (decisão 3C): depois dela, é história.
-     */
     private function travarSemAcao(Form $form): void
     {
-        $usuario = $this->getCurrentUser();
         $id      = Factory::getApplication()->getInput()->getInt('id', 0);
         $triagem = ($this->componente()->prospeccao($id)['status'] ?? '') === ProspeccoesComponent::ETAPAS[0];
 
-        foreach (self::CAMPOS_COM_ACAO as $campo => $acao) {
-            $fixo = $campo === 'decisao_aderencia' && !$triagem;
-
-            if ($form->getField($campo) && ($fixo || !$usuario->authorise($acao, self::OPCAO))) {
-                $form->setFieldAttribute($campo, 'readonly', 'true');
-                $form->setFieldAttribute($campo, 'filter', 'unset');
-            }
-        }
+        CamposTravados::aplicar($form, $this->getCurrentUser(), self::OPCAO, $triagem);
     }
 
     /**
@@ -133,7 +112,8 @@ class ProspeccaoModel extends ModeloDeFicha
     /**
      * Fora do on-line, a data da visita e os ambientes são obrigatórios (decisão 4C): os campos nascem obrigatórios
      * e escondidos pelo showon quando o formato é on-line (o campo escondido não vai no envio), e a conferência
-     * tira a obrigação de quem o grava on-line e da prospecção na trilha simplificada, que os dispensa (RN-67).
+     * tira a obrigação de quem o grava on-line e da prospecção na trilha simplificada, que os dispensa (RN-67). Na
+     * Triagem, a causa e a data do encerramento, do mesmo jeito, só são obrigatórias com a decisão que encerra.
      *
      * @param   Form                       $form   Formulário.
      * @param   array<string, mixed>       $data   Dados enviados.
@@ -146,10 +126,20 @@ class ProspeccaoModel extends ModeloDeFicha
         $formato = (string) ($data['formato_apresentacao'] ?? '');
         $id      = (int) ($data['id'] ?? 0);
 
-        if (!$this->componente()->formatoPresencial($formato) || $this->componente()->visitaDispensadaPelaTrilha($id)) {
-            foreach (['data_visita', 'ambientes_visitados'] as $campo) {
-                $form->setFieldAttribute($campo, 'required', 'false');
-            }
+        $semVisita = !$this->componente()->formatoPresencial($formato)
+            || $this->componente()->visitaDispensadaPelaTrilha($id);
+        $decisao   = (string) ($data['decisao_aderencia'] ?? '');
+        $semCausa  = $form->getFieldAttribute('decisao_aderencia', 'readonly') === 'true'
+            || !\in_array($decisao, ProspeccoesComponent::DECISOES_QUE_ENCERRAM, true);
+        $soltos    = [
+            'data_visita'         => $semVisita,
+            'ambientes_visitados' => $semVisita,
+            'causa_nao_conversao' => $semCausa && $this->secao() === 'triagem',
+            'data_decisao'        => $semCausa && $this->secao() === 'triagem',
+        ];
+
+        foreach (array_keys(array_filter($soltos)) as $campo) {
+            $form->setFieldAttribute($campo, 'required', 'false');
         }
 
         return parent::validate($form, $data, $group);
@@ -177,6 +167,14 @@ class ProspeccaoModel extends ModeloDeFicha
             $this->setError(Text::_($recusa));
 
             return false;
+        }
+
+        // A decisão que não encerra não deixa causa, data nem lições da que encerrava (RN-21).
+        if (
+            isset($daSecao['decisao_aderencia'])
+            && !\in_array($daSecao['decisao_aderencia'], ProspeccoesComponent::DECISOES_QUE_ENCERRAM, true)
+        ) {
+            $daSecao = array_fill_keys(CamposTravados::DO_ENCERRAMENTO, null) + $daSecao;
         }
 
         foreach (array_intersect(self::DINHEIRO, array_keys($daSecao)) as $campo) {

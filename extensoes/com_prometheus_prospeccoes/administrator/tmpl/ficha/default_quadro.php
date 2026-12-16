@@ -39,7 +39,8 @@ $outras    = array_filter($quadro['outras'], fn (array $t) => $this->podeTransic
 $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospeccao.mudarStatus&id='
     . $this->prospeccao['id']);
 // Aceita grava o aceite e muda o status de uma vez (RF-ENC-003): o botão e o "Preencher" abrem a janela do aceite, só
-// para quem pode executar a transição.
+// para quem pode executar a transição. Recusada, Desistência e Não aderente abrem a janela de encerramento, que grava a
+// causa e muda o status de uma vez (RN-21).
 $aceita       = $quadro['aceite'];
 $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this->prospeccao['identificacao']);
 ?>
@@ -192,10 +193,19 @@ $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this-
                 <?php endif; ?>
                 <?php foreach ($outras as $transicao) : ?>
                     <?php if ($transicao['final']) :
-                        $confirmar = $this->pagina('confirmar', '&transicao=' . (int) $transicao['id']);
+                        if (!$this->edita) {
+                            continue;
+                        }
+
+                        $encerrar = $this->secao('encerramento') . '&para=' . $transicao['para'];
+                        $tituloEncerrar = Text::sprintf(
+                            'COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_PERGUNTA',
+                            $this->prospeccao['identificacao'],
+                            Rotulos::status($transicao['para'])
+                        );
                         ?>
                         <button type="button" class="btn btn-outline-danger"
-                            <?php echo $this->janela($confirmar, $transicao['titulo']); ?>>
+                            <?php echo $this->janela($encerrar, $tituloEncerrar); ?>>
                             <?php echo $this->escape($transicao['titulo']); ?>
                         </button>
                     <?php else : ?>

@@ -4,15 +4,18 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
  * O cabeçalho curto da ficha (RF-PRO-007): empresa, status, Líder, área, temperatura (que abre a avaliação), Valor e
- * trilha simplificada (que abrem a conta e os critérios), e as janelas dos dados, das empresas, do que outros
- * componentes devolvem (o Histórico) e, para a Coordenação, a transição fora do quadro.
+ * trilha simplificada (que abrem a conta e os critérios); na saída sem conversão, a causa e a data da decisão, com a
+ * janela do encerramento; e as janelas dos dados, das empresas, do que outros componentes devolvem (o Histórico) e,
+ * para a Coordenação, a transição fora do quadro.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -51,6 +54,18 @@ $campos   = [
         ) . '>' . $this->escape(Rotulos::valor('temperatura', $p['temperatura']) ?: $semValor) . '</button>',
 ];
 
+// Na saída sem conversão, a causa e a data da decisão (RN-21); "Encerramento" abre o registro completo.
+$semConversao = \in_array($p['status'], ProspeccoesComponent::SEM_CONVERSAO, true);
+
+if ($semConversao) {
+    $campos['COM_PROMETHEUS_PROSPECCOES_CAMPO_CAUSA_LABEL'] = $this->escape(
+        Rotulos::valor('motivo_nao_conversao', (string) ($this->item->causa_nao_conversao ?? '')) ?: $semValor
+    );
+    $decisao = (string) ($this->item->data_decisao ?? '');
+    $campos['COM_PROMETHEUS_PROSPECCOES_DECIDIDA_EM'] = $decisao === '' ? $this->escape($semValor)
+        : HTMLHelper::_('date', $decisao, Text::_('DATE_FORMAT_LC4'), null);
+}
+
 // O Valor (RN-76) abre a origem e a conta; a trilha (RN-67), os critérios. Os dois se calculam na leitura.
 if ($this->solucao !== null) {
     $valor  = $this->solucao['valor'] ?: Text::_('COM_PROMETHEUS_PROSPECCOES_VALOR_A_CALCULAR');
@@ -84,6 +99,17 @@ $acoes    = [
         'btn-secondary',
     ],
 ];
+
+if ($semConversao) {
+    array_unshift($acoes, [
+        $this->janela(
+            $this->pagina('encerramento'),
+            Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ENCERRAMENTO', $titulo)
+        ),
+        Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_ENCERRAMENTO'),
+        'btn-secondary',
+    ]);
+}
 
 foreach ($this->abas as $aba) {
     $acoes[] = [

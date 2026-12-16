@@ -15,21 +15,32 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponen
  * percepções foram gravadas, com a marca de atraso. Na prospecção encerrada, o aviso de que só as Observações se
  * editam. Na Triagem, o aviso da decisão que encerra, que o script do componente põe abaixo do campo e mostra. Na
  * Solução técnica, o aviso da faixa máxima acima do ticket médio (RN-11), que o script põe antes do Valor. No aceite,
- * o aviso de que Aceita é status final, e o Salvar que grava e muda para Aceita de uma vez (RF-ENC-003).
+ * o aviso de que Aceita é status final, e o Salvar que grava e muda para Aceita de uma vez (RF-ENC-003); no
+ * encerramento, o mesmo para Recusada, Desistência ou Não aderente, com a causa (RN-21, decisão 3A).
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao\HtmlView $this
  */
 $acao = 'index.php?option=com_prometheus_prospeccoes&view=prospeccao&layout=secao&tmpl=component&secao='
-    . $this->secao . '&id=' . (int) $this->item->id;
+    . $this->secao . '&id=' . (int) $this->item->id . ($this->para !== '' ? '&para=' . $this->para : '');
 // O texto do Salvar quando a decisão encerra a prospecção; o script troca um pelo outro.
 $encerrar = $this->decisaoQueEncerra ? ' data-prometheus-encerrar="'
     . $this->escape(Text::_('COM_PROMETHEUS_PROSPECCOES_SALVAR_E_ENCERRAR')) . '"' : '';
 $encerram = implode(' ', ProspeccoesComponent::DECISOES_QUE_ENCERRAM);
-$salvar   = $this->secao === 'aceite' ? 'COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_ACEITE' : 'JSAVE';
+$sugestoes = (string) json_encode(ProspeccoesComponent::CAUSA_SUGERIDA);
+$salvar   = match ($this->secao) {
+    'aceite'       => Text::_('COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_ACEITE'),
+    'encerramento' => Text::sprintf('COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_ENCERRAMENTO', $this->nomeDoPara),
+    default        => Text::_('JSAVE'),
+};
+$avisoFinal = $this->soLeitura ? '' : match ($this->secao) {
+    'aceite'       => 'COM_PROMETHEUS_PROSPECCOES_ACEITE_AVISO',
+    'encerramento' => 'COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_AVISO',
+    default        => '',
+};
 ?>
-<?php if ($this->secao === 'aceite' && !$this->soLeitura) : ?>
+<?php if ($avisoFinal !== '') : ?>
     <div class="alert alert-warning m-3 mb-0" role="status">
-        <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ACEITE_AVISO'); ?>
+        <?php echo Text::_($avisoFinal); ?>
     </div>
 <?php endif; ?>
 <form action="<?php echo Route::_($acao); ?>" method="post" name="adminForm" id="item-form" class="form-validate p-3">
@@ -47,7 +58,8 @@ $salvar   = $this->secao === 'aceite' ? 'COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_AC
     <?php endif; ?>
     <?php if ($this->decisaoQueEncerra) : ?>
         <div class="alert alert-warning d-none" role="status" data-prometheus-aviso-decisao=""
-            data-prometheus-encerram="<?php echo $this->escape($encerram); ?>">
+            data-prometheus-encerram="<?php echo $this->escape($encerram); ?>"
+            data-prometheus-sugestoes="<?php echo $this->escape($sugestoes); ?>">
             <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DECISAO_AVISO'); ?>
         </div>
     <?php endif; ?>
@@ -57,7 +69,7 @@ $salvar   = $this->secao === 'aceite' ? 'COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_AC
     <div class="d-flex flex-wrap gap-2">
         <?php if (!$this->soLeitura) : ?>
             <button type="submit" class="btn btn-primary" name="task" value="prospeccao.save"<?php echo $encerrar; ?>>
-                <?php echo Text::_($salvar); ?>
+                <?php echo $this->escape($salvar); ?>
             </button>
         <?php endif; ?>
         <button type="submit" class="btn btn-secondary" name="task" value="prospeccao.cancel" formnovalidate>

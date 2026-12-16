@@ -12,6 +12,8 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\View\DadosDaProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\View\DadosDoFechamento;
+use Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao\SugestoesDaJanela;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -21,8 +23,8 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 /**
  * As páginas que a ficha abre na janela (tmpl=component, RI-09): os dados seção por seção, as empresas, a avaliação
  * de temperatura, o Valor e a trilha simplificada, a etapa já feita, o que outro componente devolve (o Histórico da
- * Auditoria), a dispensa de um requisito, a transição fora do quadro, a confirmação da transição a um status final e
- * a página de "feito", que fecha a janela.
+ * Auditoria), a dispensa de um requisito, a transição fora do quadro, o encerramento sem conversão já registrado e a
+ * página de "feito", que fecha a janela.
  */
 trait JanelasDaFicha
 {
@@ -41,9 +43,6 @@ trait JanelasDaFicha
     /** @var array<string, mixed>  O requisito que se dispensa, como o quadro o lista. */
     public array $requisito = [];
 
-    /** @var array{id: int, titulo: string, para: string, final: bool}|array{}  A transição a status final. */
-    public array $transicao = [];
-
     /** O título da janela do componente vizinho, já traduzido. */
     public string $tituloDaAba = '';
 
@@ -61,7 +60,7 @@ trait JanelasDaFicha
             'aba'       => $this->abaVizinha($entrada->getCmd('aba', '')),
             'dispensar' => $this->dispensa($entrada->getInt('requisito')),
             'excecao'   => $this->foraDoQuadro(),
-            'confirmar' => $this->confirmacao($entrada->getInt('transicao')),
+            'encerramento' => $this->encerramento(),
             'empresas', 'temperatura', 'valor', 'trilha' => null,
             default     => throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404),
         };
@@ -180,6 +179,11 @@ trait JanelasDaFicha
 
         $this->form = $this->formulario('excecao');
         $this->form->bind($this->digitado('excecao.' . $this->prospeccao['id']));
+
+        if ((string) $this->form->getValue('data_decisao') === '') {
+            $this->form->setValue('data_decisao', null, SugestoesDaJanela::hoje($this->getCurrentUser()));
+        }
+
         $campo      = $this->form->getField('para');
 
         if (!$campo instanceof ListField) {
@@ -192,26 +196,25 @@ trait JanelasDaFicha
     }
 
     /**
-     * @throws  NotAllowed         Sem a mudança de status.
-     * @throws  \RuntimeException  Transição que não sai do status atual para um final (404).
+     * O encerramento sem conversão já registrado, só para leitura (mockup): o status, a causa, a data, as lições e
+     * quem mudou o status, e quando.
+     *
+     * @throws  \RuntimeException  Prospecção que não está num status final sem conversão (404).
      */
-    private function confirmacao(int $transicao): void
+    private function encerramento(): void
     {
-        if (!$this->transita) {
-            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        if (!\in_array($this->prospeccao['status'], ProspeccoesComponent::SEM_CONVERSAO, true)) {
+            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
         }
 
-        $quadro = $this->componente()->quadro($this->prospeccao['id'], $this->prospeccao['status']);
-
-        foreach ($quadro['outras'] as $outra) {
-            if ($outra['id'] === $transicao && $outra['final']) {
-                $this->transicao = $outra;
-
-                return;
-            }
-        }
-
-        throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+        $this->dados  = ['encerramento' => DadosDoFechamento::semConversao(
+            $this->item,
+            $this->prospeccao['status'],
+            $this->datas['entradaPor'],
+            $this->datas['entrada']
+        )];
+        $this->secoes = ['encerramento'];
+        $this->setLayout('dados');
     }
 
     /**

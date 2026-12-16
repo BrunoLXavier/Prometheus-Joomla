@@ -9,6 +9,7 @@ use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Valor\Motivo;
 use Prometheus\Biblioteca\Valor\MotivoVazio;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Encerramento;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -19,8 +20,9 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 /**
  * As tarefas do quadro da etapa, cada uma com o token e a permissão dela: mudar de status pela transição do quadro
  * (core.execute.transition, RN-71 a 73), a transição fora do quadro (prometheus.transicao_excecao, só a Coordenação,
- * com motivo, RF-PRO-012) e a dispensa de um requisito (o grupo de dispensa dele, que as Regras conferem, RN-71). A
- * escrita na prospecção pega e devolve o bloqueio dela (ProspeccoesComponent::comPosse).
+ * com motivo e, para um status final sem conversão, a causa, RF-PRO-012, RN-21) e a dispensa de um requisito (o
+ * grupo de dispensa dele, que as Regras conferem, RN-71). A escrita na prospecção pega e devolve o bloqueio dela
+ * (ProspeccoesComponent::comPosse).
  */
 trait TarefasDoQuadro
 {
@@ -41,11 +43,7 @@ trait TarefasDoQuadro
             $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_STATUS_MUDOU'));
         }
 
-        // Da janela de confirmação (status final), a página que a fecha leva a mensagem à ficha.
-        $janela = $this->input->getCmd('tmpl', '') === 'component' ? '&tmpl=component&layout=fechar' : '';
-        $this->setRedirect(
-            Route::_('index.php?option=' . $this->option . '&view=ficha' . $janela . '&id=' . $id, false)
-        );
+        $this->setRedirect(Route::_('index.php?option=' . $this->option . '&view=ficha&id=' . $id, false));
     }
 
     public function foraDoQuadro(): void
@@ -58,17 +56,33 @@ trait TarefasDoQuadro
         $para  = (string) preg_replace('/[^a-z_]/', '', (string) ($dados['para'] ?? ''));
         $feito = false;
 
+        $digitado = [];
+
+        foreach (['motivo', 'causa_nao_conversao', 'data_decisao', 'licoes_aprendidas'] as $campo) {
+            $digitado[$campo] = trim((string) ($dados[$campo] ?? ''));
+        }
+
         try {
-            $motivo = new Motivo((string) ($dados['motivo'] ?? ''));
-            $feito  = $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()
-                ->transicaoForaDoQuadro()->executar($id, $para, $motivo, $usuario));
+            $motivo = new Motivo($digitado['motivo']);
+            $mudar  = function (ProspeccoesComponent $c, int $usuario) use ($id, $para, $motivo, $digitado): void {
+                // Para um status final sem conversão, a causa e a data vão antes, na mesma transação (RN-21).
+                if (\in_array($para, ProspeccoesComponent::SEM_CONVERSAO, true)) {
+                    $c->casos()->encerrar()->registrar($id, self::encerramento($digitado), $usuario);
+                }
+
+                $c->casos()->transicaoForaDoQuadro()->executar($id, $para, $motivo, $usuario);
+            };
+            $feito  = $this->naProspeccao($id, function (ProspeccoesComponent $c, int $usuario) use ($mudar): void {
+                $c->casos()->transacao()->executar(function () use ($mudar, $c, $usuario): void {
+                    $mudar($c, $usuario);
+                });
+            });
         } catch (MotivoVazio $e) {
             Idioma::carregar();
             $this->app->enqueueMessage(MensagemDaRecusa::de($e), 'error');
         }
 
-        $digitado = (string) ($dados['motivo'] ?? '');
-        $this->guardarDigitado('excecao.' . $id, ['para' => $para, 'motivo' => $digitado], $feito);
+        $this->guardarDigitado('excecao.' . $id, ['para' => $para] + $digitado, $feito);
         $this->voltarDoQuadro($id, $feito, 'excecao', 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_FEITA');
     }
 
@@ -105,6 +119,24 @@ trait TarefasDoQuadro
             'dispensar&requisito=' . $requisito,
             'COM_PROMETHEUS_PROSPECCOES_DISPENSA_FEITA'
         );
+    }
+
+    /**
+     * O encerramento digitado na transição fora do quadro; a data só no formato AAAA-MM-DD (o calendário envia o da
+     * tela, que o filtro do Joomla converteria errado).
+     *
+     * @param   array<string, string>  $digitado  Os campos da janela.
+     */
+    private static function encerramento(array $digitado): Encerramento
+    {
+        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $digitado['data_decisao']);
+
+        return new Encerramento([
+            'causa'       => $digitado['causa_nao_conversao'],
+            'dataDecisao' => $data !== false && $data->format('Y-m-d') === $digitado['data_decisao']
+                ? $digitado['data_decisao'] : '',
+            'licoes'      => $digitado['licoes_aprendidas'],
+        ]);
     }
 
     /**

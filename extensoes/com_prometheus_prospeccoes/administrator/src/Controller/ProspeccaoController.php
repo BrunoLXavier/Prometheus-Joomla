@@ -6,6 +6,7 @@ use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
@@ -123,7 +124,9 @@ class ProspeccaoController extends ControladorDeFicha
      */
     protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
     {
-        return parent::getRedirectToItemAppend($recordId, $urlVar) . '&secao=' . $this->secaoPedida();
+        $para = $this->secaoPedida() === 'encerramento' ? '&para=' . $this->paraPedido() : '';
+
+        return parent::getRedirectToItemAppend($recordId, $urlVar) . '&secao=' . $this->secaoPedida() . $para;
     }
 
     /**
@@ -172,10 +175,18 @@ class ProspeccaoController extends ControladorDeFicha
     }
 
     /**
+     * @return  string  Na janela de encerramento, o status final a que ela leva (para=).
+     */
+    private function paraPedido(): string
+    {
+        return (string) preg_replace('/[^a-z_]/', '', $this->input->getCmd('para', ''));
+    }
+
+    /**
      * O que a seção grava além dos campos dela, na mesma transação: as pessoas ou as empresas vinculadas; o instante
      * das percepções, no registro da apresentação; a temperatura, depois das respostas; a decisão da Coordenação; a
-     * faixa da estimativa e o aviso do ticket a mandar; as fontes de receita; os parceiros de PD&I; o aceite, que muda
-     * para Aceita.
+     * faixa da estimativa e o aviso do ticket a mandar; as fontes de receita; os parceiros de PD&I; o aceite e o
+     * encerramento sem conversão, que mudam para o status final.
      *
      * @param   array{dados: array<string, mixed>, apresentacao: ?RegistroDaApresentacao, decisao: string}  $antes  O
      *          que veio do formulário, a apresentação e a decisão como estavam antes da gravação.
@@ -206,7 +217,8 @@ class ProspeccaoController extends ControladorDeFicha
                 ->executar($id, $this->linhasFiltradas($dados, 'fontes'), $usuario),
             'proposta'     => $casos->registrarProposta()
                 ->executar($id, $this->linhasFiltradas($dados, 'parceiros'), $usuario),
-            'aceite'       => $this->aceitar($id),
+            'aceite'       => $this->mudarPelaJanela($id, Etapas::ACEITA),
+            'encerramento' => $this->mudarPelaJanela($id, $this->paraPedido()),
             default        => null,
         };
 
