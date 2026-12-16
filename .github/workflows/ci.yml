@@ -160,6 +160,11 @@ jobs:
           docker exec -u www-data -e BD_HOST -e BD_SENHA -e BD_NOME -e PREPARAR_INTEGRACAO_APAGAR -e PACOTE_ANTERIOR \
             joomla sh -c 'umask 022 && ferramentas/preparar-integracao.sh'
 
+      - name: certificado-ptax
+        # O certificado do servidor https falso do PtaxTest, na confiança do sistema do contêiner (como root; nenhum
+        # arquivo do Joomla muda).
+        run: docker exec joomla ferramentas/confiar-certificado-ptax.sh
+
       - name: phpunit-integracao
         run: |
           docker exec -u www-data joomla \
