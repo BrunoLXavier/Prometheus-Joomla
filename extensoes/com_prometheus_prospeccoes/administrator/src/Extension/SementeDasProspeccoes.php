@@ -10,6 +10,7 @@ use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoServic
 use Prometheus\Component\Configuracao\Administrator\Extension\ItemDaSemente;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\DecisaoDaCoordenacao as Decisao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\SolucaoTecnicaJoomla as Solucao;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla as Temperatura;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -110,6 +111,16 @@ final class SementeDasProspeccoes
         ],
         Temperatura::PONTOS_RESPOSTA => [
             'por_codigo', 'baixa=0; media=1; alta=2', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_PONTOS_RESPOSTA',
+        ],
+        Solucao::VALOR_MAXIMO => [
+            'dinheiro', '200000.00', 'RN-67', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_TRILHA_VALOR_MAXIMO',
+        ],
+        Solucao::PRAZO_MAXIMO => [
+            'inteiro', '6', 'RN-67', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_TRILHA_PRAZO_MAXIMO',
+        ],
+        // O Administrador pode já ter criado este pelas Regras: a semente só dá a vigência a quem não tem nenhuma.
+        Solucao::MINIMO_SEM_JUSTIFICATIVA => [
+            'dinheiro', '200000.00', 'RN-12', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_MINIMO_SEM_JUSTIFICATIVA',
         ],
     ];
 

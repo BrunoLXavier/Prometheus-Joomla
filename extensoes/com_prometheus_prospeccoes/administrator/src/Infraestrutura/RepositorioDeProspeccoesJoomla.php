@@ -116,6 +116,7 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
             'linkCanal'     => trim((string) $linha->link_canal),
             'decisao'       => (string) $linha->decisao_aderencia,
             'justificativa' => (string) $linha->justificativa_aderencia,
+            'solucaoTecnica' => (new SolucaoTecnicaJoomla())->daLinha($linha),
         ], LinhaDaFicha::registroDaApresentacao($linha));
     }
 

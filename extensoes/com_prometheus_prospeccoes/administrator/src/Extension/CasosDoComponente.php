@@ -18,6 +18,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarApresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarEstimativa;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TransicaoForaDoQuadro;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrilhaDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
@@ -94,6 +95,11 @@ final class CasosDoComponente
         return new RegistrarApresentacao($this->portas());
     }
 
+    public function registrarEstimativa(): RegistrarEstimativa
+    {
+        return new RegistrarEstimativa($this->portas());
+    }
+
     public function gravarLigacoes(): GravarLigacoes
     {
         return new GravarLigacoes(new LigacoesDaProspeccaoJoomla($this->db), $this->portas());
@@ -112,11 +118,16 @@ final class CasosDoComponente
         return new RepositorioDeProspeccoesJoomla($this->db, new EmpresasJoomla(), $this->estagios);
     }
 
+    public function fluxo(): FluxoJoomla
+    {
+        return new FluxoJoomla($this->db, $this->estagios);
+    }
+
     private function portas(): PortasDaProspeccao
     {
         return new PortasDaProspeccao(
             $this->repositorio(),
-            new FluxoJoomla($this->db, $this->estagios),
+            $this->fluxo(),
             new VizinhosDaProspeccao(
                 new DispensasJoomla(),
                 new EmpresasJoomla(),

@@ -47,7 +47,10 @@ final class SementeDosRequisitos
 
     /** Transição => os requisitos que a trilha simplificada dispensa. */
     private const DISPENSAVEIS_PELA_TRILHA = [
-        Etapas::DEMANDAS_IDENTIFICADAS . '>' . Etapas::DEFINIR_FOMENTO => SolucaoTecnica::DISPENSAVEIS_PELA_TRILHA,
+        Etapas::APRESENTACAO . '>' . Etapas::DEMANDAS_IDENTIFICADAS
+            => RequisitosDaApresentacao::DISPENSAVEIS_PELA_TRILHA,
+        Etapas::DEMANDAS_IDENTIFICADAS . '>' . Etapas::DEFINIR_FOMENTO
+            => SolucaoTecnica::DISPENSAVEIS_PELA_TRILHA,
     ];
 
     public function __construct(

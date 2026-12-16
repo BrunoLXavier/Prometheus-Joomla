@@ -57,7 +57,8 @@ final class FeitosDoQuadro
             );
         }
 
-        return array_map(fn (string $texto) => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8'), $feitos);
+        return array_map(fn (string $texto) => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8'), $feitos)
+            + (new SolucaoTecnicaNaTela())->feitos($id);
     }
 
     /**

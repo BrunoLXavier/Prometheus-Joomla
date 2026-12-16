@@ -6,7 +6,8 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
  * O registro da apresentação ou visita (RF-APR-001, RN-53, C16): o formato, a data, as percepções e oportunidades e
  * o instante em que o servidor as gravou, a data da visita e os ambientes visitados e a data do resumo à empresa.
  * Completo com formato, data e percepções; qualquer formato diferente de "on-line" é presencial e pede também a data
- * da visita e os ambientes (decisão 4C). O resumo à empresa é outro requisito (RequisitosDaApresentacao). As
+ * da visita e os ambientes (decisão 4C), que são outro requisito, como o resumo à empresa (RequisitosDaApresentacao),
+ * porque a trilha simplificada os dispensa (RN-67). As
  * percepções gravadas depois do dia da apresentação (em America/Sao_Paulo) ganham a marca de atraso, que fica no
  * registro. As datas não são futuras.
  */
@@ -51,8 +52,15 @@ final class RegistroDaApresentacao
 
     public function completo(): bool
     {
-        return $this->formato !== '' && $this->data !== '' && $this->percepcoes !== ''
-            && (!$this->presencial() || ($this->visita !== '' && $this->ambientes !== ''));
+        return $this->formato !== '' && $this->data !== '' && $this->percepcoes !== '';
+    }
+
+    /**
+     * Se a data da visita e os ambientes visitados estão gravados (pedidos só fora do on-line).
+     */
+    public function visitaRegistrada(): bool
+    {
+        return $this->visita !== '' && $this->ambientes !== '';
     }
 
     /**

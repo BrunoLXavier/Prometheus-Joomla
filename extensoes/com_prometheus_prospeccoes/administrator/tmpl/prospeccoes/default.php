@@ -20,6 +20,10 @@ $ordem    = $this->escape((string) $this->state->get('list.ordering'));
 $direcao  = $this->escape((string) $this->state->get('list.direction'));
 $ficha    = 'index.php?option=com_prometheus_prospeccoes&view=ficha&id=';
 $semValor = Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_VALOR');
+// O Valor e a trilha simplificada se calculam na leitura (RN-76, RN-67).
+$aCalcular    = Text::_('COM_PROMETHEUS_PROSPECCOES_VALOR_A_CALCULAR');
+$simplificada = Text::_('COM_PROMETHEUS_PROSPECCOES_TRILHA_SIMPLIFICADA');
+$completa     = Text::_('COM_PROMETHEUS_PROSPECCOES_TRILHA_COMPLETA');
 $finais   = ['aceita' => 'bg-success', 'recusada' => 'bg-secondary', 'desistencia' => 'bg-secondary',
     'nao_aderente' => 'bg-secondary'];
 // Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
@@ -90,6 +94,24 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 $ordem
                             ); ?>
                         </th>
+                        <th scope="col" class="text-md-end">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_PROSPECCOES_COLUNA_VALOR',
+                                'valor_da_prospeccao',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
+                                'COM_PROMETHEUS_PROSPECCOES_COLUNA_TRILHA',
+                                'na_trilha',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
                         <th scope="col">
                             <?php echo HTMLHelper::_(
                                 'searchtools.sort',
@@ -150,6 +172,20 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_COLUNA_TEMPERATURA'); ?>
                             </span>
                             <?php echo $this->escape($item->rotuloTemp ?: $semValor); ?>
+                        </td>
+                        <td class="d-block d-md-table-cell text-md-end">
+                            <span class="d-md-none fw-bold">
+                                <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_COLUNA_VALOR'); ?>
+                            </span>
+                            <?php echo $this->escape($item->solucao['valor'] ?: $aCalcular); ?>
+                        </td>
+                        <td class="d-block d-md-table-cell">
+                            <span class="d-md-none fw-bold">
+                                <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_COLUNA_TRILHA'); ?>
+                            </span>
+                            <span class="badge <?php echo $item->solucao['trilha'] ? 'bg-success' : 'bg-secondary'; ?>">
+                                <?php echo $item->solucao['trilha'] ? $simplificada : $completa; ?>
+                            </span>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">

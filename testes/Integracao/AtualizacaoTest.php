@@ -39,10 +39,13 @@ final class AtualizacaoTest extends TestCase
         'prometheus_regras_dispensa' => ['motivo_inativacao', 'checked_out', 'checked_out_time'],
     ];
 
-    /** As colunas que a atualização acrescenta, nulas nas linhas antigas (3.14 e decisão 6C). */
+    /** As colunas que a atualização acrescenta, nulas nas linhas antigas (3.14, decisão 6C e 3.21). */
     private const NOVAS = [
         'prometheus_demandas_resposta_item'     => ['pontos_aderencia', 'pontos_area', 'pontos_natureza'],
-        'prometheus_prospeccoes_prospeccao'     => ['observacoes'],
+        'prometheus_prospeccoes_prospeccao'     => ['faixa_minima_valor', 'faixa_minima_moeda', 'faixa_minima_cotacao',
+            'faixa_minima_data_cotacao', 'faixa_maxima_valor', 'faixa_maxima_moeda', 'faixa_maxima_cotacao',
+            'faixa_maxima_data_cotacao', 'prazo_meses', 'data_apresentacao_formal', 'justificativa_estrategica',
+            'faixa_avisada', 'contratacao', 'potencial_pi', 'observacoes'],
         'prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha'],
     ];
 

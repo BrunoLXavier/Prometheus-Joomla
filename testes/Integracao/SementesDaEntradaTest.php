@@ -24,7 +24,7 @@ final class SementesDaEntradaTest extends TesteComBanco
             'questionario_respondido', 'area_e_natureza', 'decisao_da_coordenacao', 'lider_com_delegacao_aceita'],
         'triagem>nao_aderente'               => ['encaminhamento_na_justificativa'],
         'apresentacao>demandas_identificadas' => ['apresentacao_registrada', 'pasta_e_canal', 'lider_designado',
-            'temperatura_calculada', 'resumo_a_empresa'],
+            'temperatura_calculada', 'resumo_a_empresa', 'visita_e_ambientes'],
         'demandas_identificadas>definir_fomento' => ['estimativa_rapida', 'data_apresentacao_formal',
             'justificativa_estrategica'],
         'definir_fomento>proposta_em_elaboracao' => ['contratacao_definida', 'papel_de_cada_empresa',

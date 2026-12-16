@@ -97,13 +97,14 @@ class DinheiroField extends FormField
      * @param   string|null    $group  Grupo do campo.
      * @param   Registry|null  $input  Todos os dados.
      *
-     * @return  array<string, string>|string  As partes aparadas, valor e cotação com ponto; vazio se nada foi digitado.
+     * @return  array<string, string>|string  As partes aparadas, valor e cotação com ponto; vazio sem o valor (a moeda
+     *                                         vem sempre escolhida e, sozinha, não é dinheiro).
      */
     public function filter($value, $group = null, ?Registry $input = null)
     {
         $partes = $this->partes($value);
 
-        if (implode('', $partes) === '') {
+        if ($partes['valor'] === '') {
             return '';
         }
 
@@ -125,7 +126,7 @@ class DinheiroField extends FormField
         $valido = parent::validate($value, $group, $input);
         $partes = $this->partes($value);
 
-        if ($valido !== true || implode('', $partes) === '') {
+        if ($valido !== true || $partes['valor'] === '') {
             return $valido;
         }
 
@@ -214,6 +215,11 @@ class DinheiroField extends FormField
     {
         $xml = $this->xml($nome, 'text', $rotulo);
         $xml->addAttribute('inputmode', 'decimal');
+
+        // O valor de um campo de dinheiro obrigatório: a tela o marca e a barra de preenchimento o conta.
+        if ($nome === 'valor' && $this->required) {
+            $xml->addAttribute('required', 'true');
+        }
 
         // $atual já vem com ponto (do banco ou do filter() de uma gravação recusada).
         return $this->subcampo($xml, NumeroNoIdioma::paraTela($atual, $casas));

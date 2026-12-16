@@ -78,6 +78,13 @@ class HtmlView extends BaseHtmlView
     public bool $excecao = false;
 
     /**
+     * @var array{valor: string, minima: string, maxima: string, base: string, trilha: bool,
+     *            criterios: array<string, array{naProspeccao: string, limite: string, atende: bool}>}|null
+     *      O Valor e a trilha simplificada, calculados na leitura; null sem a moeda base.
+     */
+    public ?array $solucao = null;
+
+    /**
      * @param   string|null  $tpl  Sublayout.
      *
      * @throws  \RuntimeException  Prospecção que não existe (404).
@@ -104,6 +111,7 @@ class HtmlView extends BaseHtmlView
         $this->excecao    = $usuario->authorise('prometheus.transicao_excecao', ProspeccoesComponent::OPCAO)
             && $componente->destinosDaExcecao($prospeccao['status']) !== [];
         $this->datas      = DatasDasEtapas::daProspeccao($componente, $id, $prospeccao['etapa']);
+        $this->solucao    = $componente->solucaoNaTela()->doId($id);
         $this->getDocument()->getWebAssetManager()->useScript('joomla.dialog-autocreate');
 
         if ($this->getLayout() !== 'default') {

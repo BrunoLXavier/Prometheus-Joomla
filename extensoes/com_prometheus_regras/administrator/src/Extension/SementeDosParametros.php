@@ -105,7 +105,12 @@ final class SementeDosParametros
 
         $existe = $tabela->load(['codigo' => $codigo]);
 
-        if (!$existe && !$tabela->save(['codigo' => $codigo, 'nome' => $nome, 'regra' => $regra, 'tipo' => $tipo])) {
+        // Parâmetro em dinheiro nasce na moeda base vigente (RD-15): sem moeda, a vigência nova seria recusada.
+        $moeda = $tipo === 'dinheiro'
+            ? $this->parametros->porCodigo('moeda_base')->valorEm($this->relogio->agora()) : null;
+        $linha = ['codigo' => $codigo, 'nome' => $nome, 'regra' => $regra, 'tipo' => $tipo, 'moeda' => $moeda];
+
+        if (!$existe && !$tabela->save($linha)) {
             throw new \RuntimeException($codigo);
         }
 

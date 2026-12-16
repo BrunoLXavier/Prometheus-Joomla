@@ -10,9 +10,9 @@ use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
- * O cabeçalho curto da ficha (RF-PRO-007): empresa, status, Líder, área e temperatura (que abre a avaliação), e as
- * janelas dos dados, das empresas, do que outros componentes devolvem (o Histórico) e, para a Coordenação, a
- * transição fora do quadro.
+ * O cabeçalho curto da ficha (RF-PRO-007): empresa, status, Líder, área, temperatura (que abre a avaliação), Valor e
+ * trilha simplificada (que abrem a conta e os critérios), e as janelas dos dados, das empresas, do que outros
+ * componentes devolvem (o Histórico) e, para a Coordenação, a transição fora do quadro.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -50,6 +50,25 @@ $campos   = [
             Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_TEMPERATURA', $p['identificacao'])
         ) . '>' . $this->escape(Rotulos::valor('temperatura', $p['temperatura']) ?: $semValor) . '</button>',
 ];
+
+// O Valor (RN-76) abre a origem e a conta; a trilha (RN-67), os critérios. Os dois se calculam na leitura.
+if ($this->solucao !== null) {
+    $valor  = $this->solucao['valor'] ?: Text::_('COM_PROMETHEUS_PROSPECCOES_VALOR_A_CALCULAR');
+    $trilha = $this->solucao['trilha']
+        ? '<span class="badge bg-success">' . Text::_('COM_PROMETHEUS_PROSPECCOES_TRILHA_SIMPLIFICADA') . '</span>'
+        : '<span class="badge bg-secondary">' . Text::_('COM_PROMETHEUS_PROSPECCOES_TRILHA_COMPLETA') . '</span>';
+    $campos['COM_PROMETHEUS_PROSPECCOES_CAMPO_VALOR_LABEL'] = '<button type="button" '
+        . 'class="btn btn-link p-0 align-baseline" ' . $this->janela(
+            $this->pagina('valor'),
+            Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_VALOR', $p['identificacao'])
+        ) . '>' . $this->escape($valor) . '</button>';
+    $campos['COM_PROMETHEUS_PROSPECCOES_COLUNA_TRILHA'] = '<button type="button" '
+        . 'class="btn btn-link p-0 align-baseline" ' . $this->janela(
+            $this->pagina('trilha'),
+            Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_TRILHA', $p['identificacao'])
+        ) . '>' . $trilha . '</button>';
+}
+
 $titulo   = $p['identificacao'];
 $empresas = 1 + \count((array) $this->item->empresas);
 // Botão => [atributos da janela, rótulo já traduzido e escapado, classe].

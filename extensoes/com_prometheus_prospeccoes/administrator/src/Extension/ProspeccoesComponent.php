@@ -17,7 +17,6 @@ use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\ProspeccoesAceitasDaRaizEvent;
-use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\Dependencia;
@@ -148,12 +147,8 @@ class ProspeccoesComponent extends MVCComponent implements
         }
 
         $this->carregarIdioma();
-        $id        = $event->getIdDoRegistro();
-        $cumpridos = RequisitosDasTransicoes::cumpridos($this->casos()->repositorio()->foto($id));
-
-        foreach ($event->codigosDe(self::OPCAO) as $codigo) {
-            $event->addResult(RequisitosDasTransicoes::resposta($id, $codigo, $cumpridos[$codigo] ?? false));
-        }
+        $id = $event->getIdDoRegistro();
+        RequisitosDasTransicoes::responder($event, $id, $this->casos()->repositorio()->foto($id));
     }
 
     public function dependenciasDoRegistro(DependenciasDoRegistroEvent $event): void

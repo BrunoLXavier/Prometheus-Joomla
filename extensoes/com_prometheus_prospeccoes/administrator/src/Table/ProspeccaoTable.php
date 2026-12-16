@@ -26,11 +26,12 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     public const FIXOS = ['codigo', 'numero_cliente', 'ano', 'data_abertura', 'empresa_id', 'lider_id', 'demanda_id',
         'porta_entrada', 'temperatura', 'resultado_aderencia', 'trl_inicial', 'situacao', 'created', 'created_by',
         'percepcoes_registradas_em', 'temperatura_soma', 'temperatura_fator', 'temperatura_pontos',
-        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento'];
+        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento', 'faixa_avisada', 'contratacao',
+        'potencial_pi'];
 
     /** Os textos longos e o limite de caracteres de cada um. */
     private const TEXTOS = ['justificativa_aderencia' => 2000, 'ambientes_visitados' => 2000,
-        'percepcoes_oportunidades' => 2000, 'observacoes' => 4000];
+        'percepcoes_oportunidades' => 2000, 'observacoes' => 4000, 'justificativa_estrategica' => 2000];
 
     /** As respostas da avaliação de temperatura, de 0 a 2 pontos ou vazias. */
     private const RESPOSTAS = ['temperatura_q1', 'temperatura_q2', 'temperatura_q3', 'temperatura_q4',
@@ -95,8 +96,9 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
         $textos = $this->textosNoLimite();
         $links  = $this->linksSeguros();
         $datas  = $this->datasValidas();
+        $prazo  = $this->prazoValido();
 
-        return $textos && $links && $datas;
+        return $textos && $links && $datas && $prazo;
     }
 
     private function textosNoLimite(): bool
@@ -123,12 +125,12 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     }
 
     /**
-     * As datas da apresentação (C16) chegam do calendário como AAAA-MM-DD, com ou sem hora, e se gravam só com o dia;
-     * vazias, nulas. Se não são futuras, o caso de uso confere.
+     * As datas da apresentação (C16) e a da apresentação formal chegam do calendário como AAAA-MM-DD, com ou sem
+     * hora, e se gravam só com o dia; vazias, nulas. Se não são futuras, o caso de uso confere.
      */
     private function datasValidas(): bool
     {
-        foreach (['data_apresentacao', 'data_visita', 'data_resumo_cliente'] as $campo) {
+        foreach (['data_apresentacao', 'data_visita', 'data_resumo_cliente', 'data_apresentacao_formal'] as $campo) {
             $data = trim((string) $this->$campo);
 
             if ($data !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}(?:[ T][\d:]+)?$/', $data)) {
@@ -137,6 +139,22 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
 
             $this->$campo = $data === '' ? null : substr($data, 0, 10);
         }
+
+        return true;
+    }
+
+    /**
+     * O prazo da estimativa rápida, em meses: inteiro positivo (o campo da tela é numérico); vazio, nulo.
+     */
+    private function prazoValido(): bool
+    {
+        $prazo = trim((string) $this->prazo_meses);
+
+        if ($prazo !== '' && (!ctype_digit($prazo) || (int) $prazo < 1 || (int) $prazo > 65535)) {
+            return false;
+        }
+
+        $this->prazo_meses = $prazo === '' ? null : (int) $prazo;
 
         return true;
     }

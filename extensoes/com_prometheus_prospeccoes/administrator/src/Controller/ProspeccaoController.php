@@ -197,6 +197,7 @@ class ProspeccaoController extends ControladorDeFicha
             'temperatura'  => $casos->avaliarTemperatura()->depoisDasRespostas($id, $usuario),
             'qualificacao' => $this->componente()->avisarMudanca($id),
             'triagem'      => $this->decidir($id, $antes['decisao']),
+            'solucao_tecnica' => $casos->registrarEstimativa()->executar($id),
             default        => null,
         };
 

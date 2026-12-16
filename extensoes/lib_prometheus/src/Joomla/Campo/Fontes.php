@@ -3,6 +3,7 @@
 namespace Prometheus\Biblioteca\Joomla\Campo;
 
 use Joomla\CMS\Factory;
+use Prometheus\Biblioteca\Valor\Moeda;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -26,6 +27,19 @@ final class Fontes
         $componente = Factory::getApplication()->bootComponent(self::CONFIGURACAO);
 
         return $componente instanceof FonteDosCampos ? $componente : null;
+    }
+
+    /**
+     * @return  Moeda|null  A moeda base vigente; null sem a Configuração, sem o parâmetro moeda_base vigente ou com
+     *                      a moeda fora do cadastro (quem chama trata como "sem moeda base").
+     */
+    public static function moedaBase(): ?Moeda
+    {
+        try {
+            return self::dosCampos()?->moedaBase();
+        } catch (\DomainException) {
+            return null;
+        }
     }
 
     /**

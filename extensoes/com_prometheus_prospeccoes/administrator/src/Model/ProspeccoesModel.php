@@ -10,21 +10,25 @@ use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\SolucaoTecnicaNaConsulta;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Lista Prospecções (RF-PRO-001, RN-04): identificação, empresa, etapa, Líder, temperatura, área e atualizada em, com
- * os filtros e a busca por identificação, empresa e Líder. O status é o estágio do com_workflow.
+ * Lista Prospecções (RF-PRO-001, RN-04): identificação, empresa, etapa, Líder, temperatura, área, Valor, trilha
+ * simplificada e atualizada em, com os filtros e a busca por identificação, empresa e Líder. O status é o estágio do
+ * com_workflow; o Valor e a trilha se calculam na consulta, para ordenar e filtrar.
  */
 class ProspeccoesModel extends ModeloDeLista
 {
     protected const string OPCAO = ProspeccoesComponent::OPCAO;
 
     private const ORDENAVEIS = ['a.modified', 'a.codigo', 'a.empresa_id', 's.ordering', 'a.lider_id',
-        'a.temperatura', 'a.area'];
+        'a.temperatura', 'a.area', 'valor_da_prospeccao', 'na_trilha'];
+
+    private const TRILHAS = ['simplificada' => 1, 'completa' => 0];
 
     /** As colunas que mostram um nome ou um rótulo: ordenam pelo texto exibido, não pelo id ou pelo código. */
     private const PELO_TEXTO = ['a.empresa_id', 'a.lider_id', 'a.area', 'a.temperatura'];
@@ -49,7 +53,7 @@ class ProspeccoesModel extends ModeloDeLista
     protected function getStoreId($id = '')
     {
         $filtros = ['search', 'etapa', 'lider_id', 'area', 'temperatura', 'empresa_id', 'porta_entrada', 'situacao',
-            'atualizada'];
+            'atualizada', 'trilha'];
 
         foreach ($filtros as $f) {
             $id .= ':' . $this->getState('filter.' . $f);
@@ -66,12 +70,14 @@ class ProspeccoesModel extends ModeloDeLista
         $ordem     = (string) $this->getState('list.ordering');
         $ordem     = \in_array($ordem, self::ORDENAVEIS, true) ? $ordem : self::ORDENAVEIS[0];
         $direcao   = strtoupper((string) $this->getState('list.direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+        $solucao   = new SolucaoTecnicaNaConsulta($db);
 
         // A inativação ainda não se oferece nas prospecções: a lista mostra as ativas.
         $consulta = $db->createQuery()
             ->select($db->quoteName(['a.id', 'a.codigo', 'a.numero_cliente', 'a.ano', 'a.empresa_id', 'a.lider_id']))
             ->select($db->quoteName(['a.area', 'a.temperatura', 'a.modified', 'a.situacao', 'a.checked_out']))
             ->select($db->quoteName('a.checked_out_time'))
+            ->select($solucao->colunas())
             ->select(
                 $db->quoteName(['w.stage_id', 'u.name'], ['estagio', 'editor'])
             )
@@ -88,6 +94,7 @@ class ProspeccoesModel extends ModeloDeLista
             ->order($this->ordenacao($ordem) . ' ' . $direcao);
 
         $this->filtrar($consulta);
+        $this->filtrarTrilha($consulta, $solucao->trilha());
         $this->filtrarSituacao($consulta);
         $this->filtrarAtualizada($consulta);
         $this->buscar($consulta);
@@ -99,9 +106,11 @@ class ProspeccoesModel extends ModeloDeLista
     {
         $itens      = parent::getItems() ?: [];
         $componente = Factory::getApplication()->bootComponent(self::OPCAO);
+        $tela       = $componente instanceof ProspeccoesComponent ? $componente->solucaoNaTela() : null;
 
         foreach ($itens as $item) {
-            $item->status = $componente instanceof ProspeccoesComponent
+            $item->solucao       = $tela?->daLinha($item) ?? ['valor' => '', 'trilha' => false];
+            $item->status        = $componente instanceof ProspeccoesComponent
                 ? (string) $componente->statusDoEstagio((int) $item->estagio) : '';
             $item->identificacao = $componente instanceof ProspeccoesComponent
                 ? $componente->consulta()->identificacao($item) : (string) $item->codigo;
@@ -135,6 +144,18 @@ class ProspeccoesModel extends ModeloDeLista
 
         if ($etapa !== '' && $componente instanceof ProspeccoesComponent) {
             $consulta->whereIn($db->quoteName('w.stage_id'), $componente->estagiosDaEtapa($etapa) ?: [0]);
+        }
+    }
+
+    /**
+     * Simplificada ou Completa: a trilha calculada agora, pelos mesmos critérios da tela.
+     */
+    private function filtrarTrilha(QueryInterface $consulta, string $naTrilha): void
+    {
+        $trilha = (string) $this->getState('filter.trilha');
+
+        if (\array_key_exists($trilha, self::TRILHAS)) {
+            $consulta->where('(' . $naTrilha . ') = ' . self::TRILHAS[$trilha]);
         }
     }
 

@@ -7,6 +7,8 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Campo\ColunasDoDinheiro;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeFicha;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
@@ -28,8 +30,11 @@ class ProspeccaoModel extends ModeloDeFicha
 
     public const SECOES = [
         'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
-        'temperatura', 'observacoes',
+        'temperatura', 'solucao_tecnica', 'observacoes',
     ];
+
+    /** Os campos de dinheiro (DinheiroField), cada um em quatro colunas (ColunasDoDinheiro). */
+    private const DINHEIRO = ['faixa_minima', 'faixa_maxima'];
 
     /** Campo => ação de que depende. */
     private const CAMPOS_COM_ACAO = [
@@ -113,6 +118,10 @@ class ProspeccaoModel extends ModeloDeFicha
             $item->$lista = array_values(array_filter(explode(',', (string) $item->$lista)));
         }
 
+        foreach (self::DINHEIRO as $campo) {
+            $item->$campo = ColunasDoDinheiro::dasColunas($item, $campo);
+        }
+
         $pessoa         = ['colaborador_id', 'contato_id', 'ponto_focal', 'grupo'];
         $item->pessoas  = $this->linhas('pessoa', $pessoa, (int) $item->id);
         $item->empresas = $this->linhas('empresa', ['empresa_id', 'papel'], (int) $item->id);
@@ -123,7 +132,7 @@ class ProspeccaoModel extends ModeloDeFicha
     /**
      * Fora do on-line, a data da visita e os ambientes são obrigatórios (decisão 4C): os campos nascem obrigatórios
      * e escondidos pelo showon quando o formato é on-line (o campo escondido não vai no envio), e a conferência
-     * tira a obrigação de quem o grava on-line.
+     * tira a obrigação de quem o grava on-line e da prospecção na trilha simplificada, que os dispensa (RN-67).
      *
      * @param   Form                       $form   Formulário.
      * @param   array<string, mixed>       $data   Dados enviados.
@@ -134,8 +143,9 @@ class ProspeccaoModel extends ModeloDeFicha
     public function validate($form, $data, $group = null)
     {
         $formato = (string) ($data['formato_apresentacao'] ?? '');
+        $id      = (int) ($data['id'] ?? 0);
 
-        if (!$this->componente()->formatoPresencial($formato)) {
+        if (!$this->componente()->formatoPresencial($formato) || $this->componente()->visitaDispensadaPelaTrilha($id)) {
             foreach (['data_visita', 'ambientes_visitados'] as $campo) {
                 $form->setFieldAttribute($campo, 'required', 'false');
             }
@@ -180,6 +190,11 @@ class ProspeccaoModel extends ModeloDeFicha
             $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_AGENTE_INATIVO'));
 
             return false;
+        }
+
+        foreach (array_intersect(self::DINHEIRO, array_keys($daSecao)) as $campo) {
+            $daSecao += ColunasDoDinheiro::paraColunas($campo, $daSecao[$campo], $this->moedaBase());
+            unset($daSecao[$campo]);
         }
 
         return parent::save(array_diff_key($daSecao, array_flip([...ProspeccaoTable::FIXOS, 'pessoas', 'empresas'])));
@@ -229,6 +244,15 @@ class ProspeccaoModel extends ModeloDeFicha
 
         return $colaboradores instanceof ColaboradoresService
             && ($colaboradores->colaborador($agente)['situacao'] ?? '') === 'ativo';
+    }
+
+    /**
+     * @return  string  O código da moeda base, que fica sem cotação; '' sem a Configuração (o DinheiroField já recusou
+     *                  o envio).
+     */
+    private function moedaBase(): string
+    {
+        return Fontes::moedaBase()->codigoIso ?? '';
     }
 
     private function componente(): ProspeccoesComponent

@@ -110,15 +110,17 @@ final class RequisitosTest extends TestCase
             Apresentacao::PASTA_E_CANAL           => false,
             Apresentacao::LIDER_DESIGNADO         => false,
             Apresentacao::TEMPERATURA_CALCULADA   => false,
+            Apresentacao::VISITA_E_AMBIENTES      => true,
         ], Apresentacao::cumpridos($foto));
     }
 
     #[Test]
-    #[TestDox('RF-APR-001: a apresentação presencial sem a visita não está registrada')]
+    #[TestDox('RF-APR-001: a apresentação presencial sem a visita deixa a visita e os ambientes por fazer')]
     public function presencialSemVisita(): void
     {
         $foto = Fotos::de(['apresentacao' => Fotos::apresentacao(['ambientes' => ' '])]);
 
-        self::assertFalse(Apresentacao::cumpridos($foto)[Apresentacao::APRESENTACAO_REGISTRADA]);
+        self::assertTrue(Apresentacao::cumpridos($foto)[Apresentacao::APRESENTACAO_REGISTRADA]);
+        self::assertFalse(Apresentacao::cumpridos($foto)[Apresentacao::VISITA_E_AMBIENTES]);
     }
 }
