@@ -33,8 +33,9 @@ final class ApresentacaoTest extends TestCase
         self::assertTrue(RegistroDaApresentacao::formatoPresencial('feira'));
         self::assertFalse(RegistroDaApresentacao::formatoPresencial(''));
         self::assertTrue(Fotos::apresentacao()->completo());
-        self::assertFalse(Fotos::apresentacao(['formato' => 'feira', 'visita' => ''])->completo());
-        self::assertFalse(Fotos::apresentacao(['formato' => 'feira', 'ambientes' => ''])->completo());
+        self::assertTrue(Fotos::apresentacao()->visitaRegistrada());
+        self::assertFalse(Fotos::apresentacao(['formato' => 'feira', 'visita' => ''])->visitaRegistrada());
+        self::assertFalse(Fotos::apresentacao(['formato' => 'feira', 'ambientes' => ''])->visitaRegistrada());
     }
 
     #[Test]
