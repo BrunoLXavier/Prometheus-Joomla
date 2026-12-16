@@ -44,15 +44,20 @@ As do plano da 3a (`docs/planos/2026-12-11-entrega-3a-entrada.md`) e do acabamen
 - **Servidor:** toda ação nova confere a ACL e o token. A trava da Aceita (RN-72) vale também pela URL direta.
 - **Conferência:** a 1280 e 360 × 800 px, claro e escuro, sem rolagem horizontal.
 
-| Extensão | Versão depois do acabamento | Versão nova | Tarefa que sobe |
+| Extensão | Versão no `main` antes da 3b | Versão nova | Tarefa que sobe |
 | --- | --- | --- | --- |
 | `pkg_prometheus` | 1.2.1 | 1.3.0 | 3.27 |
-| `com_prometheus_prospeccoes` | 1.3.1 | 1.4.0 | 3.20 |
+| `com_prometheus_prospeccoes` | 1.3.2 (1.3.1 na AL_XAVIER) | 1.4.0 | 3.20 |
 | `com_prometheus_regras` | 1.3.1 | 1.4.0 | 3.20 (marca "dispensável pela trilha") |
-| `com_prometheus_delegacao` | 1.0.1 | 1.1.0 | 3.26 |
-| `com_prometheus_colaboradores` | 1.3.1 | 1.3.2 | 3.26 (só se a coluna de execução das Filas precisar de ajuste) |
-| `lib_prometheus` | 1.2.1 | 1.2.2 | só se o `DinheiroField` precisar de correção no primeiro uso (3.21) |
-| `tpl_prometheus_admin` | 1.1.1 | 1.1.2 | só se a soma ao vivo das listas embutidas virar peça do template (3.22) |
+| `com_prometheus_delegacao` | 1.0.2 (1.0.1 na AL_XAVIER) | 1.1.0 | 3.26 |
+| `lib_prometheus` | 1.2.1 | 1.2.2 | 3.21 (`DinheiroField` no primeiro uso, formato único do dinheiro) |
+| `com_prometheus_configuracao` | 1.3.1 | 1.3.2 | 3.21 (símbolo da moeda) |
+| `com_prometheus_auditoria` | 1.2.1 | 1.2.2 | 3.22 (ação "Aviso por e-mail") |
+| `plg_workflow_prometheus` | 1.1.1 | 1.1.2 | 3.22 (recusa com o detalhe do requisito) |
+| `com_prometheus_empresas` | 1.3.1 | 1.3.2 | 3.23 (empresa nova pela prospecção Aceita) |
+| `com_prometheus_demandas` | 1.2.1 | 1.2.2 | 3.23 (empresa nova pela prospecção Aceita) |
+| `tpl_prometheus_admin` | 1.1.1 | 1.1.2 | 3.23 (rótulo do grupo de rádios na barra de preenchimento) |
+| `com_prometheus_colaboradores` | 1.3.1 | 1.3.1 | não subiu: a coluna de execução das Filas já existia |
 
 ## Pontos de atenção
 
@@ -235,13 +240,13 @@ Conferência: o Líder com 5 execuções cai para a fila; a recusa devolve à Co
 
 - [x] Mockups aprovados (14/12/2026)
 - [x] Especificação e plano aprovados (15/12/2026)
-- [ ] 3.20 Workflow e requisitos
-- [ ] 3.21 Valor, trilha e Solução técnica
-- [ ] 3.22 Ticket médio e Comercial
-- [ ] 3.23 Proposta e aceite
-- [ ] 3.24 Encerramento
-- [ ] 3.25 Aceita, contrato e handoff
-- [ ] 3.26 Delegação da execução
-- [ ] 3.27 Pacote, instalação e roteiro
+- [x] 3.20 Workflow e requisitos
+- [x] 3.21 Valor, trilha e Solução técnica
+- [x] 3.22 Ticket médio e Comercial
+- [x] 3.23 Proposta e aceite
+- [x] 3.24 Encerramento
+- [x] 3.25 Aceita, contrato e handoff
+- [x] 3.26 Delegação da execução
+- [x] 3.27 Pacote e roteiro (instalação na AL_XAVIER a seguir)
 - [ ] Verificado pelo Bruno
 - [ ] 3.28 Testes

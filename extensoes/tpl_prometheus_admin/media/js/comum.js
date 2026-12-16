@@ -9,11 +9,14 @@ window.PrometheusTelas = (() => {
 
   /**
    * Rótulo visível do campo, sem a estrela de obrigatório nem a mensagem de erro que o Joomla põe dentro dele. Numa
-   * opção (rádio, caixa), o rótulo é o do grupo, no fieldset, e não o da opção.
+   * opção (rádio, caixa), o rótulo é o do grupo, no fieldset, e não o da opção; numa parte de um campo de dinheiro
+   * (valor, moeda, cotação), o do campo de fora ("Faixa mínima"), e não o da parte ("Valor").
    */
   const rotuloDo = (campo) => {
     const grupo = campo.type === 'radio' || campo.type === 'checkbox' ? campo.closest('fieldset[id]') : null;
-    const rotulo = (grupo ? document.getElementById(`${grupo.id}-lbl`) : null)
+    const dinheiro = campo.closest('[data-prometheus-dinheiro]')?.closest('.control-group');
+    const rotulo = (dinheiro ? dinheiro.querySelector(':scope > .control-label label') : null)
+      || (grupo ? document.getElementById(`${grupo.id}-lbl`) : null)
       || document.getElementById(`${campo.id}-lbl`)
       || (campo.id ? document.querySelector(`label[for="${CSS.escape(campo.id)}"]`) : null);
 

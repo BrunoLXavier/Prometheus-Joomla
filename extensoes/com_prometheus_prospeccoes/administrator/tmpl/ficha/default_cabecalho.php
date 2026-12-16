@@ -60,7 +60,8 @@ $semConversao = \in_array($p['status'], ProspeccoesComponent::SEM_CONVERSAO, tru
 
 if ($semConversao) {
     $campos['COM_PROMETHEUS_PROSPECCOES_CAMPO_CAUSA_LABEL'] = $this->escape(
-        Rotulos::valor('motivo_nao_conversao', (string) ($this->item->causa_nao_conversao ?? '')) ?: $semValor
+        Rotulos::valor('motivo_nao_conversao', (string) ($this->item->causa_nao_conversao ?? ''))
+            ?: Text::_('COM_PROMETHEUS_PROSPECCOES_CAUSA_NAO_REGISTRADA')
     );
     $decisao = (string) ($this->item->data_decisao ?? '');
     $campos['COM_PROMETHEUS_PROSPECCOES_DECIDIDA_EM'] = $decisao === '' ? $this->escape($semValor)

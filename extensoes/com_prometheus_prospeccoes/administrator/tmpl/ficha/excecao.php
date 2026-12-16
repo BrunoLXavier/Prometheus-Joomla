@@ -14,7 +14,9 @@ use Joomla\CMS\Router\Route;
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
-$this->getDocument()->getWebAssetManager()->useScript('form.validate');
+$ativos = $this->getDocument()->getWebAssetManager();
+$ativos->getRegistry()->addExtensionRegistryFile('com_prometheus_prospeccoes');
+$ativos->useScript('form.validate')->useScript('com_prometheus_prospeccoes.apresentacao');
 $acao = 'index.php?option=com_prometheus_prospeccoes&task=prospeccao.foraDoQuadro&id=' . $this->prospeccao['id'];
 $cancelar = Route::_($this->pagina('fechar') . '&tmpl=component', false);
 ?>

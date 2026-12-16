@@ -138,9 +138,13 @@ final class DadosDoFechamento
         ];
     }
 
+    /**
+     * Sem a causa, a prospecção foi encerrada antes de a causa existir (pacote 1.3.0).
+     */
     private static function causa(string $causa): string
     {
-        return DadosDaProspeccao::dominio('motivo_nao_conversao', $causa);
+        return $causa === '' ? DadosDaProspeccao::texto(Text::_('COM_PROMETHEUS_PROSPECCOES_CAUSA_NAO_REGISTRADA'))
+            : DadosDaProspeccao::dominio('motivo_nao_conversao', $causa);
     }
 
     /**

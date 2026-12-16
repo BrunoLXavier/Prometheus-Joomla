@@ -78,19 +78,19 @@ Base única das prospecções, da Triagem ao status final. Os status seguem a se
 
 2)  completar o registro e mudar o status para Apresentação, com a Temperatura (Quente/Fria) calculada pela [D-28](09-modelos-de-documento/D-28.md#d-28-avaliação-de-temperatura-da-prospecção-quentefria) (atividade [1.7](04-subprocessos.md#act_1_7)). Na versão em Joomla, o quadro da etapa Apresentação da ficha lista o que falta para seguir: a apresentação registrada ("Registrar a apresentação": formato, data e percepções e oportunidades; a data da visita, os ambientes visitados e a data do resumo à empresa quando houver; nenhuma data futura), a pasta de trabalho e o canal da prospecção (endereços https), o Líder e a temperatura calculada. As percepções registradas depois do dia da apresentação ficam marcadas "Com atraso" (RN-53);
 
-3)  ao fim de cada etapa, preencher os campos obrigatórios da seção [7.4](#74-registro-no-sistema-de-prospecções) e mudar o status para o próximo previsto na seção [2.4](02-visao-macro.md#24-status-da-prospecção);
+3)  ao fim de cada etapa, preencher os campos obrigatórios da seção [7.4](#74-registro-no-sistema-de-prospecções) e mudar o status para o próximo previsto na seção [2.4](02-visao-macro.md#24-status-da-prospecção). Na versão em Joomla (pacote 1.3.0), cada etapa de 3 a 6 tem a sua seção na ficha (Solução técnica, Comercial, Proposta e a janela do aceite), e o quadro da etapa lista o que falta para a próxima, com "Preencher" em cada pendência; o Valor da prospecção é calculado (ponto médio da estimativa rápida, RN-76) e aparece no cabeçalho, na janela "Valor da prospecção" e na coluna Valor da lista (detalhes nas seções [4.3](04-subprocessos.md#43-pesquisar-solução-técnica) a [4.5](04-subprocessos.md#45-elaborar-proposta) e [4.8](04-subprocessos.md#48-trilha-simplificada-para-prospecções-de-pequeno-porte));
 
 4)  a cada proposta enviada, anexar a versão, mudar o status para Em Avaliação e registrar a submissão ([D-16](09-modelos-de-documento/D-16.md#d-16-registro-de-proposta-submetida); atividade [5.11](04-subprocessos.md#act_5_11));
 
 5)  atualizar a data do último contato a cada interação e as datas dos marcos quando ocorrem (RN-44);
 
-6)  no encerramento, registrar o status final, a causa principal e as lições aprendidas ([D-13](09-modelos-de-documento/D-13.md#d-13-registro-de-encerramento-e-lições-aprendidas); atividades [7.2](04-subprocessos.md#act_7_2) e [7.3](04-subprocessos.md#act_7_3)).
+6)  no encerramento, registrar o status final, a causa principal e as lições aprendidas ([D-13](09-modelos-de-documento/D-13.md#d-13-registro-de-encerramento-e-lições-aprendidas); atividades [7.2](04-subprocessos.md#act_7_2) e [7.3](04-subprocessos.md#act_7_3)). Na versão em Joomla, os botões das saídas para status final abrem a janela de encerramento ou a do aceite, que gravam os campos e mudam o status de uma vez ([4.7](04-subprocessos.md#47-encerrar-prospecção)).
 
 **Regras de uso:**
 
 1)  o status só muda para um próximo status previsto, com os campos obrigatórios preenchidos (RN-71);
 
-2)  status finais não são alterados; em Aceita, só se atualizam formalização, submissão ao fomento e handoff, e se guardam o D-13 e o D-15 (RN-72);
+2)  status finais não são alterados; em Aceita, só se atualizam formalização, submissão ao fomento e handoff, e se guardam o D-13 e o D-15 (RN-72). Na versão em Joomla, na Aceita só mudam o Contrato, o handoff, a delegação da execução, o Histórico e as Observações, também pela URL direta; nas outras prospecções encerradas, só as Observações;
 
 3)  toda mudança de status registra data, hora e usuário, em histórico não editável (RN-73);
 
