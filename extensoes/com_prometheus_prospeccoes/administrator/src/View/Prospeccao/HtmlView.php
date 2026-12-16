@@ -77,10 +77,7 @@ class HtmlView extends BaseHtmlView
             $form->setValue('lider_nome', null, Rotulos::colaborador((int) ($this->item->lider_id ?? 0)));
         }
 
-        $this->avisarDecisao($form);
-        $this->acompanharObrigacaoDaVisita($form);
-        $this->calcularValor($form);
-        $this->somarFontes();
+        $this->ajudasDaSecao($form);
         $this->percepcoesGravadas = $this->secao === 'apresentacao'
             ? AvaliacaoNaTela::percepcoesGravadas($this->item) : '';
         $this->setLayout('secao');
@@ -95,6 +92,18 @@ class HtmlView extends BaseHtmlView
         }
 
         parent::display($tpl);
+    }
+
+    /**
+     * O que cada seção mostra além dos campos: avisos, contas ao digitar e valores sugeridos.
+     */
+    private function ajudasDaSecao(Form $form): void
+    {
+        $this->avisarDecisao($form);
+        $this->acompanharObrigacaoDaVisita($form);
+        $this->calcularValor($form);
+        $this->somarFontes();
+        $this->sugerirAceite($form);
     }
 
     /**
@@ -208,6 +217,28 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->usarScript('com_prometheus_prospeccoes.comercial');
+    }
+
+    /**
+     * No aceite, o que a janela sugere enquanto vazio (mockup): o valor final igual ao Valor da prospecção, na moeda
+     * base, e a data da decisão de hoje, no fuso de Brasília.
+     */
+    private function sugerirAceite(Form $form): void
+    {
+        if ($this->secao !== 'aceite' || $this->soLeitura) {
+            return;
+        }
+
+        $tela = $this->componente()->solucaoNaTela()->doId((int) ($this->item->id ?? 0));
+
+        if (empty($form->getValue('valor_final')) && ($tela['decimal'] ?? '') !== '') {
+            $form->setValue('valor_final', null, ['valor' => $tela['decimal'], 'moeda' => $tela['base']]);
+        }
+
+        if ((string) $form->getValue('data_decisao') === '') {
+            $hoje = new \DateTimeImmutable('now', new \DateTimeZone('America/Sao_Paulo'));
+            $form->setValue('data_decisao', null, $hoje->format('Y-m-d'));
+        }
     }
 
     /**

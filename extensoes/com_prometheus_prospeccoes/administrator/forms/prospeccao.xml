@@ -391,7 +391,6 @@
             type="number"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PRAZO_MESES_LABEL"
             required="true"
-            min="1"
             step="1"
             filter="string"
         />
@@ -468,5 +467,151 @@
                 />
             </form>
         </field>
+    </fieldset>
+    <!-- Etapa 5 (decisão 1A): os campos da Proposta que são da ficha. O prazo é o da estimativa rápida, que se ajusta
+         aqui; a cláusula acordada aparece com o potencial de propriedade intelectual Sim e é requisito da saída da
+         etapa só então (RN-71); os parceiros de PD&I, cada empresa uma vez só, com o tipo e o repasse opcional. -->
+    <fieldset name="proposta" label="COM_PROMETHEUS_PROSPECCOES_SECAO_PROPOSTA">
+        <field
+            name="prazo_meses"
+            type="number"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PRAZO_MESES_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_PRAZO_PROPOSTA_DESC"
+            required="true"
+            step="1"
+            filter="string"
+        />
+        <field
+            name="bolsistas_previstos"
+            type="number"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_BOLSISTAS_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_BOLSISTAS_DESC"
+            required="true"
+            step="1"
+            filter="string"
+        />
+        <field
+            name="potencial_pi"
+            type="radio"
+            layout="joomla.form.field.radio.buttons"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_POTENCIAL_PI_LABEL"
+            required="true"
+            filter="string"
+            >
+            <option value="1">JYES</option>
+            <option value="0">JNO</option>
+        </field>
+        <field
+            name="clausula_pi"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_CLAUSULA_PI_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_CLAUSULA_PI_DESC"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+            showon="potencial_pi:1"
+        />
+        <field
+            name="parceiros"
+            type="subform"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PARCEIROS_LABEL"
+            multiple="true"
+            min="0"
+            max="20"
+            layout="parceiros"
+            validate="subform"
+            >
+            <form>
+                <field
+                    name="empresa_id"
+                    type="Relacao"
+                    componente="com_prometheus_empresas"
+                    entidade="empresa"
+                    novo="true"
+                    consultar="true"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PARCEIRO_LABEL"
+                    required="true"
+                    filter="integer"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+                </field>
+                <field
+                    name="tipo"
+                    type="Dominio"
+                    dominio="tipo_parceiro_pdi"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_TIPO_PARCEIRO_LABEL"
+                    required="true"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+                </field>
+                <field
+                    name="repasse"
+                    type="Dinheiro"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_REPASSE_LABEL"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                />
+            </form>
+        </field>
+        <field
+            name="link_sistemas_corporativos"
+            type="url"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_SISTEMAS_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_SISTEMAS_DESC"
+            required="true"
+            maxlength="500"
+            validate="url"
+            schemes="https"
+            filter="url"
+        />
+    </fieldset>
+    <!-- Etapa 6 (RN-77, decisão 3A): a janela do aceite grava estes campos e muda para Aceita de uma vez. A evidência
+         é a referência (assunto e data do e-mail, número da ata ou link), nunca o documento (RN-51). -->
+    <fieldset name="aceite" label="COM_PROMETHEUS_PROSPECCOES_SECAO_ACEITE">
+        <field
+            name="valor_final"
+            type="Dinheiro"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_VALOR_FINAL_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_VALOR_FINAL_DESC"
+            required="true"
+        />
+        <field
+            name="tipo_evidencia_aceite"
+            type="Dominio"
+            dominio="tipo_evidencia_aceite"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_TIPO_EVIDENCIA_LABEL"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="evidencia_aceite"
+            type="text"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_EVIDENCIA_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_EVIDENCIA_DESC"
+            required="true"
+            maxlength="500"
+            filter="string"
+        />
+        <field
+            name="data_decisao"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_DESC"
+            required="true"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="licoes_aprendidas"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LICOES_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_LICOES_DESC"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
     </fieldset>
 </form>

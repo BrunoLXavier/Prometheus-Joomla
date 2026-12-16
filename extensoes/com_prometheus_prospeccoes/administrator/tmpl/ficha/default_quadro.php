@@ -38,6 +38,10 @@ $principal = $this->podeTransicao($quadro['principal']) ? $quadro['principal'] :
 $outras    = array_filter($quadro['outras'], fn (array $t) => $this->podeTransicao($t['id']));
 $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospeccao.mudarStatus&id='
     . $this->prospeccao['id']);
+// Aceita grava o aceite e muda o status de uma vez (RF-ENC-003): o botão e o "Preencher" abrem a janela do aceite, só
+// para quem pode executar a transição.
+$aceita       = $quadro['aceite'];
+$tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this->prospeccao['identificacao']);
 ?>
 <section class="card" aria-labelledby="prometheus-quadro">
     <div class="card-body">
@@ -61,9 +65,13 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
         <?php foreach ($pendentes as $item) :
             $secao   = (string) $item['secao'];
             $rotulo  = Text::_(ChavesDosTextos::botao((string) $item['codigo'], $secao));
+            $titulo  = $secao === 'aceite' ? $tituloAceite : Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
             $titulo  = $item['codigo'] === 'papel_de_cada_empresa'
                 ? Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_EMPRESAS', $this->prospeccao['identificacao'])
-                : Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
+                : $titulo;
+            // A seção abre para quem edita; a temperatura, só para o Líder; o aceite, só para quem muda para Aceita.
+            $preencher = $this->edita && $secao !== '' && ($secao !== 'temperatura' || $this->ehLider)
+                && ($secao !== 'aceite' || $principal > 0);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
             $tituloDaDispensa = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_DISPENSAR_TITULO', $item['descricao']);
             // A ação que outra extensão oferece ao requisito (o "Responder" do questionário, das Demandas, M31).
@@ -96,7 +104,7 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                                 <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ESCOLHER'); ?>
                             </a>
                         <?php endif; ?>
-                    <?php elseif ($this->edita && $secao !== '' && ($secao !== 'temperatura' || $this->ehLider)) : ?>
+                    <?php elseif ($preencher) : ?>
                         <button type="button" class="btn btn-sm btn-primary"
                             <?php echo $this->janela($abrir($secao, (string) $item['codigo']), $titulo); ?>>
                             <?php echo $rotulo; ?>
@@ -170,7 +178,12 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
         <?php endif; ?>
         <?php if ($principal > 0 || $outras !== []) : ?>
             <form action="<?php echo $acao; ?>" method="post" class="d-flex flex-wrap gap-2 mt-3">
-                <?php if ($principal > 0) : ?>
+                <?php if ($principal > 0 && $aceita && $this->edita) : ?>
+                    <button type="button" class="btn btn-success"
+                        <?php echo $this->janela($this->secao('aceite'), $tituloAceite); ?>>
+                        <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_STATUS_ACEITA'); ?>
+                    </button>
+                <?php elseif ($principal > 0 && !$aceita) : ?>
                     <button type="submit" class="btn btn-success" name="transicao"
                         value="<?php echo (int) $principal; ?>"
                         <?php echo $pendentes === [] ? '' : 'disabled'; ?>>

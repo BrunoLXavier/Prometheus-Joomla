@@ -32,8 +32,9 @@ final class QuadroDaEtapa
     }
 
     /**
-     * @return  array{proximo: ?string, principal: int, itens: list<array<string, mixed>>, outras: list<array{id: int,
-     *                titulo: string, para: string, final: bool}>, semConferencia: list<string>}
+     * @return  array{proximo: ?string, principal: int, aceite: bool, itens: list<array<string, mixed>>,
+     *                outras: list<array{id: int, titulo: string, para: string, final: bool}>,
+     *                semConferencia: list<string>}  Com o aceite, a principal abre a janela que grava e muda.
      */
     public function de(int $id, string $status): array
     {
@@ -55,6 +56,7 @@ final class QuadroDaEtapa
         return [
             'proximo'        => $proximo,
             'principal'      => $principal,
+            'aceite'         => $proximo === Etapas::ACEITA,
             'itens'          => $itens,
             'outras'         => $outras,
             'semConferencia' => $semConferencia,
