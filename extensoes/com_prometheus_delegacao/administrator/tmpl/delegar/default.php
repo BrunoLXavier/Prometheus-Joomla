@@ -29,13 +29,6 @@ $colunas  = [
 ];
 ?>
 <div class="main-card p-3">
-    <form action="<?php echo Route::_('index.php'); ?>" method="get" class="mb-3">
-        <input type="hidden" name="option" value="com_prometheus_delegacao">
-        <input type="hidden" name="view" value="delegar">
-        <input type="hidden" name="prospeccao" value="<?php echo (int) $this->prospeccao['id']; ?>">
-        <input type="hidden" name="tipo" value="<?php echo $this->escape($this->tipo); ?>">
-        <?php echo $this->form->renderField('area'); ?>
-    </form>
     <?php if ($this->pendente !== null) : ?>
         <div class="alert alert-info">
             <?php echo Text::sprintf(
@@ -45,6 +38,13 @@ $colunas  = [
             ); ?>
         </div>
     <?php else : ?>
+        <form action="<?php echo Route::_('index.php'); ?>" method="get" class="mb-3">
+            <input type="hidden" name="option" value="com_prometheus_delegacao">
+            <input type="hidden" name="view" value="delegar">
+            <input type="hidden" name="prospeccao" value="<?php echo (int) $this->prospeccao['id']; ?>">
+            <input type="hidden" name="tipo" value="<?php echo $this->escape($this->tipo); ?>">
+            <?php echo $this->form->renderField('area'); ?>
+        </form>
         <form action="<?php echo Route::_('index.php?option=com_prometheus_delegacao'); ?>" method="post"
             name="adminForm" id="adminForm" class="form-validate">
             <?php if ($fila['linhas'] === []) : ?>

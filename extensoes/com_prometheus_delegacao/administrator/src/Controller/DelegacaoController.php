@@ -44,7 +44,8 @@ class DelegacaoController extends BaseController
         return $this->executar(
             'prometheus.delegar',
             fn () => $this->casos()->delegar()->executar($pedido, $this->usuario(), $this->tipo()),
-            [$this->ficha($pedido->prospeccaoId), 'COM_PROMETHEUS_DELEGACAO_MSG_DELEGADA'],
+            [$this->ficha($pedido->prospeccaoId), $this->tipo() === Delegacao::EXECUCAO
+                ? 'COM_PROMETHEUS_DELEGACAO_MSG_DELEGADA_EXECUCAO' : 'COM_PROMETHEUS_DELEGACAO_MSG_DELEGADA'],
             $this->tela('delegar', $pedido->prospeccaoId, $pedido->area)
         ) && $this->esquecer();
     }
@@ -72,12 +73,15 @@ class DelegacaoController extends BaseController
     public function aceitar(): bool
     {
         $id         = $this->id();
-        $prospeccao = (int) ($this->casos()->repositorio()->delegacao($id)['prospeccao_id'] ?? 0);
+        $linha      = $this->casos()->repositorio()->delegacao($id);
+        $prospeccao = (int) ($linha['prospeccao_id'] ?? 0);
+        $mensagem   = ($linha['tipo'] ?? '') === Delegacao::EXECUCAO
+            ? 'COM_PROMETHEUS_DELEGACAO_MSG_ACEITA_EXECUCAO' : 'COM_PROMETHEUS_DELEGACAO_MSG_ACEITA';
 
         return $this->executar(
             'prometheus.responder',
             fn () => $this->casos()->aceitar()->executar($id, $this->usuario()),
-            [$this->ficha($prospeccao), 'COM_PROMETHEUS_DELEGACAO_MSG_ACEITA'],
+            [$this->ficha($prospeccao), $mensagem],
             'index.php?option=' . $this->option . '&view=responder&id=' . $id
         );
     }
