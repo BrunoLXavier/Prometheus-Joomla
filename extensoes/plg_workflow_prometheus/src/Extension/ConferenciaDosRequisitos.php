@@ -198,14 +198,18 @@ final class ConferenciaDosRequisitos
     }
 
     /**
-     * A pendência pelo rótulo, com o ⓘ da regra e o "→ Ir" que leva aonde se cumpre (o destino no title e no
-     * aria-label; um link, porque o Joomla tira da mensagem o title de um botão e o atributo sem valor).
+     * A pendência pelo rótulo (com o que falta neste registro, se quem confere o disse), com o ⓘ da regra e o "→ Ir"
+     * que leva aonde se cumpre (o destino no title e no aria-label; um link, porque o Joomla tira da mensagem o title
+     * de um botão e o atributo sem valor).
      *
      * @param   int  $id  O registro, só na transição de vários (no lote); 0 na de um só, que a pessoa já sabe qual é.
      */
     private function avisarPendencia(int $id, RequisitoDaTransicao $requisito): void
     {
-        $descricao = htmlspecialchars($requisito->descricao, ENT_QUOTES, 'UTF-8')
+        $detalhe   = $requisito->detalhe();
+        $texto     = $detalhe === '' ? $requisito->descricao
+            : Text::sprintf('PLG_WORKFLOW_PROMETHEUS_REQUISITO_COM_DETALHE', $requisito->descricao, $detalhe);
+        $descricao = htmlspecialchars($texto, ENT_QUOTES, 'UTF-8')
             . Dica::comResumo($requisito->descricao, $requisito->dica(), 'prometheus-dica-recusa-');
 
         if ($requisito->link !== '') {
