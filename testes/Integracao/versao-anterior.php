@@ -107,7 +107,7 @@ function gravarDaProspeccao(mysqli $db, int $prospeccao): void
     $lider     = (int) valor($db, 'SELECT lider_id FROM ' . PREFIXO . "prometheus_prospeccoes_prospeccao
         WHERE id = {$prospeccao}");
     $delegacao = inserir($db, 'prometheus_delegacao_delegacao', ['prospeccao_id' => $prospeccao,
-        'colaborador_id' => $lider, 'area' => 'scf', 'situacao' => 'aceita', 'origem' => 'delegada',
+        'colaborador_id' => $lider, 'area' => 'scf', 'situacao' => 'aceita', 'origem' => 'delegacao',
         'delegado_por' => 0, 'delegado_em' => $agora]);
     inserir($db, 'prometheus_delegacao_resposta', ['delegacao_id' => $delegacao, 'situacao' => 'aceita',
         'respondida_por' => 0, 'respondida_em' => $agora]);
