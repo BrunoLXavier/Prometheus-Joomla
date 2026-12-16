@@ -28,8 +28,8 @@ final class RepositorioDeRequisitosJoomla
     }
 
     /**
-     * @return  list<array{id: int, codigo: string, componente: string, grupoDispensa: int}>  Os requisitos ativos da
-     *          transição, de componentes ligados.
+     * @return  list<array{id: int, codigo: string, componente: string, grupoDispensa: int,
+     *                dispensavelPelaTrilha: bool}>  Os requisitos ativos da transição, de componentes ligados.
      */
     public function daTransicao(int $transicaoId): array
     {
@@ -38,7 +38,7 @@ final class RepositorioDeRequisitosJoomla
 
         $linhas = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['id', 'codigo', 'componente', 'grupo_dispensa']))
+                ->select($db->quoteName(['id', 'codigo', 'componente', 'grupo_dispensa', 'dispensavel_pela_trilha']))
                 ->from($db->quoteName(self::REQUISITOS))
                 ->where($db->quoteName('transicao_id') . ' = :transicao')
                 ->where($db->quoteName('situacao') . ' = :ativo')
@@ -56,6 +56,7 @@ final class RepositorioDeRequisitosJoomla
                     'codigo'        => (string) $linha->codigo,
                     'componente'    => (string) $linha->componente,
                     'grupoDispensa' => (int) $linha->grupo_dispensa,
+                    'dispensavelPelaTrilha' => (bool) $linha->dispensavel_pela_trilha,
                 ];
             }
         }
@@ -99,6 +100,25 @@ final class RepositorioDeRequisitosJoomla
         if (!$db->insertObject(self::REQUISITOS, $requisito)) {
             throw new \RuntimeException('requisito: ' . $codigo);
         }
+    }
+
+    /**
+     * Marca o requisito, de qualquer situação, como dispensável pela trilha simplificada. Idempotente.
+     */
+    public function marcarDispensavelPelaTrilha(int $transicaoId, string $codigo): void
+    {
+        $db = $this->db;
+
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName(self::REQUISITOS))
+                ->set($db->quoteName('dispensavel_pela_trilha') . ' = 1')
+                ->where($db->quoteName('transicao_id') . ' = :transicao')
+                ->where($db->quoteName('codigo') . ' = :codigo')
+                ->where($db->quoteName('dispensavel_pela_trilha') . ' = 0')
+                ->bind(':transicao', $transicaoId, ParameterType::INTEGER)
+                ->bind(':codigo', $codigo)
+        )->execute();
     }
 
     /**

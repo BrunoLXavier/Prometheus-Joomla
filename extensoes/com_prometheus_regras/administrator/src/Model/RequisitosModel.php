@@ -12,7 +12,8 @@ use Joomla\Database\QueryInterface;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Lista dos requisitos das transições (RF-REG-002, RN-71), filtrada pela transição, com quem pode dispensar.
+ * Lista dos requisitos das transições (RF-REG-002, RN-71), filtrada pela transição, com quem pode dispensar e se a
+ * trilha simplificada os dispensa (RN-67).
  */
 class RequisitosModel extends ListaDasRegras
 {
@@ -20,7 +21,9 @@ class RequisitosModel extends ListaDasRegras
 
     protected const BUSCA = ['a.codigo', 'a.componente'];
 
-    protected const ORDENAVEIS = ['a.codigo', 'a.componente', 'a.transicao_id', 'grupo', 'a.situacao'];
+    protected const ORDENAVEIS = [
+        'a.codigo', 'a.componente', 'a.transicao_id', 'grupo', 'a.dispensavel_pela_trilha', 'a.situacao',
+    ];
 
     /**
      * @param   string  $id  Prefixo.
@@ -67,7 +70,9 @@ class RequisitosModel extends ListaDasRegras
         $db        = $this->getDatabase();
         $transicao = (int) $this->getState('filter.transicao');
 
-        $consulta->select($db->quoteName(['a.transicao_id', 'a.codigo', 'a.componente', 'a.grupo_dispensa']))
+        $consulta->select($db->quoteName([
+            'a.transicao_id', 'a.codigo', 'a.componente', 'a.grupo_dispensa', 'a.dispensavel_pela_trilha',
+        ]))
             ->select($db->quoteName('g.title', 'grupo'))
             ->join(
                 'LEFT',

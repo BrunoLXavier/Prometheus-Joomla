@@ -43,5 +43,17 @@
             >
             <option value="0">COM_PROMETHEUS_REGRAS_NINGUEM</option>
         </field>
+        <field
+            name="dispensavel_pela_trilha"
+            type="radio"
+            layout="joomla.form.field.radio.switcher"
+            label="COM_PROMETHEUS_REGRAS_CAMPO_DISPENSAVEL_PELA_TRILHA_LABEL"
+            description="COM_PROMETHEUS_REGRAS_CAMPO_DISPENSAVEL_PELA_TRILHA_DESC"
+            default="0"
+            filter="integer"
+            >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
     </fieldset>
 </form>
