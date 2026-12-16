@@ -79,16 +79,6 @@ final class Etapas
     }
 
     /**
-     * @return  string|null  O status da etapa seguinte; null nos finais e em Em avaliação, que sai por encerramento.
-     */
-    public static function proximo(string $status): ?string
-    {
-        $numero = self::numero($status);
-
-        return $numero >= 6 ? null : self::ORDEM[$numero];
-    }
-
-    /**
      * @return  string|null  O status a que leva a saída principal do quadro: o da etapa seguinte e, em Em avaliação, a
      *                       Aceita; null nos finais.
      */

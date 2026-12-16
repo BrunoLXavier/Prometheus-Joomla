@@ -23,9 +23,9 @@ final class EtapasEQualificacaoTest extends TestCase
         self::assertSame(Etapas::ENCERRAMENTO, Etapas::etapa(Etapas::NAO_ADERENTE));
         self::assertSame(7, Etapas::numero(Etapas::ACEITA));
         self::assertSame(1, Etapas::numero(Etapas::TRIAGEM));
-        self::assertSame(Etapas::APRESENTACAO, Etapas::proximo(Etapas::TRIAGEM));
-        self::assertNull(Etapas::proximo(Etapas::EM_AVALIACAO));
-        self::assertNull(Etapas::proximo(Etapas::DESISTENCIA));
+        self::assertSame(Etapas::APRESENTACAO, Etapas::principal(Etapas::TRIAGEM));
+        self::assertSame(Etapas::ACEITA, Etapas::principal(Etapas::EM_AVALIACAO));
+        self::assertNull(Etapas::principal(Etapas::DESISTENCIA));
         self::assertTrue(Etapas::final(Etapas::RECUSADA));
         self::assertFalse(Etapas::final(Etapas::EM_AVALIACAO));
 
