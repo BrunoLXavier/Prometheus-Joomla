@@ -7,10 +7,12 @@ namespace Prometheus\Testes\Unidade\Dubles;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\ColaboradoresDaDelegacao;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\ProspeccoesDaDelegacao;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\RegrasDaDelegacao;
+use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 
 /**
- * Dublê do que a delegação pergunta às Prospecções, aos Colaboradores e às Regras: a prospecção, a carga de
- * condução, os colaboradores, as filas de condução (RF-DEL-005), o limite (RN-34) e as decisões da fila esgotada.
+ * Dublê do que a delegação pergunta às Prospecções, aos Colaboradores e às Regras: a prospecção, as cargas de
+ * condução e de execução, a passagem, os colaboradores, as filas de condução e de execução (RF-DEL-005), os limites
+ * (RN-34 e RN-35) e as decisões da fila esgotada.
  * Desfaz-se com a transação em memória.
  */
 final class VizinhosDaDelegacaoEmMemoria implements
@@ -27,14 +29,28 @@ final class VizinhosDaDelegacaoEmMemoria implements
     /** @var array<int, int> Colaborador => prospecções que conduz. */
     public array $conducao = [];
 
+    /** @var array<int, int> Colaborador => prospecções aceitas de que é o responsável pela execução. */
+    public array $execucao = [];
+
+    /** @var array<int, bool> Prospecção => passagem à execução completa. */
+    public array $passagens = [];
+
+    /** @var list<array{0: int, 1: int, 2: string}> Prospecção, colaborador e data (AAAA-MM-DD) gravados no aceite. */
+    public array $responsaveis = [];
+
     /** @var array<int, array{id: int, nome: string, usuarioId: int, situacao: string, aptoConduzir: bool,
-     *       area: string}> */
+     *       aptoExecutar: bool, area: string}> */
     public array $colaboradores = [];
 
     /** @var array<string, list<int>> */
     public array $filas = [];
 
     public ?int $limite = 2;
+
+    public ?int $limiteDeExecucao = 5;
+
+    /** @var array<string, list<int>> A fila de execução de cada área. */
+    public array $filasDeExecucao = [];
 
     /** @var list<string> */
     public array $decisoes = ['postergar', 'buscar_parceiro'];
@@ -58,7 +74,7 @@ final class VizinhosDaDelegacaoEmMemoria implements
     public function colaboradorAtivo(int $id, string $area, int $usuarioId = 0, bool $apto = true): void
     {
         $this->colaboradores[$id] = ['id' => $id, 'nome' => 'Colaborador ' . $id, 'usuarioId' => $usuarioId,
-            'situacao' => 'ativo', 'aptoConduzir' => $apto, 'area' => $area];
+            'situacao' => 'ativo', 'aptoConduzir' => $apto, 'aptoExecutar' => $apto, 'area' => $area];
     }
 
     public function prospeccao(int $id): ?array
@@ -74,6 +90,21 @@ final class VizinhosDaDelegacaoEmMemoria implements
     public function cargaDeConducao(array $colaboradorIds): array
     {
         return array_intersect_key($this->conducao, array_flip($colaboradorIds));
+    }
+
+    public function cargaDeExecucao(array $colaboradorIds): array
+    {
+        return array_intersect_key($this->execucao, array_flip($colaboradorIds));
+    }
+
+    public function passagemCompleta(int $id): bool
+    {
+        return $this->passagens[$id] ?? false;
+    }
+
+    public function gravarResponsavelPelaExecucao(int $id, int $colaboradorId, \DateTimeImmutable $data): void
+    {
+        $this->responsaveis[] = [$id, $colaboradorId, $data->format('Y-m-d')];
     }
 
     public function colaborador(int $id): ?array
@@ -92,20 +123,27 @@ final class VizinhosDaDelegacaoEmMemoria implements
         return 0;
     }
 
-    public function fila(string $area): array
+    public function fila(string $area, string $tipo = Delegacao::CONDUCAO): array
     {
-        return $this->filas[$area] ?? [];
+        return ($tipo === Delegacao::EXECUCAO ? $this->filasDeExecucao : $this->filas)[$area] ?? [];
     }
 
-    public function designar(int $colaboradorId, string $area): void
+    public function designar(int $colaboradorId, string $area, string $tipo = Delegacao::CONDUCAO): void
     {
-        $fila                = array_values(array_diff($this->filas[$area] ?? [], [$colaboradorId]));
+        $fila = array_values(array_diff($this->fila($area, $tipo), [$colaboradorId]));
+
+        if ($tipo === Delegacao::EXECUCAO) {
+            $this->filasDeExecucao[$area] = [...$fila, $colaboradorId];
+
+            return;
+        }
+
         $this->filas[$area] = [...$fila, $colaboradorId];
     }
 
-    public function limite(): ?int
+    public function limite(string $tipo = Delegacao::CONDUCAO): ?int
     {
-        return $this->limite;
+        return $tipo === Delegacao::EXECUCAO ? $this->limiteDeExecucao : $this->limite;
     }
 
     public function decisaoValida(string $codigo): bool

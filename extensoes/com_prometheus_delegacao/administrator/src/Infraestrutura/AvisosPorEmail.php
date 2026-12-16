@@ -5,6 +5,7 @@ namespace Prometheus\Component\Delegacao\Administrator\Infraestrutura;
 use Joomla\Application\ApplicationEvents;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -35,12 +36,18 @@ final class AvisosPorEmail implements AvisosDaDelegacao
     public const CANCELADA = 'com_prometheus_delegacao.cancelada';
     public const CANCELADA_AUTOMATICA = 'com_prometheus_delegacao.cancelada_automatica';
 
+    /** Tipo da delegação => o nome dele no meio da frase do e-mail ("a condução", "a execução"). */
+    private const TIPOS = [
+        Delegacao::CONDUCAO => 'COM_PROMETHEUS_DELEGACAO_EMAIL_TIPO_CONDUCAO',
+        Delegacao::EXECUCAO => 'COM_PROMETHEUS_DELEGACAO_EMAIL_TIPO_EXECUCAO',
+    ];
+
     /** Modelo => as marcas que o texto pode usar. */
     public const MARCAS = [
-        self::RECEBIDA  => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'link'],
-        self::RECUSADA  => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'motivo', 'link'],
-        self::CANCELADA => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'motivo', 'link'],
-        self::CANCELADA_AUTOMATICA => ['nome', 'prospeccao', 'empresa', 'area', 'motivo', 'link'],
+        self::RECEBIDA  => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'link', 'tipo'],
+        self::RECUSADA  => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'motivo', 'link', 'tipo'],
+        self::CANCELADA => ['nome', 'quem', 'prospeccao', 'empresa', 'area', 'motivo', 'link', 'tipo'],
+        self::CANCELADA_AUTOMATICA => ['nome', 'prospeccao', 'empresa', 'area', 'motivo', 'link', 'tipo'],
     ];
 
     public function __construct(private readonly DatabaseInterface $db)
@@ -131,9 +138,11 @@ final class AvisosPorEmail implements AvisosDaDelegacao
      */
     private function enviar(string $modelo, int $usuarioId, array $marcas): void
     {
-        // A área no idioma de quem recebe, como o resto do e-mail.
-        $noIdioma = fn (string $idioma) => ['area' => Fontes::dosCampos()?->rotulo('area', $marcas['area'], $idioma)
-            ?? $marcas['area']] + $marcas;
+        // A área e o tipo no idioma de quem recebe, como o resto do e-mail.
+        $noIdioma = fn (string $idioma) => [
+            'area' => Fontes::dosCampos()?->rotulo('area', $marcas['area'], $idioma) ?? $marcas['area'],
+            'tipo' => $this->tipoEm($marcas['tipo'], $idioma),
+        ] + $marcas;
         $saiu     = (new EmailNoIdioma($this->db))->enviar(DelegacaoComponent::OPCAO, $modelo, $usuarioId, $noIdioma);
 
         if ($saiu === false) {
@@ -162,12 +171,13 @@ final class AvisosPorEmail implements AvisosDaDelegacao
             'empresa'    => (string) ($empresa['razaoSocial'] ?? ''),
             'area'       => (string) $d->area,
             'motivo'     => (string) ($d->motivo ?? ''),
+            'tipo'       => (string) $d->tipo,
             'link'       => Uri::root() . 'administrator/' . $link,
         ];
     }
 
     /**
-     * @return  \stdClass|null  prospeccao_id, delegado_por, área, situação, designado (a conta do colaborador
+     * @return  \stdClass|null  prospeccao_id, delegado_por, área, situação, tipo, designado (a conta do colaborador
      *                         designado) e o motivo.
      */
     private function dados(int $delegacaoId): ?\stdClass
@@ -176,7 +186,8 @@ final class AvisosPorEmail implements AvisosDaDelegacao
         $linha = $db->setQuery(
             $db->createQuery()
                 ->select($db->quoteName([
-                    'd.prospeccao_id', 'd.colaborador_id', 'd.delegado_por', 'd.area', 'd.situacao', 'r.motivo',
+                    'd.prospeccao_id', 'd.colaborador_id', 'd.delegado_por', 'd.area', 'd.situacao', 'd.tipo',
+                    'r.motivo',
                 ]))
                 ->from($db->quoteName(Tabelas::DELEGACOES, 'd'))
                 ->join('LEFT', $db->quoteName(Tabelas::RESPOSTAS, 'r'), $db->quoteName('r.delegacao_id') . ' = '
@@ -195,6 +206,25 @@ final class AvisosPorEmail implements AvisosDaDelegacao
             ? ($colaboradores->colaborador((int) $linha->colaborador_id)['usuarioId'] ?? 0) : 0);
 
         return $linha;
+    }
+
+    /**
+     * O tipo no idioma do e-mail; sem o arquivo desse idioma, cai para o pt-BR (AGENTS.md, seção 15).
+     */
+    private function tipoEm(string $tipo, string $tag): string
+    {
+        $chave = self::TIPOS[$tipo] ?? self::TIPOS[Delegacao::CONDUCAO];
+
+        foreach ([$tag, 'pt-BR'] as $tentativa) {
+            $idioma = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tentativa);
+            $idioma->load(DelegacaoComponent::OPCAO, JPATH_ADMINISTRATOR . '/components/' . DelegacaoComponent::OPCAO);
+
+            if ($idioma->hasKey($chave)) {
+                return $idioma->_($chave);
+            }
+        }
+
+        return $tipo;
     }
 
     private function registrar(int $delegacaoId, string $mensagem): void

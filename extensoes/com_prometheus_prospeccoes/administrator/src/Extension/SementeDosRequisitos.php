@@ -44,9 +44,7 @@ final class SementeDosRequisitos
      * 6 e, na Aceita, o Comercial fica travado (sem ele a passagem à execução, RN-30, nunca completaria).
      */
     private const RECONFERIDOS = [
-        Etapas::EM_AVALIACAO . '>' . Etapas::ACEITA => [
-            RequisitosDoComercial::VALOR_POR_FONTE => 'comercial',
-        ],
+        Etapas::EM_AVALIACAO . '>' . Etapas::ACEITA => [RequisitosDoComercial::VALOR_POR_FONTE],
     ];
 
     /**
@@ -100,7 +98,7 @@ final class SementeDosRequisitos
 
         foreach (self::RECONFERIDOS as $transicao => $requisitos) {
             $proprios[$transicao] = ($proprios[$transicao] ?? [])
-                + array_fill_keys(array_keys($requisitos), ProspeccoesComponent::OPCAO);
+                + array_fill_keys($requisitos, ProspeccoesComponent::OPCAO);
         }
 
         foreach (self::saidasSemConversao() as $transicao) {

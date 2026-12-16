@@ -18,19 +18,26 @@ use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
  */
 final class TelaDaDelegacao
 {
+    /** Os tipos da delegação, para as visões, que não usam o domínio. */
+    public const CONDUCAO = Delegacao::CONDUCAO;
+
+    public const EXECUCAO = Delegacao::EXECUCAO;
+
     public function __construct(private readonly CasosDoComponente $casos)
     {
     }
 
     /**
+     * @param   int  $liderId  O Líder da prospecção, primeiro na execução e marcado na tela; 0 sem ele.
+     *
      * @return  array{limite: int, erro: string, esgotada: bool, sugerido: int, linhas: list<array{id: int,
-     *          nome: string, posicao: int, carga: int, principal: bool, cheio: bool, exige: bool}>}  A fila de
-     *          condução da área, com a carga de cada um; erro: a recusa traduzida (sem o limite, por exemplo).
+     *          nome: string, posicao: int, carga: int, principal: bool, cheio: bool, exige: bool, lider: bool}>}  A
+     *          fila da área no tipo, com a carga de cada um; erro: a recusa traduzida (sem o limite, por exemplo).
      */
-    public function fila(string $area): array
+    public function fila(string $area, string $tipo = Delegacao::CONDUCAO, int $liderId = 0): array
     {
         try {
-            $fila = $this->casos->filas()->de($area);
+            $fila = $this->casos->filas()->de($area, $tipo, $liderId);
         } catch (DelegacaoRecusada $e) {
             return ['limite' => 0, 'erro' => Mensagens::de($e), 'esgotada' => false, 'sugerido' => 0, 'linhas' => []];
         }
@@ -48,14 +55,34 @@ final class TelaDaDelegacao
                 'principal' => $c->principal,
                 'cheio'     => $c->cheio($fila->limite),
                 'exige'     => $fila->exigeJustificativa($c),
+                'lider'     => $tipo === Delegacao::EXECUCAO && $c->colaboradorId === $liderId,
             ], $fila->candidatos),
+        ];
+    }
+
+    /**
+     * @return  array{nome: string, desde: string, delegouId: int}|null  A delegação pendente da prospecção no tipo
+     *          (a quem, desde quando, em UTC, e quem delegou); null sem ela.
+     */
+    public function pendente(int $prospeccaoId, string $tipo): ?array
+    {
+        $aberta = $this->casos->repositorio()->aberta($prospeccaoId, false, $tipo);
+
+        if ($aberta === null || $aberta['situacao'] !== Delegacao::PENDENTE) {
+            return null;
+        }
+
+        return [
+            'nome'      => (string) ($this->casos->vizinhos()->colaborador($aberta['colaborador_id'])['nome'] ?? ''),
+            'desde'     => (string) $aberta['delegado_em'],
+            'delegouId' => (int) $aberta['delegado_por'],
         ];
     }
 
     /**
      * @return  array{id: int, prospeccaoId: int, prospeccao: string, empresa: string, status: string,
      *          qualificacao: string, delegouId: int, delegadaEm: string, carga: int, limite: int|null,
-     *          pendente: bool}|null  A delegação de condução feita a quem vê; null se não existe ou não é dele.
+     *          pendente: bool, tipo: string}|null  A delegação feita a quem vê; null se não existe ou não é dele.
      */
     public function resumo(int $id, int $usuarioId): ?array
     {
@@ -74,6 +101,7 @@ final class TelaDaDelegacao
         $empresa    = $empresas instanceof EmpresasService && $prospeccao !== null
             ? $empresas->empresa($prospeccao['empresaId']) : null;
         $pendente   = $linha['situacao'] === Delegacao::PENDENTE;
+        $tipo       = (string) $linha['tipo'];
 
         return [
             'id'           => $id,
@@ -88,10 +116,11 @@ final class TelaDaDelegacao
             ])),
             'delegouId'    => (int) $linha['delegado_por'],
             'delegadaEm'   => (string) $linha['delegado_em'],
-            // A pendente já conta na carga (RN-78): "com esta".
-            'carga'        => $this->casos->filas()->cargas([$eu])[$eu] ?? 0,
-            'limite'       => $vizinhos->limite(),
+            // A pendente já conta na carga (RN-78 e RN-35): "com esta".
+            'carga'        => $this->casos->filas()->cargas([$eu], false, $tipo)[$eu] ?? 0,
+            'limite'       => $vizinhos->limite($tipo),
             'pendente'     => $pendente,
+            'tipo'         => $tipo,
         ];
     }
 

@@ -3,8 +3,9 @@
 namespace Prometheus\Component\Delegacao\Administrator\Dominio;
 
 /**
- * Um colaborador da fila de condução da área (RN-37), com a carga dele (RN-34, RN-78): as prospecções que conduz a
- * partir da Apresentação, mais as delegações pendentes para ele.
+ * Um colaborador da fila da área (RN-37), com a carga dele: na condução, as prospecções que conduz a partir da
+ * Apresentação, mais as delegações de condução pendentes para ele (RN-34, RN-78); na execução, as execuções aceitas,
+ * mais as pendentes (RN-35).
  */
 final class Candidato
 {

@@ -284,9 +284,9 @@ class HtmlView extends BaseHtmlView
             'compass'
         );
         if ($this->delegar !== '') {
-            $documento->getToolbar()->linkButton('delegar', 'COM_PROMETHEUS_PROSPECCOES_DELEGAR_CONDUCAO')
+            $documento->getToolbar()->linkButton('delegar', $this->rotuloDeDelegar())
                 ->url(Route::_($this->delegar, false))
-                ->icon('icon-users');
+                ->icon('icon-users')->buttonClass('btn btn-primary');
         }
 
         $this->botaoDoHandoff($documento->getToolbar());

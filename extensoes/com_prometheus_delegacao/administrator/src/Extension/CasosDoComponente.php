@@ -48,7 +48,7 @@ final class CasosDoComponente
 
     public function aceitar(): Aceitar
     {
-        return new Aceitar($this->portas(), $this->respostas());
+        return new Aceitar($this->portas(), $this->respostas(), $this->relogio);
     }
 
     public function recusar(): Recusar

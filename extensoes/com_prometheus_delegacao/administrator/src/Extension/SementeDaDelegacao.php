@@ -35,6 +35,7 @@ final class SementeDaDelegacao
         ]],
         'tipo_delegacao'        => ['COM_PROMETHEUS_DELEGACAO_SEMENTE_TIPO', [
             'conducao' => ['COM_PROMETHEUS_DELEGACAO_TIPO_CONDUCAO', true],
+            'execucao' => ['COM_PROMETHEUS_DELEGACAO_TIPO_EXECUCAO', true],
         ]],
         'decisao_fila_esgotada' => ['COM_PROMETHEUS_DELEGACAO_SEMENTE_DECISAO', [
             'postergar'       => ['COM_PROMETHEUS_DELEGACAO_SEMENTE_DECISAO_POSTERGAR', false],

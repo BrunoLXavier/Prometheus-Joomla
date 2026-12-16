@@ -76,7 +76,8 @@ $janelas   = [
                 </span>
                 <span class="d-flex flex-wrap gap-2">
                     <?php if ($oferecida !== null) : ?>
-                        <button type="button" class="btn btn-sm btn-primary"
+                        <button type="button"
+                            class="btn btn-sm <?php echo $oferecida->primaria ? 'btn-primary' : 'btn-secondary'; ?>"
                             <?php echo $this->janela($oferecida->url, $oferecida->titulo); ?>>
                             <?php echo $this->escape($oferecida->rotulo); ?>
                         </button>

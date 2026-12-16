@@ -48,14 +48,7 @@ final class ModeloDoComMails
             return;
         }
 
-        $mails = Factory::getApplication()->bootComponent('com_mails');
-
-        if (!$mails instanceof MVCFactoryServiceInterface) {
-            throw new \RuntimeException($opcao . ': o com_mails não respondeu');
-        }
-
-        $model  = $mails->getMVCFactory()->createModel('Template', 'Administrator', ['ignore_request' => true]);
-        $gravou = $model instanceof AdminModel && $model->save([
+        $this->gravar($opcao, [
             'template_id' => $modelo,
             'extension'   => $opcao,
             'language'    => '',
@@ -63,11 +56,63 @@ final class ModeloDoComMails
             'body'        => $chaves[1],
             'htmlbody'    => '',
             'attachments' => '',
-            'params'      => json_encode(['tags' => $marcas]),
+            'params'      => (string) json_encode(['tags' => $marcas]),
         ]);
+    }
 
-        if (!$gravou) {
-            throw new \RuntimeException($opcao . ': o modelo de e-mail ' . $modelo . ' não gravou');
+    /**
+     * Acrescenta às marcas do modelo padrão já instalado as que faltam (a marca nova que o texto passa a usar); o
+     * assunto e o corpo ficam como estão. Grava pelo modelo do com_mails; idempotente, e o modelo que não existe fica
+     * para o garantir().
+     *
+     * @param   string                       $opcao   O componente dono.
+     * @param   array<string, list<string>>  $marcas  Modelo => as marcas que o texto pode usar.
+     *
+     * @throws  \RuntimeException  O com_mails recusou a gravação ou não respondeu.
+     */
+    public function acertarMarcas(string $opcao, array $marcas): void
+    {
+        $db = $this->db;
+
+        foreach ($marcas as $modelo => $esperadas) {
+            $params  = $db->setQuery(
+                $db->createQuery()
+                    ->select($db->quoteName('params'))
+                    ->from($db->quoteName('#__mail_templates'))
+                    ->where($db->quoteName('template_id') . ' = :modelo')
+                    ->where($db->quoteName('language') . " = ''")
+                    ->bind(':modelo', $modelo, ParameterType::STRING)
+            )->loadResult();
+            $atuais  = \is_string($params) ? (array) (json_decode($params, true)['tags'] ?? []) : null;
+            $faltam  = $atuais === null ? [] : array_diff($esperadas, $atuais);
+
+            if ($faltam !== []) {
+                $this->gravar($opcao, [
+                    'template_id' => $modelo,
+                    'language'    => '',
+                    'params'      => json_encode(['tags' => [...$atuais, ...array_values($faltam)]]),
+                ]);
+            }
+        }
+    }
+
+    /**
+     * @param   array<string, string>  $dados  As colunas do modelo a gravar.
+     *
+     * @throws  \RuntimeException  O com_mails recusou a gravação ou não respondeu.
+     */
+    private function gravar(string $opcao, array $dados): void
+    {
+        $mails = Factory::getApplication()->bootComponent('com_mails');
+
+        if (!$mails instanceof MVCFactoryServiceInterface) {
+            throw new \RuntimeException($opcao . ': o com_mails não respondeu');
+        }
+
+        $model = $mails->getMVCFactory()->createModel('Template', 'Administrator', ['ignore_request' => true]);
+
+        if (!$model instanceof AdminModel || !$model->save($dados)) {
+            throw new \RuntimeException($opcao . ': o modelo de e-mail ' . $dados['template_id'] . ' não gravou');
         }
     }
 }

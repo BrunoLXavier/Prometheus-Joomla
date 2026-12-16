@@ -30,6 +30,12 @@ trait ServicoDaAceita
             && (new ContratoJoomla($this->container->get(DatabaseDriver::class)))->passagem($id)?->completa() === true;
     }
 
+    public function cargaDeExecucao(array $colaboradorIds): array
+    {
+        return (new ContratoJoomla($this->container->get(DatabaseDriver::class)))
+            ->cargaDeExecucao($colaboradorIds, $this->estagios()->estagios([Etapas::ACEITA]));
+    }
+
     public function gravarResponsavelPelaExecucao(int $id, int $colaboradorId, string $data): void
     {
         $this->comPosse($id, fn () => $this->casos()->gravarResponsavelPelaExecucao()
@@ -39,8 +45,8 @@ trait ServicoDaAceita
     /**
      * Se quem está conectado marca e desmarca o handoff da prospecção (RN-40): prometheus.handoff e, se ela vem só
      * do grupo Líder Responsável (ou de um grupo abaixo dele), ser o Líder desta prospecção (nas suas). O PMO de PD&I
-     * e o Administrador marcam em todas. Sem o grupo do Líder no registro da instalação, ninguém marca (falha
-     * fechada), porque não há como separar o Líder dos outros.
+     * e o Administrador marcam em todas. Sem o grupo do Líder no registro da instalação, só o Administrador marca
+     * (falha fechada para os outros), porque não há como separar o Líder dos outros.
      */
     public function podeHandoff(int $id): bool
     {
@@ -50,22 +56,42 @@ trait ServicoDaAceita
             return false;
         }
 
+        // O Administrador (core.admin no componente, como o pacote o concede) marca em todas, com ou sem o registro:
+        // a regra "só nas suas" é só do Líder.
+        if ($usuario->authorise('core.admin', self::OPCAO)) {
+            return true;
+        }
+
         $lider = (int) ((new RegistroDaInstalacao($this->container->get(DatabaseDriver::class), 'pkg_prometheus'))
             ->feito['grupos']['lider_responsavel'] ?? 0);
 
         if ($lider === 0) {
-            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
-            Log::add(
-                PermissaoDoHandoff::ACAO . ': sem o grupo lider_responsavel no registro da instalação',
-                Log::WARNING,
-                'prometheus'
-            );
+            self::semGrupoDoLiderNoLog();
 
             return false;
         }
 
-        return $usuario->authorise('core.admin') || $this->ehLider($id)
-            || $this->handoffForaDoLider((int) $usuario->id, $lider);
+        return $this->ehLider($id) || $this->handoffForaDoLider((int) $usuario->id, $lider);
+    }
+
+    /**
+     * Uma linha por requisição: a ficha e a lista perguntam o podeHandoff mais de uma vez.
+     */
+    private static function semGrupoDoLiderNoLog(): void
+    {
+        static $registrado = false;
+
+        if ($registrado) {
+            return;
+        }
+
+        $registrado = true;
+        Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+        Log::add(
+            PermissaoDoHandoff::ACAO . ': sem o grupo lider_responsavel no registro da instalação',
+            Log::WARNING,
+            'prometheus'
+        );
     }
 
     /**

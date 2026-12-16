@@ -33,6 +33,10 @@ $colunas = [
     'desde'      => 'COM_PROMETHEUS_DELEGACAO_COLUNA_DESDE',
     'situacao'   => 'COM_PROMETHEUS_DELEGACAO_COLUNA_SITUACAO',
 ];
+$tipos   = [
+    'conducao' => 'COM_PROMETHEUS_DELEGACAO_TIPO_CONDUCAO',
+    'execucao' => 'COM_PROMETHEUS_DELEGACAO_TIPO_EXECUCAO',
+];
 $selos   = ['pendente' => 'bg-warning text-dark', 'aceita' => 'bg-success', 'recusada' => 'bg-danger'];
 $nomes   = [
     'pendente'  => 'COM_PROMETHEUS_DELEGACAO_SITUACAO_PENDENTE',
@@ -110,7 +114,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns')->useScrip
                         </th>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold"><?php echo Text::_($colunas['tipo']); ?></span>
-                            <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_TIPO_CONDUCAO'); ?>
+                            <?php echo Text::_($tipos[$item->tipo] ?? $tipos['conducao']); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold"><?php echo Text::_($colunas['pessoa']); ?></span>

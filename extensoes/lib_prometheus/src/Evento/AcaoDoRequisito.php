@@ -9,6 +9,9 @@ namespace Prometheus\Biblioteca\Evento;
  */
 final class AcaoDoRequisito
 {
+    /** Se o botão sai como o primário da linha; "Ver" de algo já feito por outro sai como botão comum. */
+    public bool $primaria = true;
+
     /**
      * @param   string  $requisito  O código do requisito que a ação cumpre.
      * @param   string  $url        O endereço interno da tela, aberta na janela (sem o tmpl).
@@ -21,5 +24,15 @@ final class AcaoDoRequisito
         public readonly string $titulo,
         public readonly string $rotulo
     ) {
+    }
+
+    /**
+     * A ação como botão comum, não primário.
+     */
+    public function secundaria(): self
+    {
+        $this->primaria = false;
+
+        return $this;
     }
 }

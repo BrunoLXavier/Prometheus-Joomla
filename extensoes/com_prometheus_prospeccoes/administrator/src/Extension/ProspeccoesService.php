@@ -72,6 +72,14 @@ interface ProspeccoesService
     public function cargaDeConducao(array $colaboradorIds): array;
 
     /**
+     * @param   list<int>  $colaboradorIds
+     *
+     * @return  array<int, int>  Colaborador => prospecções ativas na Aceita de que é o responsável pela execução
+     *                           (RN-35), para a carga de execução da Delegação.
+     */
+    public function cargaDeExecucao(array $colaboradorIds): array;
+
+    /**
      * Se a passagem à execução da prospecção está completa (RN-30): Aceita, com a data de assinatura, o valor por
      * fonte com a soma igual ao Valor e a receita por ano com a soma igual ao valor final. Lê o que está gravado;
      * dentro de uma transação, com o que ela já gravou.

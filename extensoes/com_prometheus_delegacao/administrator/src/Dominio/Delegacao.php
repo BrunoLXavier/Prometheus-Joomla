@@ -3,14 +3,18 @@
 namespace Prometheus\Component\Delegacao\Administrator\Dominio;
 
 /**
- * A delegação da condução de uma prospecção (RF-DEL-002, RF-DEL-008, RN-02): pendente até a resposta de quem recebe
- * (aceita ou recusada) ou o cancelamento por quem delegou ou pela Coordenação; uma pendente por prospecção. A exceção
+ * A delegação da condução ou da execução de uma prospecção (RF-DEL-002, RF-DEL-007, RF-DEL-008, RN-02, decisão 4A):
+ * pendente até a resposta de quem recebe (aceita ou recusada) ou o cancelamento por quem delegou ou pela Coordenação;
+ * uma pendente por prospecção e tipo. A exceção
  * da fila esgotada sem designar (RN-38) e a sugestão do redirecionamento (RF-DEL-009) ficam na mesma tabela: a
  * sugestão aberta ocupa o lugar da pendente, até alguém assumir (aceita) ou ela se fechar (cancelada).
  */
 final class Delegacao
 {
+    /** Tipos, códigos do domínio tipo_delegacao (protegidos). */
     public const CONDUCAO = 'conducao';
+    public const EXECUCAO = 'execucao';
+    public const TIPOS    = [self::CONDUCAO, self::EXECUCAO];
 
     /** Situações, códigos do domínio situacao_delegacao (protegidos). */
     public const PENDENTE  = 'pendente';

@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\AceitaNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
@@ -66,10 +67,15 @@ if ($semConversao) {
         : HTMLHelper::_('date', $decisao, Text::_('DATE_FORMAT_LC4'), null);
 }
 
-// Na Aceita, o responsável pela execução, quando a delegação dela foi aceita (RN-35).
+// Na Aceita, o responsável pela execução, quando a delegação dela foi aceita (RN-35); enquanto pendente, quem a recebeu
+// e "Aguarda o aceite", que vêm escapados da Delegação (AbaDaFicha).
 $execucao = (int) ($this->item->responsavel_execucao_id ?? 0);
+$pendente = AceitaNaTela::RESPONSAVEL_PENDENTE;
+$aguarda  = $this->naAceita() ? ($this->abaDoFeito($pendente)?->feitos[$pendente] ?? '') : '';
 
-if ($this->naAceita() && $execucao > 0) {
+if ($aguarda !== '') {
+    $campos['COM_PROMETHEUS_PROSPECCOES_CAMPO_RESPONSAVEL_EXECUCAO_LABEL'] = $aguarda;
+} elseif ($this->naAceita() && $execucao > 0) {
     $campos['COM_PROMETHEUS_PROSPECCOES_CAMPO_RESPONSAVEL_EXECUCAO_LABEL'] = Referencia::link([
         'nome'   => Rotulos::colaborador($execucao) ?: $semValor,
         'opcao'  => 'com_prometheus_colaboradores',
@@ -124,7 +130,8 @@ if ($semConversao) {
     ]);
 }
 
-foreach ($this->abas as $aba) {
+// A aba sem conteúdo só oferece ações e feitos ao quadro (a delegação da execução pendente): não vira botão.
+foreach (array_filter($this->abas, fn ($aba) => $aba->html !== '') as $aba) {
     $acoes[] = [
         $this->janela($this->pagina('aba', '&aba=' . $aba->chave), Text::_($aba->titulo) . ' · ' . $titulo),
         $this->escape(Text::_($aba->titulo)),

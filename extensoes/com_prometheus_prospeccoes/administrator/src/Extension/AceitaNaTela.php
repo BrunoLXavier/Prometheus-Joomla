@@ -29,6 +29,9 @@ final class AceitaNaTela
     public const FONTES      = 'valor_por_fonte';
     public const RESPONSAVEL = 'responsavel_execucao';
 
+    /** O feito que a Delegação entrega com a execução pendente: quem a recebeu e "Aguarda o aceite", no cabeçalho. */
+    public const RESPONSAVEL_PENDENTE = 'responsavel_execucao_pendente';
+
     /** Linha do quadro => chave do texto (a explicação é a chave com _EXPLICACAO; o ⓘ, com _DICA). */
     private const LINHAS = [
         self::CONTRATO    => 'COM_PROMETHEUS_PROSPECCOES_ACEITA_CONTRATO',

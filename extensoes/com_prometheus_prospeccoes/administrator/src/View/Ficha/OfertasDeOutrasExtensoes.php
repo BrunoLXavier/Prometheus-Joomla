@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\View\Ficha;
 
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\AcaoDoRequisito;
@@ -64,15 +65,36 @@ trait OfertasDeOutrasExtensoes
 
     /**
      * A condução se delega na Delegação, enquanto a prospecção não se encerra; o mesmo endereço serve ao "Escolher" do
-     * Líder no quadro. A tela confere a permissão de novo.
+     * Líder no quadro. Na Aceita, a execução, só com a passagem à execução completa (RN-30, decisão 4A). A tela confere
+     * a permissão e a passagem de novo.
      */
     private function telaDeDelegar(int $id): string
     {
         $delegacao = 'com_prometheus_delegacao';
         $pode      = ComponentHelper::isEnabled($delegacao)
             && $this->getCurrentUser()->authorise('prometheus.delegar', $delegacao);
+        $endereco  = 'index.php?option=' . $delegacao . '&view=delegar&prospeccao=' . $id;
 
-        return $pode && !$this->encerrada()
-            ? 'index.php?option=' . $delegacao . '&view=delegar&prospeccao=' . $id : '';
+        if (!$pode) {
+            return '';
+        }
+
+        if ($this->naAceita()) {
+            $prospeccoes = Factory::getApplication()->bootComponent(ProspeccoesComponent::OPCAO);
+
+            return $prospeccoes instanceof ProspeccoesComponent && $prospeccoes->passagemCompleta($id)
+                ? $endereco . '&tipo=execucao' : '';
+        }
+
+        return $this->encerrada() ? '' : $endereco;
+    }
+
+    /**
+     * O rótulo do botão Delegar da barra: a execução na Aceita, a condução antes.
+     */
+    public function rotuloDeDelegar(): string
+    {
+        return $this->naAceita()
+            ? 'COM_PROMETHEUS_PROSPECCOES_DELEGAR_EXECUCAO' : 'COM_PROMETHEUS_PROSPECCOES_DELEGAR_CONDUCAO';
     }
 }
