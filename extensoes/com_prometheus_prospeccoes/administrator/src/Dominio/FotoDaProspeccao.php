@@ -4,8 +4,8 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
 
 /**
  * O que os requisitos das transições leem da prospecção, como gravado no banco no momento da conferência (dentro da
- * transação da transição), com o porte e a UF lidos da empresa e, a partir da etapa 3, a Solução técnica e o
- * Comercial.
+ * transação da transição), com o porte e a UF lidos da empresa e, a partir da etapa 3, a Solução técnica, o
+ * Comercial, a Proposta e o aceite.
  */
 final class FotoDaProspeccao
 {
@@ -30,12 +30,19 @@ final class FotoDaProspeccao
     /** O Comercial (contratação, papéis e fontes de receita); null quando quem montou a foto não o leu. */
     public readonly ?Comercial $comercial;
 
+    /** Os campos da Proposta (etapa 5); null quando quem montou a foto não os leu. */
+    public readonly ?Proposta $proposta;
+
+    /** O aceite (etapa 6); null quando quem montou a foto não o leu. */
+    public readonly ?Aceite $aceite;
+
     /**
      * @param   list<array{grupo: string, pontoFocal: bool}>  $pessoas       As pessoas.
      * @param   Qualificacao                                  $qualificacao  O questionário.
      * @param   array{porte: string, uf: string, liderId: int, temperatura: string, linkPasta: string,
      *                linkCanal: string, decisao: string, justificativa: string,
-     *                solucaoTecnica?: ?SolucaoTecnica, comercial?: ?Comercial}  $campos  O resto.
+     *                solucaoTecnica?: ?SolucaoTecnica, comercial?: ?Comercial, proposta?: ?Proposta,
+     *                aceite?: ?Aceite}  $campos  O resto.
      * @param   RegistroDaApresentacao                        $apresentacao  O registro da apresentação.
      */
     public function __construct(
@@ -53,5 +60,7 @@ final class FotoDaProspeccao
         $this->justificativa = $campos['justificativa'];
         $this->solucaoTecnica = $campos['solucaoTecnica'] ?? null;
         $this->comercial      = $campos['comercial'] ?? null;
+        $this->proposta       = $campos['proposta'] ?? null;
+        $this->aceite         = $campos['aceite'] ?? null;
     }
 }

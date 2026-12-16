@@ -4,7 +4,6 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Infraestrutura;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
-use Prometheus\Biblioteca\Joomla\Campo\DinheiroField;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Campo\ValoresDosDominios;
 use Prometheus\Biblioteca\Valor\Dinheiro;
@@ -73,16 +72,7 @@ final class ComercialJoomla implements FontesDeReceita
 
     public function dinheiro(array $partes): Dinheiro
     {
-        $partes = array_map(fn (string $parte) => trim((string) ($partes[$parte] ?? '')), array_combine(
-            DinheiroField::PARTES,
-            DinheiroField::PARTES
-        ));
-
-        try {
-            return DinheiroField::dasPartes($partes);
-        } catch (\Exception $e) {
-            throw new \DomainException($e->getMessage(), 0, $e);
-        }
+        return DinheiroGravado::dasPartes($partes);
     }
 
     public function gravar(int $id, array $fontes): void

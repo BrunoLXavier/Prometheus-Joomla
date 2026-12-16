@@ -88,6 +88,10 @@ final class EmpresaDaDemanda
             return Text::sprintf('COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA_SIM', $nova['anos']);
         }
 
+        if ($nova['contrato'] === null) {
+            return Text::sprintf('COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA_NAO_ACEITA', $nova['anos']);
+        }
+
         return Text::sprintf(
             'COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA_NAO',
             HTMLHelper::_('date', (string) $nova['contrato'], Text::_('DATE_FORMAT_LC4'), null),

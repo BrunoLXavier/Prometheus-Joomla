@@ -20,6 +20,27 @@ use Prometheus\Biblioteca\Valor\ParDeMoedas;
 final class DinheiroGravado
 {
     /**
+     * O dinheiro das partes de um campo de dinheiro de subformulário (moeda, valor, cotação e data), aparadas.
+     *
+     * @param   array<string, string>  $partes  As partes, como o filtro do formulário as deixou.
+     *
+     * @throws  \DomainException  Moeda fora do cadastro, decimal inválido, cotação ausente ou inválida.
+     */
+    public static function dasPartes(array $partes): Dinheiro
+    {
+        $partes = array_map(fn (string $parte) => trim((string) ($partes[$parte] ?? '')), array_combine(
+            DinheiroField::PARTES,
+            DinheiroField::PARTES
+        ));
+
+        try {
+            return DinheiroField::dasPartes($partes);
+        } catch (\Exception $e) {
+            throw new \DomainException($e->getMessage(), 0, $e);
+        }
+    }
+
+    /**
      * @param   object  $linha    A linha com as quatro colunas.
      * @param   string  $prefixo  O prefixo das colunas ('faixa_minima_', ou '' nas tabelas só de dinheiro).
      *

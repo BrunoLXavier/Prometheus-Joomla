@@ -3,8 +3,8 @@
 namespace Prometheus\Component\Empresas\Administrator\Aplicacao\Porta;
 
 /**
- * Porta das prospecções Aceitas de uma raiz do CNPJ, que contam para a empresa nova (RN-25). Até a entrega 3, que traz
- * as prospecções e responde por evento, o adaptador devolve zero.
+ * Porta das prospecções Aceitas de uma raiz do CNPJ, que contam para a empresa nova (RN-25); as Prospecções respondem
+ * por evento.
  */
 interface ProspeccoesAceitasDaRaiz
 {

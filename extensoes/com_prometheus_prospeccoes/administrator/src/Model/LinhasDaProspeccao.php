@@ -10,8 +10,8 @@ use Joomla\Database\ParameterType;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * As linhas das tabelas próprias da prospecção (pessoas, empresas vinculadas, fontes de receita) para os
- * subformulários da edição, pela chave que eles usam (<campo><n>).
+ * As linhas das tabelas próprias da prospecção (pessoas, empresas vinculadas, fontes de receita, parceiros de PD&I)
+ * para os subformulários da edição, pela chave que eles usam (<campo><n>).
  */
 final class LinhasDaProspeccao
 {
@@ -69,5 +69,38 @@ final class LinhasDaProspeccao
         }
 
         return $fontes;
+    }
+
+    /**
+     * @return  array<string, array{empresa_id: int, tipo: string, repasse: array<string, string>|string}>  Os
+     *          parceiros de PD&I ativos, com o repasse nas partes do DinheiroField ('' sem repasse).
+     */
+    public static function parceiros(DatabaseInterface $db, int $id): array
+    {
+        $linhas    = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['empresa_id', 'tipo', 'valor', 'moeda', 'cotacao', 'data_cotacao']))
+                ->from($db->quoteName('#__prometheus_prospeccoes_prospeccao_parceiro'))
+                ->where($db->quoteName('prospeccao_id') . ' = :id')
+                ->where($db->quoteName('ativo') . ' = 1')
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->order($db->quoteName('id'))
+        )->loadAssocList();
+        $parceiros = [];
+
+        foreach (array_values($linhas) as $i => $linha) {
+            $parceiros['parceiros' . $i] = [
+                'empresa_id' => (int) $linha['empresa_id'],
+                'tipo'       => (string) $linha['tipo'],
+                'repasse'    => $linha['valor'] === null ? '' : [
+                    'moeda'        => (string) $linha['moeda'],
+                    'valor'        => (string) $linha['valor'],
+                    'cotacao'      => (string) $linha['cotacao'],
+                    'data_cotacao' => (string) $linha['data_cotacao'],
+                ],
+            ];
+        }
+
+        return $parceiros;
     }
 }

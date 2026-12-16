@@ -4,8 +4,7 @@ namespace Prometheus\Component\Empresas\Administrator\Dominio;
 
 /**
  * Indicação de empresa nova (RN-25), calculada pela raiz do CNPJ: nova quando nenhuma empresa da raiz tem contrato
- * anterior ativo nem prospecção Aceita nos últimos anos do parâmetro cliente.anos_cliente_novo. Até a entrega 3 a
- * contagem das prospecções Aceitas é zero.
+ * anterior ativo nem prospecção Aceita nos últimos anos do parâmetro cliente.anos_cliente_novo.
  */
 final class EmpresaNova
 {

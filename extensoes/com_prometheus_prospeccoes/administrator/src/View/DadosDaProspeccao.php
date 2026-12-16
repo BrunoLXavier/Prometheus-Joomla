@@ -25,6 +25,8 @@ final class DadosDaProspeccao
         'apresentacao'           => ['apresentacao', 'pasta', 'pessoas', 'enquadramento'],
         'demandas_identificadas' => ['solucao_tecnica'],
         'definir_fomento'        => ['comercial', 'empresa', 'empresas'],
+        'proposta_em_elaboracao' => ['proposta'],
+        'em_avaliacao'           => ['encerramento'],
     ];
 
     /**
@@ -64,6 +66,8 @@ final class DadosDaProspeccao
             ],
             'solucao_tecnica' => DadosDaSolucaoTecnica::de($item),
             'comercial'       => DadosDoComercial::de($item),
+            'proposta'        => DadosDoFechamento::proposta($item),
+            'encerramento'    => DadosDoFechamento::encerramento($item),
         ];
     }
 
@@ -125,7 +129,7 @@ final class DadosDaProspeccao
     /**
      * Link para fora do sistema (a pasta, o canal), que abre noutra aba; só https chega a ser gravado.
      */
-    private static function externo(string $url): string
+    public static function externo(string $url): string
     {
         $url = trim($url);
 
@@ -165,7 +169,7 @@ final class DadosDaProspeccao
         $empresa = Rotulos::empresa($id) ?? [];
 
         return [
-            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESA_LABEL', self::link('com_prometheus_empresas', 'empresa', $id)],
+            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESA_LABEL', self::referenciaDaEmpresa($id)],
             ['COM_PROMETHEUS_PROSPECCOES_CAMPO_PORTE_LABEL', self::dominio('porte', $empresa['porte'] ?? '')],
             ['COM_PROMETHEUS_PROSPECCOES_CAMPO_UF_LABEL', self::dominio('uf', $empresa['uf'] ?? '')],
             [
@@ -184,6 +188,11 @@ final class DadosDaProspeccao
     public static function colaborador(int $id): string
     {
         return self::link('com_prometheus_colaboradores', 'colaborador', $id);
+    }
+
+    public static function referenciaDaEmpresa(int $id): string
+    {
+        return self::link('com_prometheus_empresas', 'empresa', $id);
     }
 
     /**
@@ -248,7 +257,7 @@ final class DadosDaProspeccao
     private static function empresas(array $empresas): string
     {
         $linhas = array_map(
-            fn (array $e) => self::link('com_prometheus_empresas', 'empresa', (int) $e['empresa_id']) . ' · '
+            fn (array $e) => self::referenciaDaEmpresa((int) $e['empresa_id']) . ' · '
                 . self::dominio('papel_organizacao', $e['papel'] ?? ''),
             $empresas
         );

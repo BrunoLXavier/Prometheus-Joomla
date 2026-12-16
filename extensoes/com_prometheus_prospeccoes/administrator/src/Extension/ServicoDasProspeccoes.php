@@ -181,6 +181,25 @@ trait ServicoDasProspeccoes
         }
     }
 
+    /**
+     * O aceite, na transação da gravação da janela do aceite (Aceitar), com o bloqueio pego de novo: o save() do
+     * núcleo já devolveu o da seção.
+     *
+     * @throws  ProspeccaoRecusada  A recusa do caso de uso, sem tradução: quem grava a janela a mostra nela.
+     */
+    public function aceitar(int $id): void
+    {
+        try {
+            $this->container->get(PosseTemporaria::class)->executar(
+                $id,
+                $this->usuario(),
+                fn () => $this->casos()->aceitar()->executar($id, $this->usuario())
+            );
+        } catch (SemBloqueio) {
+            throw new ProspeccaoRecusada(ProspeccaoRecusada::EM_EDICAO);
+        }
+    }
+
     public function prospeccao(int $id): ?array
     {
         $prospeccao = $this->consulta()->prospeccao($id);

@@ -38,8 +38,9 @@ class HtmlView extends BaseHtmlView
     public array $prospeccao;
 
     /**
-     * @var array{proximo: ?string, principal: int, itens: list<array<string, mixed>>, outras: list<array{id: int,
-     *            titulo: string, para: string, final: bool}>, semConferencia: list<string>}|array{}
+     * @var array{proximo: ?string, principal: int, aceite: bool, itens: list<array<string, mixed>>,
+     *            outras: list<array{id: int, titulo: string, para: string, final: bool}>,
+     *            semConferencia: list<string>}|array{}
      */
     public array $quadro = [];
 
@@ -199,11 +200,13 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * @return  list<string>  As seções da janela que têm o Editar: na prospecção encerrada, só as Observações.
+     * @return  list<string>  As seções da janela que têm o Editar: na prospecção encerrada, só as Observações; o
+     *          Encerramento nunca (o aceite se grava pela transição para Aceita).
      */
     public function editaveis(): array
     {
-        return $this->encerrada() ? ProspeccoesComponent::SECOES_EDITAVEIS_NO_FINAL : $this->secoes;
+        return $this->encerrada() ? ProspeccoesComponent::SECOES_EDITAVEIS_NO_FINAL
+            : array_values(array_diff($this->secoes, ['encerramento']));
     }
 
     /**

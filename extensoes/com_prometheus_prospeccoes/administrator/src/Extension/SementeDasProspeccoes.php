@@ -155,7 +155,9 @@ final class SementeDasProspeccoes
     {
         $semeados = $this->marcas->todos();
 
-        foreach (self::DOMINIOS + DominiosDoComercial::DOMINIOS as $dominio => [$chave, $valores]) {
+        $dominios = self::DOMINIOS + DominiosDoComercial::DOMINIOS + DominiosDaProposta::DOMINIOS;
+
+        foreach ($dominios as $dominio => [$chave, $valores]) {
             $this->semearDominio($semeados, $dominio, $chave, $valores);
         }
 

@@ -21,8 +21,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Table\ProspeccaoTable;
 /**
  * A edição por seção da prospecção (RF-PRO-013): o formulário só com os campos da seção pedida, no ciclo AdminModel →
  * Table. A área, as áreas de apoio e a natureza só se trocam com prometheus.enquadrar (RN-26, RN-33); a decisão da
- * Coordenação, com prometheus.decidir_aderencia (RN-60). As pessoas, as empresas vinculadas e as fontes de receita vêm
- * das tabelas próprias.
+ * Coordenação, com prometheus.decidir_aderencia (RN-60). As pessoas, as empresas vinculadas, as fontes de receita e os
+ * parceiros de PD&I vêm das tabelas próprias.
  */
 class ProspeccaoModel extends ModeloDeFicha
 {
@@ -30,11 +30,11 @@ class ProspeccaoModel extends ModeloDeFicha
 
     public const SECOES = [
         'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
-        'temperatura', 'solucao_tecnica', 'comercial', 'observacoes',
+        'temperatura', 'solucao_tecnica', 'comercial', 'proposta', 'aceite', 'observacoes',
     ];
 
     /** Os campos de dinheiro (DinheiroField), cada um em quatro colunas (ColunasDoDinheiro). */
-    private const DINHEIRO = ['faixa_minima', 'faixa_maxima'];
+    private const DINHEIRO = ['faixa_minima', 'faixa_maxima', 'valor_final'];
 
     /** Campo => ação de que depende. */
     private const CAMPOS_COM_ACAO = [
@@ -62,12 +62,10 @@ class ProspeccaoModel extends ModeloDeFicha
             ['control' => 'jform', 'load_data' => $loadData]
         );
 
-        foreach ($form->getFieldsets() as $nome => $conjunto) {
-            if ($nome !== $this->secao()) {
-                foreach (array_keys($form->getFieldset($nome)) as $campo) {
-                    $form->removeField((string) preg_replace('/^jform_/', '', $campo));
-                }
-            }
+        // Tira as outras seções inteiras, não campo a campo: o prazo está na Solução técnica e na Proposta.
+        foreach ($form->getXml()->xpath('/form/fieldset[@name!="' . $this->secao() . '"]') ?: [] as $outra) {
+            $no = dom_import_simplexml($outra);
+            $no->parentNode?->removeChild($no);
         }
 
         $this->travarSemAcao($form);
@@ -127,6 +125,7 @@ class ProspeccaoModel extends ModeloDeFicha
         $item->pessoas  = LinhasDaProspeccao::de($db, 'pessoa', $pessoa, (int) $item->id);
         $item->empresas = LinhasDaProspeccao::de($db, 'empresa', ['empresa_id', 'papel'], (int) $item->id);
         $item->fontes   = LinhasDaProspeccao::fontes($db, (int) $item->id);
+        $item->parceiros = LinhasDaProspeccao::parceiros($db, (int) $item->id);
 
         return $item;
     }
@@ -185,7 +184,7 @@ class ProspeccaoModel extends ModeloDeFicha
             unset($daSecao[$campo]);
         }
 
-        $foraDaTabela = [...ProspeccaoTable::FIXOS, 'pessoas', 'empresas', 'fontes'];
+        $foraDaTabela = [...ProspeccaoTable::FIXOS, 'pessoas', 'empresas', 'fontes', 'parceiros'];
 
         return parent::save(array_diff_key($daSecao, array_flip($foraDaTabela)));
     }

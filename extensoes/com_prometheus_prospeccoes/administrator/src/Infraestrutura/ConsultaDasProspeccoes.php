@@ -29,6 +29,7 @@ final class ConsultaDasProspeccoes
         'decisao_coordenacao' => ['decisao_aderencia'],
         'tag'                 => ['tags'],
         'formato_apresentacao' => ['formato_apresentacao'],
+        'tipo_evidencia_aceite' => ['tipo_evidencia_aceite'],
     ];
 
     public function __construct(
@@ -206,7 +207,8 @@ final class ConsultaDasProspeccoes
             : $this->quemCita($tabela, 'prospeccao_id', $colunas, $id);
 
         if ($contexto === Contexto::EMPRESAS_EMPRESA) {
-            $ids = [...$ids, ...$this->quemCita(Tabelas::EMPRESAS, 'prospeccao_id', ['empresa_id'], $id)];
+            $ids = [...$ids, ...$this->quemCita(Tabelas::EMPRESAS, 'prospeccao_id', ['empresa_id'], $id),
+                ...$this->quemCita(Tabelas::PARCEIROS, 'prospeccao_id', ['empresa_id'], $id)];
         } elseif ($contexto === Contexto::COLABORADORES_COLABORADOR) {
             $ids = [...$ids, ...$this->quemCita(Tabelas::PESSOAS, 'prospeccao_id', ['colaborador_id'], $id)];
         }
@@ -220,6 +222,17 @@ final class ConsultaDasProspeccoes
     public function usoDoValor(string $dominio, string $codigo): int
     {
         $db        = $this->db;
+
+        if ($dominio === ParceirosJoomla::DOMINIO) {
+            return (int) $db->setQuery(
+                $db->createQuery()
+                    ->select('COUNT(DISTINCT ' . $db->quoteName('prospeccao_id') . ')')
+                    ->from($db->quoteName(Tabelas::PARCEIROS))
+                    ->where($db->quoteName('tipo') . ' = :codigo')
+                    ->bind(':codigo', $codigo)
+            )->loadResult();
+        }
+
         $consulta  = $db->createQuery()->select('COUNT(*)')->from($db->quoteName(Tabelas::PROSPECCOES));
         $condicoes = [];
 

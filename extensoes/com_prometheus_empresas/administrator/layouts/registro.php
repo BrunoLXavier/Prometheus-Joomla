@@ -37,6 +37,8 @@ $mudou  = $visao->nomeDoUsuario((int) $item->modified_by);
                         <?php echo Text::_('COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_SEM_PARAMETRO'); ?>
                     <?php elseif ($nova['nova']) : ?>
                         <?php echo Text::sprintf('COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_SIM', $nova['anos']); ?>
+                    <?php elseif ($nova['contrato'] === null) : ?>
+                        <?php echo Text::sprintf('COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_NAO_ACEITA', $nova['anos']); ?>
                     <?php else : ?>
                         <?php echo Text::sprintf(
                             'COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_NAO',

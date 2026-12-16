@@ -16,6 +16,7 @@ final class Tabelas
     public const PESSOAS     = '#__prometheus_prospeccoes_prospeccao_pessoa';
     public const EMPRESAS    = '#__prometheus_prospeccoes_prospeccao_empresa';
     public const FONTES      = '#__prometheus_prospeccoes_prospeccao_fonte_receita';
+    public const PARCEIROS   = '#__prometheus_prospeccoes_prospeccao_parceiro';
     public const SEMEADOS    = '#__prometheus_prospeccoes_semeado';
     public const ESTAGIOS    = '#__prometheus_prospeccoes_estagio';
 }

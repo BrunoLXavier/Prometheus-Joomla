@@ -28,6 +28,7 @@ use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoServic
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\DecisaoDaCoordenacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AvisosDoTicketJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AceitasDaRaiz;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
@@ -167,11 +168,13 @@ class ProspeccoesComponent extends MVCComponent implements
     }
 
     /**
-     * As prospecções só chegam a Aceita com o contrato, que vem depois: até lá, nenhuma conta.
+     * Empresa nova (RN-25): as prospecções da raiz aceitas no período.
      */
     public function prospeccoesAceitasDaRaiz(ProspeccoesAceitasDaRaizEvent $event): void
     {
-        $event->addResult(0);
+        $db      = $this->container->get(DatabaseDriver::class);
+        $aceitas = new AceitasDaRaiz($db, new EmpresasJoomla(), $this->estagios());
+        $event->addResult($aceitas->desde($event->getRaiz(), $event->getInicio()));
     }
 
     public function usoDoValor(UsoDoValorEvent $event): void
@@ -215,8 +218,9 @@ class ProspeccoesComponent extends MVCComponent implements
     }
 
     /**
-     * @return  array{proximo: ?string, principal: int, itens: list<array<string, mixed>>, outras: list<array{id: int,
-     *                titulo: string, para: string, final: bool}>, semConferencia: list<string>}  O quadro atual.
+     * @return  array{proximo: ?string, principal: int, aceite: bool, itens: list<array<string, mixed>>,
+     *                outras: list<array{id: int, titulo: string, para: string, final: bool}>,
+     *                semConferencia: list<string>}  O quadro atual.
      */
     public function quadro(int $id, string $status): array
     {
