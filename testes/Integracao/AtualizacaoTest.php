@@ -41,9 +41,13 @@ final class AtualizacaoTest extends TestCase
 
     /** As colunas que a atualização acrescenta, nulas nas linhas antigas (3.14 e decisão 6C). */
     private const NOVAS = [
-        'prometheus_demandas_resposta_item' => ['pontos_aderencia', 'pontos_area', 'pontos_natureza'],
-        'prometheus_prospeccoes_prospeccao' => ['observacoes'],
+        'prometheus_demandas_resposta_item'     => ['pontos_aderencia', 'pontos_area', 'pontos_natureza'],
+        'prometheus_prospeccoes_prospeccao'     => ['observacoes'],
+        'prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha'],
     ];
+
+    /** As colunas novas que entram com um padrão, e não nulas, nas linhas antigas (a marca da trilha, 3.20). */
+    private const PADRAO_DAS_NOVAS = ['prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha' => '0']];
 
     /** @var array{tabelas: array<string, array{chave: list<string>, colunas: list<string>, linhas: array<string, array<string, mixed>>}>, opcoes: array<string, mixed>, regras: array<string, mixed>} */
     private static array $foto;
@@ -108,7 +112,7 @@ final class AtualizacaoTest extends TestCase
     }
 
     #[Test]
-    #[TestDox('RR-03: as colunas que saem estavam vazias; as que entram ficam nulas nas linhas antigas')]
+    #[TestDox('RR-03: as colunas que saem estavam vazias; as que entram ficam nulas ou no padrão nas linhas antigas')]
     public function colunasDaAtualizacao(): void
     {
         $removidas = [];
@@ -226,7 +230,11 @@ final class AtualizacaoTest extends TestCase
 
         foreach (array_keys($foto['linhas']) as $chave) {
             foreach ($colunas as $coluna) {
-                self::assertNull($atuais[$chave][$coluna], "{$tabela} #{$chave} {$coluna}");
+                self::assertSame(
+                    self::PADRAO_DAS_NOVAS[$tabela][$coluna] ?? null,
+                    $atuais[$chave][$coluna],
+                    "{$tabela} #{$chave} {$coluna}"
+                );
             }
         }
     }
