@@ -36,6 +36,9 @@ final class Etapas
     /** As seções da ficha que ainda se editam numa prospecção em status final (RN-72, decisão 6C). */
     public const SECOES_EDITAVEIS_NO_FINAL = ['observacoes'];
 
+    /** As seções que só existem na Aceita, a passagem à execução (RN-72, decisão 5C): o contrato e as receitas. */
+    public const SECOES_DA_ACEITA = ['contrato'];
+
     /**
      * As transições do quadro que saem de cada status, na ordem dos botões: a primeira leva adiante (a Aceita, na
      * etapa 6); as outras encerram sem conversão. A transição fora do quadro (RF-PRO-012) não está aqui.
@@ -104,10 +107,25 @@ final class Etapas
     }
 
     /**
-     * Se a seção da ficha se edita no status: todas antes do encerramento; no status final, só as Observações.
+     * Se a seção da ficha se edita no status: todas as das etapas antes do encerramento; no status final, só as
+     * Observações; na Aceita, também o contrato, que só existe nela.
      */
     public static function secaoEditavel(string $status, string $secao): bool
     {
-        return !self::final($status) || \in_array($secao, self::SECOES_EDITAVEIS_NO_FINAL, true);
+        return self::recusaDaSecao($status, $secao) === '';
+    }
+
+    /**
+     * @return  string  O código da recusa (ProspeccaoRecusada) de quem edita a seção no status; '' quando edita.
+     */
+    public static function recusaDaSecao(string $status, string $secao): string
+    {
+        return match (true) {
+            \in_array($secao, self::SECOES_DA_ACEITA, true)       => $status === self::ACEITA
+                ? '' : ProspeccaoRecusada::SO_NA_ACEITA,
+            !self::final($status), \in_array($secao, self::SECOES_EDITAVEIS_NO_FINAL, true) => '',
+            $status === self::ACEITA                              => ProspeccaoRecusada::ACEITA_TRAVADA,
+            default                                               => ProspeccaoRecusada::SO_OBSERVACOES,
+        };
     }
 }

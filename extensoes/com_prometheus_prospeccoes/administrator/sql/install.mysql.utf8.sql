@@ -16,7 +16,9 @@
 -- o link do registro nos sistemas corporativos (https); os parceiros de PD&I ficam na tabela deles. O aceite (etapa
 -- 6): o valor final em dinheiro, o tipo (domínio tipo_evidencia_aceite) e a referência da evidência (texto curto,
 -- nunca o documento, RN-51), a data da decisão e as lições aprendidas, que o encerramento sem conversão também usa,
--- com a causa principal (domínio motivo_nao_conversao).
+-- com a causa principal (domínio motivo_nao_conversao). Na Aceita (decisão 5C), o contrato: a data de assinatura e o
+-- número; e a passagem à execução (C31): o responsável pela execução (colaborador) e a data da delegação, que só a
+-- Delegação grava, pelo serviço público, quando a delegação da execução é aceita.
 CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo` VARCHAR(20) NOT NULL,
@@ -86,6 +88,10 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `data_decisao` DATE NULL,
   `licoes_aprendidas` TEXT NULL,
   `causa_nao_conversao` VARCHAR(100) NULL,
+  `data_assinatura` DATE NULL,
+  `numero_contrato` VARCHAR(100) NULL,
+  `responsavel_execucao_id` INT UNSIGNED NULL,
+  `data_delegacao_execucao` DATE NULL,
   `observacoes` TEXT NULL,
   `situacao` VARCHAR(12) NOT NULL DEFAULT 'ativo',
   `motivo_inativacao` TEXT NULL,
@@ -138,6 +144,42 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_parceiro` (
   UNIQUE KEY `idx_prospeccao_empresa` (`prospeccao_id`, `empresa_id`),
   KEY `idx_empresa` (`empresa_id`),
   CONSTRAINT `fk_prometheus_prospeccoes_parceiro` FOREIGN KEY (`prospeccao_id`)
+    REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Receita prevista por ano do contrato (Aceita, RN-30): o ano civil, uma vez por prospecção, com o dinheiro (valor,
+-- moeda e, fora da moeda base, cotação e data da cotação). O ano tirado da lista se inativa.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_receita_ano` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `prospeccao_id` INT UNSIGNED NOT NULL,
+  `ano` SMALLINT UNSIGNED NOT NULL,
+  `valor` DECIMAL(20,4) NOT NULL,
+  `moeda` CHAR(3) NOT NULL,
+  `cotacao` DECIMAL(20,8) NULL,
+  `data_cotacao` DATE NULL,
+  `ativo` TINYINT NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_prospeccao_ano` (`prospeccao_id`, `ano`),
+  CONSTRAINT `fk_prometheus_prospeccoes_receita_ano` FOREIGN KEY (`prospeccao_id`)
+    REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Checklist de handoff (RN-40, D-15, C31): uma marca por item feito (código do domínio item_handoff), com a data (não
+-- futura), a observação curta (resumo ou link, nunca o documento, RN-51), o autor e o instante (UTC). Desmarcar
+-- inativa a marca, com motivo na auditoria; marcar de novo cria outra. Uma marca ativa por item.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_handoff_item` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `prospeccao_id` INT UNSIGNED NOT NULL,
+  `item` VARCHAR(100) NOT NULL,
+  `data` DATE NOT NULL,
+  `observacao` TEXT NULL,
+  `autor` INT UNSIGNED NOT NULL,
+  `instante` DATETIME NOT NULL,
+  `ativo` TINYINT NOT NULL DEFAULT 1,
+  `marca_ativa` VARCHAR(100) AS (IF(`ativo` = 1, `item`, NULL)) STORED,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_prospeccao_marca_ativa` (`prospeccao_id`, `marca_ativa`),
+  CONSTRAINT `fk_prometheus_prospeccoes_handoff_item` FOREIGN KEY (`prospeccao_id`)
     REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 

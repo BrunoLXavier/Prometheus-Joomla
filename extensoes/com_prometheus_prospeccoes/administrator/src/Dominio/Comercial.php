@@ -45,21 +45,7 @@ final class Comercial
      */
     public function somaNaBase(Moeda $base): ?string
     {
-        if ($this->fontes === []) {
-            return null;
-        }
-
-        $soma = '0';
-
-        foreach ($this->fontes as $valor) {
-            try {
-                $soma = bcadd($soma, $valor->convertido($base)->valor(), 4);
-            } catch (\DomainException | \InvalidArgumentException) {
-                return null;
-            }
-        }
-
-        return ValorDaProspeccao::arredondar($soma, $base->casas);
+        return SomaNaBase::de($this->fontes, $base);
     }
 
     /**
