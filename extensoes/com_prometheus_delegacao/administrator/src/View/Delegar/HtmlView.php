@@ -13,14 +13,15 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Delegacao\Administrator\Extension\DelegacaoComponent;
+use Prometheus\Component\Delegacao\Administrator\Extension\TelaDaDelegacao;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Delegar a condução (mockup "Delegar a condução"): a justificativa, a fila da área com a carga de cada um e o
- * "Designar" de cada linha, e "Registrar a fila esgotada" (layout esgotada, na janela).
+ * Delegar a condução ou a execução (mockups "Delegar a condução" e "Delegar a execução"): a justificativa, a fila da
+ * área com a carga de cada um e o "Designar" de cada linha, e "Registrar a fila esgotada" (layout esgotada, na janela).
  */
 class HtmlView extends BaseHtmlView
 {
@@ -28,6 +29,12 @@ class HtmlView extends BaseHtmlView
     public array $prospeccao = [];
 
     public string $area = '';
+
+    /** O tipo da delegação: a condução ou a execução (Delegacao::TIPOS). */
+    public string $tipo = '';
+
+    /** @var array{nome: string, desde: string, delegouId: int}|null  A execução pendente; null sem ela. */
+    public ?array $pendente = null;
 
     /** @var array<string, mixed>  TelaDaDelegacao::fila(). */
     public array $fila = [];
@@ -56,7 +63,12 @@ class HtmlView extends BaseHtmlView
         $componente->carregarIdioma();
         $this->prospeccao = $prospeccao;
         $this->area       = $input->getCmd('area', '') ?: $prospeccao['area'];
-        $this->fila       = $componente->tela()->fila($this->area);
+        $this->tipo       = $input->getCmd('tipo', '') === TelaDaDelegacao::EXECUCAO
+            ? TelaDaDelegacao::EXECUCAO : TelaDaDelegacao::CONDUCAO;
+        // A condução segue como na 3a; na execução, a pendente aparece no lugar da fila (o "Ver a delegação").
+        $this->pendente   = $this->tipo === TelaDaDelegacao::EXECUCAO
+            ? $componente->tela()->pendente($prospeccao['id'], TelaDaDelegacao::EXECUCAO) : null;
+        $this->fila       = $componente->tela()->fila($this->area, $this->tipo, $prospeccao['liderId']);
         $this->form       = $this->getLayout() === 'esgotada' ? $this->formulario('esgotada') : $this->delegar();
         $this->getDocument()->getWebAssetManager()->useScript('joomla.dialog-autocreate')->useScript('form.validate');
 
@@ -79,7 +91,8 @@ class HtmlView extends BaseHtmlView
         return (string) json_encode([
             'popupType'  => 'iframe',
             'src'        => Route::_('index.php?option=' . DelegacaoComponent::OPCAO . '&view=delegar&layout=esgotada'
-                . '&tmpl=component&prospeccao=' . $this->prospeccao['id'] . '&area=' . $this->area, false),
+                . '&tmpl=component&prospeccao=' . $this->prospeccao['id'] . '&area=' . $this->area
+                . '&tipo=' . $this->tipo, false),
             'textHeader' => Text::sprintf('COM_PROMETHEUS_DELEGACAO_ESGOTADA_TITULO', $this->rotuloDaArea()),
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
@@ -127,7 +140,11 @@ class HtmlView extends BaseHtmlView
 
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
         ToolbarHelper::title(
-            Text::sprintf('COM_PROMETHEUS_DELEGACAO_DELEGAR_TITULO', $this->prospeccao['identificacao']),
+            Text::sprintf(
+                $this->tipo === TelaDaDelegacao::EXECUCAO ? 'COM_PROMETHEUS_DELEGACAO_DELEGAR_TITULO_EXECUCAO'
+                    : 'COM_PROMETHEUS_DELEGACAO_DELEGAR_TITULO',
+                $this->prospeccao['identificacao']
+            ),
             'users'
         );
 

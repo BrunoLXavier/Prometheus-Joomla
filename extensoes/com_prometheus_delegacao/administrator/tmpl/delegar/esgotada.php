@@ -21,6 +21,7 @@ use Joomla\CMS\Router\Route;
     <?php echo $this->form->renderField('justificativa'); ?>
     <input type="hidden" name="prospeccao" value="<?php echo (int) $this->prospeccao['id']; ?>">
     <input type="hidden" name="area" value="<?php echo $this->escape($this->area); ?>">
+    <input type="hidden" name="tipo" value="<?php echo $this->escape($this->tipo); ?>">
     <input type="hidden" name="task" value="delegacao.esgotada">
     <?php echo HTMLHelper::_('form.token'); ?>
     <button type="submit" class="btn btn-primary">

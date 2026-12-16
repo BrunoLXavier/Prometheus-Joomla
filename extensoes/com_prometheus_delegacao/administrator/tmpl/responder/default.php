@@ -22,6 +22,8 @@ use Prometheus\Biblioteca\Joomla\Tela\Dica;
 $r      = $this->resumo;
 $quem   = (string) Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($r['delegouId'])->name;
 $ficha  = 'index.php?option=com_prometheus_prospeccoes&view=ficha&id=' . (int) $r['prospeccaoId'];
+$carga  = $this->execucao() ? 'COM_PROMETHEUS_DELEGACAO_RESUMO_CARGA_EXECUCAO'
+    : 'COM_PROMETHEUS_DELEGACAO_RESUMO_CARGA';
 $linhas = [
     'COM_PROMETHEUS_DELEGACAO_RESUMO_EMPRESA'      => $this->escape($r['empresa']),
     'COM_PROMETHEUS_DELEGACAO_RESUMO_STATUS'       => $this->escape($r['status']),
@@ -31,7 +33,7 @@ $linhas = [
         $this->escape($quem),
         HTMLHelper::_('date', $r['delegadaEm'], Text::_('DATE_FORMAT_LC5'))
     ),
-    'COM_PROMETHEUS_DELEGACAO_RESUMO_CARGA'        => $r['limite'] === null ? (string) (int) $r['carga']
+    $carga                                         => $r['limite'] === null ? (string) (int) $r['carga']
         : Text::sprintf('COM_PROMETHEUS_DELEGACAO_CARGA_COM_ESTA', (int) $r['carga'], (int) $r['limite']),
 ];
 ?>
@@ -58,4 +60,6 @@ $linhas = [
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
 <?php // Fora do formulário: o motivo vazio e obrigatório barraria o Aceitar; ele vai junto pelo atributo form. ?>
-<?php echo DialogoDeMotivo::html(['recusar' => 'COM_PROMETHEUS_DELEGACAO_RECUSAR']); ?>
+<?php echo DialogoDeMotivo::html([
+    'recusar' => $this->execucao() ? 'COM_PROMETHEUS_DELEGACAO_RECUSAR_EXECUCAO' : 'COM_PROMETHEUS_DELEGACAO_RECUSAR',
+]); ?>

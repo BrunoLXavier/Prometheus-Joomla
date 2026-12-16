@@ -9,6 +9,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Component\Delegacao\Administrator\Extension\DelegacaoComponent;
+use Prometheus\Component\Delegacao\Administrator\Extension\TelaDaDelegacao;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -46,6 +47,14 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    /**
+     * Se a delegação é da execução (o título, a carga e a recusa falam dela).
+     */
+    public function execucao(): bool
+    {
+        return $this->resumo['tipo'] === TelaDaDelegacao::EXECUCAO;
+    }
+
     private function addToolbar(): void
     {
         /** @var HtmlDocument $documento A visão HTML sempre recebe o documento HTML, o único com barra. */
@@ -54,7 +63,11 @@ class HtmlView extends BaseHtmlView
 
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
         ToolbarHelper::title(
-            Text::sprintf('COM_PROMETHEUS_DELEGACAO_RESPONDER_TITULO', $this->resumo['prospeccao']),
+            Text::sprintf(
+                $this->execucao() ? 'COM_PROMETHEUS_DELEGACAO_RESPONDER_TITULO_EXECUCAO'
+                    : 'COM_PROMETHEUS_DELEGACAO_RESPONDER_TITULO',
+                $this->resumo['prospeccao']
+            ),
             'users'
         );
 

@@ -8,6 +8,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\PedidoDeDelegacao;
+use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 use Prometheus\Component\Delegacao\Administrator\Extension\CasosDoComponente;
 use Prometheus\Component\Delegacao\Administrator\Extension\DelegacaoComponent;
@@ -18,9 +19,9 @@ use Prometheus\Component\Delegacao\Administrator\Extension\Mensagens;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * As tarefas da delegação (RF-DEL-001 a 009): delegar, registrar a fila esgotada, aceitar, recusar, cancelar, assumir
- * o redirecionamento e a contagem do item do menu. Cada uma confere o token e a permissão; a identidade de quem
- * responde é conferida no caso de uso.
+ * As tarefas da delegação (RF-DEL-001 a 009), da condução e da execução: delegar, registrar a fila esgotada,
+ * aceitar, recusar, cancelar, assumir o redirecionamento e a contagem do item do menu. Cada uma confere o token e a
+ * permissão; a identidade de quem responde é conferida no caso de uso.
  */
 class DelegacaoController extends BaseController
 {
@@ -42,7 +43,7 @@ class DelegacaoController extends BaseController
 
         return $this->executar(
             'prometheus.delegar',
-            fn () => $this->casos()->delegar()->executar($pedido, $this->usuario()),
+            fn () => $this->casos()->delegar()->executar($pedido, $this->usuario(), $this->tipo()),
             [$this->ficha($pedido->prospeccaoId), 'COM_PROMETHEUS_DELEGACAO_MSG_DELEGADA'],
             $this->tela('delegar', $pedido->prospeccaoId, $pedido->area)
         ) && $this->esquecer();
@@ -57,7 +58,12 @@ class DelegacaoController extends BaseController
 
         return $this->executar(
             'prometheus.delegar',
-            fn () => $this->casos()->registrarFilaEsgotada()->executar($pedido, $decisao, $this->usuario()),
+            fn () => $this->casos()->registrarFilaEsgotada()->executar(
+                $pedido,
+                $decisao,
+                $this->usuario(),
+                $this->tipo()
+            ),
             [$fechar, 'COM_PROMETHEUS_DELEGACAO_MSG_EXCECAO_REGISTRADA'],
             $this->tela('delegar', $pedido->prospeccaoId, $pedido->area) . '&layout=esgotada&tmpl=component'
         );
@@ -126,7 +132,9 @@ class DelegacaoController extends BaseController
 
         $casos       = $this->casos();
         $colaborador = $casos->vizinhos()->doUsuario($this->usuario());
-        $quantas     = $colaborador > 0 ? ($casos->repositorio()->pendentesPara([$colaborador])[$colaborador] ?? 0) : 0;
+        // As duas delegações contam: a da condução e a da execução.
+        $pendentes   = $colaborador > 0 ? $casos->repositorio()->pendentesPara([$colaborador], false, null) : [];
+        $quantas     = $pendentes[$colaborador] ?? 0;
 
         echo new JsonResponse($quantas);
 
@@ -190,6 +198,16 @@ class DelegacaoController extends BaseController
         return $this->input->post->getInt('id', 0) ?: (int) ($marcadas[0] ?? 0);
     }
 
+    /**
+     * O tipo da delegação do formulário; o que não é um tipo conhecido vale como a condução.
+     */
+    private function tipo(): string
+    {
+        $tipo = $this->input->post->getCmd('tipo', '');
+
+        return \in_array($tipo, Delegacao::TIPOS, true) ? $tipo : Delegacao::CONDUCAO;
+    }
+
     private function motivo(): string
     {
         return $this->input->post->getString('motivo', '');
@@ -213,7 +231,8 @@ class DelegacaoController extends BaseController
     private function tela(string $visao, int $prospeccao, string $area): string
     {
         return 'index.php?option=' . $this->option . '&view=' . $visao . '&prospeccao=' . $prospeccao
-            . ($area !== '' ? '&area=' . $area : '');
+            . ($area !== '' ? '&area=' . $area : '')
+            . ($this->tipo() === Delegacao::EXECUCAO ? '&tipo=' . Delegacao::EXECUCAO : '');
     }
 
     private function esquecer(): bool
