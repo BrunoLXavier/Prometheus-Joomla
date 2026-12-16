@@ -46,6 +46,8 @@
             <directory>../extensoes/com_prometheus_demandas/administrator/src/Aplicacao</directory>
             <directory>../extensoes/com_prometheus_prospeccoes/administrator/src/Dominio</directory>
             <directory>../extensoes/com_prometheus_prospeccoes/administrator/src/Aplicacao</directory>
+            <directory>../extensoes/com_prometheus_delegacao/administrator/src/Dominio</directory>
+            <directory>../extensoes/com_prometheus_delegacao/administrator/src/Aplicacao</directory>
         </include>
         <exclude>
             <!-- Adaptadores do Joomla e eventos da ponte: ficam para os testes de integração. -->
