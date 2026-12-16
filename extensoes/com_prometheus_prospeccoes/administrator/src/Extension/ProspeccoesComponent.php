@@ -219,7 +219,8 @@ class ProspeccoesComponent extends MVCComponent implements
 
     /**
      * @return  array{proximo: ?string, principal: int, aceite: bool, itens: list<array<string, mixed>>,
-     *                outras: list<array{id: int, titulo: string, para: string, final: bool}>, semConferencia: list<string>}  O quadro atual.
+     *                outras: list<array{id: int, titulo: string, para: string, final: bool}>,
+     *                semConferencia: list<string>}  O quadro atual.
      */
     public function quadro(int $id, string $status): array
     {

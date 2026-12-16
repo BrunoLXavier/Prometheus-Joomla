@@ -47,8 +47,8 @@ final class AtualizacaoTest extends TestCase
             'faixa_maxima_data_cotacao', 'prazo_meses', 'data_apresentacao_formal', 'justificativa_estrategica',
             'faixa_avisada', 'contratacao', 'agente_dicap_id', 'potencial_pi', 'bolsistas_previstos', 'clausula_pi',
             'link_sistemas_corporativos', 'valor_final_valor', 'valor_final_moeda', 'valor_final_cotacao',
-            'valor_final_data_cotacao', 'tipo_evidencia_aceite', 'evidencia_aceite', 'data_decisao', 'licoes_aprendidas',
-            'observacoes'],
+            'valor_final_data_cotacao', 'tipo_evidencia_aceite', 'evidencia_aceite', 'data_decisao',
+            'licoes_aprendidas', 'observacoes'],
         'prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha'],
     ];
 
