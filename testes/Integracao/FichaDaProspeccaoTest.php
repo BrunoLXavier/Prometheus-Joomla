@@ -66,7 +66,11 @@ final class FichaDaProspeccaoTest extends TesteComBanco
     #[TestDox('RN-72, decisão 6C: na prospecção encerrada, só as Observações gravam, na coluna observacoes')]
     public function encerradaSoObservacoes(): void
     {
-        $this->gravarNaProspeccao($this->id, ['decisao_aderencia' => Decisao::FORA]);
+        $this->gravarNaProspeccao($this->id, [
+            'decisao_aderencia'   => Decisao::FORA,
+            'causa_nao_conversao' => 'fora_de_perfil',
+            'data_decisao'        => '2026-12-01',
+        ]);
         self::prospeccoes()->decidirAderencia($this->id, '');
         $this->abrir(self::PROSPECCOES, $this->id);
 

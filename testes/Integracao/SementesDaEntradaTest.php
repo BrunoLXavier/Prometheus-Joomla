@@ -18,11 +18,23 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
  */
 final class SementesDaEntradaTest extends TesteComBanco
 {
+    /** O que toda saída sem conversão pede (RN-21, decisão 3A). */
+    private const SEM_CONVERSAO = ['causa_principal', 'data_da_decisao'];
+
     /** Transição do quadro ("de>para") => os requisitos, na ordem da semente. */
     private const REQUISITOS = [
         'triagem>apresentacao'               => ['empresa_porte_uf', 'ponto_focal_da_empresa',
             'questionario_respondido', 'area_e_natureza', 'decisao_da_coordenacao', 'lider_com_delegacao_aceita'],
-        'triagem>nao_aderente'               => ['encaminhamento_na_justificativa'],
+        'triagem>nao_aderente'               => ['encaminhamento_na_justificativa', 'causa_principal',
+            'data_da_decisao'],
+        'triagem>desistencia'                => self::SEM_CONVERSAO,
+        'apresentacao>desistencia'           => self::SEM_CONVERSAO,
+        'demandas_identificadas>recusada'    => self::SEM_CONVERSAO,
+        'demandas_identificadas>desistencia' => self::SEM_CONVERSAO,
+        'definir_fomento>desistencia'        => self::SEM_CONVERSAO,
+        'proposta_em_elaboracao>desistencia' => self::SEM_CONVERSAO,
+        'em_avaliacao>recusada'              => self::SEM_CONVERSAO,
+        'em_avaliacao>desistencia'           => self::SEM_CONVERSAO,
         'apresentacao>demandas_identificadas' => ['apresentacao_registrada', 'pasta_e_canal', 'lider_designado',
             'temperatura_calculada', 'resumo_a_empresa', 'visita_e_ambientes'],
         'demandas_identificadas>definir_fomento' => ['estimativa_rapida', 'data_apresentacao_formal',

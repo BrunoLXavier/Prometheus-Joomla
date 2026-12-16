@@ -79,7 +79,11 @@ final class TransicoesDaProspeccaoTest extends TesteComBanco
     #[TestDox('RN-39, RN-72: a decisão "fora do perfil" encerra em Não aderente, com o histórico na mesma transação')]
     public function decisaoQueEncerra(): void
     {
-        $this->gravarNaProspeccao($this->id, ['decisao_aderencia' => Decisao::FORA]);
+        $this->gravarNaProspeccao($this->id, [
+            'decisao_aderencia'   => Decisao::FORA,
+            'causa_nao_conversao' => 'fora_de_perfil',
+            'data_decisao'        => '2026-12-01',
+        ]);
 
         self::assertTrue(self::prospeccoes()->decidirAderencia($this->id, ''));
 
@@ -93,7 +97,11 @@ final class TransicoesDaProspeccaoTest extends TesteComBanco
     #[TestDox('RN-39: "encaminhar" sem a justificativa é recusada com as pendências, e nada muda')]
     public function encaminharSemJustificativa(): void
     {
-        $this->gravarNaProspeccao($this->id, ['decisao_aderencia' => Decisao::ENCAMINHAR]);
+        $this->gravarNaProspeccao($this->id, [
+            'decisao_aderencia'   => Decisao::ENCAMINHAR,
+            'causa_nao_conversao' => 'fora_de_perfil',
+            'data_decisao'        => '2026-12-01',
+        ]);
 
         $this->recusada(ProspeccaoRecusada::DECISAO_COM_PENDENCIAS);
 
@@ -106,7 +114,11 @@ final class TransicoesDaProspeccaoTest extends TesteComBanco
     #[TestDox('RN-73: o histórico que não grava desfaz a transição da decisão; a prospecção fica na Triagem')]
     public function historicoQueFalhaDesfaz(): void
     {
-        $this->gravarNaProspeccao($this->id, ['decisao_aderencia' => Decisao::FORA]);
+        $this->gravarNaProspeccao($this->id, [
+            'decisao_aderencia'   => Decisao::FORA,
+            'causa_nao_conversao' => 'fora_de_perfil',
+            'data_decisao'        => '2026-12-01',
+        ]);
         // Esconde a tabela do histórico atrás de uma temporária que recusa a linha, sem confirmar a transação.
         $this->db->setQuery('CREATE TEMPORARY TABLE ' . self::HISTORICO . ' (id INT)')->execute();
 
@@ -123,7 +135,11 @@ final class TransicoesDaProspeccaoTest extends TesteComBanco
     #[TestDox('RN-72: fora da Triagem a decisão trocada é recusada; a mesma decisão não muda nada')]
     public function decisaoForaDaTriagem(): void
     {
-        $this->gravarNaProspeccao($this->id, ['decisao_aderencia' => Decisao::FORA]);
+        $this->gravarNaProspeccao($this->id, [
+            'decisao_aderencia'   => Decisao::FORA,
+            'causa_nao_conversao' => 'fora_de_perfil',
+            'data_decisao'        => '2026-12-01',
+        ]);
         self::prospeccoes()->decidirAderencia($this->id, '');
 
         self::assertFalse(self::prospeccoes()->decidirAderencia($this->id, Decisao::FORA));
