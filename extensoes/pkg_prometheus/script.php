@@ -76,12 +76,17 @@ return new class () implements ServiceProviderInterface {
             /** A prova de conceito, que saiu do pacote na tarefa 1.4; o satélite antes do item. */
             private const SAIRAM = [['component', 'com_prometheus_pocsatelite'], ['component', 'com_prometheus_poc']];
 
-            /** As classes dos eventos, que passaram do plugin da ficha para a biblioteca na tarefa 1.2. */
+            /**
+             * Arquivos que saíram de uma extensão e a atualização não apaga, a partir da raiz do site: as classes
+             * dos eventos, que passaram do plugin da ficha para a biblioteca na tarefa 1.2, e a fábrica do idioma do
+             * e-mail da Delegação, que passou para a biblioteca na tarefa 3.22.
+             */
             private const ARQUIVOS_QUE_SAIRAM = [
-                '/system/prometheusficha/src/Evento' => [
+                '/plugins/system/prometheusficha/src/Evento' => [
                     'AbaDaFicha.php', 'AbasDaFichaEvent.php', 'OuveAbasDaFicha.php',
                     'OuveRequisitosDaTransicao.php', 'RequisitoDaTransicao.php', 'RequisitosDaTransicaoEvent.php',
                 ],
+                '/administrator/components/com_prometheus_delegacao/src/Infraestrutura' => ['IdiomaDoEmail.php'],
             ];
 
             /** Aviso de cada passo que falhou. */
@@ -199,7 +204,7 @@ return new class () implements ServiceProviderInterface {
                 $arquivos = [];
 
                 foreach (self::ARQUIVOS_QUE_SAIRAM as $pasta => $nomes) {
-                    $arquivos[JPATH_PLUGINS . $pasta] = $nomes;
+                    $arquivos[JPATH_ROOT . $pasta] = $nomes;
                 }
 
                 return [
