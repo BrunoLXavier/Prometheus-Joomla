@@ -10,6 +10,7 @@ use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoServic
 use Prometheus\Component\Configuracao\Administrator\Extension\ItemDaSemente;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\DecisaoDaCoordenacao as Decisao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AvisosDoTicketJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\SolucaoTecnicaJoomla as Solucao;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla as Temperatura;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
@@ -20,8 +21,9 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 /**
  * A semente das Prospecções, a cada instalação: os domínios (RD-19) de que os campos dependem, com os valores de que
- * o código depende protegidos, os parâmetros da temperatura (RF-REG-005) e os requisitos das transições do quadro
- * (RN-71, SementeDosRequisitos). Cada código semeado se anota: o que o Administrador excluiu não volta.
+ * o código depende protegidos, os parâmetros (RF-REG-005), o modelo do e-mail do ticket médio e os requisitos das
+ * transições do quadro (RN-71, SementeDosRequisitos). Cada código semeado se anota: o que o Administrador excluiu não
+ * volta.
  */
 final class SementeDasProspeccoes
 {
@@ -122,6 +124,9 @@ final class SementeDasProspeccoes
         Solucao::MINIMO_SEM_JUSTIFICATIVA => [
             'dinheiro', '200000.00', 'RN-12', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_MINIMO_SEM_JUSTIFICATIVA',
         ],
+        // Até o plano anual (entrega 6), o ticket médio de referência é este parâmetro, que a Coordenação renova a
+        // cada ano com uma vigência nova (RN-11, decisão 6A).
+        Solucao::TICKET => ['dinheiro', '400000.00', 'RN-11', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_TICKET'],
     ];
 
     /**
@@ -149,8 +154,13 @@ final class SementeDasProspeccoes
     {
         $semeados = $this->marcas->todos();
 
-        foreach (self::DOMINIOS as $dominio => [$chave, $valores]) {
+        foreach (self::DOMINIOS + DominiosDoComercial::DOMINIOS as $dominio => [$chave, $valores]) {
             $this->semearDominio($semeados, $dominio, $chave, $valores);
+        }
+
+        if (!isset($semeados['email:' . AvisosDoTicketJoomla::MODELO])) {
+            AvisosDoTicketJoomla::semearModelo();
+            $this->marcas->marcar(['email:' . AvisosDoTicketJoomla::MODELO]);
         }
 
         foreach (self::PROTEGIDOS_DEPOIS as $dominio => $codigos) {

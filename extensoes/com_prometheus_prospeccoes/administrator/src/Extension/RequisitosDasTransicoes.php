@@ -11,6 +11,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\FotoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoComercial;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -28,7 +29,7 @@ final class RequisitosDasTransicoes
 {
     /** Código do requisito => seção da ficha onde se cumpre. */
     public const SECOES = RequisitosDaTriagem::SECOES + RequisitosDaApresentacao::SECOES
-        + RequisitosDoEncerramento::SECOES + RequisitosDaSolucaoTecnica::SECOES;
+        + RequisitosDoEncerramento::SECOES + RequisitosDaSolucaoTecnica::SECOES + RequisitosDoComercial::SECOES;
 
     /** O motivo do requisito dispensado pela trilha simplificada. */
     public const TRILHA = 'COM_PROMETHEUS_PROSPECCOES_FEITO_TRILHA';
@@ -48,7 +49,7 @@ final class RequisitosDasTransicoes
     {
         return $foto === null ? [] : RequisitosDaTriagem::cumpridos($foto)
             + RequisitosDaApresentacao::cumpridos($foto) + RequisitosDoEncerramento::cumpridos($foto)
-            + RequisitosDaSolucaoTecnica::cumpridos($foto);
+            + RequisitosDaSolucaoTecnica::cumpridos($foto) + RequisitosDoComercial::cumpridos($foto);
     }
 
     /**

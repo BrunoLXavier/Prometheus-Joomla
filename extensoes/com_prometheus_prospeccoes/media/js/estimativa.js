@@ -1,13 +1,10 @@
 /**
  * Janela da Solução técnica: recalcula ao digitar o Valor da prospecção, o ponto médio da faixa na moeda base, cada
- * faixa convertida pela cotação digitada (fora da base). É só ajuda da tela: a conta que vale é a do servidor, em
- * decimal, feita na leitura. Aqui também em inteiros (BigInt), nunca em ponto flutuante.
+ * faixa convertida pela cotação digitada (fora da base), e mostra o aviso quando a faixa máxima passa do ticket médio
+ * de referência (RN-11). É só ajuda da tela: a conta que vale é a do servidor, em decimal, feita na leitura.
  */
 (() => {
   'use strict';
-
-  const ESCALA = 8;
-  const UM = 10n ** BigInt(ESCALA);
 
   const iniciar = () => {
     const opcoes = Joomla.getOptions('prometheus.valor');
@@ -17,54 +14,33 @@
       return;
     }
 
-    const paraInteiro = (texto) => {
-      const limpo = (texto || '').trim().split(opcoes.milhar).join('').replace(opcoes.decimal, '.');
+    const conta = window.PrometheusConta(opcoes);
+    const aviso = document.querySelector('[data-prometheus-aviso-ticket]');
+    // O aviso fica logo depois da faixa máxima, antes do Valor, como no mockup.
+    if (aviso) {
+      saida.closest('.control-group')?.before(aviso);
+    }
+    const ticket = opcoes.ticket ? conta.paraInteiro(opcoes.ticket, '.', ',') : null;
+    const parte = (campo, nome) => document.getElementById(`jform_${campo}_${nome}`)?.value;
+    const naBase = (campo) => conta.naBase(parte(campo, 'valor'), parte(campo, 'moeda'), parte(campo, 'cotacao'));
 
-      if (!/^\d+(\.\d+)?$/.test(limpo)) {
-        return null;
-      }
-
-      const [inteiro, fracao = ''] = limpo.split('.');
-
-      return BigInt(inteiro) * UM + BigInt((fracao + '0'.repeat(ESCALA)).slice(0, ESCALA));
-    };
-
-    // Divide arredondando a metade para cima (os valores não são negativos).
-    const dividir = (a, b) => (a * 2n + b) / (b * 2n);
-
-    const naBase = (campo) => {
-      const valor = paraInteiro(document.getElementById(`jform_${campo}_valor`)?.value);
-      const moeda = document.getElementById(`jform_${campo}_moeda`)?.value || opcoes.base;
-
-      if (valor === null || moeda === opcoes.base) {
-        return valor;
-      }
-
-      const cotacao = paraInteiro(document.getElementById(`jform_${campo}_cotacao`)?.value);
-      const quatro = 10n ** BigInt(ESCALA - 4);
-
-      return cotacao === null ? null : dividir(dividir(valor * cotacao, UM), quatro) * quatro;
-    };
-
-    const escrever = (valor) => {
-      const passo = 10n ** BigInt(ESCALA - opcoes.casas);
-      const arredondado = dividir(valor, passo);
-      const texto = arredondado.toString().padStart(opcoes.casas + 1, '0');
-      const inteiro = texto.slice(0, texto.length - opcoes.casas).replace(/\B(?=(\d{3})+(?!\d))/g, opcoes.milhar);
-      const fracao = opcoes.casas > 0 ? opcoes.decimal + texto.slice(-opcoes.casas) : '';
-
-      return `${opcoes.simbolo} ${inteiro}${fracao}`;
+    const avisar = (maxima) => {
+      aviso?.classList.toggle('d-none', maxima === null || ticket === null || maxima <= ticket);
     };
 
     const recalcular = () => {
       const minima = naBase('faixa_minima');
       const maxima = naBase('faixa_maxima');
 
-      saida.value = minima === null || maxima === null ? opcoes.aCalcular : escrever(dividir(minima + maxima, 2n));
+      saida.value = minima === null || maxima === null
+        ? opcoes.aCalcular
+        : conta.escrever(conta.dividir(minima + maxima, 2n));
+      avisar(maxima);
     };
 
     saida.form?.addEventListener('input', recalcular);
     saida.form?.addEventListener('change', recalcular);
+    avisar(naBase('faixa_maxima'));
   };
 
   if (document.readyState === 'loading') {

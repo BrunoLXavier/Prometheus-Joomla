@@ -60,7 +60,7 @@ final class DadosDaSolucaoTecnica
      *
      * @param   mixed  $partes  As partes do DinheiroField, como o modelo as lê.
      */
-    private static function dinheiro(mixed $partes): string
+    public static function dinheiro(mixed $partes): string
     {
         if (!\is_array($partes)) {
             return DadosDaProspeccao::texto('');

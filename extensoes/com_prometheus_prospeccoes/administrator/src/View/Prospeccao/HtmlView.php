@@ -47,6 +47,12 @@ class HtmlView extends BaseHtmlView
     /** Na Triagem, para quem registra a decisão: o aviso e o botão de quando ela encerra a prospecção (3C). */
     public bool $decisaoQueEncerra = false;
 
+    /** Na Solução técnica, o ticket médio de referência no formato da tela, para o aviso (RN-11); '' sem ele. */
+    public string $ticket = '';
+
+    /** Se a faixa máxima gravada passa do ticket: o aviso abre visível (o script o acompanha ao digitar). */
+    public bool $acimaDoTicket = false;
+
     /**
      * @param   string|null  $tpl  Sublayout.
      */
@@ -74,6 +80,7 @@ class HtmlView extends BaseHtmlView
         $this->avisarDecisao($form);
         $this->acompanharObrigacaoDaVisita($form);
         $this->calcularValor($form);
+        $this->somarFontes();
         $this->percepcoesGravadas = $this->secao === 'apresentacao'
             ? AvaliacaoNaTela::percepcoesGravadas($this->item) : '';
         $this->setLayout('secao');
@@ -158,25 +165,79 @@ class HtmlView extends BaseHtmlView
             : $tela['valor'];
         $form->setValue('valor_calculado', null, $valor);
 
-        $base = Fontes::moedaBase();
+        $ticket       = $this->componente()->solucaoNaTela()->ticket();
+        $base         = Fontes::moedaBase();
+        $this->ticket = $ticket === '' || $base === null ? '' : DinheiroNaTela::formatar($ticket, $base);
+        $this->acimaDoTicket = $this->componente()->solucaoNaTela()->acimaDoTicket((int) $this->item->id) !== null;
+        $opcoes       = $this->opcoesDaConta();
 
-        if ($base === null || $this->soLeitura) {
+        if ($opcoes === null) {
             return;
         }
 
-        [$decimal, $milhar] = NumeroNoIdioma::separadores();
-        $documento = $this->getDocument();
-        $documento->addScriptOptions('prometheus.valor', [
-            'base'      => $base->codigoIso,
-            'simbolo'   => DinheiroNaTela::simbolo($base),
-            'casas'     => $base->casas,
-            'decimal'   => $decimal,
-            'milhar'    => $milhar,
+        $this->getDocument()->addScriptOptions('prometheus.valor', $opcoes + [
+            'ticket'    => $ticket,
             'aCalcular' => Text::_('COM_PROMETHEUS_PROSPECCOES_VALOR_A_CALCULAR'),
         ]);
-        $ativos = $documento->getWebAssetManager();
+        $this->usarScript('com_prometheus_prospeccoes.estimativa');
+    }
+
+    /**
+     * No Comercial, o script que mostra a soma das fontes contra o Valor ao digitar (RN-28; quem confere é o
+     * servidor, na saída da etapa 4).
+     */
+    private function somarFontes(): void
+    {
+        $opcoes = $this->secao === 'comercial' ? $this->opcoesDaConta() : null;
+
+        if ($opcoes === null) {
+            return;
+        }
+
+        $tela = $this->componente()->solucaoNaTela()->doId((int) ($this->item->id ?? 0));
+        $this->getDocument()->addScriptOptions('prometheus.fontes', $opcoes + ['valor' => $tela['decimal'] ?? '']);
+
+        foreach (
+            [
+                'COM_PROMETHEUS_PROSPECCOES_SOMA_FONTES', 'COM_PROMETHEUS_PROSPECCOES_SOMA_FALTAM',
+                'COM_PROMETHEUS_PROSPECCOES_SOMA_SOBRAM', 'COM_PROMETHEUS_PROSPECCOES_SOMA_IGUAL',
+                'COM_PROMETHEUS_PROSPECCOES_SOMA_SEM_VALOR', 'COM_PROMETHEUS_PROSPECCOES_SOMA_SEM_COTACAO',
+            ] as $chave
+        ) {
+            Text::script($chave);
+        }
+
+        $this->usarScript('com_prometheus_prospeccoes.comercial');
+    }
+
+    /**
+     * @return  array<string, int|string>|null  A moeda base e os separadores do idioma para a conta da tela; null
+     *          sem a moeda base ou só para leitura.
+     */
+    private function opcoesDaConta(): ?array
+    {
+        $base = Fontes::moedaBase();
+
+        if ($base === null || $this->soLeitura) {
+            return null;
+        }
+
+        [$decimal, $milhar] = NumeroNoIdioma::separadores();
+
+        return [
+            'base'    => $base->codigoIso,
+            'simbolo' => DinheiroNaTela::simbolo($base),
+            'casas'   => $base->casas,
+            'decimal' => $decimal,
+            'milhar'  => $milhar,
+        ];
+    }
+
+    private function usarScript(string $nome): void
+    {
+        $ativos = $this->getDocument()->getWebAssetManager();
         $ativos->getRegistry()->addExtensionRegistryFile(ProspeccoesComponent::OPCAO);
-        $ativos->useScript('com_prometheus_prospeccoes.estimativa');
+        $ativos->useScript($nome);
     }
 
     private function componente(): ProspeccoesComponent

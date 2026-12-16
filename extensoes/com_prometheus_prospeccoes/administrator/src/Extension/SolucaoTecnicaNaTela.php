@@ -2,9 +2,11 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\AvisoDoTicket;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica as Requisitos;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\SolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\TrilhaSimplificada as Trilha;
@@ -26,9 +28,10 @@ final class SolucaoTecnicaNaTela
     }
 
     /**
-     * @return  array{valor: string, minima: string, maxima: string, base: string, trilha: bool,
+     * @return  array{valor: string, decimal: string, minima: string, maxima: string, base: string, trilha: bool,
      *                criterios: array<string, array{naProspeccao: string, limite: string, atende: bool}>}|null
-     *          O Valor ('' a calcular) e as faixas na moeda base, e a trilha; null sem a moeda base.
+     *          O Valor ('' a calcular; em decimal, para o script da tela) e as faixas na moeda base, e a trilha;
+     *          null sem a moeda base.
      */
     public function doId(int $id): ?array
     {
@@ -95,7 +98,49 @@ final class SolucaoTecnicaNaTela
     }
 
     /**
-     * @return  array{valor: string, minima: string, maxima: string, base: string, trilha: bool,
+     * O ticket médio de referência que vale agora, em decimal na moeda base (RN-11); '' sem vigência.
+     */
+    public function ticket(): string
+    {
+        return (string) $this->leitor->parametro(SolucaoTecnicaJoomla::TICKET);
+    }
+
+    /**
+     * @return  array{maxima: string, ticket: string}|null  A faixa máxima gravada e o ticket, no formato da tela,
+     *          quando a faixa passa do ticket (RN-11); null quando não passa ou falta um dos dois.
+     */
+    public function acimaDoTicket(int $id): ?array
+    {
+        $valor  = $this->leitor->doId($id)?->valor();
+        $ticket = $this->ticket();
+
+        if ($valor === null || !(new AvisoDoTicket($valor->maxima, $ticket ?: null, null))->acima()) {
+            return null;
+        }
+
+        return [
+            'maxima' => DinheiroNaTela::formatar($valor->maxima, $valor->base),
+            'ticket' => DinheiroNaTela::formatar($ticket, $valor->base),
+        ];
+    }
+
+    /**
+     * Na área de mensagens da ficha, o aviso que fica enquanto a faixa máxima gravada passa do ticket (RN-11).
+     */
+    public function avisarNaFicha(int $id): void
+    {
+        $acima = $this->acimaDoTicket($id);
+
+        if ($acima !== null) {
+            Factory::getApplication()->enqueueMessage(
+                Text::sprintf('COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA', $acima['maxima'], $acima['ticket']),
+                'warning'
+            );
+        }
+    }
+
+    /**
+     * @return  array{valor: string, decimal: string, minima: string, maxima: string, base: string, trilha: bool,
      *                criterios: array<string, array{naProspeccao: string, limite: string, atende: bool}>}
      */
     private function daSolucao(SolucaoTecnica $solucao): array
@@ -113,6 +158,7 @@ final class SolucaoTecnicaNaTela
 
         return [
             'valor'     => DinheiroNaTela::formatar($valor->valor, $valor->base),
+            'decimal'   => (string) $valor->valor,
             'minima'    => DinheiroNaTela::formatar($valor->minima, $valor->base),
             'maxima'    => DinheiroNaTela::formatar($valor->maxima, $valor->base),
             'base'      => $valor->base->codigoIso,

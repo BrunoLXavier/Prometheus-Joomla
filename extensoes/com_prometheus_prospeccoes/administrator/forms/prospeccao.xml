@@ -414,4 +414,59 @@
             filter="string"
         />
     </fieldset>
+    <!-- Etapa 4 (RN-28): a contratação, o Agente da DICAP e o valor por fonte de receita, cada fonte uma vez só; a
+         soma das fontes se confere na saída da etapa, no servidor, e o script só a mostra ao digitar. -->
+    <fieldset name="comercial" label="COM_PROMETHEUS_PROSPECCOES_SECAO_COMERCIAL">
+        <field
+            name="contratacao"
+            type="Dominio"
+            dominio="modelo_contratacao"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_CONTRATACAO_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_CONTRATACAO_DESC"
+            required="true"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="agente_dicap_id"
+            type="Relacao"
+            componente="com_prometheus_colaboradores"
+            entidade="colaborador"
+            consultar="true"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_AGENTE_DICAP_LABEL"
+            filter="integer"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="fontes"
+            type="subform"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_FONTES_LABEL"
+            multiple="true"
+            min="0"
+            max="10"
+            layout="fontes-de-receita"
+            validate="subform"
+            >
+            <form>
+                <field
+                    name="fonte"
+                    type="Dominio"
+                    dominio="fonte_receita"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_FONTE_LABEL"
+                    required="true"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                    >
+                    <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+                </field>
+                <field
+                    name="valor"
+                    type="Dinheiro"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_VALOR_DA_FONTE_LABEL"
+                    required="true"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                />
+            </form>
+        </field>
+    </fieldset>
 </form>

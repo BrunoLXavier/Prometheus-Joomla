@@ -17,4 +17,22 @@ ALTER TABLE `#__prometheus_prospeccoes_prospeccao`
   ADD COLUMN `justificativa_estrategica` TEXT NULL AFTER `data_apresentacao_formal`,
   ADD COLUMN `faixa_avisada` DECIMAL(20,4) NULL AFTER `justificativa_estrategica`,
   ADD COLUMN `contratacao` VARCHAR(100) NULL AFTER `faixa_avisada`,
-  ADD COLUMN `potencial_pi` TINYINT UNSIGNED NULL AFTER `contratacao`;
+  ADD COLUMN `agente_dicap_id` INT UNSIGNED NULL AFTER `contratacao`,
+  ADD COLUMN `potencial_pi` TINYINT UNSIGNED NULL AFTER `agente_dicap_id`;
+
+-- A seção Comercial (etapa 4, RN-28): o Agente da DICAP (acima) e o valor por fonte de receita (código do valor no
+-- domínio fonte_receita, uma vez por prospecção, com o dinheiro). A fonte tirada da lista se inativa.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_fonte_receita` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `prospeccao_id` INT UNSIGNED NOT NULL,
+  `fonte` VARCHAR(100) NOT NULL,
+  `valor` DECIMAL(20,4) NOT NULL,
+  `moeda` CHAR(3) NOT NULL,
+  `cotacao` DECIMAL(20,8) NULL,
+  `data_cotacao` DATE NULL,
+  `ativo` TINYINT NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_prospeccao_fonte` (`prospeccao_id`, `fonte`),
+  CONSTRAINT `fk_prometheus_prospeccoes_fonte_receita` FOREIGN KEY (`prospeccao_id`)
+    REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

@@ -23,10 +23,23 @@
       "attributes": {"defer": true}
     },
     {
+      "name": "com_prometheus_prospeccoes.conta",
+      "type": "script",
+      "uri": "com_prometheus_prospeccoes/conta.js",
+      "attributes": {"defer": true}
+    },
+    {
       "name": "com_prometheus_prospeccoes.estimativa",
       "type": "script",
       "uri": "com_prometheus_prospeccoes/estimativa.js",
-      "dependencies": ["core"],
+      "dependencies": ["core", "com_prometheus_prospeccoes.conta"],
+      "attributes": {"defer": true}
+    },
+    {
+      "name": "com_prometheus_prospeccoes.comercial",
+      "type": "script",
+      "uri": "com_prometheus_prospeccoes/comercial.js",
+      "dependencies": ["core", "com_prometheus_prospeccoes.conta"],
       "attributes": {"defer": true}
     }
   ]

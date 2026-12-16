@@ -10,6 +10,7 @@ use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvisarTicket;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\ConsultaDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\DecidirAderencia;
@@ -18,11 +19,14 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarApresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarComercial;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarEstimativa;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TransicaoForaDoQuadro;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrilhaDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\VizinhosDaProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AvisosDoTicketJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ComercialJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\DispensasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
@@ -98,6 +102,16 @@ final class CasosDoComponente
     public function registrarEstimativa(): RegistrarEstimativa
     {
         return new RegistrarEstimativa($this->portas());
+    }
+
+    public function registrarComercial(): RegistrarComercial
+    {
+        return new RegistrarComercial(new ComercialJoomla($this->db), $this->portas());
+    }
+
+    public function avisarTicket(): AvisarTicket
+    {
+        return new AvisarTicket(new AvisosDoTicketJoomla($this->db));
     }
 
     public function gravarLigacoes(): GravarLigacoes

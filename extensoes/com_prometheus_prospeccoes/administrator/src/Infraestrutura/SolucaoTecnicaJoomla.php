@@ -3,15 +3,9 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Infraestrutura;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
-use Prometheus\Biblioteca\Joomla\Campo\DinheiroField;
-use Prometheus\Biblioteca\Joomla\Campo\FonteDosCampos;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
-use Prometheus\Biblioteca\Valor\Cotacao;
-use Prometheus\Biblioteca\Valor\Dinheiro;
-use Prometheus\Biblioteca\Valor\ParDeMoedas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\EstimativaRapida;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\SolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\TrilhaSimplificada;
@@ -31,6 +25,7 @@ final class SolucaoTecnicaJoomla
     public const VALOR_MAXIMO             = 'trilha_simplificada.valor_maximo';
     public const PRAZO_MAXIMO             = 'trilha_simplificada.prazo_maximo_meses';
     public const MINIMO_SEM_JUSTIFICATIVA = 'proposta.valor_minimo_sem_justificativa';
+    public const TICKET                   = 'prospeccao.ticket_medio_referencia';
 
     /** As colunas que a leitura usa. */
     public const COLUNAS = ['faixa_minima_valor', 'faixa_minima_moeda', 'faixa_minima_cotacao',
@@ -69,8 +64,8 @@ final class SolucaoTecnicaJoomla
 
         $prazo      = $linha->prazo_meses === null ? null : (int) $linha->prazo_meses;
         $estimativa = new EstimativaRapida(
-            $this->dinheiro($fonte, $linha, 'faixa_minima'),
-            $this->dinheiro($fonte, $linha, 'faixa_maxima'),
+            DinheiroGravado::daLinha($fonte, $linha, 'faixa_minima_'),
+            DinheiroGravado::daLinha($fonte, $linha, 'faixa_maxima_'),
             $prazo
         );
         $maximo     = $this->parametro(self::PRAZO_MAXIMO);
@@ -86,41 +81,6 @@ final class SolucaoTecnicaJoomla
             'dataFormal'    => (string) $linha->data_apresentacao_formal,
             'justificativa' => (string) $linha->justificativa_estrategica,
         ], $trilha, $this->parametro(self::MINIMO_SEM_JUSTIFICATIVA));
-    }
-
-    /**
-     * A faixa gravada; fora da moeda base, com a cotação gravada (sem ela, a faixa não se converte e o Valor fica a
-     * calcular). Moeda fora do cadastro ou decimal mal gravado: sem faixa.
-     */
-    private function dinheiro(FonteDosCampos $fonte, object $linha, string $campo): ?Dinheiro
-    {
-        $colunas = get_object_vars($linha);
-        $valor   = $colunas[$campo . '_valor'] ?? null;
-
-        if ($valor === null) {
-            return null;
-        }
-
-        try {
-            $moeda   = $fonte->moeda((string) $colunas[$campo . '_moeda']);
-            $base    = $fonte->moedaBase();
-            $taxa    = $colunas[$campo . '_cotacao'] ?? null;
-            $data    = $colunas[$campo . '_data_cotacao'] ?? null;
-            $cotacao = $moeda->igual($base) || $taxa === null || $data === null ? null : new Cotacao(
-                new ParDeMoedas($moeda, $base),
-                (string) $taxa,
-                new \DateTimeImmutable((string) $data),
-                DinheiroField::FONTE_DIGITADA
-            );
-
-            return Dinheiro::fromString((string) $valor, $moeda, $cotacao);
-        } catch (\Exception $e) {
-            // Sem a faixa, o Valor fica a calcular e a faixa invertida não se confere: o log diz por quê.
-            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
-            Log::add('faixa ' . $campo . ': ' . $e::class . ': ' . $e->getMessage(), Log::WARNING, 'prometheus');
-
-            return null;
-        }
     }
 
     /**

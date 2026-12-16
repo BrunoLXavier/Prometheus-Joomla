@@ -13,7 +13,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponen
  * Janela "Preencher" (mockup): os campos de uma seção da prospecção. Salvar grava e volta à ficha; Cancelar devolve o
  * bloqueio sem gravar. Em edição por outra pessoa, só para leitura e sem Salvar. Na apresentação, quando as
  * percepções foram gravadas, com a marca de atraso. Na prospecção encerrada, o aviso de que só as Observações se
- * editam. Na Triagem, o aviso da decisão que encerra, que o script do componente põe abaixo do campo e mostra.
+ * editam. Na Triagem, o aviso da decisão que encerra, que o script do componente põe abaixo do campo e mostra. Na
+ * Solução técnica, o aviso da faixa máxima acima do ticket médio (RN-11), que o script põe antes do Valor.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao\HtmlView $this
  */
@@ -31,6 +32,12 @@ $encerram = implode(' ', ProspeccoesComponent::DECISOES_QUE_ENCERRAM);
         </div>
     <?php endif; ?>
     <?php echo $this->form->renderFieldset($this->secao); ?>
+    <?php if ($this->secao === 'solucao_tecnica' && $this->ticket !== '') : ?>
+        <div class="alert alert-warning<?php echo $this->acimaDoTicket ? '' : ' d-none'; ?>" role="status"
+            data-prometheus-aviso-ticket="">
+            <?php echo Text::sprintf('COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_JANELA', $this->escape($this->ticket)); ?>
+        </div>
+    <?php endif; ?>
     <?php if ($this->decisaoQueEncerra) : ?>
         <div class="alert alert-warning d-none" role="status" data-prometheus-aviso-decisao=""
             data-prometheus-encerram="<?php echo $this->escape($encerram); ?>">

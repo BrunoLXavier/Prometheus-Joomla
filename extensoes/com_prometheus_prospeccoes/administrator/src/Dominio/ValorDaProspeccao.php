@@ -68,7 +68,7 @@ final class ValorDaProspeccao
     /**
      * bcadd() corta as casas além da escala; somar meia unidade da última casa, com o sinal, antes arredonda.
      */
-    private static function arredondar(string $valor, int $casas): string
+    public static function arredondar(string $valor, int $casas): string
     {
         $meia  = $casas > 0 ? '0.' . str_repeat('0', $casas) . '5' : '0.5';
         $sinal = str_starts_with($valor, '-') ? '-' : '';

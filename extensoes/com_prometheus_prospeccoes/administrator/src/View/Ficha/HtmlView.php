@@ -78,7 +78,7 @@ class HtmlView extends BaseHtmlView
     public bool $excecao = false;
 
     /**
-     * @var array{valor: string, minima: string, maxima: string, base: string, trilha: bool,
+     * @var array{valor: string, decimal: string, minima: string, maxima: string, base: string, trilha: bool,
      *            criterios: array<string, array{naProspeccao: string, limite: string, atende: bool}>}|null
      *      O Valor e a trilha simplificada, calculados na leitura; null sem a moeda base.
      */
@@ -270,6 +270,8 @@ class HtmlView extends BaseHtmlView
     private function addToolbar(): void
     {
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
+        // No alto, com a barra: o aviso que fica enquanto a faixa passa do ticket (RN-11).
+        $this->componente()->solucaoNaTela()->avisarNaFicha($this->prospeccao['id']);
 
         /** @var HtmlDocument $documento A visão HTML sempre recebe o documento HTML, o único com barra. */
         $documento = $this->getDocument();
