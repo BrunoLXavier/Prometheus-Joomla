@@ -95,6 +95,7 @@ final class ChavesDosTextos
         Recusa::SO_LIDER_NA_TEMPERATURA => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_LIDER_NA_TEMPERATURA',
         Recusa::SIMULTANEA              => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SIMULTANEA',
         Recusa::FAIXA_INVERTIDA         => 'COM_PROMETHEUS_PROSPECCOES_ERRO_FAIXA_INVERTIDA',
+        Recusa::FONTE_INVALIDA          => 'COM_PROMETHEUS_PROSPECCOES_ERRO_FONTE_INVALIDA',
     ];
 
     /** Requisito do quadro => descrição. */
@@ -138,6 +139,7 @@ final class ChavesDosTextos
         'pasta'         => 'COM_PROMETHEUS_PROSPECCOES_SECAO_PASTA',
         'temperatura'   => 'COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA',
         'solucao_tecnica' => 'COM_PROMETHEUS_PROSPECCOES_SECAO_SOLUCAO_TECNICA',
+        'comercial'     => 'COM_PROMETHEUS_PROSPECCOES_SECAO_COMERCIAL',
         'observacoes'   => 'COM_PROMETHEUS_PROSPECCOES_SECAO_OBSERVACOES',
     ];
 

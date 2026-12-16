@@ -10,7 +10,8 @@
 -- (etapa 3): a faixa mínima e a máxima em dinheiro (valor, moeda e, fora da moeda base, cotação e data da cotação), o
 -- prazo em meses, a data da apresentação formal, a justificativa estratégica e a última faixa máxima avisada (na moeda
 -- base). O Valor e a trilha simplificada se calculam na leitura, nunca se gravam; a contratação (domínio
--- modelo_contratacao) e o potencial de propriedade intelectual (1 sim, 0 não) entram na trilha.
+-- modelo_contratacao) e o potencial de propriedade intelectual (1 sim, 0 não) entram na trilha. A seção Comercial
+-- (etapa 4): a contratação e o Agente da DICAP (colaborador); o valor por fonte fica na tabela das fontes de receita.
 CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo` VARCHAR(20) NOT NULL,
@@ -66,6 +67,7 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `justificativa_estrategica` TEXT NULL,
   `faixa_avisada` DECIMAL(20,4) NULL,
   `contratacao` VARCHAR(100) NULL,
+  `agente_dicap_id` INT UNSIGNED NULL,
   `potencial_pi` TINYINT UNSIGNED NULL,
   `observacoes` TEXT NULL,
   `situacao` VARCHAR(12) NOT NULL DEFAULT 'ativo',
@@ -83,6 +85,23 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   KEY `idx_agente` (`agente_negocios_id`),
   KEY `idx_checkout` (`checked_out`),
   KEY `idx_situacao` (`situacao`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Valor por fonte de receita (etapa 4, RN-28): o código do valor no domínio fonte_receita, uma vez por prospecção,
+-- com o dinheiro (valor, moeda e, fora da moeda base, cotação e data da cotação). A fonte tirada da lista se inativa.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_fonte_receita` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `prospeccao_id` INT UNSIGNED NOT NULL,
+  `fonte` VARCHAR(100) NOT NULL,
+  `valor` DECIMAL(20,4) NOT NULL,
+  `moeda` CHAR(3) NOT NULL,
+  `cotacao` DECIMAL(20,8) NULL,
+  `data_cotacao` DATE NULL,
+  `ativo` TINYINT NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_prospeccao_fonte` (`prospeccao_id`, `fonte`),
+  CONSTRAINT `fk_prometheus_prospeccoes_fonte_receita` FOREIGN KEY (`prospeccao_id`)
+    REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
 -- Sequenciais por ano: escopo vazio para o código interno, a raiz do CNPJ para o número da empresa no ano.

@@ -12,7 +12,9 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
  * Janela "Empresas" (mockup): a principal e as vinculadas, com o papel; "Vincular empresa" abre a seção Empresas.
- * Lista embutida numa janela: sem seleção, em cartões no celular.
+ * Empresa sem papel leva o "Preencher" da seção onde ele se grava (a da principal, Empresa; a das vinculadas,
+ * Empresas): é aqui que o "Preencher" do papel de cada empresa, no quadro da etapa 4, chega. Lista embutida numa
+ * janela: sem seleção, em cartões no celular.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -26,6 +28,10 @@ foreach ((array) $this->item->empresas as $empresa) {
 $colunas = ['COM_PROMETHEUS_PROSPECCOES_COLUNA_EMPRESA', 'COM_PROMETHEUS_PROSPECCOES_COLUNA_PAPEL',
     'COM_PROMETHEUS_PROSPECCOES_COLUNA_PRINCIPAL'];
 $vincular = Route::_($this->secao('empresas') . '&tmpl=component', false);
+$papelDa  = fn (bool $principal) => Route::_(
+    $this->secao($principal ? 'empresa' : 'empresas') . '&tmpl=component',
+    false
+);
 ?>
 <div class="p-3">
     <table class="table">
@@ -54,6 +60,12 @@ $vincular = Route::_($this->secao('empresas') . '&tmpl=component', false);
                         <span class="d-md-none fw-bold"><?php echo Text::_($colunas[1]); ?></span>
                         <?php echo $this->escape(Rotulos::valor('papel_organizacao', (string) $linha['papel'])
                             ?: Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_VALOR')); ?>
+                        <?php if ($this->edita && (string) $linha['papel'] === '') : ?>
+                            <a class="btn btn-sm btn-primary ms-2"
+                                href="<?php echo $this->escape($papelDa($linha['principal'])); ?>">
+                                <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_PREENCHER'); ?>
+                            </a>
+                        <?php endif; ?>
                     </td>
                     <td class="d-block d-md-table-cell">
                         <span class="d-md-none fw-bold"><?php echo Text::_($colunas[2]); ?></span>

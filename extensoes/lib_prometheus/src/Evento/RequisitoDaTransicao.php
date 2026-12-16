@@ -14,6 +14,12 @@ final class RequisitoDaTransicao
     private string $explicacao = '';
 
     /**
+     * O que falta neste registro, com os dados dele, já traduzido ("a soma (R$ 400.000,00) é menor que o Valor
+     * (R$ 450.000,00)"), para a recusa da transição; vazio se não houver. O quadro fica só com a descrição.
+     */
+    private string $detalhe = '';
+
+    /**
      * @param   string  $codigo     Código do requisito pedido (o do cadastro no com_prometheus_regras).
      * @param   string  $descricao  O que falta, já traduzido por quem impõe.
      * @param   bool    $cumprido   Se o registro já cumpre o requisito.
@@ -41,6 +47,19 @@ final class RequisitoDaTransicao
         $copia->explicacao = $explicacao;
 
         return $copia;
+    }
+
+    public function comDetalhe(string $detalhe): self
+    {
+        $copia          = clone $this;
+        $copia->detalhe = $detalhe;
+
+        return $copia;
+    }
+
+    public function detalhe(): string
+    {
+        return $this->detalhe;
     }
 
     public function explicacao(): string

@@ -77,6 +77,8 @@ class ProspeccaoController extends ControladorDeFicha
             return false;
         }
 
+        $this->avisarCoordenacao($id, $gravou);
+
         return $this->fecharDepoisDeGravar($id, $gravou);
     }
 
@@ -171,7 +173,8 @@ class ProspeccaoController extends ControladorDeFicha
 
     /**
      * O que a seção grava além dos campos dela, na mesma transação: as pessoas ou as empresas vinculadas; o instante
-     * das percepções, no registro da apresentação; a temperatura, depois das respostas; a decisão da Coordenação.
+     * das percepções, no registro da apresentação; a temperatura, depois das respostas; a decisão da Coordenação; a
+     * faixa da estimativa e o aviso do ticket a mandar; as fontes de receita.
      *
      * @param   array{dados: array<string, mixed>, apresentacao: ?RegistroDaApresentacao, decisao: string}  $antes  O
      *          que veio do formulário, a apresentação e a decisão como estavam antes da gravação.
@@ -197,7 +200,8 @@ class ProspeccaoController extends ControladorDeFicha
             'temperatura'  => $casos->avaliarTemperatura()->depoisDasRespostas($id, $usuario),
             'qualificacao' => $this->componente()->avisarMudanca($id),
             'triagem'      => $this->decidir($id, $antes['decisao']),
-            'solucao_tecnica' => $casos->registrarEstimativa()->executar($id),
+            'solucao_tecnica' => $this->depoisDaEstimativa($id),
+            'comercial'    => $casos->registrarComercial()->executar($id, $this->fontesFiltradas($dados), $usuario),
             default        => null,
         };
 

@@ -24,6 +24,7 @@ final class DadosDaProspeccao
         'triagem'                => ['empresa', 'pessoas', 'qualificacao', 'triagem'],
         'apresentacao'           => ['apresentacao', 'pasta', 'pessoas', 'enquadramento'],
         'demandas_identificadas' => ['solucao_tecnica'],
+        'definir_fomento'        => ['comercial', 'empresa', 'empresas'],
     ];
 
     /**
@@ -62,6 +63,7 @@ final class DadosDaProspeccao
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_CANAL_LABEL', self::externo((string) $item->link_canal)],
             ],
             'solucao_tecnica' => DadosDaSolucaoTecnica::de($item),
+            'comercial'       => DadosDoComercial::de($item),
         ];
     }
 
@@ -179,7 +181,7 @@ final class DadosDaProspeccao
         ];
     }
 
-    private static function colaborador(int $id): string
+    public static function colaborador(int $id): string
     {
         return self::link('com_prometheus_colaboradores', 'colaborador', $id);
     }
@@ -201,7 +203,7 @@ final class DadosDaProspeccao
         return htmlspecialchars($valor, ENT_QUOTES, 'UTF-8');
     }
 
-    private static function dominio(string $dominio, mixed $codigo): string
+    public static function dominio(string $dominio, mixed $codigo): string
     {
         return self::texto(Rotulos::valor($dominio, (string) $codigo));
     }

@@ -6,11 +6,13 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Evento\RequisitoDaTransicao;
+use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\FotoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoComercial;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -28,7 +30,7 @@ final class RequisitosDasTransicoes
 {
     /** Código do requisito => seção da ficha onde se cumpre. */
     public const SECOES = RequisitosDaTriagem::SECOES + RequisitosDaApresentacao::SECOES
-        + RequisitosDoEncerramento::SECOES + RequisitosDaSolucaoTecnica::SECOES;
+        + RequisitosDoEncerramento::SECOES + RequisitosDaSolucaoTecnica::SECOES + RequisitosDoComercial::SECOES;
 
     /** O motivo do requisito dispensado pela trilha simplificada. */
     public const TRILHA = 'COM_PROMETHEUS_PROSPECCOES_FEITO_TRILHA';
@@ -48,7 +50,7 @@ final class RequisitosDasTransicoes
     {
         return $foto === null ? [] : RequisitosDaTriagem::cumpridos($foto)
             + RequisitosDaApresentacao::cumpridos($foto) + RequisitosDoEncerramento::cumpridos($foto)
-            + RequisitosDaSolucaoTecnica::cumpridos($foto);
+            + RequisitosDaSolucaoTecnica::cumpridos($foto) + RequisitosDoComercial::cumpridos($foto);
     }
 
     /**
@@ -60,9 +62,42 @@ final class RequisitosDasTransicoes
         $motivos   = self::motivos($foto, $event->getTransicao());
 
         foreach ($event->codigosDe(ProspeccoesComponent::OPCAO) as $codigo) {
-            $motivo = $motivos[$codigo] ?? '';
-            $event->addResult(self::resposta($id, $codigo, $motivo !== '' || ($cumpridos[$codigo] ?? false), $motivo));
+            $motivo   = $motivos[$codigo] ?? '';
+            $cumprido = $motivo !== '' || ($cumpridos[$codigo] ?? false);
+            $resposta = self::resposta($id, $codigo, $cumprido, $motivo);
+            $event->addResult(
+                $cumprido || $codigo !== RequisitosDoComercial::VALOR_POR_FONTE || $foto === null
+                    ? $resposta : $resposta->comDetalhe(self::detalheDasFontes($foto))
+            );
         }
+    }
+
+    /**
+     * Por que a soma das fontes não confere, com os valores na moeda base (RN-28), para a recusa da transição.
+     */
+    private static function detalheDasFontes(FotoDaProspeccao $foto): string
+    {
+        $valor  = $foto->solucaoTecnica?->valor();
+        $fontes = $foto->comercial->fontes ?? [];
+
+        if ($valor === null || $valor->valor === null) {
+            return Text::_('COM_PROMETHEUS_PROSPECCOES_DETALHE_FONTES_SEM_VALOR');
+        }
+
+        $soma = $foto->comercial?->somaNaBase($valor->base);
+
+        if ($soma === null) {
+            return Text::_($fontes === []
+                ? 'COM_PROMETHEUS_PROSPECCOES_DETALHE_FONTES_NENHUMA'
+                : 'COM_PROMETHEUS_PROSPECCOES_DETALHE_FONTES_SEM_COTACAO');
+        }
+
+        return Text::sprintf(
+            bccomp($soma, $valor->valor, 4) < 0
+                ? 'COM_PROMETHEUS_PROSPECCOES_DETALHE_FONTES_MENOR' : 'COM_PROMETHEUS_PROSPECCOES_DETALHE_FONTES_MAIOR',
+            DinheiroNaTela::formatar($soma, $valor->base),
+            DinheiroNaTela::formatar($valor->valor, $valor->base)
+        );
     }
 
     /**

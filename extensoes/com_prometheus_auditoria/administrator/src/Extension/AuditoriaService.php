@@ -45,4 +45,14 @@ interface AuditoriaService
      *          quem fez e quando, em UTC (AAAA-MM-DD hh:mm:ss).
      */
     public function historicoDeStatus(string $contexto, int $registroId): array;
+
+    /**
+     * O evento mais novo de uma ação num registro (o aviso por e-mail mais recente, para a ficha dizer quando saiu).
+     *
+     * @param   string  $acao  Uma das constantes de AcaoAuditada.
+     *
+     * @return  array{criado: string, depois: array<string, mixed>}|null  Quando, em UTC (AAAA-MM-DD hh:mm:ss), e os
+     *          valores depois; null sem nenhum.
+     */
+    public function ultimoEvento(string $contexto, int $registroId, string $acao): ?array;
 }

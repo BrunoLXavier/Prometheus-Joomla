@@ -2,9 +2,11 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Controller;
 
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
+use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -13,12 +15,16 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 /**
  * O que a edição de uma seção pede além do ciclo do núcleo: a prospecção encerrada só edita as Observações (RN-72,
  * decisão 6C) e a Temperatura só se responde como Líder (decisão 8C), ao abrir e ao gravar, mesmo pela URL direta; e
- * a decisão da Coordenação gravada na Triagem, que pode encerrar a prospecção (RN-60, decisão 3C).
+ * a decisão da Coordenação gravada na Triagem, que pode encerrar a prospecção (RN-60, decisão 3C); o aviso do ticket
+ * médio, que sai depois da gravação (RN-11); e as fontes de receita do Comercial (RN-28).
  */
 trait SecaoNaFicha
 {
     /** Se a decisão da Coordenação gravada agora encerrou a prospecção. */
     private bool $encerrou = false;
+
+    /** Se a Solução técnica gravada agora pede o aviso do ticket médio, que sai depois da transação. */
+    private bool $avisarTicket = false;
 
     /**
      * Abre a seção para edição (check-out); numa prospecção encerrada, só as Observações (RN-72).
@@ -43,6 +49,53 @@ trait SecaoNaFicha
         if ($this->app->getIdentity()->authorise('prometheus.decidir_aderencia', $this->option)) {
             $this->encerrou = $this->componente()->decidirAderencia($id, $antes);
         }
+    }
+
+    /**
+     * A faixa da estimativa (RN-62) e, na mesma transação, se a faixa máxima pede o aviso do ticket (RN-11).
+     *
+     * @throws  ProspeccaoRecusada  Prospecção encerrada ou faixa invertida.
+     */
+    private function depoisDaEstimativa(int $id): void
+    {
+        $casos = $this->componente()->casos();
+
+        $casos->registrarEstimativa()->executar($id);
+        $this->avisarTicket = $casos->avisarTicket()->marcar($id);
+    }
+
+    /**
+     * Depois da gravação confirmada, o e-mail do ticket à Coordenação (decisão 6A): a falha não desfaz a gravação, vai
+     * ao log e a mensagem diz que o aviso não saiu.
+     */
+    private function avisarCoordenacao(int $id, bool $gravou): void
+    {
+        if (!$gravou || !$this->avisarTicket) {
+            return;
+        }
+
+        if ($this->componente()->casos()->avisarTicket()->enviar($id)) {
+            $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_TICKET_AVISADO'), 'info');
+        } else {
+            $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_TICKET_NAO_AVISADO'), 'warning');
+        }
+    }
+
+    /**
+     * As linhas das fontes de receita pelo filtro do formulário da seção (o valor de cada uma com ponto decimal); a
+     * validação já passou no save() do núcleo.
+     *
+     * @param   array<string, mixed>  $dados  O que veio do formulário.
+     *
+     * @return  array<array-key, mixed>
+     */
+    private function fontesFiltradas(array $dados): array
+    {
+        $modelo   = $this->getModel();
+        $form     = $modelo instanceof ProspeccaoModel ? $modelo->getForm([], false) : false;
+        $filtrado = $form instanceof Form ? $form->filter(['fontes' => (array) ($dados['fontes'] ?? [])]) : [];
+
+        return (array) ($filtrado['fontes'] ?? []);
     }
 
     /**

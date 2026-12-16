@@ -6,7 +6,6 @@ use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
-use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Campo\ColunasDoDinheiro;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeFicha;
@@ -22,7 +21,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Table\ProspeccaoTable;
 /**
  * A edição por seção da prospecção (RF-PRO-013): o formulário só com os campos da seção pedida, no ciclo AdminModel →
  * Table. A área, as áreas de apoio e a natureza só se trocam com prometheus.enquadrar (RN-26, RN-33); a decisão da
- * Coordenação, com prometheus.decidir_aderencia (RN-60). As pessoas e as empresas vinculadas vêm das tabelas próprias.
+ * Coordenação, com prometheus.decidir_aderencia (RN-60). As pessoas, as empresas vinculadas e as fontes de receita vêm
+ * das tabelas próprias.
  */
 class ProspeccaoModel extends ModeloDeFicha
 {
@@ -30,7 +30,7 @@ class ProspeccaoModel extends ModeloDeFicha
 
     public const SECOES = [
         'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
-        'temperatura', 'solucao_tecnica', 'observacoes',
+        'temperatura', 'solucao_tecnica', 'comercial', 'observacoes',
     ];
 
     /** Os campos de dinheiro (DinheiroField), cada um em quatro colunas (ColunasDoDinheiro). */
@@ -122,9 +122,11 @@ class ProspeccaoModel extends ModeloDeFicha
             $item->$campo = ColunasDoDinheiro::dasColunas($item, $campo);
         }
 
+        $db             = $this->getDatabase();
         $pessoa         = ['colaborador_id', 'contato_id', 'ponto_focal', 'grupo'];
-        $item->pessoas  = $this->linhas('pessoa', $pessoa, (int) $item->id);
-        $item->empresas = $this->linhas('empresa', ['empresa_id', 'papel'], (int) $item->id);
+        $item->pessoas  = LinhasDaProspeccao::de($db, 'pessoa', $pessoa, (int) $item->id);
+        $item->empresas = LinhasDaProspeccao::de($db, 'empresa', ['empresa_id', 'papel'], (int) $item->id);
+        $item->fontes   = LinhasDaProspeccao::fontes($db, (int) $item->id);
 
         return $item;
     }
@@ -170,24 +172,10 @@ class ProspeccaoModel extends ModeloDeFicha
         );
         $daSecao = array_intersect_key($data, array_flip(['id', ...$campos]));
 
-        // Na prospecção encerrada, só as Observações (RN-72), e a Temperatura só do Líder (RN-70): o controlador já
-        // recusa, mas quem grava é o modelo.
-        $pedida = (int) ($daSecao['id'] ?? 0);
+        $recusa = $this->recusa($daSecao);
 
-        if (!$this->componente()->secaoEditavel($pedida, $this->secao())) {
-            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES'));
-
-            return false;
-        }
-
-        if ($this->secao() === 'temperatura' && !$this->componente()->ehLider($pedida)) {
-            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_LIDER_NA_TEMPERATURA'));
-
-            return false;
-        }
-
-        if (isset($daSecao['agente_negocios_id']) && !$this->agenteAceito($daSecao)) {
-            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_AGENTE_INATIVO'));
+        if ($recusa !== '') {
+            $this->setError(Text::_($recusa));
 
             return false;
         }
@@ -197,7 +185,38 @@ class ProspeccaoModel extends ModeloDeFicha
             unset($daSecao[$campo]);
         }
 
-        return parent::save(array_diff_key($daSecao, array_flip([...ProspeccaoTable::FIXOS, 'pessoas', 'empresas'])));
+        $foraDaTabela = [...ProspeccaoTable::FIXOS, 'pessoas', 'empresas', 'fontes'];
+
+        return parent::save(array_diff_key($daSecao, array_flip($foraDaTabela)));
+    }
+
+    /**
+     * Na prospecção encerrada, só as Observações (RN-72), e a Temperatura só do Líder (RN-70): o controlador já
+     * recusa, mas quem grava é o modelo. Os agentes escolhidos precisam estar ativos.
+     *
+     * @param   array<string, mixed>  $daSecao  Os campos da seção.
+     *
+     * @return  string  A chave da mensagem da recusa; '' quando grava.
+     */
+    private function recusa(array $daSecao): string
+    {
+        $pedida = (int) ($daSecao['id'] ?? 0);
+
+        if (!$this->componente()->secaoEditavel($pedida, $this->secao())) {
+            return 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES';
+        }
+
+        if ($this->secao() === 'temperatura' && !$this->componente()->ehLider($pedida)) {
+            return 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_LIDER_NA_TEMPERATURA';
+        }
+
+        foreach (['agente_negocios_id', 'agente_dicap_id'] as $agente) {
+            if (isset($daSecao[$agente]) && !$this->agenteAceito($daSecao, $agente)) {
+                return 'COM_PROMETHEUS_PROSPECCOES_ERRO_AGENTE_INATIVO';
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -226,15 +245,16 @@ class ProspeccaoModel extends ModeloDeFicha
     }
 
     /**
-     * O Agente de negócios novo precisa existir e estar ativo; o que já estava gravado fica, mesmo inativado depois.
+     * O Agente de negócios (ou da DICAP) novo precisa existir e estar ativo; o que já estava gravado fica, mesmo
+     * inativado depois.
      *
      * @param   array<string, mixed>  $dados  Os campos da seção.
      */
-    private function agenteAceito(array $dados): bool
+    private function agenteAceito(array $dados, string $campo): bool
     {
-        $agente = (int) $dados['agente_negocios_id'];
+        $agente = (int) $dados[$campo];
         $tabela = $this->getTable();
-        $gravou = $tabela->load((int) ($dados['id'] ?? 0)) && (int) $tabela->agente_negocios_id === $agente;
+        $gravou = $tabela->load((int) ($dados['id'] ?? 0)) && (int) $tabela->$campo === $agente;
 
         if ($agente <= 0 || $gravou) {
             return true;
@@ -264,30 +284,5 @@ class ProspeccaoModel extends ModeloDeFicha
     protected function canDelete($record)
     {
         return false;
-    }
-
-    /**
-     * @param   list<string>  $colunas
-     *
-     * @return  array<string, array<string, mixed>>  As linhas do subformulário, pela chave que ele usa.
-     */
-    private function linhas(string $tabela, array $colunas, int $id): array
-    {
-        $db     = $this->getDatabase();
-        $linhas = $db->setQuery(
-            $db->createQuery()
-                ->select($db->quoteName($colunas))
-                ->from($db->quoteName('#__prometheus_prospeccoes_prospeccao_' . $tabela))
-                ->where($db->quoteName('prospeccao_id') . ' = :id')
-                ->bind(':id', $id, ParameterType::INTEGER)
-                ->order($db->quoteName('id'))
-        )->loadAssocList();
-        $chaves = [];
-
-        foreach ($linhas as $i => $linha) {
-            $chaves[$tabela . 's' . $i] = $linha;
-        }
-
-        return $chaves;
     }
 }

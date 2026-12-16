@@ -26,8 +26,13 @@ $proximo   = $quadro['proximo'] ? Rotulos::status($quadro['proximo']) : '';
 $feitos    = array_filter($quadro['itens'], fn (array $i) => $i['cumprido'] || $i['dispensado']);
 $pendentes = array_filter($quadro['itens'], fn (array $i) => !$i['cumprido'] && !$i['dispensado']);
 $total     = \count($quadro['itens']);
-// A temperatura abre a avaliação, onde se responde às questões; as outras seções abrem os campos delas.
-$abrir     = fn (string $secao) => $secao === 'temperatura' ? $this->pagina('temperatura') : $this->secao($secao);
+// A temperatura abre a avaliação, onde se responde às questões; o papel de cada empresa, a janela Empresas, onde
+// cada uma mostra o papel e se preenche; as outras seções abrem os campos delas.
+$abrir     = fn (string $secao, string $codigo) => match (true) {
+    $secao === 'temperatura'            => $this->pagina('temperatura'),
+    $codigo === 'papel_de_cada_empresa' => $this->pagina('empresas'),
+    default                             => $this->secao($secao),
+};
 // Só as transições que quem vê executa (a permissão de cada uma no com_workflow).
 $principal = $this->podeTransicao($quadro['principal']) ? $quadro['principal'] : 0;
 $outras    = array_filter($quadro['outras'], fn (array $t) => $this->podeTransicao($t['id']));
@@ -56,7 +61,9 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
         <?php foreach ($pendentes as $item) :
             $secao   = (string) $item['secao'];
             $rotulo  = Text::_(ChavesDosTextos::botao((string) $item['codigo'], $secao));
-            $titulo  = Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
+            $titulo  = $item['codigo'] === 'papel_de_cada_empresa'
+                ? Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_EMPRESAS', $this->prospeccao['identificacao'])
+                : Text::_(ChavesDosTextos::SECOES[$secao] ?? $secao);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
             $tituloDaDispensa = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_DISPENSAR_TITULO', $item['descricao']);
             // A ação que outra extensão oferece ao requisito (o "Responder" do questionário, das Demandas, M31).
@@ -91,7 +98,9 @@ $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospecc
                         <?php endif; ?>
                     <?php elseif ($this->edita && $secao !== '' && ($secao !== 'temperatura' || $this->ehLider)) : ?>
                         <button type="button" class="btn btn-sm btn-primary"
-                            <?php echo $this->janela($abrir($secao), $titulo); ?>><?php echo $rotulo; ?></button>
+                            <?php echo $this->janela($abrir($secao, (string) $item['codigo']), $titulo); ?>>
+                            <?php echo $rotulo; ?>
+                        </button>
                     <?php endif; ?>
                     <?php if ($item['podeDispensar']) : ?>
                         <button type="button" class="btn btn-sm btn-outline-secondary"

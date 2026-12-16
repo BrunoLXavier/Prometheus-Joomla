@@ -26,8 +26,7 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     public const FIXOS = ['codigo', 'numero_cliente', 'ano', 'data_abertura', 'empresa_id', 'lider_id', 'demanda_id',
         'porta_entrada', 'temperatura', 'resultado_aderencia', 'trl_inicial', 'situacao', 'created', 'created_by',
         'percepcoes_registradas_em', 'temperatura_soma', 'temperatura_fator', 'temperatura_pontos',
-        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento', 'faixa_avisada', 'contratacao',
-        'potencial_pi'];
+        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento', 'faixa_avisada', 'potencial_pi'];
 
     /** Os textos longos e o limite de caracteres de cada um. */
     private const TEXTOS = ['justificativa_aderencia' => 2000, 'ambientes_visitados' => 2000,
@@ -176,12 +175,15 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     }
 
     /**
-     * A relação sem escolha chega vazia, e a coluna inteira só aceita nulo.
+     * A relação sem escolha chega vazia, e a coluna inteira só aceita nulo; vale também para o Agente da DICAP.
      *
      * @return  int  O Agente de negócios escolhido; 0 se nenhum.
      */
     private function agenteOuNulo(): int
     {
+        $dicap                 = (int) $this->agente_dicap_id;
+        $this->agente_dicap_id = $dicap > 0 ? $dicap : null;
+
         $agente                   = (int) $this->agente_negocios_id;
         $this->agente_negocios_id = $agente > 0 ? $agente : null;
 

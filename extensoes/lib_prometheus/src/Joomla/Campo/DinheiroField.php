@@ -133,7 +133,7 @@ class DinheiroField extends FormField
         Idioma::carregar();
 
         try {
-            $this->dinheiro($partes);
+            self::dasPartes($partes);
         } catch (\Exception) {
             return new \UnexpectedValueException(
                 Text::sprintf('LIB_PROMETHEUS_CAMPO_DINHEIRO_INVALIDO', Text::_((string) $this->element['label']))
@@ -144,11 +144,13 @@ class DinheiroField extends FormField
     }
 
     /**
+     * O Dinheiro das partes filtradas do campo (também para quem grava as partes de um subformulário).
+     *
      * @param   array<string, string>  $partes  Valor filtrado.
      *
      * @throws  \Exception  Moeda desconhecida, decimal inválido, cotação ausente ou inválida.
      */
-    private function dinheiro(array $partes): Dinheiro
+    public static function dasPartes(array $partes): Dinheiro
     {
         $fonte = Fontes::dosCampos() ?? throw new \DomainException('fonte');
         $base  = $fonte->moedaBase();
