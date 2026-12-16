@@ -12,23 +12,24 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 
 /**
  * As datas da régua e da janela da etapa já feita (RF-PRO-007): quando a prospecção saiu de cada etapa, e quem a fez
- * sair, e quando entrou na etapa atual. Lidas do histórico de status (RN-73), pelo serviço da Auditoria; sem ele (não
- * instalado ou desligado), a régua fica sem datas.
+ * sair, e quando entrou na etapa atual, e quem a fez entrar. Lidas do histórico de status (RN-73), pelo serviço da
+ * Auditoria; sem ele (não instalado ou desligado), a régua fica sem datas.
  */
 final class DatasDasEtapas
 {
     private const AUDITORIA = 'com_prometheus_auditoria';
 
     /**
-     * @return  array{saidas: array<string, array{quando: string, usuario: int}>, entrada: string|null}  Etapa =>
-     *          a última saída dela; entrada: a última chegada à etapa atual. Horas em UTC (AAAA-MM-DD hh:mm:ss).
+     * @return  array{saidas: array<string, array{quando: string, usuario: int}>, entrada: string|null,
+     *                entradaPor: int}  Etapa => a última saída dela; entrada: a última chegada à etapa atual, e quem a
+     *          fez (0 sem ela). Horas em UTC (AAAA-MM-DD hh:mm:ss).
      */
     public static function daProspeccao(ProspeccoesComponent $componente, int $id, string $etapaAtual): array
     {
         $auditoria = Factory::getApplication()->bootComponent(self::AUDITORIA);
         $historico = $auditoria instanceof AuditoriaService
             ? $auditoria->historicoDeStatus(ProspeccoesComponent::CONTEXTO, $id) : [];
-        $datas     = ['saidas' => [], 'entrada' => null];
+        $datas     = ['saidas' => [], 'entrada' => null, 'entradaPor' => 0];
 
         foreach ($historico as $mudanca) {
             $de   = self::etapaDoEstagio($componente, $mudanca['de']);
@@ -43,7 +44,8 @@ final class DatasDasEtapas
             }
 
             if ($para === $etapaAtual) {
-                $datas['entrada'] = $mudanca['criado'];
+                $datas['entrada']    = $mudanca['criado'];
+                $datas['entradaPor'] = $mudanca['usuario'];
             }
         }
 

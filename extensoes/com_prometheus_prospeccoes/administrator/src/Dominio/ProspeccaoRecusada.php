@@ -37,6 +37,9 @@ final class ProspeccaoRecusada extends \DomainException
     public const ACEITE_FORA_DA_AVALIACAO = 'aceite_fora_da_avaliacao';
     public const ACEITE_COM_PENDENCIAS   = 'aceite_com_pendencias';
     public const VALOR_NEGATIVO          = 'valor_negativo';
+    public const SAIDA_INVALIDA          = 'saida_invalida';
+    public const ENCERRAMENTO_COM_PENDENCIAS = 'encerramento_com_pendencias';
+    public const CAUSA_INATIVA           = 'causa_inativa';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {

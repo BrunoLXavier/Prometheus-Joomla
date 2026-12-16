@@ -30,6 +30,9 @@ final class Etapas
     /** Os status finais, todos na etapa Encerramento. */
     public const FINAIS = [self::ACEITA, self::RECUSADA, self::DESISTENCIA, self::NAO_ADERENTE];
 
+    /** Os status finais sem conversão, que pedem a causa principal (RN-21). */
+    public const SEM_CONVERSAO = [self::RECUSADA, self::DESISTENCIA, self::NAO_ADERENTE];
+
     /** As seções da ficha que ainda se editam numa prospecção em status final (RN-72, decisão 6C). */
     public const SECOES_EDITAVEIS_NO_FINAL = ['observacoes'];
 
@@ -85,6 +88,14 @@ final class Etapas
     public static function principal(string $status): ?string
     {
         return self::SAIDAS[$status][0] ?? null;
+    }
+
+    /**
+     * Se a saída do quadro leva o status a um final sem conversão (a janela de encerramento, decisão 3A).
+     */
+    public static function saidaSemConversao(string $status, string $para): bool
+    {
+        return \in_array($para, self::SEM_CONVERSAO, true) && \in_array($para, self::SAIDAS[$status] ?? [], true);
     }
 
     public static function final(string $status): bool

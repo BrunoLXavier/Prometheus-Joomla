@@ -15,7 +15,8 @@
 -- A Proposta (etapa 5): os bolsistas previstos, a cláusula de propriedade intelectual acordada (com o potencial Sim) e
 -- o link do registro nos sistemas corporativos (https); os parceiros de PD&I ficam na tabela deles. O aceite (etapa
 -- 6): o valor final em dinheiro, o tipo (domínio tipo_evidencia_aceite) e a referência da evidência (texto curto,
--- nunca o documento, RN-51), a data da decisão e as lições aprendidas, que o encerramento também usa.
+-- nunca o documento, RN-51), a data da decisão e as lições aprendidas, que o encerramento sem conversão também usa,
+-- com a causa principal (domínio motivo_nao_conversao).
 CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `codigo` VARCHAR(20) NOT NULL,
@@ -84,6 +85,7 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao` (
   `evidencia_aceite` VARCHAR(500) NULL,
   `data_decisao` DATE NULL,
   `licoes_aprendidas` TEXT NULL,
+  `causa_nao_conversao` VARCHAR(100) NULL,
   `observacoes` TEXT NULL,
   `situacao` VARCHAR(12) NOT NULL DEFAULT 'ativo',
   `motivo_inativacao` TEXT NULL,

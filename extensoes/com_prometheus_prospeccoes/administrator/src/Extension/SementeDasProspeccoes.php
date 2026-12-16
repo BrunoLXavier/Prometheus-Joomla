@@ -147,7 +147,7 @@ final class SementeDasProspeccoes
     }
 
     /**
-     * @param   array<string, int>  $transicoes  "de>para" => id da transição do quadro.
+     * @param   array<string, int>  $transicoes  "de>para" => id da transição do quadro; "*>para", da de exceção.
      *
      * @throws  \RuntimeException  Domínio, valor ou requisito que não gravou.
      */
@@ -155,7 +155,8 @@ final class SementeDasProspeccoes
     {
         $semeados = $this->marcas->todos();
 
-        $dominios = self::DOMINIOS + DominiosDoComercial::DOMINIOS + DominiosDaProposta::DOMINIOS;
+        $dominios = self::DOMINIOS + DominiosDoComercial::DOMINIOS + DominiosDaProposta::DOMINIOS
+            + DominiosDaProposta::DO_ENCERRAMENTO;
 
         foreach ($dominios as $dominio => [$chave, $valores]) {
             $this->semearDominio($semeados, $dominio, $chave, $valores);

@@ -120,6 +120,7 @@ final class RepositorioDeProspeccoesJoomla implements RepositorioDeProspeccoes
             'comercial'      => (new ComercialJoomla($this->db))->daLinha($id, $linha),
             'proposta'       => FechamentoJoomla::proposta($linha),
             'aceite'         => FechamentoJoomla::aceite($linha),
+            'encerramento'   => FechamentoJoomla::encerramento($linha),
         ], LinhaDaFicha::registroDaApresentacao($linha));
     }
 

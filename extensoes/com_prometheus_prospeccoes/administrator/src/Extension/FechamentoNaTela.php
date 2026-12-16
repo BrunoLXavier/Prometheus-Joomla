@@ -11,6 +11,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\Aceite;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Proposta;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaProposta as DaProposta;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoAceite as DoAceite;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento as DoEncerramento;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FechamentoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
@@ -20,8 +21,8 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A Proposta e o aceite para o quadro da ficha (a visão não usa o domínio): a linha de cada item feito das etapas 5
- * e 6.
+ * A Proposta, o aceite e o encerramento para o quadro da ficha (a visão não usa o domínio): a linha de cada item
+ * feito das etapas 5 e 6 e da saída sem conversão.
  */
 final class FechamentoNaTela
 {
@@ -49,6 +50,11 @@ final class FechamentoNaTela
 
         $feitos = $this->daProposta(FechamentoJoomla::proposta($linha))
             + $this->doAceite(FechamentoJoomla::aceite($linha));
+        $causa  = FechamentoJoomla::encerramento($linha)->causa;
+
+        if ($causa !== '') {
+            $feitos[DoEncerramento::CAUSA_PRINCIPAL] = Rotulos::valor('motivo_nao_conversao', $causa);
+        }
 
         return array_map(fn (string $texto) => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8'), $feitos);
     }
@@ -94,7 +100,7 @@ final class FechamentoNaTela
     {
         $feitos = [];
 
-        if ($aceite->temValorFinal() && $aceite->valorFinal !== null) {
+        if ($aceite->valorFinal !== null) {
             $feitos[DoAceite::VALOR_FINAL] = DinheiroNaTela::formatar(
                 $aceite->valorFinal->valor(),
                 $aceite->valorFinal->moeda()

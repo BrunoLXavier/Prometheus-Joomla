@@ -19,7 +19,8 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Os requisitos das transições do quadro (RN-71) na semente das Prospecções, dispensáveis pela Coordenação, e a marca
+ * Os requisitos das transições do quadro (RN-71) na semente das Prospecções, dispensáveis pela Coordenação (em toda
+ * saída sem conversão, também na de exceção, a causa principal e a data da decisão, RN-21), e a marca
  * dos que a trilha simplificada dispensa (RN-67, decisão 8A). Cada requisito e cada marca vão uma vez (a anotação
  * de semeado): o requisito novo chega ao fluxo já instalado, e o que o Administrador mudou ou excluiu fica como ele
  * deixou.
@@ -62,7 +63,7 @@ final class SementeDosRequisitos
 
     /**
      * @param   array<string, true>  $semeados    Os códigos já semeados.
-     * @param   array<string, int>   $transicoes  "de>para" => id da transição do quadro.
+     * @param   array<string, int>   $transicoes  "de>para" => id da transição do quadro; "*>para", da de exceção.
      */
     public function semear(array $semeados, array $transicoes): void
     {
@@ -71,6 +72,11 @@ final class SementeDosRequisitos
             self::REQUISITOS
         );
 
+        foreach (self::saidasSemConversao() as $transicao) {
+            $proprios[$transicao] = ($proprios[$transicao] ?? [])
+                + array_fill_keys(RequisitosDoEncerramento::DA_SAIDA_SEM_CONVERSAO, ProspeccoesComponent::OPCAO);
+        }
+
         foreach (array_merge_recursive($proprios, self::REQUISITOS_DE_OUTROS) as $transicao => $requisitos) {
             $this->semearRequisitos($semeados, $transicoes[$transicao] ?? 0, $transicao, $requisitos);
         }
@@ -78,6 +84,23 @@ final class SementeDosRequisitos
         foreach (self::DISPENSAVEIS_PELA_TRILHA as $transicao => $codigos) {
             $this->marcarDispensaveis($semeados, $transicoes[$transicao] ?? 0, $transicao, $codigos);
         }
+    }
+
+    /**
+     * @return  list<string>  Toda saída para Recusada, Desistência ou Não aderente: as do quadro ("de>para") e as de
+     *                        exceção ("*>para"), que pedem a causa principal e a data da decisão (RN-21, decisão 3A).
+     */
+    private static function saidasSemConversao(): array
+    {
+        $saidas = array_map(fn (string $para) => '*>' . $para, Etapas::SEM_CONVERSAO);
+
+        foreach (Etapas::SAIDAS as $de => $destinos) {
+            foreach (array_intersect($destinos, Etapas::SEM_CONVERSAO) as $para) {
+                $saidas[] = $de . '>' . $para;
+            }
+        }
+
+        return $saidas;
     }
 
     /**

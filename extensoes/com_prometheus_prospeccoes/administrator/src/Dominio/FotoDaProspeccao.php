@@ -5,7 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
 /**
  * O que os requisitos das transições leem da prospecção, como gravado no banco no momento da conferência (dentro da
  * transação da transição), com o porte e a UF lidos da empresa e, a partir da etapa 3, a Solução técnica, o
- * Comercial, a Proposta e o aceite.
+ * Comercial, a Proposta, o aceite e o encerramento sem conversão.
  */
 final class FotoDaProspeccao
 {
@@ -36,13 +36,16 @@ final class FotoDaProspeccao
     /** O aceite (etapa 6); null quando quem montou a foto não o leu. */
     public readonly ?Aceite $aceite;
 
+    /** O encerramento sem conversão (a causa principal); null quando quem montou a foto não o leu. */
+    public readonly ?Encerramento $encerramento;
+
     /**
      * @param   list<array{grupo: string, pontoFocal: bool}>  $pessoas       As pessoas.
      * @param   Qualificacao                                  $qualificacao  O questionário.
      * @param   array{porte: string, uf: string, liderId: int, temperatura: string, linkPasta: string,
      *                linkCanal: string, decisao: string, justificativa: string,
      *                solucaoTecnica?: ?SolucaoTecnica, comercial?: ?Comercial, proposta?: ?Proposta,
-     *                aceite?: ?Aceite}  $campos  O resto.
+     *                aceite?: ?Aceite, encerramento?: ?Encerramento}  $campos  O resto.
      * @param   RegistroDaApresentacao                        $apresentacao  O registro da apresentação.
      */
     public function __construct(
@@ -62,5 +65,6 @@ final class FotoDaProspeccao
         $this->comercial      = $campos['comercial'] ?? null;
         $this->proposta       = $campos['proposta'] ?? null;
         $this->aceite         = $campos['aceite'] ?? null;
+        $this->encerramento   = $campos['encerramento'] ?? null;
     }
 }
