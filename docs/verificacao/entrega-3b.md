@@ -81,7 +81,7 @@ Igual ao da 3a e do acabamento. Nada de menu novo: as telas novas são seções 
 | V-01 (`RN-76`) | Como `lider1.teste`, na P-1: no quadro, "Preencher" da Estimativa rápida. Faixa mínima R$ 380.000,00, faixa máxima R$ 520.000,00, prazo 10 meses, data da apresentação formal de hoje. Olhe o Valor antes de salvar; salve. No cabeçalho da ficha, clique no Valor. | Ao digitar, o Valor mostra R$ 450.000,00, só leitura. Depois de salvar, o cabeçalho mostra "Valor da prospecção R$ 450.000,00"; a janela "Valor da prospecção" mostra a origem ("Ponto médio da estimativa rápida"), as duas faixas e a conta "(R$ 380.000,00 + R$ 520.000,00) ÷ 2". | |
 | V-02 (`RN-11`) | No mesmo passo V-01: repare no aviso da janela ao digitar a faixa máxima. Depois de salvar, abra o Mailpit. | Ao digitar uma faixa máxima acima de R$ 400.000,00, a janela avisa que a Coordenação vai receber um e-mail; abaixo, o aviso some. Depois de salvar, a ficha mostra que a faixa passa do ticket e que a Coordenação foi avisada em <data> às <hora>. No Mailpit, um e-mail "ABI-NNN/2026: estimativa acima do ticket médio" para cada conta ativa do grupo Coordenação (pelo menos `coord.teste`), com a faixa, o ticket e o link da ficha. O Histórico da P-1 tem a linha "Sistema · Aviso por e-mail". | |
 | V-03 (`RN-11`) | Abra a Solução técnica de novo e salve sem mudar nada. Depois mude a faixa máxima para R$ 530.000,00 e salve. | Regravar a mesma faixa não manda e-mail novo. A faixa nova manda um e-mail novo à Coordenação. | |
-| V-04 (`RN-11`, falha no envio) | Como `admin.teste`: Sistema › Configuração global › Servidor › "Enviar e-mail" = Não. Como `lider1.teste`, mude a faixa máxima da P-1 para R$ 540.000,00 e salve. Depois volte "Enviar e-mail" = Sim. | A gravação fica (a faixa nova aparece na ficha) e a mensagem diz que o aviso por e-mail à Coordenação não saiu e pede para avisá-la por outro meio. Nenhum e-mail chega. Com o e-mail ligado de novo, regravar R$ 540.000,00 não manda o e-mail (escolha do agente, seção 5, pergunta 6). | |
+| V-04 (`RN-11`, falha no envio) | Como `admin.teste`: Sistema › Configuração global › Servidor › "Enviar e-mail" = Não. Como `lider1.teste`, mude a faixa máxima da P-1 para R$ 540.000,00 e salve. Depois volte "Enviar e-mail" = Sim. | A gravação fica (a faixa nova aparece na ficha, e o Valor da P-1 passa a R$ 460.000,00, o ponto médio de R$ 380.000,00 e R$ 540.000,00) e a mensagem diz que o aviso por e-mail à Coordenação não saiu e pede para avisá-la por outro meio. Nenhum e-mail chega. Com o e-mail ligado de novo, regravar R$ 540.000,00 não manda o e-mail (escolha do agente, seção 5, pergunta 6). | |
 | V-05 (`RN-12`) | Na P-1, abra "Feitos" no quadro. Depois, na P-2: Solução técnica com faixa R$ 100.000,00 a R$ 150.000,00, prazo 5 meses, sem a data da apresentação formal; salve e olhe o quadro. | Na P-1 (Valor acima de R$ 200.000,00), a "Justificativa estratégica" aparece entre os feitos com "Não se aplica: o Valor não fica abaixo do mínimo". Na P-2 (Valor R$ 125.000,00), ela é uma pendência; nenhum e-mail sai (faixa abaixo do ticket). | |
 
 ### 3.3 Trilha simplificada
@@ -91,15 +91,15 @@ Igual ao da 3a e do acabamento. Nada de menu novo: as telas novas são seções 
 | T-01 (`RN-67`) | Na P-2, abra "Dados da prospecção". Em Comercial, "Editar": Contratação "Contratação direta", sem fontes; salve. Em Proposta, "Editar": prazo 5, bolsistas 0, potencial de propriedade intelectual "Não", link `https://exemplo.invalid/registro/2`; salve. Olhe o cabeçalho e clique no selo da trilha. | O cabeçalho mostra o selo "Simplificada"; a janela "Trilha" mostra os quatro critérios (Valor e faixa máxima, modelo de contratação, propriedade intelectual e prazo), com o valor na prospecção, o limite e "Atende" em cada um. Antes de gravar a contratação e o potencial, a trilha era "Completa" ("Ainda sem dado"). | |
 | T-02 (`RN-67`) | No quadro da P-2, procure a "Data da apresentação formal". Escreva a justificativa estratégica ("Preencher" na pendência). | A data aparece entre os feitos como "Dispensado pela trilha simplificada"; com a justificativa, o quadro fica pronto e "Mudar para Definir fomento" está liberado. **Não mude ainda.** | |
 | T-03 (`RN-67`) | Na Solução técnica da P-2, mude o prazo para 8 meses e salve. Olhe o selo e o quadro. Depois volte o prazo a 5, salve e clique em "Mudar para Definir fomento". | Com 8 meses, o selo vira "Completa", a janela da trilha mostra o prazo como "Não atende" e a data da apresentação formal volta a ser pendência. Com 5 meses, volta a "Simplificada", e a mudança para Definir fomento acontece sem a data. | |
-| T-04 (`RN-67`, `RN-76`) | Lista de Prospecções: colunas Valor e Trilha; ordene por Valor nos dois sentidos; filtre por Trilha "Simplificada" e pela Etapa. | A P-1 mostra R$ 540.000,00 e "Completa"; a P-2, R$ 125.000,00 e o selo "Simplificada". O Valor ordena como número; as sem faixa mostram "a calcular". O filtro Trilha e o filtro Etapa funcionam. | |
+| T-04 (`RN-67`, `RN-76`) | Lista de Prospecções: colunas Valor e Trilha; ordene por Valor nos dois sentidos; filtre por Trilha "Simplificada" e pela Etapa. | A P-1 mostra R$ 460.000,00 e "Completa"; a P-2, R$ 125.000,00 e o selo "Simplificada". O Valor ordena como número; as sem faixa mostram "a calcular". O filtro Trilha e o filtro Etapa funcionam. | |
 
 ### 3.4 Comercial (etapa 4)
 
 | # | Ação | Esperado | Resultado |
 | --- | --- | --- | --- |
 | C-01 | Na P-1 (justificativa "Não se aplica" e data formal preenchida), clique em "Mudar para Definir fomento". | A P-1 vai para Definir fomento; o quadro passa a "Para chegar a Proposta em elaboração", com Contratação, Papel de cada empresa e Valor por fonte de receita. | |
-| C-02 (`RN-28`) | Em Comercial ("Preencher"): Contratação "A definir"; acrescente a fonte "Indústria/mercado" com R$ 539.999,99. Olhe a linha da soma antes de salvar; salve. Clique em "Mudar para Proposta em elaboração". | Ao digitar, a soma diz "Faltam R$ 0,01". A seção grava. A mudança é recusada, com a contratação e "Valor por fonte de receita: a soma (R$ 539.999,99) é menor que o Valor (R$ 540.000,00)", cada uma com "→ Ir". | |
-| C-03 (`RN-28`) | Contratação "Contratação direta" e a fonte com R$ 540.000,00; salve. Se o "Papel de cada empresa" estiver pendente, "Preencher" e escolha o papel da ABI. Mude para Proposta em elaboração. | O quadro fica 3 de 3 e a mudança acontece. Uma fonte repetida na lista é recusada ao salvar. | |
+| C-02 (`RN-28`) | Em Comercial ("Preencher"): Contratação "A definir"; acrescente a fonte "Indústria/mercado" com R$ 459.999,99. Olhe a linha da soma antes de salvar; salve. Clique em "Mudar para Proposta em elaboração". | Ao digitar, a soma diz "Faltam R$ 0,01". A seção grava. A mudança é recusada, com a contratação e "Valor por fonte de receita: a soma (R$ 459.999,99) é menor que o Valor (R$ 460.000,00)", cada uma com "→ Ir". | |
+| C-03 (`RN-28`) | Contratação "Contratação direta" e a fonte com R$ 460.000,00; salve. Se o "Papel de cada empresa" estiver pendente, "Preencher" e escolha o papel da ABI. Mude para Proposta em elaboração. | O quadro fica 3 de 3 e a mudança acontece. Uma fonte repetida na lista é recusada ao salvar. | |
 
 ### 3.5 Proposta (etapa 5)
 
@@ -112,8 +112,8 @@ Igual ao da 3a e do acabamento. Nada de menu novo: as telas novas são seções 
 
 | # | Ação | Esperado | Resultado |
 | --- | --- | --- | --- |
-| A-01 (`RN-77`) | Na P-1, no quadro "Para chegar a Aceita", clique em "Aceita". Na janela, deixe a evidência vazia e clique em "Confirmar e mudar para Aceita". | A janela "Mudar ABI-NNN/2026 para Aceita?" traz o aviso de status final, o valor final sugerido e a data de hoje. Sem a evidência, a recusa aparece no alto da janela, com "→ Ir", e o status não muda. O quadro tem quatro itens: valor final, evidência, data da decisão e valor por fonte (seção 5, perguntas 2 e 9). | |
-| A-02 (`RN-77`, `RN-51`) | Na janela: valor final R$ 540.000,00, tipo "E-mail", evidência "E-mail fictício de hoje, assunto Aceite da proposta"; tente colar um texto de mais de 500 caracteres na evidência; procure um campo de anexo. Confirme. | A evidência aceita no máximo 500 caracteres e não há anexo. Confirmar grava e muda para Aceita de uma vez: mensagem "Aceite gravado: a prospecção mudou para Aceita", e o Histórico tem a mudança em nome de `lider1.teste`. | |
+| A-01 (`RN-77`) | Na P-1, no quadro "Para chegar a Aceita", clique em "Aceita". Na janela, deixe a evidência vazia e clique em "Confirmar e mudar para Aceita". | A janela "Mudar ABI-NNN/2026 para Aceita?" traz o aviso de status final, o valor final sugerido (R$ 460.000,00, o Valor da prospecção) e a data de hoje. Sem a evidência, a recusa aparece no alto da janela, com "→ Ir", e o status não muda. O quadro tem quatro itens: valor final, evidência, data da decisão e valor por fonte (seção 5, perguntas 2 e 9). | |
+| A-02 (`RN-77`, `RN-51`) | Na janela: troque o valor final sugerido por R$ 540.000,00 (o K-03 confere as receitas contra ele), tipo "E-mail", evidência "E-mail fictício de hoje, assunto Aceite da proposta"; tente colar um texto de mais de 500 caracteres na evidência; procure um campo de anexo. Confirme. | A evidência aceita no máximo 500 caracteres e não há anexo. Confirmar grava e muda para Aceita de uma vez: mensagem "Aceite gravado: a prospecção mudou para Aceita", e o Histórico tem a mudança em nome de `lider1.teste`. | |
 
 ### 3.7 Encerramento sem conversão
 
@@ -123,9 +123,11 @@ Igual ao da 3a e do acabamento. Nada de menu novo: as telas novas são seções 
 | E-02 (`RN-21`) | Na P-6, clique em "Encerramento". | A janela só de leitura mostra o status, a causa, a data, as lições e "Registrado por" (Líder Fictício Um, com data e hora). Nenhuma seção tem Editar, menos as Observações. | |
 | E-03 (`RN-21`) | Na P-3 (Definir fomento): "Registrar desistência", escolha uma causa e clique em Cancelar. Depois repita e confirme com a causa "Mudança de prioridade da empresa". | Cancelar não grava nada: a P-3 continua em Definir fomento, sem causa. Confirmando, vai para Desistência com a causa. | |
 | E-04 (`RN-21`) | Na P-5 (Em avaliação): "Registrar a recusa", causa "Preço/orçamento"; confirme. | A P-5 vai para Recusada, com a causa no cabeçalho. | |
-| E-05 (`RN-21`, exceção) | Como `coord.teste`, na P-4 (Proposta em elaboração): "Mudar como exceção" para Recusada, com o motivo, sem a causa. Depois com a causa "Escopo/solução técnica". | Sem a causa, a recusa lista a causa principal com "→ Ir" e devolve o que você digitou. Com a causa, a P-4 vai para Recusada, com a causa gravada. | |
+| E-05 (`RN-21`, exceção) | Como `coord.teste`, na P-4 (Proposta em elaboração): "Mudar como exceção" para Recusada, com o motivo, sem a causa. Depois com a causa "Escopo/solução técnica". | Ao escolher Recusada, a causa principal, a data da decisão e as lições aparecem, e a causa e a data vêm marcadas como obrigatórias (com outro status, somem e deixam de ser); sem a causa, a janela não envia e aponta o campo. Com a causa, a P-4 vai para Recusada, com a causa gravada. | |
 | E-06 (`RN-21`, PEN-215) | Como `coord.teste`, na P-7 (Triagem): seção Triagem, decisão "Fora do perfil". Olhe os campos que aparecem; salve. Repare também, sem salvar, no que muda com "Encaminhar ou coexecutar". | Com "Fora do perfil", aparecem a causa principal, já com "Fora de perfil", a data de hoje e as lições; o botão passa a "Salvar e encerrar como Não aderente". Com "Encaminhar ou coexecutar", a causa sugerida é "Outro" (seção 5, pergunta 5). Ao salvar, a P-7 vai para Não aderente com a causa "Fora de perfil" no cabeçalho. | |
-| E-07 (escolha do agente) | Como `leitor.teste`, abra a P-1 (Em avaliação, antes do aceite, ou outra em andamento). | O leitor não vê os botões das saídas para status final (Aceita, Registrar a recusa, Registrar desistência): eles só aparecem para quem edita a prospecção (seção 5, pergunta 11). | |
+| E-07 (escolha do agente) | Como `leitor.teste`, abra a P-1 (Em avaliação, antes do aceite, ou outra em andamento). | O leitor não vê os botões das saídas para status final (Aceita, Registrar a recusa, Registrar desistência): eles só aparecem para quem edita a prospecção (seção 5, pergunta 10). | |
+
+As prospecções encerradas antes da atualização mostram a causa principal como "Não registrada: encerrada antes da versão 1.3.0" (no cabeçalho e na janela Encerramento) e "Decidida em —": a causa e a data não existiam.
 
 ### 3.8 Aceita: trava, contrato, execução e handoff
 
@@ -229,29 +231,24 @@ Responda no formato "1A 2B…". Nenhuma pergunta impede o roteiro. As letras A s
    - **D)** Só o Administrador dispensa os três. Pró: dispensa rara e de alto nível. Contra: muda o grupo semeado.
    - Recomendação: **B**, porque a evidência é a prova do aceite.
 9. **Itens do quadro diferentes do mockup.** (a) O item "Valor da prospecção" do quadro da etapa 3 não foi semeado como requisito (a especificação não o lista; o Valor sai da estimativa rápida). (b) A cláusula de PI fica dentro do requisito do potencial de PI, não num item à parte. (c) O aceite tem três requisitos (valor final, evidência e data), mais o valor por fonte da pergunta 2; o mockup mostra dois.
-   - **A)** Manter como está (segue a especificação). Pró: nada muda. Contra: o quadro difere do mockup.
+   - **A)** Manter como está (os requisitos da tabela da especificação). Pró: nada muda. Contra: o quadro difere do mockup aprovado nesses três pontos.
    - **B)** Acrescentar o item "Valor da prospecção" na etapa 3. Pró: igual ao mockup. Contra: repete a estimativa rápida.
    - **C)** Separar a cláusula num item próprio. Pró: a pendência fica explícita. Contra: item condicional a mais.
    - **D)** B e C.
-   - Recomendação: **A**, porque a especificação aprovada vale sobre o mockup onde divergem.
+   - Recomendação: **A**, porque o item "Valor da prospecção" repetiria a estimativa rápida, de onde o Valor sai, e a cláusula já pesa no item do potencial de PI; o mockup e a especificação divergem aqui, e a escolha é sua.
 10. **Botões das saídas finais só para quem edita.** A janela do aceite e a de encerramento gravam campos, e a gravação exige editar a prospecção; por isso quem só executa a transição, sem editar, não vê esses botões (passo E-07).
-    - **A)** Manter. Pró: coerente com o bloqueio de edição. Contra: nenhum perfil atual perde a ação.
+    - **A)** Manter. Pró: coerente com o bloqueio de edição, e nenhum perfil atual perde a ação. Contra: um perfil criado depois com a transição e sem a edição não vê os botões.
     - **B)** Mostrar a todos que executam a transição e recusar ao gravar. Pró: botão visível. Contra: botão que falha.
     - **C)** Dar a edição a quem executa a transição. Pró: os dois andam juntos. Contra: mexe na ACL.
     - **D)** Separar uma ação "encerrar" na ACL. Pró: controle fino. Contra: ação nova.
-    - Recomendação: **A**.
+    - Recomendação: **A**, porque a janela grava campos da prospecção, e gravar exige editar.
 
 ## 6. Desvios conhecidos
 
 Já listados, para não contarem como falha; se algum incomodar, vira achado.
 
-1. **"Valor" repetido na barra de preenchimento.** Nos campos de dinheiro (faixas, valor final), a barra de preenchimento e a lista do que falta dizem "Valor", o rótulo do subcampo, e não "Faixa mínima" ou "Valor final" ("Faltam: Valor, Valor, Prazo (meses)").
-2. **Encerradas antes do 1.3.0 sem causa.** As prospecções que já estavam em Não aderente, Desistência ou Recusada antes da atualização mostram "Causa principal —" e "Decidida em —": a causa não existia.
-3. **Exceção para status final.** Na janela "Mudar como exceção", a causa e a data aparecem ao escolher um status final, mas não vêm marcadas como obrigatórias; quem barra é a conferência ao enviar, com "→ Ir" (passo E-05).
-4. **Mensagem da recusa do aceite.** A recusa repete a introdução ("O aceite não foi gravado: para mudar para Aceita, falta: O status não mudou: falta cumprir…") antes da lista.
-5. **Item do handoff no Histórico.** O Histórico mostra o item marcado ou desmarcado pelo código (por exemplo, `financeiro_informado`), não pelo nome.
-6. **"Delegar a execução" continua depois do aceite.** Ver a pergunta 4 (PEN-219).
-7. **Data do aviso do ticket.** A data e a hora do aviso na ficha vêm da trilha de auditoria, no fuso de São Paulo.
+1. **Item do handoff no Histórico.** O Histórico mostra o item marcado ou desmarcado pelo código (por exemplo, `financeiro_informado`), não pelo nome. É assim em todo campo de domínio desde a 3a; a correção na Auditoria está na PEN-220.
+2. **"Delegar a execução" continua depois do aceite.** Ver a pergunta 4 (PEN-219).
 
 ## 7. O que ainda não é cobrado
 

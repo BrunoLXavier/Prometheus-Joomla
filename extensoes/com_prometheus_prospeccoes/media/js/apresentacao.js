@@ -1,14 +1,15 @@
 /**
- * Janela da apresentação (decisão 4C): a data da visita e os ambientes são obrigatórios quando o formato não é on-line.
- * O showon do formulário esconde os dois campos no on-line; aqui a obrigação os acompanha, para o envio e a barra de
- * preenchimento contarem só o que está à vista. O servidor confere de novo, pelo formato gravado.
+ * Campos obrigatórios só quando o showon os mostra: na janela da apresentação (decisão 4C), a data da visita e os
+ * ambientes, fora do formato on-line; na janela da exceção, a causa principal e a data da decisão, num status final sem
+ * conversão. Aqui a obrigação acompanha o showon, para o envio e a barra de preenchimento contarem só o que está à
+ * vista. O servidor confere de novo (o formato gravado; o requisito da transição de exceção).
  */
 (() => {
   'use strict';
 
   const iniciar = () => {
     const formulario = document.querySelector('form.form-validate');
-    const campos = ['jform_data_visita', 'jform_ambientes_visitados']
+    const campos = ['jform_data_visita', 'jform_ambientes_visitados', 'jform_causa_nao_conversao', 'jform_data_decisao']
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 
