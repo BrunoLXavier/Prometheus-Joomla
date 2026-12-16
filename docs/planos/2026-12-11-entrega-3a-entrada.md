@@ -160,4 +160,4 @@ Esta tarefa depende do `ProspeccoesService` da tarefa 3.6: faça a 3.6 antes, ou
 - [x] 3.9 Pacote, instalação e roteiro
 - [x] Verificado pelo Bruno (14/12/2026; respostas do questionário em `docs/verificacao/entrega-3a.md`, seção 5)
 - [ ] Acabamento da 3a (tarefas 3.11 a 3.19): `docs/especificacoes/2026-12-14-acabamento-3a.md` e `docs/planos/2026-12-14-acabamento-3a.md` (decisão 13A: o acabamento vem antes dos testes)
-- [ ] 3.10 Testes, depois do acabamento e da verificação dele, cobrindo também o acabamento (tarefa 3.10 do plano do acabamento)
+- [x] 3.10 Testes, depois do acabamento e da verificação dele, cobrindo também o acabamento (tarefa 3.10 do plano do acabamento) (PRs 74 e 75, 16/12/2026)

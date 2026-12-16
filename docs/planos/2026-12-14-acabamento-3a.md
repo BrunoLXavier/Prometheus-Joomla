@@ -290,4 +290,4 @@ O conteúdo do plano da 3a (`docs/planos/2026-12-11-entrega-3a-entrada.md`, tare
 - [x] 3.18 Delegação
 - [x] 3.19 Pacote 1.2.1, instalação e roteiro
 - [x] Verificado pelo Bruno (15/12/2026, 37 passos passaram)
-- [ ] 3.10 Testes da 3a e do acabamento
+- [x] 3.10 Testes da 3a e do acabamento (PRs 74 e 75, 16/12/2026)
