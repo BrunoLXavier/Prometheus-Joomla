@@ -72,8 +72,8 @@ final class DelegacaoTest extends TesteComBanco
         self::assertNotNull($this->posicao($this->primeiro)['ultima_designacao']);
         self::assertSame(
             [
-                $this->primeiro => ['conducao' => 1, 'execucao' => null],
-                $this->segundo  => ['conducao' => 0, 'execucao' => null],
+                $this->primeiro => ['conducao' => 1, 'execucao' => 0],
+                $this->segundo  => ['conducao' => 0, 'execucao' => 0],
             ],
             self::componente(ColaboradoresComponent::class)->cargas([$this->primeiro, $this->segundo])
         );
