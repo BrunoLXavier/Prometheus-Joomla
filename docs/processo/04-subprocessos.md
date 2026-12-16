@@ -288,6 +288,8 @@ Quadro 15 – Ficha – Pesquisar solução técnica
 
 Fonte: elaborado pelo autor (2026).
 
+Na versão em Joomla (pacote 1.3.0), a seção Solução técnica da ficha guarda a estimativa rápida (faixa mínima e máxima, em dinheiro com moeda, com cotação e "Buscar na PTAX" fora da moeda base, e o prazo em meses), a data da apresentação formal e a justificativa estratégica, pedida só quando o Valor fica abaixo do parâmetro `proposta.valor_minimo_sem_justificativa` (RN-12). O Valor da prospecção não se digita: é o ponto médio da faixa na moeda base, recalculado a cada leitura e ao digitar, e a janela "Valor da prospecção" mostra a origem e a conta (RN-76); a partir da entrega 5 ele virá do cronograma. Com a faixa máxima acima do ticket médio de referência (parâmetro `prospeccao.ticket_medio_referencia`), a janela avisa ao digitar e, ao gravar, cada pessoa ativa da Coordenação recebe um e-mail, uma vez por faixa; a ficha mantém o aviso enquanto a faixa estiver acima (RN-11). O NDA, o Canvas e os arquivos ainda não são cobrados na saída desta etapa (entrega 4).
+
 Figura 6 – Subprocesso 3. Pesquisar solução técnica
 
 ```mermaid
@@ -367,6 +369,8 @@ Quadro 18 – Ficha – Pesquisar solução comercial
 | **Status**           | Durante a etapa: Definir fomento. Ao sair: Proposta em elaboração. Preencher Contratação e Agente DICAP. O sistema só deixa sair da etapa com o modelo de contratação escolhido (diferente de "A definir", RN-28) e o valor dividido por fonte de receita, com a soma das fontes exatamente igual ao Valor, sem tolerância (RN-28); quando se decide não submeter a proposta a um edital, a decisão é registrada na aba Submissões, por edital ou proposta, e o motivo é obrigatório (RN-31).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 Fonte: elaborado pelo autor (2026).
+
+Na versão em Joomla (pacote 1.3.0), a seção Comercial da ficha guarda a contratação (lista "Modelo de contratação"), o Agente da DICAP e o valor por fonte de receita, numa lista na própria seção com a soma ao vivo, que diz quanto falta ou sobra para o Valor da prospecção. A saída para Proposta em elaboração exige a contratação diferente de "A definir", o papel de cada empresa e a soma das fontes igual ao Valor, sem diferença de um centavo (RN-28); a recusa mostra a soma e o Valor.
 
 Figura 7 – Subprocesso 4. Pesquisar solução comercial – parte 1 de 2
 
@@ -465,6 +469,8 @@ Quadro 21 – Ficha – Elaborar proposta
 | **Status**           | Durante a etapa: Proposta em elaboração. Ao sair: Em Avaliação (após o envio). Anexar em "Propostas Enviadas"; atualizar Valor (R\$), Valor rel. ISI SVP e Link do sistema de gestão (SGI[^1]).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 Fonte: elaborado pelo autor (2026).
+
+Na versão em Joomla (pacote 1.3.0), a seção Proposta da ficha guarda o prazo (o mesmo da estimativa rápida, ajustável), os bolsistas previstos (zero vale), o potencial de propriedade intelectual (com Sim, a cláusula acordada aparece e é obrigatória), os parceiros de PD&I (empresa, tipo e valor de repasse, numa lista na própria seção) e o link do registro nos sistemas corporativos; são o que a saída para Em avaliação cobra. Versões da proposta, cronograma de custos, validação do PMO e submissões chegam na entrega 5.
 
 Figura 8 – Subprocesso 5. Elaborar proposta – parte 1 de 2
 
@@ -982,6 +988,8 @@ Quadro 35 – Ficha – Encerrar prospecção
 
 Fonte: elaborado pelo autor (2026).
 
+Na versão em Joomla (pacote 1.3.0), toda saída para Recusada, Desistência ou Não aderente, em qualquer etapa e também na Triagem e na Apresentação, abre a janela de encerramento: causa principal (lista "Causa principal da não conversão"), data da decisão (hoje, não futura) e lições aprendidas (opcionais); Confirmar grava os campos e muda o status numa só operação, e sem a causa nada muda. Na Triagem, a decisão da Coordenação "Fora do perfil" ou "Encaminhar ou coexecutar" pede a causa na mesma janela, sugerida pela decisão. A ficha encerrada mostra a causa no cabeçalho e o botão "Encerramento", que abre os dados só para leitura, com quem registrou. O aceite (etapa 6) também é uma janela que grava e muda para Aceita de uma vez: valor final, tipo da evidência (e-mail ou ata), a evidência em texto curto (assunto e data do e-mail, número da ata ou link, nunca o documento, RN-51), data da decisão e lições. Na Aceita, os dados das etapas 1 a 6 ficam travados (RN-72); a ficha troca o quadro por "Para concluir a passagem à execução": data de assinatura e número do contrato, receita prevista por ano (seção Contrato, com os anos sugeridos pelo prazo e a soma comparada ao valor final), valor por fonte de receita, responsável pela execução (a delegação da execução aceita) e os itens do checklist de handoff ([D-15](09-modelos-de-documento/D-15.md#d-15-checklist-de-handoff-para-execução)), que o Líder, o PMO de PD&I e o Administrador marcam e desmarcam (com motivo) no botão "Handoff" da barra. Com tudo feito, o quadro vira "Handoff concluído em …" e a prospecção sai do filtro padrão da lista (Em andamento).
+
 Figura 13 – Subprocesso 7. Encerrar prospecção – parte 1 de 4
 
 ```mermaid
@@ -1124,6 +1132,8 @@ Quadro 37 – Simplificações da trilha por etapa
 Fonte: elaborado pelo autor (2026).
 
 Ao deixar de atender a qualquer critério, a prospecção volta ao fluxo completo a partir da etapa em que estiver.
+
+Na versão em Joomla (pacote 1.3.0), a trilha é calculada pelo sistema a cada leitura, nunca escolhida: com os quatro critérios atendidos (Valor e faixa máxima abaixo do parâmetro `trilha_simplificada.valor_maximo`, contratação "Contratação direta", potencial de propriedade intelectual "Não" e prazo até `trilha_simplificada.prazo_maximo_meses`), a ficha mostra o selo "Simplificada" no cabeçalho, que abre a janela com cada critério, o valor na prospecção, o limite e "Atende" ou "Não atende". Enquanto falta o dado de um critério, a prospecção é Completa. Na trilha, os requisitos marcados como dispensáveis por ela nas Regras (a visita e os ambientes da Apresentação e a data da apresentação formal da Solução técnica) aparecem no quadro como feitos, com "Dispensado pela trilha simplificada", e não barram a mudança de status; ao deixar de atender, voltam a ser cobrados na etapa em que a prospecção está. A lista de Prospecções tem a coluna e o filtro Trilha.
 
 Regras de negócio: RN-67.
 

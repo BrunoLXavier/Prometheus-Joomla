@@ -70,6 +70,8 @@ Quadro 39 – Atividades – Delegar responsável
 
 Fonte: elaborado pelo autor (2026).
 
+Na versão em Joomla (pacote 1.3.0), a delegação da execução usa a mesma tela da condução ("Delegar a execução", na barra da ficha da prospecção Aceita). O botão só aparece quando a passagem à execução está completa (data de assinatura, valor por fonte igual ao Valor e receita por ano igual ao valor final, RN-30); pela URL direta, a tela recusa com essa mensagem. A sugestão começa pelo Líder da prospecção, se apto a executar e abaixo do limite `execucao.limite_por_responsavel`, e segue pela fila de execução da área; a carga de execução conta as prospecções Aceitas de que a pessoa é responsável pela execução mais as delegações da execução pendentes (RN-35), e a carga cheia ou a escolha fora da sugestão pedem justificativa. No aceite, o responsável e a data da delegação da execução ficam na ficha e contam na linha "Responsável pela execução" do quadro da Aceita. Minhas delegações tem a coluna e o filtro Tipo (Condução, Execução), e os e-mails dizem o tipo.
+
 Quadro 40 – Definições para aplicar as regras de delegação
 
 | **Termo**                    | **Definição**                                                                                                                                                                                                             |
