@@ -9,6 +9,7 @@ use Joomla\CMS\Language\LanguageFactoryInterface;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\AvisosDaDelegacao;
 use Prometheus\Component\Delegacao\Administrator\Extension\DelegacaoComponent;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesService;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -42,7 +43,21 @@ final class MotivosAutomaticos
             $dado = Fontes::dosCampos()?->rotulo('area', $dado, $tag) ?? $dado;
         }
 
+        if ($motivo === AvisosDaDelegacao::MOTIVO_PENDENTE_ENCERRADA) {
+            $dado = $this->nomeDoStatus($dado, $idioma);
+        }
+
         return sprintf($idioma->_($chave), $dado);
+    }
+
+    /**
+     * Pelo serviço público das Prospecções (ADR 0005); sem elas, fica o código.
+     */
+    private function nomeDoStatus(string $status, Language $idioma): string
+    {
+        $prospeccoes = Factory::getApplication()->bootComponent('com_prometheus_prospeccoes');
+
+        return $prospeccoes instanceof ProspeccoesService ? $prospeccoes->nomeDoStatusEm($status, $idioma) : $status;
     }
 
     private function idioma(string $tag): Language

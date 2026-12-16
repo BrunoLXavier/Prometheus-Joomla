@@ -33,7 +33,7 @@ interface AvisosDaDelegacao
      * O motivo que o sistema grava sozinho, no idioma padrão da administração (queda para o pt-BR).
      *
      * @param   string  $motivo  Um dos MOTIVO_*.
-     * @param   string  $dado    O que o texto cita (o status ou a área).
+     * @param   string  $dado    O código do que o texto cita (o status ou a área), traduzido no idioma do motivo.
      */
     public function motivoAutomatico(string $motivo, string $dado = ''): string;
 }

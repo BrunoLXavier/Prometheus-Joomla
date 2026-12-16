@@ -1,0 +1,1 @@
+-- O banco não muda: o serviço público ganha o nome do status num idioma dado (nomeDoStatusEm).
