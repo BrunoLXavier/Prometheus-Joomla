@@ -9,6 +9,7 @@ use Prometheus\Biblioteca\Joomla\Adaptador\AuditoriaJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Aceitar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvisarTicket;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\ConsultaDaTemperatura;
@@ -21,6 +22,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarComercial;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarEstimativa;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarProposta;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TransicaoForaDoQuadro;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrilhaDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
@@ -33,6 +35,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFlux
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\LigacoesDaProspeccaoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParceirosJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RegistroDeFalhasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PessoasAtivasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RepositorioDeProspeccoesJoomla;
@@ -74,6 +77,11 @@ final class CasosDoComponente
         return new DecidirAderencia($this->portas(), $this->mudarDeStatus());
     }
 
+    public function aceitar(): Aceitar
+    {
+        return new Aceitar($this->portas(), $this->mudarDeStatus());
+    }
+
     public function transicaoForaDoQuadro(): TransicaoForaDoQuadro
     {
         return new TransicaoForaDoQuadro($this->portas(), $this->bloqueio(), $this->avaliarTemperatura());
@@ -107,6 +115,11 @@ final class CasosDoComponente
     public function registrarComercial(): RegistrarComercial
     {
         return new RegistrarComercial(new ComercialJoomla($this->db), $this->portas());
+    }
+
+    public function registrarProposta(): RegistrarProposta
+    {
+        return new RegistrarProposta(new ParceirosJoomla($this->db), $this->portas());
     }
 
     public function avisarTicket(): AvisarTicket

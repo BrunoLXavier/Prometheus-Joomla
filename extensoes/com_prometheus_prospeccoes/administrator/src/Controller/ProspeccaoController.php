@@ -174,15 +174,16 @@ class ProspeccaoController extends ControladorDeFicha
     /**
      * O que a seção grava além dos campos dela, na mesma transação: as pessoas ou as empresas vinculadas; o instante
      * das percepções, no registro da apresentação; a temperatura, depois das respostas; a decisão da Coordenação; a
-     * faixa da estimativa e o aviso do ticket a mandar; as fontes de receita.
+     * faixa da estimativa e o aviso do ticket a mandar; as fontes de receita; os parceiros de PD&I; o aceite, que muda
+     * para Aceita.
      *
      * @param   array{dados: array<string, mixed>, apresentacao: ?RegistroDaApresentacao, decisao: string}  $antes  O
      *          que veio do formulário, a apresentação e a decisão como estavam antes da gravação.
      *
      * @return  bool  Sempre true: a recusa vem como exceção.
      *
-     * @throws  ProspeccaoRecusada  Pessoa ou empresa que não pode entrar, data futura, prospecção encerrada, decisão
-     *                              recusada.
+     * @throws  ProspeccaoRecusada  Pessoa, empresa ou parceiro que não pode entrar, data futura, prospecção encerrada,
+     *                              decisão ou aceite recusados.
      */
     private function depoisDaSecao(int $id, string $secao, array $antes, int $usuario): bool
     {
@@ -201,7 +202,11 @@ class ProspeccaoController extends ControladorDeFicha
             'qualificacao' => $this->componente()->avisarMudanca($id),
             'triagem'      => $this->decidir($id, $antes['decisao']),
             'solucao_tecnica' => $this->depoisDaEstimativa($id),
-            'comercial'    => $casos->registrarComercial()->executar($id, $this->fontesFiltradas($dados), $usuario),
+            'comercial'    => $casos->registrarComercial()
+                ->executar($id, $this->linhasFiltradas($dados, 'fontes'), $usuario),
+            'proposta'     => $casos->registrarProposta()
+                ->executar($id, $this->linhasFiltradas($dados, 'parceiros'), $usuario),
+            'aceite'       => $this->aceitar($id),
             default        => null,
         };
 

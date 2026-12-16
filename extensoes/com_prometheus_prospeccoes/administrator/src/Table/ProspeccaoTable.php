@@ -26,11 +26,12 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     public const FIXOS = ['codigo', 'numero_cliente', 'ano', 'data_abertura', 'empresa_id', 'lider_id', 'demanda_id',
         'porta_entrada', 'temperatura', 'resultado_aderencia', 'trl_inicial', 'situacao', 'created', 'created_by',
         'percepcoes_registradas_em', 'temperatura_soma', 'temperatura_fator', 'temperatura_pontos',
-        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento', 'faixa_avisada', 'potencial_pi'];
+        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento', 'faixa_avisada'];
 
     /** Os textos longos e o limite de caracteres de cada um. */
     private const TEXTOS = ['justificativa_aderencia' => 2000, 'ambientes_visitados' => 2000,
-        'percepcoes_oportunidades' => 2000, 'observacoes' => 4000, 'justificativa_estrategica' => 2000];
+        'percepcoes_oportunidades' => 2000, 'observacoes' => 4000, 'justificativa_estrategica' => 2000,
+        'clausula_pi' => 2000, 'evidencia_aceite' => 500, 'licoes_aprendidas' => 2000];
 
     /** As respostas da avaliação de temperatura, de 0 a 2 pontos ou vazias. */
     private const RESPOSTAS = ['temperatura_q1', 'temperatura_q2', 'temperatura_q3', 'temperatura_q4',
@@ -95,9 +96,9 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
         $textos = $this->textosNoLimite();
         $links  = $this->linksSeguros();
         $datas  = $this->datasValidas();
-        $prazo  = $this->prazoValido();
+        $numeros = $this->prazoValido() && $this->bolsistasValidos() && $this->potencialValido();
 
-        return $textos && $links && $datas && $prazo;
+        return $textos && $links && $datas && $numeros;
     }
 
     private function textosNoLimite(): bool
@@ -124,12 +125,16 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     }
 
     /**
-     * As datas da apresentação (C16) e a da apresentação formal chegam do calendário como AAAA-MM-DD, com ou sem
-     * hora, e se gravam só com o dia; vazias, nulas. Se não são futuras, o caso de uso confere.
+     * As datas da apresentação (C16), a da apresentação formal e a da decisão chegam do calendário como AAAA-MM-DD,
+     * com ou sem hora, e se gravam só com o dia; vazias, nulas. Se não são futuras, o caso de uso confere.
      */
     private function datasValidas(): bool
     {
-        foreach (['data_apresentacao', 'data_visita', 'data_resumo_cliente', 'data_apresentacao_formal'] as $campo) {
+        $campos = [
+            'data_apresentacao', 'data_visita', 'data_resumo_cliente', 'data_apresentacao_formal', 'data_decisao',
+        ];
+
+        foreach ($campos as $campo) {
             $data = trim((string) $this->$campo);
 
             if ($data !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}(?:[ T][\d:]+)?$/', $data)) {
@@ -159,11 +164,44 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     }
 
     /**
-     * Os links da pasta e do canal (C15), quando preenchidos, são endereços https.
+     * Os bolsistas previstos da Proposta: inteiro, zero vale; vazio, nulo.
+     */
+    private function bolsistasValidos(): bool
+    {
+        $bolsistas = trim((string) $this->bolsistas_previstos);
+
+        if ($bolsistas !== '' && (!ctype_digit($bolsistas) || (int) $bolsistas > 65535)) {
+            return false;
+        }
+
+        $this->bolsistas_previstos = $bolsistas === '' ? null : (int) $bolsistas;
+
+        return true;
+    }
+
+    /**
+     * O potencial de propriedade intelectual: 1 (Sim) ou 0 (Não); sem resposta, nulo.
+     */
+    private function potencialValido(): bool
+    {
+        $potencial = trim((string) $this->potencial_pi);
+
+        if (!\in_array($potencial, ['', '0', '1'], true)) {
+            return false;
+        }
+
+        $this->potencial_pi = $potencial === '' ? null : (int) $potencial;
+
+        return true;
+    }
+
+    /**
+     * Os links da pasta e do canal (C15) e o do registro nos sistemas corporativos, quando preenchidos, são
+     * endereços https.
      */
     private function linksSeguros(): bool
     {
-        foreach (['link_pasta', 'link_canal'] as $campo) {
+        foreach (['link_pasta', 'link_canal', 'link_sistemas_corporativos'] as $campo) {
             $link = trim((string) $this->$campo);
 
             if ($link !== '' && !preg_match('#^https://[^\s/]+#i', $link)) {

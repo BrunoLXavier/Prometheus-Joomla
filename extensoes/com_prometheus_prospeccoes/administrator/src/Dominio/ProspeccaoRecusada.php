@@ -33,6 +33,10 @@ final class ProspeccaoRecusada extends \DomainException
     public const SIMULTANEA              = 'simultanea';
     public const FAIXA_INVERTIDA         = 'faixa_invertida';
     public const FONTE_INVALIDA          = 'fonte_invalida';
+    public const PARCEIRO_INVALIDO       = 'parceiro_invalido';
+    public const ACEITE_FORA_DA_AVALIACAO = 'aceite_fora_da_avaliacao';
+    public const ACEITE_COM_PENDENCIAS   = 'aceite_com_pendencias';
+    public const VALOR_NEGATIVO          = 'valor_negativo';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {

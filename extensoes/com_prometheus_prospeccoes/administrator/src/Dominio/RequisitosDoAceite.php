@@ -18,4 +18,29 @@ final class RequisitosDoAceite
         self::EVIDENCIA_DO_ACEITE => 'aceite',
         self::DATA_DA_DECISAO     => 'aceite',
     ];
+
+    /** Código => campo da janela que o cumpre (o "→ Ir" da recusa leva a ele, na própria janela do aceite). */
+    public const CAMPOS = [
+        self::VALOR_FINAL         => 'valor_final_valor',
+        self::EVIDENCIA_DO_ACEITE => 'evidencia_aceite',
+        self::DATA_DA_DECISAO     => 'data_decisao',
+    ];
+
+    /**
+     * @return  array<string, bool>  Código => cumprido; nenhum sem o aceite na foto.
+     */
+    public static function cumpridos(FotoDaProspeccao $foto): array
+    {
+        $aceite = $foto->aceite;
+
+        if ($aceite === null) {
+            return array_fill_keys(array_keys(self::SECOES), false);
+        }
+
+        return [
+            self::VALOR_FINAL         => $aceite->temValorFinal(),
+            self::EVIDENCIA_DO_ACEITE => $aceite->temEvidencia(),
+            self::DATA_DA_DECISAO     => $aceite->temDataDaDecisao(),
+        ];
+    }
 }

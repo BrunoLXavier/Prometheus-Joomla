@@ -10,8 +10,10 @@ use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\FotoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaProposta;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoAceite;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoComercial;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
@@ -30,7 +32,11 @@ final class RequisitosDasTransicoes
 {
     /** Código do requisito => seção da ficha onde se cumpre. */
     public const SECOES = RequisitosDaTriagem::SECOES + RequisitosDaApresentacao::SECOES
-        + RequisitosDoEncerramento::SECOES + RequisitosDaSolucaoTecnica::SECOES + RequisitosDoComercial::SECOES;
+        + RequisitosDoEncerramento::SECOES + RequisitosDaSolucaoTecnica::SECOES + RequisitosDoComercial::SECOES
+        + RequisitosDaProposta::SECOES + RequisitosDoAceite::SECOES;
+
+    /** Código => campo da janela de onde a gravação veio, aonde leva o "→ Ir" da recusa. */
+    private const CAMPOS = RequisitosDoEncerramento::CAMPOS + RequisitosDoAceite::CAMPOS;
 
     /** O motivo do requisito dispensado pela trilha simplificada. */
     public const TRILHA = 'COM_PROMETHEUS_PROSPECCOES_FEITO_TRILHA';
@@ -50,7 +56,8 @@ final class RequisitosDasTransicoes
     {
         return $foto === null ? [] : RequisitosDaTriagem::cumpridos($foto)
             + RequisitosDaApresentacao::cumpridos($foto) + RequisitosDoEncerramento::cumpridos($foto)
-            + RequisitosDaSolucaoTecnica::cumpridos($foto) + RequisitosDoComercial::cumpridos($foto);
+            + RequisitosDaSolucaoTecnica::cumpridos($foto) + RequisitosDoComercial::cumpridos($foto)
+            + RequisitosDaProposta::cumpridos($foto) + RequisitosDoAceite::cumpridos($foto);
     }
 
     /**
@@ -140,12 +147,12 @@ final class RequisitosDasTransicoes
     }
 
     /**
-     * O requisito do encerramento vai ao campo, na janela da seção, de onde a decisão foi gravada; os outros, à
-     * pendência no quadro da ficha, onde fica o "Preencher".
+     * O requisito do encerramento e o do aceite vão ao campo, na janela de onde a decisão ou o aceite foi gravado; os
+     * outros, à pendência no quadro da ficha, onde fica o "Preencher".
      */
     public static function link(int $id, string $codigo): string
     {
-        $campo = RequisitosDoEncerramento::CAMPOS[$codigo] ?? '';
+        $campo = self::CAMPOS[$codigo] ?? '';
 
         return $campo !== '' ? '#jform_' . $campo
             : 'index.php?option=' . ProspeccoesComponent::OPCAO . '&view=ficha&id=' . $id . '#prometheus-requisito-'
