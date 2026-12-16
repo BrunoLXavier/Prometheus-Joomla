@@ -83,13 +83,13 @@ final class RedirecionarTest extends TestCase
     public function cancelamentoAutomatico(): void
     {
         $id = $this->cenario->delegar()->executar(new PedidoDeDelegacao(self::P, '', 31, ''), 1);
-        $this->cenario->vizinhos->prospeccaoAberta(self::P, ['encerrada' => true, 'nomeDoStatus' => 'Não aderente']);
+        $this->cenario->vizinhos->prospeccaoAberta(self::P, ['encerrada' => true, 'status' => 'nao_aderente']);
 
         $this->cenario->redirecionar()->depoisDaMudanca(self::P, 5);
 
         self::assertSame(Delegacao::CANCELADA, $this->cenario->delegacoes->linhas[$id]['situacao']);
         self::assertSame(
-            [$id, Delegacao::CANCELADA, 'pendente_encerrada: Não aderente', 5],
+            [$id, Delegacao::CANCELADA, 'pendente_encerrada: nao_aderente', 5],
             $this->cenario->delegacoes->respostas[0]
         );
         self::assertContains('automatica:' . $id, $this->cenario->delegacoes->avisos);

@@ -1,0 +1,1 @@
+-- O banco não muda: o motivo automático da delegação passa a sair com o status no idioma da frase.

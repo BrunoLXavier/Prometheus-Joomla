@@ -2,6 +2,8 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
+use Joomla\CMS\Language\Language;
+
 /**
  * Serviço público das Prospecções (bootComponent('com_prometheus_prospeccoes')), para as Demandas e a Delegação.
  * Quem chama age como o usuário conectado; as recusas saem como \DomainException com a mensagem já traduzida.
@@ -40,6 +42,12 @@ interface ProspeccoesService
      *                qualificação; nomeDoStatus no idioma de quem vê.
      */
     public function prospeccao(int $id): ?array;
+
+    /**
+     * O nome do status no idioma dado, para o texto que outro componente grava como dado (o motivo automático da
+     * Delegação), em vez do nomeDoStatus, que sai no idioma de quem age.
+     */
+    public function nomeDoStatusEm(string $status, Language $idioma): string;
 
     /**
      * As prospecções das empresas da mesma raiz do CNPJ da empresa dada (RF-DEM-007, C36), as mais novas primeiro.

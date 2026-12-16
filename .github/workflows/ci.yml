@@ -119,7 +119,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # O pacote anterior (1.0.0) sai do histórico, para o teste da atualização.
+          # O pacote anterior (1.2.0) sai do histórico, para o teste da atualização.
           fetch-depth: 0
 
       - uses: shivammathur/setup-php@v2
@@ -141,7 +141,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
 
       - name: pacote-anterior
-        # O pkg_prometheus 1.0.0, o da AL_XAVIER, que o preparar-integracao.sh instala antes do atual (RR-03).
+        # O pkg_prometheus 1.2.0, o da AL_XAVIER, que o preparar-integracao.sh instala antes do atual (RR-03).
         run: ferramentas/montar-pacote-anterior.sh
 
       - name: joomla
@@ -159,6 +159,11 @@ jobs:
             joomla:6.2-php8.4-apache -f /dev/null
           docker exec -u www-data -e BD_HOST -e BD_SENHA -e BD_NOME -e PREPARAR_INTEGRACAO_APAGAR -e PACOTE_ANTERIOR \
             joomla sh -c 'umask 022 && ferramentas/preparar-integracao.sh'
+
+      - name: certificado-ptax
+        # O certificado do servidor https falso do PtaxTest, na confiança do sistema do contêiner (como root; nenhum
+        # arquivo do Joomla muda).
+        run: docker exec joomla ferramentas/confiar-certificado-ptax.sh
 
       - name: phpunit-integracao
         run: |

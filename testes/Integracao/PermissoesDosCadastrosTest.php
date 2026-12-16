@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prometheus\Testes\Integracao;
 
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -37,8 +38,13 @@ final class PermissoesDosCadastrosTest extends TesteComBanco
             }
         }
 
-        $this->gravarRegras('com_privacy', ['core.admin' => [$grupos['administrador'] => 1, 8 => 1]]);
-        self::assertSame([$grupos['administrador'] => 1, 8 => 1], $this->regras('com_privacy')['core.admin']);
+        // O grupo do Super User do instalador (Super Users), sem supor o id que o Joomla lhe dá.
+        $superUser = Access::getGroupsByUser(self::admin(), false)[0];
+        $this->gravarRegras('com_privacy', ['core.admin' => [$grupos['administrador'] => 1, $superUser => 1]]);
+        self::assertSame(
+            [$grupos['administrador'] => 1, $superUser => 1],
+            $this->regras('com_privacy')['core.admin']
+        );
     }
 
     #[Test]

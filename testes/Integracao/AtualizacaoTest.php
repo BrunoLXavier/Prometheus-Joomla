@@ -11,15 +11,41 @@ use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A atualização do pacote anterior (1.0.0, o da AL_XAVIER) para o atual, feita pelo ferramentas/preparar-integracao.sh:
- * compara o banco com a foto tirada antes dela (testes/Integracao/versao-anterior.php). RR-03; ponto de atenção 6 do
- * plano da entrega 2.
+ * A atualização do pacote anterior (1.2.0, o da AL_XAVIER antes do acabamento da 3a) para o atual, feita pelo
+ * ferramentas/preparar-integracao.sh: compara o banco com a foto tirada antes dela (testes/Integracao/
+ * versao-anterior.php), linha a linha pela chave primária. RR-03; escolha 13 da especificação do acabamento da 3a.
  */
 final class AtualizacaoTest extends TestCase
 {
     private const FOTO = '/tmp/prometheus-versao-anterior.json';
 
-    /** @var array{tabelas: array<string, array<string, array<string, mixed>>>, opcoes: array<string, mixed>, regras: array<string, mixed>} */
+    /**
+     * O que a atualização muda de propósito no dado já gravado (a semente, sem auditoria; AGENTS.md, seção 15): os
+     * valores da decisão da Coordenação ficam protegidos (3.15) e dois parâmetros ganham o tipo com formato (3.13).
+     */
+    private const ALTERACOES = [
+        'prometheus_configuracao_dominio_valor#encaminhar_ou_coexecutar.protegido: 0 → 1',
+        'prometheus_configuracao_dominio_valor#fora_do_perfil.protegido: 0 → 1',
+        'prometheus_configuracao_dominio_valor#seguir_com_a_prospeccao.protegido: 0 → 1',
+        'prometheus_regras_parametro#cotacao.ptax_url.tipo: texto → url_https',
+        'prometheus_regras_parametro#temperatura.minimo_quente.tipo: decimal → limitado',
+    ];
+
+    /** A gravação de protegido pela tabela do Joomla também carimba a modificação. */
+    private const CARIMBOS = ['prometheus_configuracao_dominio_valor' => ['modified', 'modified_by']];
+
+    /** As colunas que a atualização tira (a dispensa não se inativa nem tem check-out, 3.12). */
+    private const REMOVIDAS = [
+        'prometheus_regras_dispensa' => ['motivo_inativacao', 'checked_out', 'checked_out_time'],
+    ];
+
+    /** As colunas que a atualização acrescenta, nulas nas linhas antigas (3.14 e decisão 6C). */
+    private const NOVAS = [
+        'prometheus_demandas_resposta_item' => ['pontos_aderencia', 'pontos_area', 'pontos_natureza'],
+        'prometheus_prospeccoes_prospeccao' => ['observacoes'],
+    ];
+
+    /** @var array{tabelas: array<string, array{chave: list<string>, colunas: list<string>, linhas: array<string, array<string, mixed>>}>, opcoes: array<string, mixed>, regras: array<string, mixed>} */
     private static array $foto;
 
     private DatabaseInterface $db;
@@ -43,18 +69,88 @@ final class AtualizacaoTest extends TestCase
     }
 
     #[Test]
-    #[TestDox('RR-03: a atualização mantém cada linha que as tabelas do Prometheus tinham na versão anterior')]
+    #[TestDox('RR-03: a atualização mantém cada linha das tabelas do Prometheus; só muda o que a semente acerta')]
     public function naoPerdeDados(): void
     {
-        self::assertGreaterThan(10, \count(self::$foto['tabelas']));
+        self::assertGreaterThan(40, \count(self::$foto['tabelas']));
+        $diferencas = [];
 
-        foreach (self::$foto['tabelas'] as $tabela => $linhas) {
-            $atuais = $this->linhas($tabela);
+        foreach (self::$foto['tabelas'] as $tabela => $foto) {
+            $atuais = $this->linhas($tabela, $foto['chave']);
 
-            foreach ($linhas as $chave => $linha) {
-                self::assertSame($linha, $atuais[$chave] ?? null, "{$tabela} #{$chave}");
+            foreach ($foto['linhas'] as $chave => $linha) {
+                self::assertArrayHasKey($chave, $atuais, "{$tabela} #{$chave} sumiu");
+                $diferencas = [...$diferencas, ...$this->diferencas($tabela, $linha, $atuais[$chave])];
             }
         }
+
+        sort($diferencas);
+        self::assertSame(self::ALTERACOES, $diferencas);
+    }
+
+    #[Test]
+    #[TestDox('RR-03: a rodada 3a gravada na versão anterior chega inteira (a chave composta não se perde na foto)')]
+    public function dadosDaEntradaNaFoto(): void
+    {
+        $tabelas = self::$foto['tabelas'];
+
+        foreach (
+            ['prospeccoes_prospeccao', 'demandas_demanda', 'demandas_resposta', 'regras_dispensa',
+            'delegacao_delegacao', 'delegacao_resposta', 'auditoria_status_historico'] as $tabela
+        ) {
+            self::assertCount(1, $tabelas['prometheus_' . $tabela]['linhas'], $tabela);
+        }
+
+        $areas = $tabelas['prometheus_colaboradores_colaborador_area'];
+        self::assertCount(2, $tabelas['prometheus_demandas_resposta_item']['linhas']);
+        self::assertSame(['colaborador_id', 'area'], $areas['chave']);
+        self::assertCount(2, $areas['linhas']);
+    }
+
+    #[Test]
+    #[TestDox('RR-03: as colunas que saem estavam vazias; as que entram ficam nulas nas linhas antigas')]
+    public function colunasDaAtualizacao(): void
+    {
+        $removidas = [];
+        $novas     = [];
+
+        foreach (self::$foto['tabelas'] as $tabela => $foto) {
+            $atuais = array_keys($this->db->getTableColumns('#__' . $tabela));
+
+            if ($fora = array_values(array_diff($foto['colunas'], $atuais))) {
+                $removidas[$tabela] = $fora;
+                self::assertSame([null], array_unique(array_merge(...array_map(
+                    fn (array $l) => array_values(array_intersect_key($l, array_flip($fora))),
+                    $foto['linhas']
+                ))), $tabela);
+            }
+
+            if ($dentro = array_values(array_diff($atuais, $foto['colunas']))) {
+                $novas[$tabela] = $dentro;
+                $this->nulasNasLinhasAntigas($tabela, $foto, $dentro);
+            }
+        }
+
+        self::assertSame(self::REMOVIDAS, $removidas);
+        self::assertSame(self::NOVAS, $novas);
+    }
+
+    #[Test]
+    #[TestDox('RR-03, RN-39, RF-DEL-008: a semente da atualização traz os requisitos novos e o e-mail do cancelamento')]
+    public function sementeDaAtualizacao(): void
+    {
+        $requisitos = $this->db->setQuery(
+            "SELECT codigo, componente FROM #__prometheus_regras_requisito_transicao
+                WHERE codigo IN ('resumo_a_empresa', 'encaminhamento_na_justificativa') ORDER BY codigo"
+        )->loadAssocList('codigo', 'componente');
+
+        self::assertSame([
+            'encaminhamento_na_justificativa' => 'com_prometheus_prospeccoes',
+            'resumo_a_empresa'                => 'com_prometheus_prospeccoes',
+        ], $requisitos);
+        self::assertSame(1, (int) $this->db->setQuery(
+            "SELECT COUNT(*) FROM #__mail_templates WHERE template_id = 'com_prometheus_delegacao.cancelada_automatica'"
+        )->loadResult());
     }
 
     #[Test]
@@ -100,14 +196,53 @@ final class AtualizacaoTest extends TestCase
     }
 
     /**
-     * @return  array<string, array<string, mixed>>  Linha por chave primária (id ou a primeira coluna), como a foto.
+     * @param   array<string, mixed>  $antes
+     * @param   array<string, mixed>  $depois
+     *
+     * @return  list<string>  "tabela#rótulo.coluna: antes → depois", nas colunas que ficaram; o rótulo é o código da
+     *                        linha, se ela tem, ou a chave.
      */
-    private function linhas(string $tabela): array
+    private function diferencas(string $tabela, array $antes, array $depois): array
+    {
+        $rotulo     = (string) ($antes['codigo'] ?? implode('|', \array_slice($antes, 0, 1)));
+        $diferencas = [];
+
+        foreach (array_intersect_key($antes, $depois) as $coluna => $valor) {
+            if ($valor !== $depois[$coluna] && !\in_array($coluna, self::CARIMBOS[$tabela] ?? [], true)) {
+                $diferencas[] = "{$tabela}#{$rotulo}.{$coluna}: {$valor} → {$depois[$coluna]}";
+            }
+        }
+
+        return $diferencas;
+    }
+
+    /**
+     * @param   array{chave: list<string>, colunas: list<string>, linhas: array<string, array<string, mixed>>}  $foto
+     * @param   list<string>  $colunas
+     */
+    private function nulasNasLinhasAntigas(string $tabela, array $foto, array $colunas): void
+    {
+        $atuais = $this->linhas($tabela, $foto['chave']);
+
+        foreach (array_keys($foto['linhas']) as $chave) {
+            foreach ($colunas as $coluna) {
+                self::assertNull($atuais[$chave][$coluna], "{$tabela} #{$chave} {$coluna}");
+            }
+        }
+    }
+
+    /**
+     * @param   list<string>  $chave  Colunas da chave primária, como na foto.
+     *
+     * @return  array<string, array<string, mixed>>  Linha pela chave primária (as colunas juntas por "|"), como a foto.
+     */
+    private function linhas(string $tabela, array $chave): array
     {
         $linhas = [];
 
         foreach ($this->db->setQuery('SELECT * FROM ' . $this->db->quoteName('#__' . $tabela))->loadAssocList() as $l) {
-            $linhas[(string) ($l['id'] ?? reset($l))] = array_map(fn ($v) => $v === null ? null : (string) $v, $l);
+            $texto                = array_map(fn ($v) => $v === null ? null : (string) $v, $l);
+            $linhas[implode('|', array_map(fn ($c) => $texto[$c], $chave))] = $texto;
         }
 
         return $linhas;

@@ -103,7 +103,7 @@ final class Redirecionar
 
         $motivo = $sugerida ? $this->motivoDaSugestao($prospeccao) : $this->portas->avisos->motivoAutomatico(
             AvisosDaDelegacao::MOTIVO_PENDENTE_ENCERRADA,
-            $prospeccao['nomeDoStatus']
+            $prospeccao['status']
         );
         $this->respostas->gravar(
             $aberta,

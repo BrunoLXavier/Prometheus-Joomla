@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
 use Prometheus\Biblioteca\Evento\Contexto;
@@ -157,6 +158,13 @@ trait ServicoDasProspeccoes
             'encerrada'    => Etapas::final($prospeccao['status']),
             'nomeDoStatus' => Text::_(ChavesDosTextos::STATUS[$prospeccao['status']] ?? $prospeccao['status']),
         ];
+    }
+
+    public function nomeDoStatusEm(string $status, Language $idioma): string
+    {
+        $idioma->load(self::OPCAO, JPATH_ADMINISTRATOR . '/components/' . self::OPCAO);
+
+        return $idioma->_(ChavesDosTextos::STATUS[$status] ?? $status);
     }
 
     public function trocarLider(int $id, int $colaboradorId): void
