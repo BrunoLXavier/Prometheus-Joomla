@@ -23,8 +23,8 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 /**
  * As páginas que a ficha abre na janela (tmpl=component, RI-09): os dados seção por seção, as empresas, a avaliação
  * de temperatura, o Valor e a trilha simplificada, a etapa já feita, o que outro componente devolve (o Histórico da
- * Auditoria), a dispensa de um requisito, a transição fora do quadro, o encerramento sem conversão já registrado e a
- * página de "feito", que fecha a janela.
+ * Auditoria), a dispensa de um requisito, a transição fora do quadro, o encerramento sem conversão já registrado, o
+ * checklist de handoff (JanelaDoHandoff) e a página de "feito", que fecha a janela.
  */
 trait JanelasDaFicha
 {
@@ -61,6 +61,7 @@ trait JanelasDaFicha
             'dispensar' => $this->dispensa($entrada->getInt('requisito')),
             'excecao'   => $this->foraDoQuadro(),
             'encerramento' => $this->encerramento(),
+            'handoff'   => $this->janelaDoHandoff(),
             'empresas', 'temperatura', 'valor', 'trilha' => null,
             default     => throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404),
         };
@@ -181,7 +182,7 @@ trait JanelasDaFicha
         $this->form->bind($this->digitado('excecao.' . $this->prospeccao['id']));
 
         if ((string) $this->form->getValue('data_decisao') === '') {
-            $this->form->setValue('data_decisao', null, SugestoesDaJanela::hoje($this->getCurrentUser()));
+            $this->form->setValue('data_decisao', null, SugestoesDaJanela::hoje());
         }
 
         $campo      = $this->form->getField('para');

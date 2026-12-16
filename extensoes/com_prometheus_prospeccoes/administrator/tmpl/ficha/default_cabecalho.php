@@ -14,8 +14,8 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 /**
  * O cabeçalho curto da ficha (RF-PRO-007): empresa, status, Líder, área, temperatura (que abre a avaliação), Valor e
  * trilha simplificada (que abrem a conta e os critérios); na saída sem conversão, a causa e a data da decisão, com a
- * janela do encerramento; e as janelas dos dados, das empresas, do que outros componentes devolvem (o Histórico) e,
- * para a Coordenação, a transição fora do quadro.
+ * janela do encerramento; na Aceita, o responsável pela execução e o Handoff; e as janelas dos dados, das empresas,
+ * do que outros componentes devolvem (o Histórico) e, para a Coordenação, a transição fora do quadro.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -66,6 +66,19 @@ if ($semConversao) {
         : HTMLHelper::_('date', $decisao, Text::_('DATE_FORMAT_LC4'), null);
 }
 
+// Na Aceita, o responsável pela execução, quando a delegação dela foi aceita (RN-35).
+$execucao = (int) ($this->item->responsavel_execucao_id ?? 0);
+
+if ($this->naAceita() && $execucao > 0) {
+    $campos['COM_PROMETHEUS_PROSPECCOES_CAMPO_RESPONSAVEL_EXECUCAO_LABEL'] = Referencia::link([
+        'nome'   => Rotulos::colaborador($execucao) ?: $semValor,
+        'opcao'  => 'com_prometheus_colaboradores',
+        'ficha'  => 'colaborador',
+        'id'     => $execucao,
+        'janela' => true,
+    ]);
+}
+
 // O Valor (RN-76) abre a origem e a conta; a trilha (RN-67), os critérios. Os dois se calculam na leitura.
 if ($this->solucao !== null) {
     $valor  = $this->solucao['valor'] ?: Text::_('COM_PROMETHEUS_PROSPECCOES_VALOR_A_CALCULAR');
@@ -107,6 +120,15 @@ if ($semConversao) {
             Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ENCERRAMENTO', $titulo)
         ),
         Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_ENCERRAMENTO'),
+        'btn-secondary',
+    ]);
+}
+
+// Na Aceita, o checklist de handoff (RN-40): quem marca, marca lá; os outros só o veem.
+if ($this->naAceita()) {
+    array_unshift($acoes, [
+        $this->janela($this->pagina('handoff'), Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_HANDOFF', $titulo)),
+        Text::_('COM_PROMETHEUS_PROSPECCOES_HANDOFF'),
         'btn-secondary',
     ]);
 }

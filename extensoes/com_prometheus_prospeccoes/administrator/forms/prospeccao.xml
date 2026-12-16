@@ -681,4 +681,98 @@
             filter="string"
         />
     </fieldset>
+    <!-- A passagem à execução na Aceita (RN-30, decisão 5C): a data de assinatura (não futura) e o número do contrato,
+         e a receita prevista por ano civil, cada ano uma vez só; a soma das receitas contra o valor final se mostra ao
+         digitar e se confere no quadro e na delegação da execução. -->
+    <fieldset name="contrato" label="COM_PROMETHEUS_PROSPECCOES_SECAO_CONTRATO">
+        <field
+            name="data_assinatura"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_ASSINATURA_LABEL"
+            required="true"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="numero_contrato"
+            type="text"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_NUMERO_CONTRATO_LABEL"
+            required="true"
+            maxlength="100"
+            filter="string"
+        />
+        <field
+            name="receitas"
+            type="subform"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_RECEITAS_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_RECEITAS_DESC"
+            multiple="true"
+            min="0"
+            max="30"
+            layout="receitas-por-ano"
+            validate="subform"
+            >
+            <form>
+                <field
+                    name="ano"
+                    type="number"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_ANO_LABEL"
+                    required="true"
+                    step="1"
+                    filter="string"
+                />
+                <field
+                    name="valor"
+                    type="Dinheiro"
+                    label="COM_PROMETHEUS_PROSPECCOES_CAMPO_VALOR_DO_ANO_LABEL"
+                    required="true"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
+                />
+            </form>
+        </field>
+    </fieldset>
+    <!-- A marca de um item do handoff (RN-40, C31), na janela Handoff, fora das seções: a data (não futura) e a
+         observação curta, resumo ou link, nunca o documento (RN-51). O item vai oculto. -->
+    <fieldset name="handoff" label="COM_PROMETHEUS_PROSPECCOES_HANDOFF">
+        <field
+            name="handoff_item"
+            type="hidden"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_HANDOFF_ITEM_LABEL"
+            filter="cmd"
+        />
+        <field
+            name="handoff_data"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_HANDOFF_DATA_LABEL"
+            required="true"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="handoff_observacao"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_HANDOFF_OBSERVACAO_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_HANDOFF_OBSERVACAO_DESC"
+            rows="2"
+            maxlength="2000"
+            filter="string"
+        />
+    </fieldset>
+    <!-- Só para os nomes no Histórico: a delegação da execução aceita grava estes dois pelo serviço (RN-35). -->
+    <fieldset name="execucao">
+        <field
+            name="responsavel_execucao_id"
+            type="hidden"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_RESPONSAVEL_EXECUCAO_LABEL"
+            filter="integer"
+        />
+        <field
+            name="data_delegacao_execucao"
+            type="hidden"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DELEGACAO_EXECUCAO_LABEL"
+            filter="string"
+        />
+    </fieldset>
 </form>

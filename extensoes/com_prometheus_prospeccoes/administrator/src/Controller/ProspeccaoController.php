@@ -21,11 +21,13 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
  * Edição de uma seção da prospecção (RF-PRO-013), aberta na janela (tmpl=component): o check-out ao abrir (edit), a
  * posse viva ao gravar (PosseDaFicha), a gravação da seção e do que vem com ela (pessoas, empresas, o registro da
  * apresentação, a temperatura) numa transação só, e a volta à ficha ao salvar, ao cancelar ou ao fechar a janela pelo
- * × (liberar). As tarefas do quadro (mudar de status, transição fora do quadro e dispensa) estão em TarefasDoQuadro.
+ * × (liberar). As tarefas do quadro (mudar de status, transição fora do quadro e dispensa) estão em TarefasDoQuadro;
+ * as do handoff, em TarefasDoHandoff.
  */
 class ProspeccaoController extends ControladorDeFicha
 {
     use TarefasDoQuadro;
+    use TarefasDoHandoff;
     use SecaoNaFicha;
 
     protected const string OPCAO = ProspeccoesComponent::OPCAO;
@@ -185,8 +187,8 @@ class ProspeccaoController extends ControladorDeFicha
     /**
      * O que a seção grava além dos campos dela, na mesma transação: as pessoas ou as empresas vinculadas; o instante
      * das percepções, no registro da apresentação; a temperatura, depois das respostas; a decisão da Coordenação; a
-     * faixa da estimativa e o aviso do ticket a mandar; as fontes de receita; os parceiros de PD&I; o aceite e o
-     * encerramento sem conversão, que mudam para o status final.
+     * faixa da estimativa e o aviso do ticket a mandar; as fontes de receita; os parceiros de PD&I; as receitas por
+     * ano do contrato; o aceite e o encerramento sem conversão, que mudam para o status final.
      *
      * @param   array{dados: array<string, mixed>, apresentacao: ?RegistroDaApresentacao, decisao: string}  $antes  O
      *          que veio do formulário, a apresentação e a decisão como estavam antes da gravação.
@@ -217,6 +219,8 @@ class ProspeccaoController extends ControladorDeFicha
                 ->executar($id, $this->linhasFiltradas($dados, 'fontes'), $usuario),
             'proposta'     => $casos->registrarProposta()
                 ->executar($id, $this->linhasFiltradas($dados, 'parceiros'), $usuario),
+            'contrato'     => $casos->registrarContrato()
+                ->executar($id, $this->linhasFiltradas($dados, 'receitas'), $usuario),
             'aceite'       => $this->mudarPelaJanela($id, Etapas::ACEITA),
             'encerramento' => $this->mudarPelaJanela($id, $this->paraPedido()),
             default        => null,

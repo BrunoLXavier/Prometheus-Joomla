@@ -3,7 +3,7 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao;
 
 use Joomla\CMS\Form\Form;
-use Joomla\CMS\User\User;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -11,7 +11,8 @@ use Joomla\CMS\User\User;
 
 /**
  * O que a janela sugere enquanto vazio (mockup): no aceite, o valor final igual ao Valor da prospecção, na moeda base;
- * no aceite, no encerramento e na decisão da Triagem que encerra, a data da decisão de hoje, no fuso de quem preenche.
+ * no aceite, no encerramento e na decisão da Triagem que encerra, a data da decisão de hoje, no fuso em que o domínio
+ * confere que ela não é futura (America/Sao_Paulo).
  */
 final class SugestoesDaJanela
 {
@@ -21,7 +22,7 @@ final class SugestoesDaJanela
     /**
      * @param   array<string, mixed>|null  $valor   O Valor da prospecção ('decimal' e 'base'); null sem ele.
      */
-    public static function aplicar(Form $form, string $secao, ?array $valor, User $usuario): void
+    public static function aplicar(Form $form, string $secao, ?array $valor): void
     {
         $decimal = (string) ($valor['decimal'] ?? '');
 
@@ -33,15 +34,15 @@ final class SugestoesDaJanela
             && $form->getFieldAttribute('data_decisao', 'readonly') !== 'true';
 
         if ($editavel && (string) $form->getValue('data_decisao') === '') {
-            $form->setValue('data_decisao', null, self::hoje($usuario));
+            $form->setValue('data_decisao', null, self::hoje());
         }
     }
 
     /**
-     * @return  string  Hoje, AAAA-MM-DD, no fuso de quem preenche (o do perfil, ou o do site).
+     * @return  string  Hoje, AAAA-MM-DD, no fuso do domínio: o mesmo dia que a conferência da data não futura aceita.
      */
-    public static function hoje(User $usuario): string
+    public static function hoje(): string
     {
-        return (new \DateTimeImmutable('now', $usuario->getTimezone()))->format('Y-m-d');
+        return (new \DateTimeImmutable('now', new \DateTimeZone(ProspeccoesComponent::FUSO)))->format('Y-m-d');
     }
 }

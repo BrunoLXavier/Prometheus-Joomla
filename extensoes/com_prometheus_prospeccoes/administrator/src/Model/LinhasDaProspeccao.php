@@ -10,8 +10,8 @@ use Joomla\Database\ParameterType;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * As linhas das tabelas próprias da prospecção (pessoas, empresas vinculadas, fontes de receita, parceiros de PD&I)
- * para os subformulários da edição, pela chave que eles usam (<campo><n>).
+ * As linhas das tabelas próprias da prospecção (pessoas, empresas vinculadas, fontes de receita, parceiros de PD&I,
+ * receitas por ano) para os subformulários da edição, pela chave que eles usam (<campo><n>).
  */
 final class LinhasDaProspeccao
 {
@@ -71,6 +71,23 @@ final class LinhasDaProspeccao
         }
 
         return $parceiros;
+    }
+
+    /**
+     * @return  array<string, array{ano: string, valor: array<string, string>}>  As receitas por ano ativas, por ano,
+     *          com o valor nas partes do DinheiroField.
+     */
+    public static function receitas(DatabaseInterface $db, int $id): array
+    {
+        $linhas = self::ativas($db, 'receita_ano', ['ano'], $id);
+        usort($linhas, fn (array $a, array $b) => (int) $a['ano'] <=> (int) $b['ano']);
+        $receitas = [];
+
+        foreach ($linhas as $i => $linha) {
+            $receitas['receitas' . $i] = ['ano' => (string) $linha['ano'], 'valor' => self::partes($linha)];
+        }
+
+        return $receitas;
     }
 
     /**

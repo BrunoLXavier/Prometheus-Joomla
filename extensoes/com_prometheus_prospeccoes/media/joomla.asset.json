@@ -41,6 +41,20 @@
       "uri": "com_prometheus_prospeccoes/comercial.js",
       "dependencies": ["core", "com_prometheus_prospeccoes.conta"],
       "attributes": {"defer": true}
+    },
+    {
+      "name": "com_prometheus_prospeccoes.contrato",
+      "type": "script",
+      "uri": "com_prometheus_prospeccoes/contrato.js",
+      "dependencies": ["core", "com_prometheus_prospeccoes.comercial"],
+      "attributes": {"defer": true}
+    },
+    {
+      "name": "com_prometheus_prospeccoes.handoff",
+      "type": "script",
+      "uri": "com_prometheus_prospeccoes/handoff.js",
+      "dependencies": ["core", "lib_prometheus.motivo"],
+      "attributes": {"defer": true}
     }
   ]
 }

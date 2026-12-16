@@ -11,12 +11,12 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponen
 
 /**
  * Janela "Preencher" (mockup): os campos de uma seção da prospecção. Salvar grava e volta à ficha; Cancelar devolve o
- * bloqueio sem gravar. Em edição por outra pessoa, só para leitura e sem Salvar. Na apresentação, quando as
- * percepções foram gravadas, com a marca de atraso. Na prospecção encerrada, o aviso de que só as Observações se
- * editam. Na Triagem, o aviso da decisão que encerra, que o script do componente põe abaixo do campo e mostra. Na
- * Solução técnica, o aviso da faixa máxima acima do ticket médio (RN-11), que o script põe antes do Valor. No aceite,
- * o aviso de que Aceita é status final, e o Salvar que grava e muda para Aceita de uma vez (RF-ENC-003); no
- * encerramento, o mesmo para Recusada, Desistência ou Não aderente, com a causa (RN-21, decisão 3A).
+ * bloqueio sem gravar. Em edição por outra pessoa, só para leitura e sem Salvar. Na apresentação, quando as percepções
+ * foram gravadas, com a marca de atraso. Na prospecção encerrada, o aviso do que se edita (só as Observações; na
+ * Aceita, também o contrato). Na Triagem, o aviso da decisão que encerra, que o script do componente põe abaixo do
+ * campo e mostra. Na Solução técnica, o aviso da faixa máxima acima do ticket médio (RN-11), que o script põe antes do
+ * Valor. No aceite, o aviso de que Aceita é status final, e o Salvar que grava e muda para Aceita de uma vez
+ * (RF-ENC-003); no encerramento, o mesmo para Recusada, Desistência ou Não aderente, com a causa (RN-21, decisão 3A).
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao\HtmlView $this
  */
@@ -45,9 +45,9 @@ $avisoFinal = $this->soLeitura ? '' : match ($this->secao) {
     </div>
 <?php endif; ?>
 <form action="<?php echo Route::_($acao); ?>" method="post" name="adminForm" id="item-form" class="form-validate p-3">
-    <?php if ($this->encerrada) : ?>
+    <?php if ($this->avisoDoFinal !== '') : ?>
         <div class="alert alert-info" role="status">
-            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES'); ?>
+            <?php echo Text::_($this->avisoDoFinal); ?>
         </div>
     <?php endif; ?>
     <?php echo $this->form->renderFieldset($this->secao); ?>
