@@ -6,6 +6,7 @@ use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Biblioteca\Auditoria\MudancaDeStatus;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
@@ -17,6 +18,7 @@ use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudanca;
 use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudancaDeStatus;
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\HistoricoDeStatusJoomla;
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\MapaDosBloqueios;
+use Prometheus\Component\Auditoria\Administrator\Infraestrutura\UltimoEventoJoomla;
 use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 use Psr\Container\ContainerInterface;
 
@@ -88,6 +90,12 @@ class AuditoriaComponent extends MVCComponent implements
     public function historicoDeStatus(string $contexto, int $registroId): array
     {
         return $this->container->get(HistoricoDeStatusJoomla::class)->doRegistro($contexto, $registroId);
+    }
+
+    public function ultimoEvento(string $contexto, int $registroId, string $acao): ?array
+    {
+        return (new UltimoEventoJoomla(Factory::getContainer()->get(DatabaseInterface::class)))
+            ->doRegistro($contexto, $registroId, $acao);
     }
 
     public function contextoDaTabela(string $tabela): ?string

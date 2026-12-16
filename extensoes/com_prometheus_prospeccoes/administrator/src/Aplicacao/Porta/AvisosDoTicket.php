@@ -26,4 +26,15 @@ interface AvisosDoTicket
      * @return  bool  Se saiu a todas (sem ninguém na Coordenação, não saiu).
      */
     public function enviar(int $id, AvisoDoTicket $aviso): bool;
+
+    /**
+     * Grava na trilha da prospecção, como do sistema, que o aviso saiu, com a faixa e o ticket avisados.
+     */
+    public function registrarEnvio(int $id, AvisoDoTicket $aviso): void;
+
+    /**
+     * @return  string|null  Quando (UTC, AAAA-MM-DD hh:mm:ss) saiu o aviso desta faixa máxima (decimal na moeda
+     *          base); null se nenhum aviso dela saiu.
+     */
+    public function enviadoEm(int $id, string $faixa): ?string;
 }

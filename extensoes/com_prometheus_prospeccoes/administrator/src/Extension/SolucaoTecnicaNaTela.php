@@ -5,11 +5,13 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\AvisoDoTicket;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica as Requisitos;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\SolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\TrilhaSimplificada as Trilha;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AvisosDoTicketJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\SolucaoTecnicaJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
@@ -125,18 +127,31 @@ final class SolucaoTecnicaNaTela
     }
 
     /**
-     * Na área de mensagens da ficha, o aviso que fica enquanto a faixa máxima gravada passa do ticket (RN-11).
+     * Na área de mensagens da ficha, o aviso que fica enquanto a faixa máxima gravada passa do ticket (RN-11), com
+     * quando a Coordenação foi avisada desta faixa, se o e-mail saiu (a trilha da prospecção).
      */
     public function avisarNaFicha(int $id): void
     {
         $acima = $this->acimaDoTicket($id);
 
-        if ($acima !== null) {
-            Factory::getApplication()->enqueueMessage(
-                Text::sprintf('COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA', $acima['maxima'], $acima['ticket']),
-                'warning'
-            );
+        if ($acima === null) {
+            return;
         }
+
+        $faixa = (string) $this->leitor->doId($id)?->valor()->maxima;
+        $em    = (new AvisosDoTicketJoomla(Factory::getContainer()->get(DatabaseInterface::class), $this->leitor))
+            ->enviadoEm($id, $faixa);
+        $texto = $em === null
+            ? Text::sprintf('COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA', $acima['maxima'], $acima['ticket'])
+            : Text::sprintf(
+                'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_AVISADA',
+                $acima['maxima'],
+                $acima['ticket'],
+                HTMLHelper::_('date', $em, Text::_('DATE_FORMAT_LC4')),
+                HTMLHelper::_('date', $em, 'H:i')
+            );
+
+        Factory::getApplication()->enqueueMessage($texto, 'warning');
     }
 
     /**

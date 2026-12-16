@@ -2,6 +2,7 @@
 
 namespace Prometheus\Biblioteca\Joomla\Campo;
 
+use Joomla\CMS\Language\Language;
 use Prometheus\Biblioteca\Valor\Moeda;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -15,17 +16,18 @@ use Prometheus\Biblioteca\Valor\Moeda;
 final class DinheiroNaTela
 {
     /**
-     * @param   ?string  $decimal  O valor em decimal com ponto ("450000.0000"); nulo ou vazio, sem valor.
+     * @param   ?string    $decimal  O valor em decimal com ponto ("450000.0000"); nulo ou vazio, sem valor.
+     * @param   ?Language  $idioma   Outro idioma que o da tela (o de quem recebe um e-mail); null, o da tela.
      *
      * @return  string  O dinheiro para a tela; '' sem valor.
      */
-    public static function formatar(?string $decimal, Moeda $moeda): string
+    public static function formatar(?string $decimal, Moeda $moeda, ?Language $idioma = null): string
     {
         if ($decimal === null || $decimal === '') {
             return '';
         }
 
-        return self::simbolo($moeda) . ' ' . NumeroNoIdioma::paraTela($decimal, $moeda->casas);
+        return self::simbolo($moeda) . ' ' . NumeroNoIdioma::paraTela($decimal, $moeda->casas, $idioma);
     }
 
     public static function simbolo(Moeda $moeda): string

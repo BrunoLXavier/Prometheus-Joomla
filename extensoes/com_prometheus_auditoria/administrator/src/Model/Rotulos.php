@@ -42,6 +42,7 @@ final class Rotulos
         AcaoAuditada::ENTRADA_NA_FILA          => 'COM_PROMETHEUS_AUDITORIA_ACAO_ENTRADA_NA_FILA',
         AcaoAuditada::SAIDA_DA_FILA            => 'COM_PROMETHEUS_AUDITORIA_ACAO_SAIDA_DA_FILA',
         AcaoAuditada::REORDENACAO_DA_FILA      => 'COM_PROMETHEUS_AUDITORIA_ACAO_REORDENACAO_DA_FILA',
+        AcaoAuditada::AVISO_POR_EMAIL          => 'COM_PROMETHEUS_AUDITORIA_ACAO_AVISO_POR_EMAIL',
     ];
 
     /**

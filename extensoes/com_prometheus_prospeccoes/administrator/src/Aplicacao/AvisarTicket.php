@@ -33,10 +33,20 @@ final class AvisarTicket
     }
 
     /**
+     * Saindo a todas, o aviso entra na trilha da prospecção, de onde a ficha diz quando a Coordenação foi avisada.
+     *
      * @return  bool  Se o e-mail saiu a todas as pessoas ativas da Coordenação.
      */
     public function enviar(int $id): bool
     {
-        return $this->avisos->enviar($id, $this->avisos->situacao($id));
+        $aviso = $this->avisos->situacao($id);
+
+        if (!$this->avisos->enviar($id, $aviso)) {
+            return false;
+        }
+
+        $this->avisos->registrarEnvio($id, $aviso);
+
+        return true;
     }
 }

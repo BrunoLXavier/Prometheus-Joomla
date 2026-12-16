@@ -27,6 +27,7 @@ use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\DecisaoDaCoordenacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AvisosDoTicketJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
@@ -208,7 +209,8 @@ class ProspeccoesComponent extends MVCComponent implements
         (new SementeDasProspeccoes(
             $configuracao,
             $regras instanceof RegrasService ? $regras : null,
-            $marcas
+            $marcas,
+            new AvisosDoTicketJoomla($db)
         ))->semear($transicoes);
     }
 

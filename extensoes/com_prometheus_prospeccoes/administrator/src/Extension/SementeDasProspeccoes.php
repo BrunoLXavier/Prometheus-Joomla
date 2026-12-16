@@ -141,7 +141,8 @@ final class SementeDasProspeccoes
     public function __construct(
         private readonly ConfiguracaoService $configuracao,
         private readonly ?RegrasService $regras,
-        private readonly CodigosSemeadosJoomla $marcas
+        private readonly CodigosSemeadosJoomla $marcas,
+        private readonly AvisosDoTicketJoomla $ticket
     ) {
     }
 
@@ -159,7 +160,7 @@ final class SementeDasProspeccoes
         }
 
         if (!isset($semeados['email:' . AvisosDoTicketJoomla::MODELO])) {
-            AvisosDoTicketJoomla::semearModelo();
+            $this->ticket->semearModelo();
             $this->marcas->marcar(['email:' . AvisosDoTicketJoomla::MODELO]);
         }
 

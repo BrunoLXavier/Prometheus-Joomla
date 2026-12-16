@@ -21,6 +21,7 @@ final class AcaoAuditada
     public const ENTRADA_NA_FILA          = 'entrada_na_fila';
     public const SAIDA_DA_FILA            = 'saida_da_fila';
     public const REORDENACAO_DA_FILA      = 'reordenacao_da_fila';
+    public const AVISO_POR_EMAIL          = 'aviso_por_email';
 
     /**
      * @return  list<string>
