@@ -211,6 +211,9 @@ Conferência: o Líder com 5 execuções cai para a fila; a recusa devolve à Co
 
 ### Tarefa 3.28: testes (depois da verificação do Bruno)
 
+Passa para depois do acabamento da 3b (`docs/planos/2026-12-16-acabamento-3b.md`, tarefas 3.29 a 3.34) e da verificação dele; o plano do acabamento acrescenta o que cobrir, e a atualização no CI parte do 1.3.0.
+
+
 - Unidade: `ValorDaProspeccao`, `TrilhaSimplificada`, requisitos condicionais, somas, `PassagemAExecucao`, `Handoff`, sugestão da execução; cada teste com o ID do requisito.
 - Integração:
   - transições novas no workflow instalado e na atualização;

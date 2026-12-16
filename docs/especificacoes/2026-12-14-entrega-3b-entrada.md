@@ -131,10 +131,10 @@ A edição de cada seção é a página da seção na janela nativa (ADR 0017, 2
 
   | Transição | Requisitos |
   | --- | --- |
-  | 3 → 4 | faixa mínima e máxima, prazo, data da apresentação formal (dispensável pela trilha) e justificativa estratégica (só com o Valor abaixo de `proposta.valor_minimo_sem_justificativa`, RN-12) |
+  | 3 → 4 | faixa mínima e máxima, prazo, Valor da prospecção calculado (acabamento, ADR 0020, 9D), data da apresentação formal (dispensável pela trilha) e justificativa estratégica (só com o Valor abaixo de `proposta.valor_minimo_sem_justificativa`, RN-12) |
   | 4 → 5 | contratação diferente de "A definir" (RN-28), papel de cada empresa e valor por fonte de receita com a soma igual ao Valor, sem tolerância (RN-28) |
-  | 5 → 6 | prazo, bolsistas previstos (zero vale), potencial de PI (com a cláusula, quando Sim) e link dos sistemas corporativos |
-  | 6 → Aceita | valor final, tipo e referência da evidência (RN-77) e data da decisão |
+  | 5 → 6 | prazo, bolsistas previstos (zero vale), potencial de PI, a cláusula acordada como item próprio só quando Sim (acabamento, ADR 0020, 9D), e link dos sistemas corporativos |
+  | 6 → Aceita | valor final, tipo e referência da evidência (RN-77, sem grupo de dispensa: acabamento, ADR 0020, 8B), data da decisão e a nova conferência do valor por fonte (PEN-217, decisão 2A) |
   | toda saída para Recusada, Desistência e Não aderente | causa principal e data da decisão (RN-21) |
 - **Mudança de status pela janela (decisão 3A):**
   - os botões das saídas para status final abrem a janela, e não mudam o status direto: encerramento para Recusada, Desistência e Não aderente; aceite para a Aceita;
@@ -152,7 +152,7 @@ A edição de cada seção é a página da seção na janela nativa (ADR 0017, 2
     - receita prevista por ano;
     - responsável pela execução (delegação aceita; enquanto pendente, mostra quem e "aguarda o aceite", com "Ver a delegação");
     - um item por valor ativo do domínio `item_handoff`, menos o do responsável, que é a linha anterior.
-  - Com tudo feito, vira "Handoff concluído", com a borda de sucesso. A prospecção sai das listas de trabalho (filtro padrão da lista e Minhas prospecções).
+  - Com tudo feito, vira "Handoff concluído", com a borda de sucesso. A prospecção sai das listas de trabalho (filtro padrão da lista, Situação em Abertas, também com o filtro "Minhas" do acabamento, ADR 0020, 3C).
   - Os dados das etapas 1 a 6 ficam travados (RN-72). Só mudam o Contrato, o handoff, a delegação da execução, o Histórico e as Observações.
 - **Lista:**
   - colunas Valor (moeda base, ordena como número) e Trilha (selo);
