@@ -4,7 +4,10 @@ namespace Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
+use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Biblioteca\Joomla\Mvc\FichaSoLeitura;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
@@ -68,7 +71,8 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->avisarDecisao($form);
-        $this->acompanharObrigacaoDaVisita();
+        $this->acompanharObrigacaoDaVisita($form);
+        $this->calcularValor($form);
         $this->percepcoesGravadas = $this->secao === 'apresentacao'
             ? AvaliacaoNaTela::percepcoesGravadas($this->item) : '';
         $this->setLayout('secao');
@@ -120,15 +124,61 @@ class HtmlView extends BaseHtmlView
 
     /**
      * Na apresentação editável, o script que liga a obrigação da visita ao formato (o showon esconde os campos no
-     * on-line).
+     * on-line); na trilha simplificada, que os dispensa (RN-67), os dois deixam de ser obrigatórios.
      */
-    private function acompanharObrigacaoDaVisita(): void
+    private function acompanharObrigacaoDaVisita(Form $form): void
     {
-        if ($this->secao === 'apresentacao' && !$this->soLeitura) {
+        if ($this->secao !== 'apresentacao' || $this->soLeitura) {
+            return;
+        }
+
+        if ($this->componente()->naTrilhaSimplificada((int) ($this->item->id ?? 0))) {
+            $form->setFieldAttribute('data_visita', 'required', 'false');
+            $form->setFieldAttribute('ambientes_visitados', 'required', 'false');
+        } else {
             $ativos = $this->getDocument()->getWebAssetManager();
             $ativos->getRegistry()->addExtensionRegistryFile(ProspeccoesComponent::OPCAO);
             $ativos->useScript('com_prometheus_prospeccoes.apresentacao');
         }
+    }
+
+    /**
+     * Na Solução técnica, o Valor da prospecção como está gravado, só para leitura, e o script que o recalcula ao
+     * digitar a faixa (ajuda da tela; quem calcula é o domínio, na leitura).
+     */
+    private function calcularValor(Form $form): void
+    {
+        if ($this->secao !== 'solucao_tecnica') {
+            return;
+        }
+
+        $tela  = $this->componente()->solucaoNaTela()->doId((int) ($this->item->id ?? 0));
+        $valor = $tela === null || $tela['valor'] === '' ? Text::_('COM_PROMETHEUS_PROSPECCOES_VALOR_A_CALCULAR')
+            : $tela['valor'];
+        $form->setValue('valor_calculado', null, $valor);
+
+        try {
+            $base = Fontes::dosCampos()?->moedaBase();
+        } catch (\DomainException) {
+            $base = null;
+        }
+
+        if ($base === null || $this->soLeitura) {
+            return;
+        }
+
+        [$decimal, $milhar] = NumeroNoIdioma::separadores();
+        $documento = $this->getDocument();
+        $documento->addScriptOptions('prometheus.valor', [
+            'base'      => $base->codigoIso,
+            'casas'     => $base->casas,
+            'decimal'   => $decimal,
+            'milhar'    => $milhar,
+            'aCalcular' => Text::_('COM_PROMETHEUS_PROSPECCOES_VALOR_A_CALCULAR'),
+        ]);
+        $ativos = $documento->getWebAssetManager();
+        $ativos->getRegistry()->addExtensionRegistryFile(ProspeccoesComponent::OPCAO);
+        $ativos->useScript('com_prometheus_prospeccoes.estimativa');
     }
 
     private function componente(): ProspeccoesComponent

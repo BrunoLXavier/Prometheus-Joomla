@@ -65,6 +65,16 @@
             <option value="">COM_PROMETHEUS_PROSPECCOES_FILTRO_PORTA</option>
         </field>
         <field
+            name="trilha"
+            type="list"
+            label="COM_PROMETHEUS_PROSPECCOES_COLUNA_TRILHA"
+            onchange="this.form.submit();"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_FILTRO_TRILHA</option>
+            <option value="simplificada">COM_PROMETHEUS_PROSPECCOES_TRILHA_SIMPLIFICADA</option>
+            <option value="completa">COM_PROMETHEUS_PROSPECCOES_TRILHA_COMPLETA</option>
+        </field>
+        <field
             name="situacao"
             type="list"
             label="COM_PROMETHEUS_PROSPECCOES_FILTRO_SITUACAO_LABEL"
@@ -105,6 +115,10 @@
             <option value="a.temperatura DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_TEMPERATURA_DESC</option>
             <option value="a.area ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_AREA_ASC</option>
             <option value="a.area DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_AREA_DESC</option>
+            <option value="valor_da_prospeccao ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_VALOR_ASC</option>
+            <option value="valor_da_prospeccao DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_VALOR_DESC</option>
+            <option value="na_trilha ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_TRILHA_ASC</option>
+            <option value="na_trilha DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_TRILHA_DESC</option>
             <option value="a.modified ASC">COM_PROMETHEUS_PROSPECCOES_ORDEM_ATUALIZADA_ASC</option>
             <option value="a.modified DESC">COM_PROMETHEUS_PROSPECCOES_ORDEM_ATUALIZADA_DESC</option>
         </field>

@@ -20,9 +20,9 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
  * As páginas que a ficha abre na janela (tmpl=component, RI-09): os dados seção por seção, as empresas, a avaliação
- * de temperatura, a etapa já feita, o que outro componente devolve (o Histórico da Auditoria), a dispensa de um
- * requisito, a transição fora do quadro, a confirmação da transição a um status final e a página de "feito", que
- * fecha a janela.
+ * de temperatura, o Valor e a trilha simplificada, a etapa já feita, o que outro componente devolve (o Histórico da
+ * Auditoria), a dispensa de um requisito, a transição fora do quadro, a confirmação da transição a um status final e
+ * a página de "feito", que fecha a janela.
  */
 trait JanelasDaFicha
 {
@@ -62,7 +62,7 @@ trait JanelasDaFicha
             'dispensar' => $this->dispensa($entrada->getInt('requisito')),
             'excecao'   => $this->foraDoQuadro(),
             'confirmar' => $this->confirmacao($entrada->getInt('transicao')),
-            'empresas', 'temperatura' => null,
+            'empresas', 'temperatura', 'valor', 'trilha' => null,
             default     => throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404),
         };
     }

@@ -362,4 +362,56 @@
             <option value="">COM_PROMETHEUS_PROSPECCOES_SEM_RESPOSTA</option>
         </field>
     </fieldset>
+    <fieldset name="solucao_tecnica" label="COM_PROMETHEUS_PROSPECCOES_SECAO_SOLUCAO_TECNICA">
+        <field
+            name="faixa_minima"
+            type="Dinheiro"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_FAIXA_MINIMA_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_FAIXA_MINIMA_DESC"
+            required="true"
+        />
+        <field
+            name="faixa_maxima"
+            type="Dinheiro"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_FAIXA_MAXIMA_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_FAIXA_MAXIMA_DESC"
+            required="true"
+        />
+        <!-- O Valor não se digita (RN-76): a visão o põe calculado, o script o recalcula ao digitar e nada o grava. -->
+        <field
+            name="valor_calculado"
+            type="text"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_VALOR_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_VALOR_DESC"
+            readonly="true"
+            filter="unset"
+        />
+        <field
+            name="prazo_meses"
+            type="number"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_PRAZO_MESES_LABEL"
+            required="true"
+            min="1"
+            step="1"
+            filter="string"
+        />
+        <field
+            name="data_apresentacao_formal"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_FORMAL_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_FORMAL_DESC"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="justificativa_estrategica"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_ESTRATEGICA_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_ESTRATEGICA_DESC"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
+    </fieldset>
 </form>

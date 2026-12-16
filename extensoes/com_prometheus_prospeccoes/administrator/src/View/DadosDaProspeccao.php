@@ -21,8 +21,9 @@ final class DadosDaProspeccao
 {
     /** As seções de cada etapa já feita (as que os requisitos da saída dela pedem). */
     public const SECOES_DA_ETAPA = [
-        'triagem'      => ['empresa', 'pessoas', 'qualificacao', 'triagem'],
-        'apresentacao' => ['apresentacao', 'pasta', 'pessoas', 'enquadramento'],
+        'triagem'                => ['empresa', 'pessoas', 'qualificacao', 'triagem'],
+        'apresentacao'           => ['apresentacao', 'pasta', 'pessoas', 'enquadramento'],
+        'demandas_identificadas' => ['solucao_tecnica'],
     ];
 
     /**
@@ -34,40 +35,51 @@ final class DadosDaProspeccao
     public static function de(\stdClass $item, array $prospeccao): array
     {
         return [
-            'empresa'       => self::empresa($item, (string) $prospeccao['abertura']),
-            'pessoas'       => [
+            'empresa'         => self::empresa($item, (string) $prospeccao['abertura']),
+            'pessoas'         => [
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_LIDER_LABEL', self::colaborador((int) $item->lider_id)],
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_AGENTE_LABEL', self::colaborador((int) $item->agente_negocios_id)],
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_PESSOAS_LABEL', self::pessoas((array) $item->pessoas)],
             ],
-            'empresas'      => [
+            'empresas'        => [
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_EMPRESAS_LABEL', self::empresas((array) $item->empresas)],
             ],
-            'qualificacao'  => self::qualificacao($item),
-            'enquadramento' => [
+            'qualificacao'    => self::qualificacao($item),
+            'enquadramento'   => [
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_TAGS_LABEL', self::lista('tag', (array) $item->tags)],
                 [
                     'COM_PROMETHEUS_PROSPECCOES_CAMPO_TEMPERATURA_LABEL',
                     self::dominio('temperatura', $item->temperatura),
                 ],
             ],
-            'triagem'       => [
-                [
-                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_DECISAO_LABEL',
-                    self::dominio('decisao_coordenacao', $item->decisao_aderencia),
-                ],
-                [
-                    'COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL',
-                    self::texto((string) $item->justificativa_aderencia),
-                ],
-            ],
-            'observacoes'   => [
+            'triagem'         => self::triagem($item),
+            'observacoes'     => [
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_OBSERVACOES_LABEL', nl2br(self::texto((string) $item->observacoes))],
             ],
-            'apresentacao'  => self::apresentacao($item),
-            'pasta'         => [
+            'apresentacao'    => self::apresentacao($item),
+            'pasta'           => [
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_PASTA_LABEL', self::externo((string) $item->link_pasta)],
                 ['COM_PROMETHEUS_PROSPECCOES_CAMPO_LINK_CANAL_LABEL', self::externo((string) $item->link_canal)],
+            ],
+            'solucao_tecnica' => DadosDaSolucaoTecnica::de($item),
+        ];
+    }
+
+    /**
+     * A decisão da Coordenação na triagem.
+     *
+     * @return  list<array{0: string, 1: string}>
+     */
+    private static function triagem(\stdClass $item): array
+    {
+        return [
+            [
+                'COM_PROMETHEUS_PROSPECCOES_CAMPO_DECISAO_LABEL',
+                self::dominio('decisao_coordenacao', $item->decisao_aderencia),
+            ],
+            [
+                'COM_PROMETHEUS_PROSPECCOES_CAMPO_JUSTIFICATIVA_LABEL',
+                self::texto((string) $item->justificativa_aderencia),
             ],
         ];
     }
@@ -101,7 +113,7 @@ final class DadosDaProspeccao
     /**
      * Dia sem hora (DATE): exibido como gravado, sem conversão de fuso.
      */
-    private static function data(mixed $dia): string
+    public static function data(mixed $dia): string
     {
         $dia = (string) $dia;
 
@@ -180,7 +192,7 @@ final class DadosDaProspeccao
         return self::texto(implode(', ', Rotulos::valores($dominio, $codigos)));
     }
 
-    private static function texto(string $valor): string
+    public static function texto(string $valor): string
     {
         $valor = trim($valor);
 
