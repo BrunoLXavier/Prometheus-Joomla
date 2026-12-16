@@ -51,7 +51,7 @@ final class ComercialNaTela
         if ($comercial->papeisDefinidos()) {
             $feitos[Requisitos::PAPEL_DE_CADA_EMPRESA] = Text::sprintf(
                 'COM_PROMETHEUS_PROSPECCOES_FEITO_PAPEL_DE_CADA_EMPRESA',
-                implode(', ', Rotulos::valores('papel_organizacao', array_unique($comercial->papeis)))
+                implode(' · ', $this->papeis($id, $linha))
             );
         }
 
@@ -65,13 +65,37 @@ final class ComercialNaTela
         return array_map(fn (string $texto) => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8'), $feitos);
     }
 
+    /**
+     * @return  list<string>  "Empresa: Papel" de cada empresa da prospecção, a principal primeiro.
+     */
+    private function papeis(int $id, object $linha): array
+    {
+        $db         = $this->db;
+        $vinculadas = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['empresa_id', 'papel']))
+                ->from($db->quoteName(Tabelas::EMPRESAS))
+                ->where($db->quoteName('prospeccao_id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->order($db->quoteName('id'))
+        )->loadObjectList();
+        $principal  = (object) ['empresa_id' => $linha->empresa_id, 'papel' => $linha->papel_principal];
+        $todas      = [$principal, ...$vinculadas];
+
+        return array_map(fn (object $e) => Text::sprintf(
+            'COM_PROMETHEUS_PROSPECCOES_FEITO_PAPEL_DA_EMPRESA',
+            Rotulos::nomeDaEmpresa((int) $e->empresa_id),
+            Rotulos::valor('papel_organizacao', trim((string) $e->papel))
+        ), $todas);
+    }
+
     private function linha(int $id): ?object
     {
         $db = $this->db;
 
         return $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['contratacao', 'papel_principal']))
+                ->select($db->quoteName(['contratacao', 'papel_principal', 'empresa_id']))
                 ->from($db->quoteName(Tabelas::PROSPECCOES))
                 ->where($db->quoteName('id') . ' = :id')
                 ->bind(':id', $id, ParameterType::INTEGER)
