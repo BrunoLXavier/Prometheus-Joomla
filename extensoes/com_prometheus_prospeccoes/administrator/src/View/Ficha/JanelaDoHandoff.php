@@ -52,6 +52,7 @@ trait JanelaDoHandoff
                 $this->prospeccao['identificacao']
             ))
             ->icon('icon-tasks')
+            ->buttonClass('btn btn-secondary')
             ->attributes(['data-close-on-message' => '', 'data-reload-on-close' => '']);
     }
 

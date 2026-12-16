@@ -54,6 +54,7 @@ trait ServicoDaAceita
             ->feito['grupos']['lider_responsavel'] ?? 0);
 
         if ($lider === 0) {
+            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
             Log::add(
                 PermissaoDoHandoff::ACAO . ': sem o grupo lider_responsavel no registro da instalação',
                 Log::WARNING,

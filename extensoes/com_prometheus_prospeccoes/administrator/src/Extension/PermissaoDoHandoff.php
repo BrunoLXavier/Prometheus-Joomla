@@ -53,6 +53,7 @@ final class PermissaoDoHandoff
             // Sem anotar: a instalação seguinte tenta de novo. Sem grupo nenhum é a instalação limpa (a ACL do pacote
             // concede); com parte deles, um perfil sumiu do registro.
             if ($ids !== []) {
+                Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
                 Log::add(
                     self::ACAO . ': perfil fora do registro da instalação, ação não concedida',
                     Log::WARNING,
