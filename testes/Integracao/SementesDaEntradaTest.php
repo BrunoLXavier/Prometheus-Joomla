@@ -43,7 +43,8 @@ final class SementesDaEntradaTest extends TesteComBanco
             'valor_por_fonte'],
         'proposta_em_elaboracao>em_avaliacao'    => ['prazo_em_meses', 'bolsistas_previstos', 'potencial_de_pi',
             'registro_nos_sistemas'],
-        'em_avaliacao>aceita'                    => ['valor_final', 'evidencia_do_aceite', 'data_da_decisao'],
+        'em_avaliacao>aceita'                    => ['valor_final', 'evidencia_do_aceite', 'data_da_decisao',
+            'valor_por_fonte'],
     ];
 
     #[Test]

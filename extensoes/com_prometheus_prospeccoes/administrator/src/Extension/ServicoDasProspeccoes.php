@@ -98,13 +98,22 @@ trait ServicoDasProspeccoes
     }
 
     /**
-     * Se a seção da ficha se edita no status gravado (RN-72, decisão 6C): na prospecção encerrada, só as Observações.
+     * Se a seção da ficha se edita no status gravado (RN-72, decisões 5C e 6C): na prospecção encerrada, só as
+     * Observações; na Aceita, também o contrato, que só existe nela.
      */
     public function secaoEditavel(int $id, string $secao): bool
     {
+        return $this->recusaDaSecao($id, $secao) === '';
+    }
+
+    /**
+     * @return  string  O código da recusa de quem edita a seção no status gravado; '' quando edita.
+     */
+    public function recusaDaSecao(int $id, string $secao): string
+    {
         $status = (string) ($this->consulta()->prospeccao($id)['status'] ?? '');
 
-        return $status === '' || Etapas::secaoEditavel($status, $secao);
+        return $status === '' ? '' : Etapas::recusaDaSecao($status, $secao);
     }
 
     /**

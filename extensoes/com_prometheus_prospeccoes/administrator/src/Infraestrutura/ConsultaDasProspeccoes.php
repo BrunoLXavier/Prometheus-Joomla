@@ -195,7 +195,8 @@ final class ConsultaDasProspeccoes
         [$tabela, $colunas] = match ($contexto) {
             Contexto::EMPRESAS_EMPRESA          => [null, ['empresa_id']],
             Contexto::CONTATOS_CONTATO          => [Tabelas::PESSOAS, ['contato_id']],
-            Contexto::COLABORADORES_COLABORADOR => [null, ['lider_id', 'agente_negocios_id']],
+            Contexto::COLABORADORES_COLABORADOR => [null, ['lider_id', 'agente_negocios_id',
+                'responsavel_execucao_id']],
             default                             => [null, []],
         };
 
@@ -224,12 +225,18 @@ final class ConsultaDasProspeccoes
     {
         $db        = $this->db;
 
-        if ($dominio === ParceirosJoomla::DOMINIO) {
+        // Os domínios das tabelas próprias: o tipo do parceiro e o item do handoff (a marca inativada também cita).
+        $propria = [
+            ParceirosJoomla::DOMINIO => [Tabelas::PARCEIROS, 'tipo'],
+            HandoffJoomla::DOMINIO   => [Tabelas::HANDOFF, 'item'],
+        ][$dominio] ?? null;
+
+        if ($propria !== null) {
             return (int) $db->setQuery(
                 $db->createQuery()
                     ->select('COUNT(DISTINCT ' . $db->quoteName('prospeccao_id') . ')')
-                    ->from($db->quoteName(Tabelas::PARCEIROS))
-                    ->where($db->quoteName('tipo') . ' = :codigo')
+                    ->from($db->quoteName($propria[0]))
+                    ->where($db->quoteName($propria[1]) . ' = :codigo')
                     ->bind(':codigo', $codigo)
             )->loadResult();
         }

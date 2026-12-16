@@ -77,3 +77,47 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_parceiro` (
 -- da decisão e as lições aprendidas são as do aceite: as duas janelas as gravam. Nula nas prospecções que já existem.
 ALTER TABLE `#__prometheus_prospeccoes_prospeccao`
   ADD COLUMN `causa_nao_conversao` VARCHAR(100) NULL AFTER `licoes_aprendidas`;
+
+-- Na Aceita (decisão 5C): o contrato (data de assinatura e número) e a passagem à execução (C31: o responsável pela
+-- execução e a data da delegação, que a Delegação grava pelo serviço público). Nulos nas prospecções que já existem.
+ALTER TABLE `#__prometheus_prospeccoes_prospeccao`
+  ADD COLUMN `data_assinatura` DATE NULL AFTER `causa_nao_conversao`,
+  ADD COLUMN `numero_contrato` VARCHAR(100) NULL AFTER `data_assinatura`,
+  ADD COLUMN `responsavel_execucao_id` INT UNSIGNED NULL AFTER `numero_contrato`,
+  ADD COLUMN `data_delegacao_execucao` DATE NULL AFTER `responsavel_execucao_id`;
+
+-- Receita prevista por ano do contrato (Aceita, RN-30): o ano civil, uma vez por prospecção, com o dinheiro (valor,
+-- moeda e, fora da moeda base, cotação e data da cotação). O ano tirado da lista se inativa.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_receita_ano` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `prospeccao_id` INT UNSIGNED NOT NULL,
+  `ano` SMALLINT UNSIGNED NOT NULL,
+  `valor` DECIMAL(20,4) NOT NULL,
+  `moeda` CHAR(3) NOT NULL,
+  `cotacao` DECIMAL(20,8) NULL,
+  `data_cotacao` DATE NULL,
+  `ativo` TINYINT NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_prospeccao_ano` (`prospeccao_id`, `ano`),
+  CONSTRAINT `fk_prometheus_prospeccoes_receita_ano` FOREIGN KEY (`prospeccao_id`)
+    REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- Checklist de handoff (RN-40, D-15, C31): uma marca por item feito (código do domínio item_handoff), com a data (não
+-- futura), a observação curta (resumo ou link, nunca o documento, RN-51), o autor e o instante (UTC). Desmarcar
+-- inativa a marca, com motivo na auditoria; marcar de novo cria outra. Uma marca ativa por item.
+CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_handoff_item` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `prospeccao_id` INT UNSIGNED NOT NULL,
+  `item` VARCHAR(100) NOT NULL,
+  `data` DATE NOT NULL,
+  `observacao` TEXT NULL,
+  `autor` INT UNSIGNED NOT NULL,
+  `instante` DATETIME NOT NULL,
+  `ativo` TINYINT NOT NULL DEFAULT 1,
+  `marca_ativa` VARCHAR(100) AS (IF(`ativo` = 1, `item`, NULL)) STORED,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_prospeccao_marca_ativa` (`prospeccao_id`, `marca_ativa`),
+  CONSTRAINT `fk_prometheus_prospeccoes_handoff_item` FOREIGN KEY (`prospeccao_id`)
+    REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

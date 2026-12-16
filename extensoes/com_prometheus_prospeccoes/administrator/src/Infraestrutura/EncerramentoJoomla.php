@@ -30,7 +30,7 @@ final class EncerramentoJoomla implements EncerramentoDaProspeccao
         return ValoresDosDominios::ativo(self::DOMINIO, $codigo);
     }
 
-    public function gravar(int $id, Encerramento $encerramento): array
+    public function gravar(int $id, Encerramento $encerramento, int $usuarioId): array
     {
         $db    = $this->db;
         $antes = (array) $db->setQuery(
@@ -46,6 +46,7 @@ final class EncerramentoJoomla implements EncerramentoDaProspeccao
             'data_decisao'        => $encerramento->dataDecisao === '' ? null : $encerramento->dataDecisao,
             'licoes_aprendidas'   => $encerramento->licoes === '' ? null : $encerramento->licoes,
             'modified'            => gmdate('Y-m-d H:i:s'),
+            'modified_by'         => $usuarioId,
         ];
 
         $db->updateObject(Tabelas::PROSPECCOES, $linha, 'id', true);

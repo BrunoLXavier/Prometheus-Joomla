@@ -26,12 +26,13 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     public const FIXOS = ['codigo', 'numero_cliente', 'ano', 'data_abertura', 'empresa_id', 'lider_id', 'demanda_id',
         'porta_entrada', 'temperatura', 'resultado_aderencia', 'trl_inicial', 'situacao', 'created', 'created_by',
         'percepcoes_registradas_em', 'temperatura_soma', 'temperatura_fator', 'temperatura_pontos',
-        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento', 'faixa_avisada'];
+        'temperatura_corte', 'temperatura_avaliada_em', 'temperatura_momento', 'faixa_avisada',
+        'responsavel_execucao_id', 'data_delegacao_execucao'];
 
     /** Os textos longos e o limite de caracteres de cada um. */
     private const TEXTOS = ['justificativa_aderencia' => 2000, 'ambientes_visitados' => 2000,
         'percepcoes_oportunidades' => 2000, 'observacoes' => 4000, 'justificativa_estrategica' => 2000,
-        'clausula_pi' => 2000, 'evidencia_aceite' => 500, 'licoes_aprendidas' => 2000];
+        'clausula_pi' => 2000, 'evidencia_aceite' => 500, 'licoes_aprendidas' => 2000, 'numero_contrato' => 100];
 
     /** As respostas da avaliação de temperatura, de 0 a 2 pontos ou vazias. */
     private const RESPOSTAS = ['temperatura_q1', 'temperatura_q2', 'temperatura_q3', 'temperatura_q4',
@@ -132,6 +133,7 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
     {
         $campos = [
             'data_apresentacao', 'data_visita', 'data_resumo_cliente', 'data_apresentacao_formal', 'data_decisao',
+            'data_assinatura',
         ];
 
         foreach ($campos as $campo) {

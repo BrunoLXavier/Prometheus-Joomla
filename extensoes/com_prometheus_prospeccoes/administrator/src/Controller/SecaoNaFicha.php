@@ -33,7 +33,8 @@ trait SecaoNaFicha
     private bool $avisarTicket = false;
 
     /**
-     * Abre a seção para edição (check-out); numa prospecção encerrada, só as Observações (RN-72).
+     * Abre a seção para edição (check-out); numa prospecção encerrada, só as Observações e, na Aceita, o contrato
+     * (RN-72).
      *
      * @param   string|null  $key     Chave primária.
      * @param   string|null  $urlVar  Nome do id na URL.
@@ -141,9 +142,10 @@ trait SecaoNaFicha
     }
 
     /**
-     * Seção que quem pede não edita, mesmo pela URL direta: na prospecção encerrada, as que não são as Observações
-     * (RN-72); a Temperatura, de quem não é o Líder da prospecção (RN-70, decisão 8C); o aceite, fora de Em avaliação;
-     * o encerramento, para um status que não sai do quadro do atual.
+     * Seção que quem pede não edita, mesmo pela URL direta: na prospecção encerrada, todas menos as Observações (na
+     * Aceita, também o contrato; fora dela, o contrato nunca) (RN-72); a Temperatura, de quem não é o Líder da
+     * prospecção (RN-70, decisão 8C); o aceite, fora de Em avaliação; o encerramento, para um status que não sai do
+     * quadro do atual.
      * Volta à ficha com o motivo.
      *
      * @return  bool  Se recusou (o redirecionamento já está posto).
@@ -151,8 +153,9 @@ trait SecaoNaFicha
     private function secaoRecusada(int $id, string $secao): bool
     {
         $componente = $this->componente();
+        $travada    = $componente->recusaDaSecao($id, $secao);
         $codigo     = match (true) {
-            !$componente->secaoEditavel($id, $secao)         => ProspeccaoRecusada::SO_OBSERVACOES,
+            $travada !== ''                                  => $travada,
             $secao === 'temperatura' && !$componente->ehLider($id) => ProspeccaoRecusada::SO_LIDER_NA_TEMPERATURA,
             $secao === 'aceite' && ($componente->prospeccao($id)['status'] ?? '') !== Etapas::EM_AVALIACAO
                 => ProspeccaoRecusada::ACEITE_FORA_DA_AVALIACAO,

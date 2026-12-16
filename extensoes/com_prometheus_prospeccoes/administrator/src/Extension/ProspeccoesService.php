@@ -70,4 +70,23 @@ interface ProspeccoesService
      * @return  array<int, int>  Colaborador => prospecções ativas em que é Líder, a partir da Apresentação (RN-78).
      */
     public function cargaDeConducao(array $colaboradorIds): array;
+
+    /**
+     * Se a passagem à execução da prospecção está completa (RN-30): Aceita, com a data de assinatura, o valor por
+     * fonte com a soma igual ao Valor e a receita por ano com a soma igual ao valor final. Lê o que está gravado;
+     * dentro de uma transação, com o que ela já gravou.
+     */
+    public function passagemCompleta(int $id): bool;
+
+    /**
+     * Grava o responsável pela execução e a data da delegação (C31), com o bloqueio pego e devolvido e a auditoria
+     * (o aceite da delegação da execução, RN-35, na transação dele).
+     *
+     * @param   string  $data  A data da delegação, AAAA-MM-DD.
+     *
+     * @throws  \DomainException  Prospecção fora da Aceita, passagem incompleta (a mensagem da RN-30), colaborador
+     *                            inativo, data inválida ou prospecção aberta por outra pessoa; a mensagem vem
+     *                            traduzida.
+     */
+    public function gravarResponsavelPelaExecucao(int $id, int $colaboradorId, string $data): void;
 }

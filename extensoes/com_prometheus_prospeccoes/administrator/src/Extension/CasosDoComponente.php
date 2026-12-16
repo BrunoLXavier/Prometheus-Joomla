@@ -14,13 +14,17 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvisarTicket;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\ConsultaDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\DecidirAderencia;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\DesmarcarItemDoHandoff;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Encerrar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarLigacoes;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarResponsavelPelaExecucao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MarcarItemDoHandoff;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarComercial;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarContrato;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarEstimativa;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\RegistrarProposta;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TransicaoForaDoQuadro;
@@ -29,11 +33,13 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\VizinhosDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AvisosDoTicketJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ComercialJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ContratoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\DispensasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EncerramentoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\HandoffJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\LigacoesDaProspeccaoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParceirosJoomla;
@@ -121,6 +127,34 @@ final class CasosDoComponente
     public function registrarProposta(): RegistrarProposta
     {
         return new RegistrarProposta(new ParceirosJoomla($this->db), $this->portas());
+    }
+
+    public function registrarContrato(): RegistrarContrato
+    {
+        return new RegistrarContrato(new ContratoJoomla($this->db), $this->portas());
+    }
+
+    public function marcarItemDoHandoff(): MarcarItemDoHandoff
+    {
+        return new MarcarItemDoHandoff(new HandoffJoomla($this->db), $this->portas(), $this->bloqueio());
+    }
+
+    public function desmarcarItemDoHandoff(): DesmarcarItemDoHandoff
+    {
+        return new DesmarcarItemDoHandoff(
+            new HandoffJoomla($this->db),
+            $this->portas(),
+            $this->bloqueio()
+        );
+    }
+
+    public function gravarResponsavelPelaExecucao(): GravarResponsavelPelaExecucao
+    {
+        return new GravarResponsavelPelaExecucao(
+            new ContratoJoomla($this->db),
+            $this->portas(),
+            $this->bloqueio()
+        );
     }
 
     public function avisarTicket(): AvisarTicket

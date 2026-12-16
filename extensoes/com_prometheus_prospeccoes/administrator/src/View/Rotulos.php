@@ -4,6 +4,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\View;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\User\UserFactoryInterface;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
@@ -38,6 +39,21 @@ final class Rotulos
         }
 
         return self::$colaboradores[$id];
+    }
+
+    /**
+     * @return  string  O nome da conta; "Sistema" só para o usuário 0 (o que o próprio sistema faz); a conta que não
+     *                  existe mais, pelo número, como o Histórico da Auditoria.
+     */
+    public static function usuario(int $id): string
+    {
+        if ($id === 0) {
+            return Text::_('COM_PROMETHEUS_PROSPECCOES_SISTEMA');
+        }
+
+        $nome = (string) Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($id)->name;
+
+        return $nome === '' ? Text::sprintf('COM_PROMETHEUS_PROSPECCOES_USUARIO_N', $id) : $nome;
     }
 
     /**

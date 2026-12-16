@@ -8,9 +8,9 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
-use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Biblioteca\Joomla\Mvc\FichaSoLeitura;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
@@ -28,6 +28,8 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
  */
 class HtmlView extends BaseHtmlView
 {
+    use ContasDaJanela;
+
     public Form $form;
 
     public \stdClass $item;
@@ -41,8 +43,11 @@ class HtmlView extends BaseHtmlView
     /** Na apresentação, quando as percepções foram gravadas e a marca de atraso, em HTML; vazio nas outras seções. */
     public string $percepcoesGravadas = '';
 
-    /** Se a prospecção está encerrada: só as Observações se editam (RN-72). */
-    public bool $encerrada = false;
+    /**
+     * Na prospecção encerrada, a chave do aviso do que se edita (RN-72): só as Observações; na Aceita, também o
+     * contrato (sem aviso nas duas seções que ela edita). Vazia fora do status final.
+     */
+    public string $avisoDoFinal = '';
 
     /** Na Triagem, para quem registra a decisão: o aviso e o botão de quando ela encerra a prospecção (3C). */
     public bool $decisaoQueEncerra = false;
@@ -107,13 +112,13 @@ class HtmlView extends BaseHtmlView
         $this->avisarDecisao($form);
         $this->acompanharObrigacaoDaVisita($form);
         $this->calcularValor($form);
-        $this->somarFontes();
+        $this->somarAoDigitar();
         $this->destinoDoEncerramento();
 
         if (!$this->soLeitura) {
             $valor = $this->secao === 'aceite'
                 ? $this->componente()->solucaoNaTela()->doId((int) ($this->item->id ?? 0)) : null;
-            SugestoesDaJanela::aplicar($form, $this->secao, $valor, $this->getCurrentUser());
+            SugestoesDaJanela::aplicar($form, $this->secao, $valor);
         }
     }
 
@@ -124,13 +129,31 @@ class HtmlView extends BaseHtmlView
     {
         $dono            = (int) ($this->item->checked_out ?? 0);
         $id              = (int) ($this->item->id ?? 0);
-        $this->encerrada = (bool) ($this->componente()->prospeccao($id)['encerrada'] ?? false);
+        $this->avisoDoFinal = $this->avisoDoFinal($id);
         $this->soLeitura = ($dono > 0 && $dono !== (int) $this->getCurrentUser()->id)
             || !$this->componente()->secaoEditavel($id, $this->secao);
 
         if ($this->soLeitura) {
             FichaSoLeitura::travar($form);
         }
+    }
+
+    private function avisoDoFinal(int $id): string
+    {
+        $prospeccao = $this->componente()->prospeccao($id);
+
+        if (!($prospeccao['encerrada'] ?? false)) {
+            return '';
+        }
+
+        $recusa = $this->componente()->recusaDaSecao($id, $this->secao);
+        $aceita = !\in_array($prospeccao['status'], ProspeccoesComponent::SEM_CONVERSAO, true);
+
+        return match (true) {
+            $recusa !== '' => ChavesDosTextos::erro($recusa),
+            $aceita        => '',
+            default        => 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES',
+        };
     }
 
     /**
@@ -203,34 +226,6 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * No Comercial, o script que mostra a soma das fontes contra o Valor ao digitar (RN-28; quem confere é o
-     * servidor, na saída da etapa 4).
-     */
-    private function somarFontes(): void
-    {
-        $opcoes = $this->secao === 'comercial' ? $this->opcoesDaConta() : null;
-
-        if ($opcoes === null) {
-            return;
-        }
-
-        $tela = $this->componente()->solucaoNaTela()->doId((int) ($this->item->id ?? 0));
-        $this->getDocument()->addScriptOptions('prometheus.fontes', $opcoes + ['valor' => $tela['decimal'] ?? '']);
-
-        foreach (
-            [
-                'COM_PROMETHEUS_PROSPECCOES_SOMA_FONTES', 'COM_PROMETHEUS_PROSPECCOES_SOMA_FALTAM',
-                'COM_PROMETHEUS_PROSPECCOES_SOMA_SOBRAM', 'COM_PROMETHEUS_PROSPECCOES_SOMA_IGUAL',
-                'COM_PROMETHEUS_PROSPECCOES_SOMA_SEM_VALOR', 'COM_PROMETHEUS_PROSPECCOES_SOMA_SEM_COTACAO',
-            ] as $chave
-        ) {
-            Text::script($chave);
-        }
-
-        $this->usarScript('com_prometheus_prospeccoes.comercial');
-    }
-
-    /**
      * No encerramento, o status de destino (para=), que o Salvar diz e a ação repete.
      */
     private function destinoDoEncerramento(): void
@@ -239,31 +234,10 @@ class HtmlView extends BaseHtmlView
             return;
         }
 
-        $this->para       = Factory::getApplication()->getInput()->getCmd('para', '');
+        // A mesma limpeza do controlador, que repete o destino na ação (ProspeccaoController::paraPedido()).
+        $para             = Factory::getApplication()->getInput()->getCmd('para', '');
+        $this->para       = (string) preg_replace('/[^a-z_]/', '', $para);
         $this->nomeDoPara = Rotulos::status($this->para);
-    }
-
-    /**
-     * @return  array<string, int|string>|null  A moeda base e os separadores do idioma para a conta da tela; null
-     *          sem a moeda base ou só para leitura.
-     */
-    private function opcoesDaConta(): ?array
-    {
-        $base = Fontes::moedaBase();
-
-        if ($base === null || $this->soLeitura) {
-            return null;
-        }
-
-        [$decimal, $milhar] = NumeroNoIdioma::separadores();
-
-        return [
-            'base'    => $base->codigoIso,
-            'simbolo' => DinheiroNaTela::simbolo($base),
-            'casas'   => $base->casas,
-            'decimal' => $decimal,
-            'milhar'  => $milhar,
-        ];
     }
 
     private function usarScript(string $nome): void

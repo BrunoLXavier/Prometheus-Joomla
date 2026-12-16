@@ -27,6 +27,7 @@ use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\DecisaoDaCoordenacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Temperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AvisosDoTicketJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AceitasDaRaiz;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ConsultaDasProspeccoes;
@@ -61,6 +62,7 @@ class ProspeccoesComponent extends MVCComponent implements
 {
     use WorkflowServiceTrait;
     use ServicoDasProspeccoes;
+    use ServicoDaAceita;
 
     /** O Joomla deduziria com_prospeccoes do namespace; controladores e modelos a repassam na constante OPCAO. */
     public const OPCAO = 'com_prometheus_prospeccoes';
@@ -79,9 +81,13 @@ class ProspeccoesComponent extends MVCComponent implements
     public const SECOES_EDITAVEIS_NO_FINAL = Etapas::SECOES_EDITAVEIS_NO_FINAL;
     public const DECISOES_QUE_ENCERRAM     = [DecisaoDaCoordenacao::FORA, DecisaoDaCoordenacao::ENCAMINHAR];
 
-    /** Para a tela: os status finais sem conversão (RN-21) e a causa que cada decisão que encerra sugere. */
+    /**
+     * Para a tela: os status finais sem conversão (RN-21), a causa que cada decisão que encerra sugere e o fuso em que
+     * o domínio lê as datas (o "hoje" das datas sugeridas, America/Sao_Paulo).
+     */
     public const SEM_CONVERSAO  = Etapas::SEM_CONVERSAO;
     public const CAUSA_SUGERIDA = DecisaoDaCoordenacao::CAUSA_SUGERIDA;
+    public const FUSO           = Temperatura::FUSO;
 
     /**
      * Sem categorias, lote nem associações: o fluxo é o único recurso do núcleo em uso.
@@ -159,16 +165,7 @@ class ProspeccoesComponent extends MVCComponent implements
 
     public function dependenciasDoRegistro(DependenciasDoRegistroEvent $event): void
     {
-        $quantas = $this->consulta()->citacoes($event->getContexto(), $event->getIdDoRegistro());
-
-        if ($quantas > 0) {
-            $this->carregarIdioma();
-            $event->addResult(new Dependencia(
-                Text::_('COM_PROMETHEUS_PROSPECCOES_DEPENDENCIA'),
-                $quantas,
-                Route::_('index.php?option=' . self::OPCAO . '&view=prospeccoes', false)
-            ));
-        }
+        $this->dependencia($event, $this->consulta()->citacoes($event->getContexto(), $event->getIdDoRegistro()));
     }
 
     /**
@@ -183,8 +180,11 @@ class ProspeccoesComponent extends MVCComponent implements
 
     public function usoDoValor(UsoDoValorEvent $event): void
     {
-        $quantas = $this->consulta()->usoDoValor($event->getDominio(), $event->getCodigo());
+        $this->dependencia($event, $this->consulta()->usoDoValor($event->getDominio(), $event->getCodigo()));
+    }
 
+    private function dependencia(DependenciasDoRegistroEvent|UsoDoValorEvent $event, int $quantas): void
+    {
         if ($quantas > 0) {
             $this->carregarIdioma();
             $event->addResult(new Dependencia(

@@ -11,6 +11,7 @@ use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeFicha;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\ChavesDosTextos;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Table\ProspeccaoTable;
 
@@ -29,7 +30,7 @@ class ProspeccaoModel extends ModeloDeFicha
 
     public const SECOES = [
         'empresa', 'pessoas', 'empresas', 'qualificacao', 'enquadramento', 'triagem', 'apresentacao', 'pasta',
-        'temperatura', 'solucao_tecnica', 'comercial', 'proposta', 'aceite', 'encerramento', 'observacoes',
+        'temperatura', 'solucao_tecnica', 'comercial', 'proposta', 'aceite', 'encerramento', 'observacoes', 'contrato',
     ];
 
     /** Os campos de dinheiro (DinheiroField), cada um em quatro colunas (ColunasDoDinheiro). */
@@ -105,6 +106,7 @@ class ProspeccaoModel extends ModeloDeFicha
         $item->empresas = LinhasDaProspeccao::de($db, 'empresa', ['empresa_id', 'papel'], (int) $item->id);
         $item->fontes   = LinhasDaProspeccao::fontes($db, (int) $item->id);
         $item->parceiros = LinhasDaProspeccao::parceiros($db, (int) $item->id);
+        $item->receitas  = LinhasDaProspeccao::receitas($db, (int) $item->id);
 
         return $item;
     }
@@ -182,14 +184,14 @@ class ProspeccaoModel extends ModeloDeFicha
             unset($daSecao[$campo]);
         }
 
-        $foraDaTabela = [...ProspeccaoTable::FIXOS, 'pessoas', 'empresas', 'fontes', 'parceiros'];
+        $foraDaTabela = [...ProspeccaoTable::FIXOS, 'pessoas', 'empresas', 'fontes', 'parceiros', 'receitas'];
 
         return parent::save(array_diff_key($daSecao, array_flip($foraDaTabela)));
     }
 
     /**
-     * Na prospecção encerrada, só as Observações (RN-72), e a Temperatura só do Líder (RN-70): o controlador já
-     * recusa, mas quem grava é o modelo. Os agentes escolhidos precisam estar ativos.
+     * Na prospecção encerrada, só as Observações, e na Aceita também o contrato (RN-72); a Temperatura só do Líder
+     * (RN-70): o controlador já recusa, mas quem grava é o modelo. Os agentes escolhidos precisam estar ativos.
      *
      * @param   array<string, mixed>  $daSecao  Os campos da seção.
      *
@@ -199,8 +201,10 @@ class ProspeccaoModel extends ModeloDeFicha
     {
         $pedida = (int) ($daSecao['id'] ?? 0);
 
-        if (!$this->componente()->secaoEditavel($pedida, $this->secao())) {
-            return 'COM_PROMETHEUS_PROSPECCOES_ERRO_SO_OBSERVACOES';
+        $travada = $this->componente()->recusaDaSecao($pedida, $this->secao());
+
+        if ($travada !== '') {
+            return ChavesDosTextos::erro($travada);
         }
 
         if ($this->secao() === 'temperatura' && !$this->componente()->ehLider($pedida)) {

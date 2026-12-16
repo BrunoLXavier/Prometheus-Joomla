@@ -178,7 +178,7 @@ class ProspeccoesModel extends ModeloDeLista
 
     /**
      * Em andamento (o padrão) ou encerradas, pelo status: as encerradas estão num status final (Não aderente,
-     * Desistência, Recusada ou Aceita).
+     * Desistência, Recusada ou Aceita), menos a Aceita com o handoff por concluir, que segue no trabalho (RN-40).
      */
     private function filtrarSituacao(QueryInterface $consulta): void
     {
@@ -190,14 +190,12 @@ class ProspeccoesModel extends ModeloDeLista
             return;
         }
 
-        $db     = $this->getDatabase();
-        $finais = $componente->estagiosFinais() ?: [0];
-
-        if ($encerradas) {
-            $consulta->whereIn($db->quoteName('w.stage_id'), $finais);
-        } else {
-            $consulta->whereNotIn($db->quoteName('w.stage_id'), $finais);
-        }
+        $db      = $this->getDatabase();
+        $finais  = implode(',', array_map('intval', $componente->estagiosFinais() ?: [0]));
+        $abertas = implode(',', array_map('intval', $componente->aceitasSemHandoffConcluido() ?: [0]));
+        $emCurso = '(' . $db->quoteName('w.stage_id') . ' NOT IN (' . $finais . ') OR ' . $db->quoteName('a.id')
+            . ' IN (' . $abertas . '))';
+        $consulta->where($encerradas ? 'NOT ' . $emCurso : $emCurso);
     }
 
     /**

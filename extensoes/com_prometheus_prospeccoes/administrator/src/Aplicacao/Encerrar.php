@@ -91,7 +91,7 @@ final class Encerrar
 
         $encerramento->conferir($this->portas->trilha->relogio->agora());
 
-        $antes  = $this->encerramento->gravar($id, $encerramento);
+        $antes  = $this->encerramento->gravar($id, $encerramento, $usuarioId);
         $depois = [
             'causa_nao_conversao' => $encerramento->causa === '' ? null : $encerramento->causa,
             'data_decisao'        => $encerramento->dataDecisao === '' ? null : $encerramento->dataDecisao,

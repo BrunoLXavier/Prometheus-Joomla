@@ -40,6 +40,15 @@ final class ProspeccaoRecusada extends \DomainException
     public const SAIDA_INVALIDA          = 'saida_invalida';
     public const ENCERRAMENTO_COM_PENDENCIAS = 'encerramento_com_pendencias';
     public const CAUSA_INATIVA           = 'causa_inativa';
+    public const ACEITA_TRAVADA          = 'aceita_travada';
+    public const SO_NA_ACEITA            = 'so_na_aceita';
+    public const RECEITA_INVALIDA        = 'receita_invalida';
+    public const ITEM_INVALIDO           = 'item_invalido';
+    public const ITEM_JA_MARCADO         = 'item_ja_marcado';
+    public const ITEM_NAO_MARCADO        = 'item_nao_marcado';
+    public const DATA_INVALIDA           = 'data_invalida';
+    public const OBSERVACAO_LONGA        = 'observacao_longa';
+    public const PASSAGEM_INCOMPLETA     = 'passagem_incompleta';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {

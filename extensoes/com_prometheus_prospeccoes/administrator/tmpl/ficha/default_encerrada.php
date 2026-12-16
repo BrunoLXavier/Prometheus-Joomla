@@ -10,13 +10,11 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
  * A prospecção encerrada (RN-72, mockup "Ficha encerrada"): no lugar do quadro, quando e como se encerrou, a decisão
- * da Coordenação, se houve, e o que ainda se faz; depois, as Observações, a única seção que se edita (decisão 6C).
+ * da Coordenação, se houve, e o que ainda se faz; depois vêm as Observações (default_observacoes).
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
-$decisao     = Rotulos::valor('decisao_coordenacao', (string) $this->item->decisao_aderencia);
-$observacoes = trim((string) $this->item->observacoes);
-$titulo      = Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_OBSERVACOES');
+$decisao = Rotulos::valor('decisao_coordenacao', (string) $this->item->decisao_aderencia);
 ?>
 <section class="card mb-3" aria-labelledby="prometheus-encerrada">
     <div class="card-body">
@@ -34,22 +32,5 @@ $titulo      = Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_OBSERVACOES');
             </p>
         <?php endif; ?>
         <p class="small mb-0"><?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ENCERRADA_TEXTO'); ?></p>
-    </div>
-</section>
-<section class="card" aria-labelledby="prometheus-observacoes">
-    <div class="card-body">
-        <h2 class="h5 d-flex flex-wrap align-items-center gap-2" id="prometheus-observacoes">
-            <span class="flex-fill"><?php echo $titulo; ?></span>
-            <?php if ($this->edita) : ?>
-                <button type="button" class="btn btn-sm btn-secondary"
-                    <?php echo $this->janela($this->secao('observacoes'), $titulo); ?>>
-                    <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_EDITAR'); ?>
-                </button>
-            <?php endif; ?>
-        </h2>
-        <p class="mb-0 text-break">
-            <?php echo $observacoes === '' ? Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_OBSERVACOES')
-                : nl2br($this->escape($observacoes)); ?>
-        </p>
     </div>
 </section>

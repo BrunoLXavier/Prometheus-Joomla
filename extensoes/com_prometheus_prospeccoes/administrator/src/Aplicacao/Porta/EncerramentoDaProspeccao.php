@@ -18,5 +18,5 @@ interface EncerramentoDaProspeccao
     /**
      * @return  array<string, mixed>  A causa, a data da decisão e as lições como estavam, para a auditoria.
      */
-    public function gravar(int $id, Encerramento $encerramento): array;
+    public function gravar(int $id, Encerramento $encerramento, int $usuarioId): array;
 }

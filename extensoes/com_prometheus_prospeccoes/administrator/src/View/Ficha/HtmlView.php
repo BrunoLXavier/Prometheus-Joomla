@@ -2,7 +2,6 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\View\Ficha;
 
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -11,7 +10,6 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
-use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Joomla\CMS\User\UserFactoryInterface;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\DatasDasEtapas;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
@@ -29,6 +27,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 class HtmlView extends BaseHtmlView
 {
     use JanelasDaFicha;
+    use JanelaDoHandoff;
     use OfertasDeOutrasExtensoes;
 
     /**
@@ -79,6 +78,16 @@ class HtmlView extends BaseHtmlView
     public bool $excecao = false;
 
     /**
+     * @var array{concluidoEm: string, itens: list<array{codigo: string, chave: string, descricao: string,
+     *            explicacao: string, cumprido: bool, feito: string, acao: string}>}|null
+     *      Na Aceita, o quadro da passagem à execução e do handoff (decisão 5C); null fora dela.
+     */
+    public ?array $aceita = null;
+
+    /** Se quem vê marca e desmarca o handoff desta prospecção (RN-40). */
+    public bool $podeHandoff = false;
+
+    /**
      * @var array{valor: string, decimal: string, minima: string, maxima: string, base: string, trilha: bool,
      *            criterios: array<string, array{naProspeccao: string, limite: string, atende: bool}>}|null
      *      O Valor e a trilha simplificada, calculados na leitura; null sem a moeda base.
@@ -115,20 +124,33 @@ class HtmlView extends BaseHtmlView
         $this->solucao    = $componente->solucaoNaTela()->doId($id);
         $this->getDocument()->getWebAssetManager()->useScript('joomla.dialog-autocreate');
 
+        $this->podeHandoff = $this->naAceita() && $componente->podeHandoff($id);
+
         if ($this->getLayout() !== 'default') {
             $this->prepararJanela();
             $this->titularALeituraComoPagina();
         } else {
-            $this->quadro  = $componente->quadro($id, $prospeccao['status']);
-            $abas          = $this->abasDasOutrasExtensoes($id);
-            $aviso         = fn (AbaDaFicha $aba) => str_starts_with($aba->chave, 'aviso_');
-            $this->avisos  = array_values(array_filter($abas, $aviso));
-            $this->abas    = array_values(array_filter($abas, fn (AbaDaFicha $aba) => !$aviso($aba)));
-            $this->delegar = $this->telaDeDelegar($id);
-            $this->addToolbar();
+            $this->prepararFicha($id);
         }
 
         parent::display($tpl);
+    }
+
+    /**
+     * A ficha inteira (layout default): o quadro da etapa ou, na Aceita, o da passagem à execução (decisão 5C), as
+     * abas e os avisos das outras extensões e a barra.
+     */
+    private function prepararFicha(int $id): void
+    {
+        $componente    = $this->componente();
+        $this->aceita  = $this->naAceita() ? $componente->aceitaNaTela()->quadro($id) : null;
+        $this->quadro  = $this->naAceita() ? [] : $componente->quadro($id, $this->prospeccao['status']);
+        $abas          = $this->abasDasOutrasExtensoes($id);
+        $aviso         = fn (AbaDaFicha $aba) => str_starts_with($aba->chave, 'aviso_');
+        $this->avisos  = array_values(array_filter($abas, $aviso));
+        $this->abas    = array_values(array_filter($abas, fn (AbaDaFicha $aba) => !$aviso($aba)));
+        $this->delegar = $this->telaDeDelegar($id);
+        $this->addToolbar();
     }
 
     /**
@@ -245,31 +267,6 @@ class HtmlView extends BaseHtmlView
         return Factory::getApplication()->bootComponent(ProspeccoesComponent::OPCAO);
     }
 
-    /**
-     * @return  list<AbaDaFicha>
-     */
-    private function abasDasOutrasExtensoes(int $id): array
-    {
-        $evento = new AbasDaFichaEvent(ProspeccoesComponent::CONTEXTO, $id);
-        $this->getDispatcher()->dispatch($evento->getName(), $evento);
-
-        return $evento->abas();
-    }
-
-    /**
-     * A condução se delega na Delegação, enquanto a prospecção não se encerra; o mesmo endereço serve ao "Escolher" do
-     * Líder no quadro. A tela confere a permissão de novo.
-     */
-    private function telaDeDelegar(int $id): string
-    {
-        $delegacao = 'com_prometheus_delegacao';
-        $pode      = ComponentHelper::isEnabled($delegacao)
-            && $this->getCurrentUser()->authorise('prometheus.delegar', $delegacao);
-
-        return $pode && !$this->encerrada()
-            ? 'index.php?option=' . $delegacao . '&view=delegar&prospeccao=' . $id : '';
-    }
-
     private function addToolbar(): void
     {
         Factory::getApplication()->getInput()->set('hidemainmenu', true);
@@ -292,6 +289,7 @@ class HtmlView extends BaseHtmlView
                 ->icon('icon-users');
         }
 
+        $this->botaoDoHandoff($documento->getToolbar());
         $documento->getToolbar()->linkButton('fechar', 'JTOOLBAR_CLOSE')
             ->url(Route::_('index.php?option=' . ProspeccoesComponent::OPCAO . '&view=prospeccoes', false))
             ->icon('icon-times');

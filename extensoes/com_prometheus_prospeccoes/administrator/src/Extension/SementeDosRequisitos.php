@@ -39,6 +39,17 @@ final class SementeDosRequisitos
     ];
 
     /**
+     * Requisito conferido de novo numa transição adiante (PEN-217): o valor por fonte, que se confere na saída de
+     * Definir fomento, volta a valer na saída para Aceita, porque a Solução técnica pode mudar o Valor nas etapas 5 e
+     * 6 e, na Aceita, o Comercial fica travado (sem ele a passagem à execução, RN-30, nunca completaria).
+     */
+    private const RECONFERIDOS = [
+        Etapas::EM_AVALIACAO . '>' . Etapas::ACEITA => [
+            RequisitosDoComercial::VALOR_POR_FONTE => 'comercial',
+        ],
+    ];
+
+    /**
      * Transição => requisito => o componente que o confere: o Líder com delegação aceita (C14) é da Delegação, e não
      * soma enquanto ela não estiver instalada (decisão 8A).
      */
@@ -67,23 +78,37 @@ final class SementeDosRequisitos
      */
     public function semear(array $semeados, array $transicoes): void
     {
-        $proprios = array_map(
-            fn (array $secoes) => array_fill_keys(array_keys($secoes), ProspeccoesComponent::OPCAO),
-            self::REQUISITOS
-        );
-
-        foreach (self::saidasSemConversao() as $transicao) {
-            $proprios[$transicao] = ($proprios[$transicao] ?? [])
-                + array_fill_keys(RequisitosDoEncerramento::DA_SAIDA_SEM_CONVERSAO, ProspeccoesComponent::OPCAO);
-        }
-
-        foreach (array_merge_recursive($proprios, self::REQUISITOS_DE_OUTROS) as $transicao => $requisitos) {
+        foreach (array_merge_recursive(self::proprios(), self::REQUISITOS_DE_OUTROS) as $transicao => $requisitos) {
             $this->semearRequisitos($semeados, $transicoes[$transicao] ?? 0, $transicao, $requisitos);
         }
 
         foreach (self::DISPENSAVEIS_PELA_TRILHA as $transicao => $codigos) {
             $this->marcarDispensaveis($semeados, $transicoes[$transicao] ?? 0, $transicao, $codigos);
         }
+    }
+
+    /**
+     * @return  array<string, array<string, string>>  Transição => requisito => as Prospecções: os de cada etapa, os
+     *                                                reconferidos adiante e os de toda saída sem conversão.
+     */
+    private static function proprios(): array
+    {
+        $proprios = array_map(
+            fn (array $secoes) => array_fill_keys(array_keys($secoes), ProspeccoesComponent::OPCAO),
+            self::REQUISITOS
+        );
+
+        foreach (self::RECONFERIDOS as $transicao => $requisitos) {
+            $proprios[$transicao] = ($proprios[$transicao] ?? [])
+                + array_fill_keys(array_keys($requisitos), ProspeccoesComponent::OPCAO);
+        }
+
+        foreach (self::saidasSemConversao() as $transicao) {
+            $proprios[$transicao] = ($proprios[$transicao] ?? [])
+                + array_fill_keys(RequisitosDoEncerramento::DA_SAIDA_SEM_CONVERSAO, ProspeccoesComponent::OPCAO);
+        }
+
+        return $proprios;
     }
 
     /**
