@@ -165,14 +165,14 @@ As prospecções encerradas antes da atualização mostram a causa principal com
 
 | Item | Resultado |
 | --- | --- |
-| Commit instalado e SHA-256 do pacote 1.3.0 | |
-| Cópia antes (banco e arquivos) | |
-| Atualização pela CLI (saída) | |
-| Comparação do núcleo com o Joomla oficial | |
-| Versões das extensões depois | |
-| Foto do banco antes e depois (o que mudou) | |
-| Transições novas no workflow e prospecções da 3a no mesmo status | |
-| Site e administração respondem; log sem erro | |
+| Commit instalado e SHA-256 do pacote 1.3.0 | `main` em `b9611e2` (PR 84); pacote montado no contêiner `joomla:6.2-php8.4-apache`, SHA-256 `d2fc492b165332df9999df0497041e0f2e20eee8533dcec60081ba9dfef7f1fd`, igual ao do repositório na primeira montagem (16/12/2026). |
+| Cópia antes (banco e arquivos) | `C:\Projetos\Prometheus-Joomla-copias\2026-12-16_0531`: `bd.sql` (termina em "-- Dump completed"), `site.tgz` (lido de volta sem erro), `foto-antes.tgz`, `foto-depois.tgz` e `saida-instalacao.txt`. |
+| Atualização pela CLI (saída) | "[OK] Extension installed successfully.", sem avisos; como www-data com `umask 022`, depois do `chown` do zip. |
+| Comparação do núcleo com o Joomla oficial | Joomla 6.2.0, soma oficial conferida: alterados 0, faltando 0, sobrando 0 ("núcleo intocado"); as 34 pastas de extensão ignoradas são as mesmas de antes. |
+| Versões das extensões depois | Pacote 1.3.0; Prospecções 1.4.0, Regras 1.4.0, Delegação 1.1.0, biblioteca 1.2.2 (reinstalada, id 285 → 286), Configuração 1.3.2, Auditoria 1.2.2, Empresas 1.3.2, Demandas 1.2.2, `plg_workflow_prometheus` 1.1.2, `tpl_prometheus_admin` 1.1.2; as outras sem mudança. Todas ligadas. |
+| Foto do banco antes e depois (o que mudou) | Por tabela, com `comm`: versões em `#__extensions` (11 linhas) e `#__schemas` (7); os 10 itens do menu de componentes recriados (ids 150–159); +10 transições e +10 ativos (outros 4 ativos só com `lft`/`rgt`); `prometheus.handoff` no ativo das Prospecções para os grupos 11, 15 e 22; +6 domínios e +44 valores; +4 parâmetros e +4 vigências; requisitos 12 → 51, com `dispensavel_pela_trilha` (os 12 antigos iguais, com 0); modelo do e-mail do ticket e as marcas `{TIPO}` nos 4 modelos da Delegação; marcas de semeado (+111 nas Prospecções, +1 na Delegação); índice da delegação aberta `(aberta_de, tipo)`; 31 colunas novas nulas na prospecção; 4 tabelas novas vazias. Nenhuma tabela sumiu; nenhuma outra linha mudou. |
+| Transições novas no workflow e prospecções da 3a no mesmo status | Workflow das Prospecções: 14 → 24 transições. A AL_XAVIER não tinha prospecção nenhuma antes nem depois (os dados da preparação se criam no passo de preparação deste roteiro). |
+| Site e administração respondem; log sem erro | `/` e `/administrator/` respondem 200; o log do contêiner desde a instalação não tem erro; os logs do Joomla não mudaram. |
 
 ## 5. Para você responder
 
