@@ -27,7 +27,7 @@ final class RegistrarFilaEsgotada
         string $tipo = Delegacao::CONDUCAO
     ): int {
         $prospeccao = ProspeccaoAberta::doTipo($this->portas->vizinhos->prospeccoes, $pedido->prospeccaoId, $tipo);
-        $area       = $this->area($pedido, $prospeccao['area']);
+        $area       = $this->area($pedido, $prospeccao['area'], $tipo);
         $fila       = $this->filas->de($area, $tipo, $prospeccao['liderId']);
 
         if (!$fila->esgotada()) {
@@ -64,10 +64,10 @@ final class RegistrarFilaEsgotada
      *
      * @throws  DelegacaoRecusada  SEM_AREA: nenhuma das duas.
      */
-    private function area(PedidoDeDelegacao $pedido, string $daProspeccao): string
+    private function area(PedidoDeDelegacao $pedido, string $daProspeccao, string $tipo): string
     {
         $area = $pedido->area !== '' ? $pedido->area : $daProspeccao;
 
-        return $area !== '' ? $area : throw new DelegacaoRecusada(DelegacaoRecusada::SEM_AREA);
+        return $area !== '' ? $area : throw new DelegacaoRecusada(DelegacaoRecusada::SEM_AREA, $tipo);
     }
 }

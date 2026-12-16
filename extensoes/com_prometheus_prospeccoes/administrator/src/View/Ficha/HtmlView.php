@@ -286,7 +286,7 @@ class HtmlView extends BaseHtmlView
         if ($this->delegar !== '') {
             $documento->getToolbar()->linkButton('delegar', $this->rotuloDeDelegar())
                 ->url(Route::_($this->delegar, false))
-                ->icon('icon-users');
+                ->icon('icon-users')->buttonClass('btn btn-primary');
         }
 
         $this->botaoDoHandoff($documento->getToolbar());

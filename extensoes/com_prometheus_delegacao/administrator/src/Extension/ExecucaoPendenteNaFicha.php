@@ -40,12 +40,12 @@ final class ExecucaoPendenteNaFicha
             'UTF-8'
         );
         $data       = HTMLHelper::_('date', (string) $pendente['delegado_em'], Text::_('DATE_FORMAT_LC4'));
-        $ver        = $usuario?->authorise('prometheus.delegar', DelegacaoComponent::OPCAO) ? [new AcaoDoRequisito(
+        $ver        = $usuario?->authorise('prometheus.delegar', DelegacaoComponent::OPCAO) ? [(new AcaoDoRequisito(
             self::RESPONSAVEL,
             'index.php?option=' . DelegacaoComponent::OPCAO . '&view=delegar&tipo=execucao&prospeccao=' . $prospeccao,
             Text::_('COM_PROMETHEUS_DELEGACAO_EXECUCAO_TITULO'),
             Text::_('COM_PROMETHEUS_DELEGACAO_VER_A_DELEGACAO')
-        )] : [];
+        ))->secundaria()] : [];
 
         return (new AbaDaFicha('delegacao_execucao', 'COM_PROMETHEUS_DELEGACAO_EXECUCAO_TITULO', 0, ''))
             ->comAcoes($ver)

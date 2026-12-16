@@ -42,6 +42,7 @@ final class Mensagens
     /** Na execução, as recusas que citam a fila, a carga ou o limite da execução. */
     private const CHAVES_DA_EXECUCAO = [
         DelegacaoRecusada::FORA_DA_FILA       => 'COM_PROMETHEUS_DELEGACAO_ERRO_FORA_DA_FILA_EXECUCAO',
+        DelegacaoRecusada::SEM_AREA           => 'COM_PROMETHEUS_DELEGACAO_ERRO_SEM_AREA_EXECUCAO',
         DelegacaoRecusada::SEM_LIMITE         => 'COM_PROMETHEUS_DELEGACAO_ERRO_SEM_LIMITE_EXECUCAO',
         DelegacaoRecusada::PENDENTE_EXISTENTE => 'COM_PROMETHEUS_DELEGACAO_ERRO_PENDENTE_EXISTENTE_EXECUCAO',
     ];

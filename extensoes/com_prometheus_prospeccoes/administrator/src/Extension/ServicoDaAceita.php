@@ -56,8 +56,9 @@ trait ServicoDaAceita
             return false;
         }
 
-        // O Administrador marca em todas, com ou sem o registro: a regra "só nas suas" é só do Líder.
-        if ($usuario->authorise('core.admin')) {
+        // O Administrador (core.admin no componente, como o pacote o concede) marca em todas, com ou sem o registro:
+        // a regra "só nas suas" é só do Líder.
+        if ($usuario->authorise('core.admin', self::OPCAO)) {
             return true;
         }
 

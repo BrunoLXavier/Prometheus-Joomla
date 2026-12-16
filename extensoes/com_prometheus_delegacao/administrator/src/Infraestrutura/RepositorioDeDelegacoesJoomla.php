@@ -71,7 +71,7 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
             $this->db->insertObject(Tabelas::DELEGACOES, $objeto, 'id');
         } catch (\RuntimeException $erro) {
             throw $erro->getCode() === self::CHAVE_REPETIDA
-                ? new DelegacaoRecusada(DelegacaoRecusada::PENDENTE_EXISTENTE)
+                ? new DelegacaoRecusada(DelegacaoRecusada::PENDENTE_EXISTENTE, (string) $objeto->tipo)
                 : $erro;
         }
 
