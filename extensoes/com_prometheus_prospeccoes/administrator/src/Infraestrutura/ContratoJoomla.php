@@ -4,8 +4,10 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Infraestrutura;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Valor\Dinheiro;
+use Prometheus\Biblioteca\Valor\Situacao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\ContratoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\PassagemAExecucao;
 
@@ -125,6 +127,45 @@ final class ContratoJoomla implements ContratoDaProspeccao
             'data_delegacao_execucao' => $data,
         ];
         $this->db->updateObject(Tabelas::PROSPECCOES, $linha, 'id');
+    }
+
+    /**
+     * @param   list<int>  $ids       Os colaboradores.
+     * @param   list<int>  $estagios  Os estágios da Aceita no workflow.
+     *
+     * @return  array<int, int>  Colaborador => prospecções ativas na Aceita de que é o responsável pela execução
+     *                           (RN-35; até haver o cadastro de projetos, cada uma conta como um projeto executado).
+     */
+    public function cargaDeExecucao(array $ids, array $estagios): array
+    {
+        $carga = array_fill_keys($ids, 0);
+
+        if ($ids === [] || $estagios === []) {
+            return $carga;
+        }
+
+        $db       = $this->db;
+        $contexto = Contexto::PROSPECCOES_PROSPECCAO;
+        $ativo    = Situacao::Ativo->value;
+        $linhas   = $db->setQuery(
+            $db->createQuery()
+                ->select([$db->quoteName('p.responsavel_execucao_id'), 'COUNT(*) AS ' . $db->quoteName('quantas')])
+                ->from($db->quoteName(Tabelas::PROSPECCOES, 'p'))
+                ->join('INNER', $db->quoteName('#__workflow_associations', 'a'), $db->quoteName('a.item_id') . ' = '
+                    . $db->quoteName('p.id') . ' AND ' . $db->quoteName('a.extension') . ' = :contexto')
+                ->whereIn($db->quoteName('p.responsavel_execucao_id'), $ids)
+                ->whereIn($db->quoteName('a.stage_id'), $estagios)
+                ->where($db->quoteName('p.situacao') . ' = :ativo')
+                ->bind(':contexto', $contexto)
+                ->bind(':ativo', $ativo)
+                ->group($db->quoteName('p.responsavel_execucao_id'))
+        )->loadObjectList();
+
+        foreach ($linhas as $linha) {
+            $carga[(int) $linha->responsavel_execucao_id] = (int) $linha->quantas;
+        }
+
+        return $carga;
     }
 
     /**
