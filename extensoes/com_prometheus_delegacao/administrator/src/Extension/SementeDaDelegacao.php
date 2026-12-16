@@ -2,14 +2,12 @@
 
 namespace Prometheus\Component\Delegacao\Administrator\Extension;
 
-use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
-use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
+use Prometheus\Biblioteca\Joomla\Email\ModeloDoComMails;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 use Prometheus\Component\Configuracao\Administrator\Extension\ItemDaSemente;
 use Prometheus\Component\Delegacao\Administrator\Infraestrutura\AvisosPorEmail;
@@ -96,55 +94,10 @@ final class SementeDaDelegacao
 
         foreach (self::MODELOS as $modelo => $chaves) {
             if (!isset($this->semeados['email:' . $modelo])) {
-                $this->modelo($modelo, $chaves);
+                (new ModeloDoComMails($this->db))
+                    ->garantir(DelegacaoComponent::OPCAO, $modelo, $chaves, AvisosPorEmail::MARCAS[$modelo]);
                 $this->marcas->marcar(['email:' . $modelo]);
             }
-        }
-    }
-
-    /**
-     * O modelo padrão (sem idioma), com as chaves do .ini: o com_mails as traduz no idioma de quem recebe. Grava pelo
-     * modelo do próprio com_mails, o caminho que o núcleo indica no lugar do MailTemplate::createTemplate().
-     *
-     * @param   array{0: string, 1: string}  $chaves  Assunto e corpo.
-     *
-     * @throws  \RuntimeException  O com_mails recusou a gravação.
-     */
-    private function modelo(string $modelo, array $chaves): void
-    {
-        $db     = $this->db;
-        $existe = (int) $db->setQuery(
-            $db->createQuery()
-                ->select('COUNT(*)')
-                ->from($db->quoteName('#__mail_templates'))
-                ->where($db->quoteName('template_id') . ' = :modelo')
-                ->bind(':modelo', $modelo, ParameterType::STRING)
-        )->loadResult();
-
-        if ($existe > 0) {
-            return;
-        }
-
-        $mails = Factory::getApplication()->bootComponent('com_mails');
-
-        if (!$mails instanceof MVCFactoryServiceInterface) {
-            throw new \RuntimeException(DelegacaoComponent::OPCAO . ': o com_mails não respondeu');
-        }
-
-        $model  = $mails->getMVCFactory()->createModel('Template', 'Administrator', ['ignore_request' => true]);
-        $gravou = $model instanceof AdminModel && $model->save([
-            'template_id' => $modelo,
-            'extension'   => DelegacaoComponent::OPCAO,
-            'language'    => '',
-            'subject'     => $chaves[0],
-            'body'        => $chaves[1],
-            'htmlbody'    => '',
-            'attachments' => '',
-            'params'      => json_encode(['tags' => AvisosPorEmail::MARCAS[$modelo]]),
-        ]);
-
-        if (!$gravou) {
-            throw new \RuntimeException(DelegacaoComponent::OPCAO . ': o modelo de e-mail ' . $modelo . ' não gravou');
         }
     }
 

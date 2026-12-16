@@ -4,20 +4,18 @@ namespace Prometheus\Component\Delegacao\Administrator\Infraestrutura;
 
 use Joomla\Application\ApplicationEvents;
 use Joomla\CMS\Application\CMSWebApplicationInterface;
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Log\Log;
-use Joomla\CMS\Mail\MailerFactoryInterface;
-use Joomla\CMS\Mail\MailTemplate;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
+use Prometheus\Biblioteca\Joomla\Email\EmailNoIdioma;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Delegacao\Administrator\Aplicacao\Porta\AvisosDaDelegacao;
 use Prometheus\Component\Delegacao\Administrator\Dominio\Delegacao;
+use Prometheus\Component\Delegacao\Administrator\Extension\DelegacaoComponent;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesService;
 
@@ -133,29 +131,12 @@ final class AvisosPorEmail implements AvisosDaDelegacao
      */
     private function enviar(string $modelo, int $usuarioId, array $marcas): void
     {
-        $usuario = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($usuarioId);
-
-        if ((int) $usuario->id === 0 || (int) $usuario->block === 1 || $usuario->email === '') {
-            return;
-        }
-
-        $idioma = (string) $usuario->getParam(
-            'admin_language',
-            ComponentHelper::getParams('com_languages')->get('administrator', 'pt-BR')
-        );
-        $email  = new MailTemplate(
-            $modelo,
-            $idioma ?: 'pt-BR',
-            Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer(),
-            new IdiomaDoEmail(Factory::getContainer()->get(LanguageFactoryInterface::class)),
-            $this->db
-        );
         // A área no idioma de quem recebe, como o resto do e-mail.
-        $marcas['area'] = Fontes::dosCampos()?->rotulo('area', $marcas['area'], $idioma ?: 'pt-BR') ?? $marcas['area'];
-        $email->addTemplateData(['nome' => $usuario->name] + $marcas);
-        $email->addRecipient($usuario->email, $usuario->name);
+        $noIdioma = fn (string $idioma) => ['area' => Fontes::dosCampos()?->rotulo('area', $marcas['area'], $idioma)
+            ?? $marcas['area']] + $marcas;
+        $saiu     = (new EmailNoIdioma($this->db))->enviar(DelegacaoComponent::OPCAO, $modelo, $usuarioId, $noIdioma);
 
-        if (!$email->send()) {
+        if ($saiu === false) {
             $this->registrar(0, $modelo . ': não enviado a ' . $usuarioId);
         }
     }
