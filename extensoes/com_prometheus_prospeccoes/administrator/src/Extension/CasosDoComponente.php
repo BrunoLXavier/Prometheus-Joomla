@@ -118,11 +118,16 @@ final class CasosDoComponente
         return new RepositorioDeProspeccoesJoomla($this->db, new EmpresasJoomla(), $this->estagios);
     }
 
+    public function fluxo(): FluxoJoomla
+    {
+        return new FluxoJoomla($this->db, $this->estagios);
+    }
+
     private function portas(): PortasDaProspeccao
     {
         return new PortasDaProspeccao(
             $this->repositorio(),
-            new FluxoJoomla($this->db, $this->estagios),
+            $this->fluxo(),
             new VizinhosDaProspeccao(
                 new DispensasJoomla(),
                 new EmpresasJoomla(),

@@ -5,8 +5,10 @@ namespace Prometheus\Component\Prospeccoes\Administrator\View;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
+use Prometheus\Biblioteca\Valor\Moeda;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -37,7 +39,10 @@ final class DadosDaSolucaoTecnica
                 'COM_PROMETHEUS_PROSPECCOES_CAMPO_VALOR_LABEL',
                 DadosDaProspeccao::texto($valor ?: Text::_('COM_PROMETHEUS_PROSPECCOES_VALOR_A_CALCULAR')),
             ],
-            ['COM_PROMETHEUS_PROSPECCOES_CAMPO_PRAZO_MESES_LABEL', DadosDaProspeccao::texto((string) $item->prazo_meses)],
+            [
+                'COM_PROMETHEUS_PROSPECCOES_CAMPO_PRAZO_MESES_LABEL',
+                DadosDaProspeccao::texto((string) $item->prazo_meses),
+            ],
             [
                 'COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_FORMAL_LABEL',
                 DadosDaProspeccao::data($item->data_apresentacao_formal),
@@ -50,7 +55,8 @@ final class DadosDaSolucaoTecnica
     }
 
     /**
-     * O dinheiro como gravado: a moeda e o valor no formato do idioma e, fora da moeda base, a cotação e a data dela.
+     * O dinheiro como gravado: o símbolo da moeda e o valor no formato do idioma e, fora da moeda base, a cotação e a
+     * data dela.
      *
      * @param   mixed  $partes  As partes do DinheiroField, como o modelo as lê.
      */
@@ -60,15 +66,13 @@ final class DadosDaSolucaoTecnica
             return DadosDaProspeccao::texto('');
         }
 
-        $fonte = Fontes::dosCampos();
-
         try {
-            $casas = $fonte?->moeda($partes['moeda'])->casas ?? 2;
-        } catch (\DomainException) {
-            $casas = 2;
+            $moeda = Fontes::dosCampos()?->moeda($partes['moeda']) ?? new Moeda($partes['moeda'], 2);
+        } catch (\DomainException | \InvalidArgumentException) {
+            return DadosDaProspeccao::texto($partes['moeda'] . ' ' . $partes['valor']);
         }
 
-        $texto = $partes['moeda'] . ' ' . NumeroNoIdioma::paraTela($partes['valor'], $casas);
+        $texto = DinheiroNaTela::formatar($partes['valor'], $moeda);
 
         if ($partes['cotacao'] !== '') {
             $texto = Text::sprintf(

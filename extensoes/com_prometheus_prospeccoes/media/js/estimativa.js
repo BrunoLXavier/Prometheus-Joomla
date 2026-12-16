@@ -53,7 +53,7 @@
       const inteiro = texto.slice(0, texto.length - opcoes.casas).replace(/\B(?=(\d{3})+(?!\d))/g, opcoes.milhar);
       const fracao = opcoes.casas > 0 ? opcoes.decimal + texto.slice(-opcoes.casas) : '';
 
-      return `${opcoes.base} ${inteiro}${fracao}`;
+      return `${opcoes.simbolo} ${inteiro}${fracao}`;
     };
 
     const recalcular = () => {

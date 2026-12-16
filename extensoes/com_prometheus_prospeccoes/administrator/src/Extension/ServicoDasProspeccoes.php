@@ -15,6 +15,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Qualificacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RegistroDaApresentacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PosseTemporaria;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\SolucaoTecnicaJoomla;
 
@@ -120,11 +121,22 @@ trait ServicoDasProspeccoes
     }
 
     /**
-     * Se a prospecção atende agora os critérios da trilha simplificada (RN-67), calculada na leitura.
+     * Se a trilha simplificada dispensa agora a visita e os ambientes (RN-67): a prospecção atende os critérios,
+     * calculados na leitura, e o requisito tem nas Regras a marca "dispensável pela trilha", como no quadro.
      */
-    public function naTrilhaSimplificada(int $id): bool
+    public function visitaDispensadaPelaTrilha(int $id): bool
     {
-        return (bool) (new SolucaoTecnicaJoomla())->doId($id)?->trilha->atende();
+        if (!(new SolucaoTecnicaJoomla())->doId($id)?->trilha->atende()) {
+            return false;
+        }
+
+        $transicao = $this->casos()->fluxo()->transicaoDoQuadro(Etapas::APRESENTACAO, Etapas::DEMANDAS_IDENTIFICADAS);
+
+        return \in_array(
+            RequisitosDaApresentacao::VISITA_E_AMBIENTES,
+            RequisitosDasTransicoes::dispensaveisPelaTrilha($transicao ?? 0),
+            true
+        );
     }
 
     /**

@@ -6,6 +6,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Biblioteca\Joomla\Mvc\FichaSoLeitura;
@@ -132,7 +133,7 @@ class HtmlView extends BaseHtmlView
             return;
         }
 
-        if ($this->componente()->naTrilhaSimplificada((int) ($this->item->id ?? 0))) {
+        if ($this->componente()->visitaDispensadaPelaTrilha((int) ($this->item->id ?? 0))) {
             $form->setFieldAttribute('data_visita', 'required', 'false');
             $form->setFieldAttribute('ambientes_visitados', 'required', 'false');
         } else {
@@ -157,11 +158,7 @@ class HtmlView extends BaseHtmlView
             : $tela['valor'];
         $form->setValue('valor_calculado', null, $valor);
 
-        try {
-            $base = Fontes::dosCampos()?->moedaBase();
-        } catch (\DomainException) {
-            $base = null;
-        }
+        $base = Fontes::moedaBase();
 
         if ($base === null || $this->soLeitura) {
             return;
@@ -171,6 +168,7 @@ class HtmlView extends BaseHtmlView
         $documento = $this->getDocument();
         $documento->addScriptOptions('prometheus.valor', [
             'base'      => $base->codigoIso,
+            'simbolo'   => DinheiroNaTela::simbolo($base),
             'casas'     => $base->casas,
             'decimal'   => $decimal,
             'milhar'    => $milhar,

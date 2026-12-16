@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Infraestrutura;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Joomla\Campo\DinheiroField;
@@ -60,12 +61,7 @@ final class SolucaoTecnicaJoomla
     public function daLinha(object $linha): ?SolucaoTecnica
     {
         $fonte = Fontes::dosCampos();
-
-        try {
-            $base = $fonte?->moedaBase();
-        } catch (\DomainException) {
-            $base = null;
-        }
+        $base  = Fontes::moedaBase();
 
         if ($fonte === null || $base === null) {
             return null;
@@ -118,7 +114,11 @@ final class SolucaoTecnicaJoomla
             );
 
             return Dinheiro::fromString((string) $valor, $moeda, $cotacao);
-        } catch (\Exception) {
+        } catch (\Exception $e) {
+            // Sem a faixa, o Valor fica a calcular e a faixa invertida não se confere: o log diz por quê.
+            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+            Log::add('faixa ' . $campo . ': ' . $e::class . ': ' . $e->getMessage(), Log::WARNING, 'prometheus');
+
             return null;
         }
     }

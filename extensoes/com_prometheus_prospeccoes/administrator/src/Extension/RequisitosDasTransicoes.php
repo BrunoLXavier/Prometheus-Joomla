@@ -90,7 +90,7 @@ final class RequisitosDasTransicoes
     /**
      * @return  list<string>  Os requisitos da transição com a marca "dispensável pela trilha"; nenhum sem as Regras.
      */
-    private static function dispensaveisPelaTrilha(int $transicao): array
+    public static function dispensaveisPelaTrilha(int $transicao): array
     {
         $regras = ComponentHelper::isEnabled('com_prometheus_regras')
             ? Factory::getApplication()->bootComponent('com_prometheus_regras') : null;

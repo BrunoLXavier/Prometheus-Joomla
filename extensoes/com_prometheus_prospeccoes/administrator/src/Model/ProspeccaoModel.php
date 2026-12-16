@@ -145,7 +145,7 @@ class ProspeccaoModel extends ModeloDeFicha
         $formato = (string) ($data['formato_apresentacao'] ?? '');
         $id      = (int) ($data['id'] ?? 0);
 
-        if (!$this->componente()->formatoPresencial($formato) || $this->componente()->naTrilhaSimplificada($id)) {
+        if (!$this->componente()->formatoPresencial($formato) || $this->componente()->visitaDispensadaPelaTrilha($id)) {
             foreach (['data_visita', 'ambientes_visitados'] as $campo) {
                 $form->setFieldAttribute($campo, 'required', 'false');
             }
@@ -252,11 +252,7 @@ class ProspeccaoModel extends ModeloDeFicha
      */
     private function moedaBase(): string
     {
-        try {
-            return Fontes::dosCampos()?->moedaBase()->codigoIso ?? '';
-        } catch (\DomainException) {
-            return '';
-        }
+        return Fontes::moedaBase()->codigoIso ?? '';
     }
 
     private function componente(): ProspeccoesComponent

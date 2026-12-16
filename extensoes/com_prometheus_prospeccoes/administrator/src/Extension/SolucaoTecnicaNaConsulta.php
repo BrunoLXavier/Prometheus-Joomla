@@ -43,11 +43,7 @@ final class SolucaoTecnicaNaConsulta
      */
     public function valor(): string
     {
-        try {
-            $base = Fontes::dosCampos()?->moedaBase();
-        } catch (\DomainException) {
-            $base = null;
-        }
+        $base = Fontes::moedaBase();
 
         if ($base === null) {
             return 'NULL';
@@ -73,7 +69,7 @@ final class SolucaoTecnicaNaConsulta
 
         $db     = $this->db;
         $limite = (string) $maximo;
-        $base   = (string) Fontes::dosCampos()?->moedaBase()->codigoIso;
+        $base   = (string) Fontes::moedaBase()?->codigoIso;
 
         return 'COALESCE(' . $valor . ' < ' . $limite
             . ' AND ' . $this->faixa('faixa_maxima', $base) . ' < ' . $limite

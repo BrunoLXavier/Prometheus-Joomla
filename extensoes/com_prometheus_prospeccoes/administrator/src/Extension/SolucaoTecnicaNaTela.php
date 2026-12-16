@@ -4,8 +4,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
-use Prometheus\Biblioteca\Valor\Moeda;
+use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica as Requisitos;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\SolucaoTecnica;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\TrilhaSimplificada as Trilha;
@@ -18,7 +17,7 @@ use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
  * O Valor da prospecção e a trilha simplificada para a tela (a visão não usa o domínio): o dinheiro na moeda base,
- * com o código ISO e o número no formato do idioma, e os critérios da trilha com o valor na prospecção e o limite.
+ * no formato único da biblioteca (DinheiroNaTela), e os critérios da trilha com o valor na prospecção e o limite.
  */
 final class SolucaoTecnicaNaTela
 {
@@ -49,7 +48,7 @@ final class SolucaoTecnicaNaTela
         $valor   = $solucao?->valor();
 
         return [
-            'valor'  => $valor === null ? '' : self::dinheiro($valor->valor, $valor->base),
+            'valor'  => $valor === null ? '' : DinheiroNaTela::formatar($valor->valor, $valor->base),
             'trilha' => (bool) $solucao?->trilha->atende(),
         ];
     }
@@ -73,8 +72,8 @@ final class SolucaoTecnicaNaTela
         if ($solucao->estimativa->completa() && $faixa->minima !== null && $faixa->maxima !== null) {
             $feitos[Requisitos::ESTIMATIVA_RAPIDA] = Text::sprintf(
                 'COM_PROMETHEUS_PROSPECCOES_FEITO_ESTIMATIVA_RAPIDA',
-                self::dinheiro($faixa->minima, $faixa->base),
-                self::dinheiro($faixa->maxima, $faixa->base),
+                DinheiroNaTela::formatar($faixa->minima, $faixa->base),
+                DinheiroNaTela::formatar($faixa->maxima, $faixa->base),
                 $prazo
             );
         }
@@ -96,15 +95,6 @@ final class SolucaoTecnicaNaTela
     }
 
     /**
-     * @return  string  "BRL 450.000,00": o código ISO e o número no formato do idioma, nas casas da moeda; ''
-     *                  sem valor.
-     */
-    public static function dinheiro(?string $valor, Moeda $moeda): string
-    {
-        return $valor === null ? '' : $moeda->codigoIso . ' ' . NumeroNoIdioma::paraTela($valor, $moeda->casas);
-    }
-
-    /**
      * @return  array{valor: string, minima: string, maxima: string, base: string, trilha: bool,
      *                criterios: array<string, array{naProspeccao: string, limite: string, atende: bool}>}
      */
@@ -122,9 +112,9 @@ final class SolucaoTecnicaNaTela
         }
 
         return [
-            'valor'     => self::dinheiro($valor->valor, $valor->base),
-            'minima'    => self::dinheiro($valor->minima, $valor->base),
-            'maxima'    => self::dinheiro($valor->maxima, $valor->base),
+            'valor'     => DinheiroNaTela::formatar($valor->valor, $valor->base),
+            'minima'    => DinheiroNaTela::formatar($valor->minima, $valor->base),
+            'maxima'    => DinheiroNaTela::formatar($valor->maxima, $valor->base),
             'base'      => $valor->base->codigoIso,
             'trilha'    => $trilha->atende(),
             'criterios' => $criterios,
@@ -149,8 +139,8 @@ final class SolucaoTecnicaNaTela
             Trilha::VALOR                   => $valor->valor === null || $valor->maxima === null ? $semDado
                 : Text::sprintf(
                     'COM_PROMETHEUS_PROSPECCOES_TRILHA_VALOR_E_FAIXA',
-                    self::dinheiro($valor->valor, $valor->base),
-                    self::dinheiro($valor->maxima, $valor->base)
+                    DinheiroNaTela::formatar($valor->valor, $valor->base),
+                    DinheiroNaTela::formatar($valor->maxima, $valor->base)
                 ),
             Trilha::CONTRATACAO             => $trilha->contratacao === '' ? $semDado
                 : (Rotulos::valor('modelo_contratacao', $trilha->contratacao) ?: $trilha->contratacao),
@@ -170,7 +160,7 @@ final class SolucaoTecnicaNaTela
         return [
             Trilha::VALOR                   => $trilha->valorMaximo === null ? $semLimite : Text::sprintf(
                 'COM_PROMETHEUS_PROSPECCOES_TRILHA_ABAIXO_DE',
-                self::dinheiro($trilha->valorMaximo, $trilha->valor->base)
+                DinheiroNaTela::formatar($trilha->valorMaximo, $trilha->valor->base)
             ),
             Trilha::CONTRATACAO             => Text::_('COM_PROMETHEUS_PROSPECCOES_TRILHA_CONTRATACAO_DIRETA'),
             Trilha::PROPRIEDADE_INTELECTUAL => Text::_('COM_PROMETHEUS_PROSPECCOES_TRILHA_SEM_PI'),
