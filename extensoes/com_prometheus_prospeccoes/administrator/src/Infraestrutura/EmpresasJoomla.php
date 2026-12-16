@@ -65,6 +65,14 @@ final class EmpresasJoomla implements EmpresasDaProspeccao
         return $empresa === null ? [] : (array) $this->servico()?->daRaiz($empresa['raiz']);
     }
 
+    /**
+     * @return  list<int>  As empresas da raiz do CNPJ, ativas e inativas; vazia sem as Empresas.
+     */
+    public function daRaiz(string $raiz): array
+    {
+        return (array) $this->servico()?->daRaiz($raiz);
+    }
+
     private function servico(): ?EmpresasService
     {
         if (!ComponentHelper::isEnabled(self::OPCAO)) {
