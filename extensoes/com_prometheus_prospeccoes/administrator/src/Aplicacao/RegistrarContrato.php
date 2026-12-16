@@ -7,7 +7,6 @@ use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Biblioteca\Valor\Dinheiro;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\ContratoDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\DataDaDecisao;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 
 /**
@@ -32,12 +31,7 @@ final class RegistrarContrato
      */
     public function executar(int $id, array $linhas, int $usuarioId): void
     {
-        $status = $this->portas->prospeccoes->travar($id)
-            ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
-
-        if ($status !== Etapas::ACEITA) {
-            throw new ProspeccaoRecusada(ProspeccaoRecusada::SO_NA_ACEITA);
-        }
+        $this->portas->travarAceita($id);
 
         $passagem = $this->contrato->passagem($id) ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
         DataDaDecisao::conferir($passagem->dataAssinatura, $this->portas->trilha->relogio->agora());

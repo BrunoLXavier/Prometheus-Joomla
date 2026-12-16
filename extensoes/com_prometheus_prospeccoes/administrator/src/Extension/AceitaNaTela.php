@@ -119,30 +119,6 @@ final class AceitaNaTela
     }
 
     /**
-     * @param   list<int>  $estagios  Os estágios da Aceita.
-     *
-     * @return  list<int>  As prospecções Aceitas com o handoff por concluir, que continuam nas listas de trabalho.
-     */
-    public function semHandoffConcluido(array $estagios): array
-    {
-        $db       = $this->db;
-        $contexto = ProspeccoesComponent::CONTEXTO;
-        $aceitas  = $estagios === [] ? [] : $db->setQuery(
-            $db->createQuery()
-                ->select($db->quoteName('item_id'))
-                ->from($db->quoteName('#__workflow_associations'))
-                ->where($db->quoteName('extension') . ' = :contexto')
-                ->whereIn($db->quoteName('stage_id'), $estagios)
-                ->bind(':contexto', $contexto)
-        )->loadColumn();
-
-        return array_values(array_filter(
-            array_map('intval', $aceitas),
-            fn (int $id) => !($this->handoff($id)?->concluido() ?? true)
-        ));
-    }
-
-    /**
      * @return  string|null  O valor final na moeda base, com ponto decimal, para a soma das receitas ao digitar.
      */
     public function valorFinalNaBase(int $id): ?string

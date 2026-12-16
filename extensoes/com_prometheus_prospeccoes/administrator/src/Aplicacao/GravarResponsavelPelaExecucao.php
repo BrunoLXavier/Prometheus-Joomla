@@ -18,8 +18,7 @@ final class GravarResponsavelPelaExecucao
     public function __construct(
         private readonly ContratoDaProspeccao $contrato,
         private readonly PortasDaProspeccao $portas,
-        private readonly Bloqueio $bloqueio,
-        private readonly MarcarItemDoHandoff $marcar
+        private readonly Bloqueio $bloqueio
     ) {
     }
 
@@ -44,7 +43,7 @@ final class GravarResponsavelPelaExecucao
         $this->bloqueio->exigir($this->portas->trilha->contexto, $id, $usuarioId);
 
         $this->portas->trilha->transacao->executar(function () use ($id, $colaboradorId, $data, $usuarioId): void {
-            $this->marcar->naAceita($id);
+            $this->portas->travarAceita($id);
 
             if (!$this->contrato->passagem($id)?->completa()) {
                 throw new ProspeccaoRecusada(ProspeccaoRecusada::PASSAGEM_INCOMPLETA);

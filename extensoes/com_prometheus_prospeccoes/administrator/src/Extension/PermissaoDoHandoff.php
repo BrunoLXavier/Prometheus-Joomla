@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
 use Joomla\CMS\Access\Rules;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Asset;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
@@ -48,9 +49,21 @@ final class PermissaoDoHandoff
         $grupos = (new RegistroDaInstalacao($db, 'pkg_prometheus'))->feito['grupos'];
         $ids    = array_values(array_filter(array_map(fn (string $c) => (int) ($grupos[$c] ?? 0), self::GRUPOS)));
 
-        if (\count($ids) === \count(self::GRUPOS)) {
-            (new PermissoesDoAtivo($db))->conceder(ProspeccoesComponent::OPCAO, [self::ACAO => $ids]);
-            $marcas->marcar([self::MARCA]);
+        if (\count($ids) !== \count(self::GRUPOS)) {
+            // Sem anotar: a instalação seguinte tenta de novo. Sem grupo nenhum é a instalação limpa (a ACL do pacote
+            // concede); com parte deles, um perfil sumiu do registro.
+            if ($ids !== []) {
+                Log::add(
+                    self::ACAO . ': perfil fora do registro da instalação, ação não concedida',
+                    Log::WARNING,
+                    'prometheus'
+                );
+            }
+
+            return;
         }
+
+        (new PermissoesDoAtivo($db))->conceder(ProspeccoesComponent::OPCAO, [self::ACAO => $ids]);
+        $marcas->marcar([self::MARCA]);
     }
 }

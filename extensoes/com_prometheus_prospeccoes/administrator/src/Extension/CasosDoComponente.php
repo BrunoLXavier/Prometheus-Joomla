@@ -144,8 +144,7 @@ final class CasosDoComponente
         return new DesmarcarItemDoHandoff(
             new HandoffJoomla($this->db),
             $this->portas(),
-            $this->bloqueio(),
-            $this->marcarItemDoHandoff()
+            $this->bloqueio()
         );
     }
 
@@ -154,8 +153,7 @@ final class CasosDoComponente
         return new GravarResponsavelPelaExecucao(
             new ContratoJoomla($this->db),
             $this->portas(),
-            $this->bloqueio(),
-            $this->marcarItemDoHandoff()
+            $this->bloqueio()
         );
     }
 

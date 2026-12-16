@@ -19,8 +19,7 @@ final class DesmarcarItemDoHandoff
     public function __construct(
         private readonly HandoffDaProspeccao $handoff,
         private readonly PortasDaProspeccao $portas,
-        private readonly Bloqueio $bloqueio,
-        private readonly MarcarItemDoHandoff $marcar
+        private readonly Bloqueio $bloqueio
     ) {
     }
 
@@ -32,7 +31,7 @@ final class DesmarcarItemDoHandoff
         $this->bloqueio->exigir($this->portas->trilha->contexto, $id, $usuarioId);
 
         $this->portas->trilha->transacao->executar(function () use ($id, $item, $motivo, $usuarioId): void {
-            $this->marcar->naAceita($id);
+            $this->portas->travarAceita($id);
 
             $marca = $this->handoff->marcas($id)[$item]
                 ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::ITEM_NAO_MARCADO);

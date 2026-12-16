@@ -7,7 +7,6 @@ use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Biblioteca\Bloqueio\Bloqueio;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\HandoffDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\DataDaDecisao;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Handoff;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 
@@ -70,7 +69,7 @@ final class MarcarItemDoHandoff
      */
     private function gravar(int $id, string $item, array $linha): void
     {
-        $this->naAceita($id);
+        $this->portas->travarAceita($id);
 
         if (isset($this->handoff->marcas($id)[$item])) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::ITEM_JA_MARCADO);
@@ -90,21 +89,6 @@ final class MarcarItemDoHandoff
                         'handoff_observacao' => $linha['observacao']]
                 )
         );
-    }
-
-    /**
-     * Trava a prospecção e confere que está Aceita (RN-72: o handoff só existe nela).
-     *
-     * @throws  ProspeccaoRecusada  Inexistente ou fora da Aceita.
-     */
-    public function naAceita(int $id): void
-    {
-        $status = $this->portas->prospeccoes->travar($id)
-            ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
-
-        if ($status !== Etapas::ACEITA) {
-            throw new ProspeccaoRecusada(ProspeccaoRecusada::SO_NA_ACEITA);
-        }
     }
 
     /**

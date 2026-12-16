@@ -4,6 +4,8 @@ namespace Prometheus\Component\Prospeccoes\Administrator\View\Ficha;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Joomla\CMS\Toolbar\Toolbar;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao\SugestoesDaJanela;
 
@@ -31,6 +33,26 @@ trait JanelaDoHandoff
     {
         // A Aceita é o único status final com conversão.
         return $this->encerrada() && !\in_array($this->prospeccao['status'], ProspeccoesComponent::SEM_CONVERSAO, true);
+    }
+
+    /**
+     * Na Aceita, o botão Handoff na barra (mockup "Ficha: Aceita"): quem marca, marca na janela; os outros só a veem.
+     */
+    private function botaoDoHandoff(Toolbar $barra): void
+    {
+        if (!$this->naAceita()) {
+            return;
+        }
+
+        $barra->popupButton('handoff', 'COM_PROMETHEUS_PROSPECCOES_HANDOFF')
+            ->popupType('iframe')
+            ->url(Route::_($this->pagina('handoff') . '&tmpl=component', false))
+            ->textHeader(Text::sprintf(
+                'COM_PROMETHEUS_PROSPECCOES_JANELA_HANDOFF',
+                $this->prospeccao['identificacao']
+            ))
+            ->icon('icon-tasks')
+            ->attributes(['data-close-on-message' => '', 'data-reload-on-close' => '']);
     }
 
     /**

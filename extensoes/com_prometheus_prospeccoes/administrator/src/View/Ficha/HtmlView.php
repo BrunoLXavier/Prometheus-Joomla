@@ -289,6 +289,7 @@ class HtmlView extends BaseHtmlView
                 ->icon('icon-users');
         }
 
+        $this->botaoDoHandoff($documento->getToolbar());
         $documento->getToolbar()->linkButton('fechar', 'JTOOLBAR_CLOSE')
             ->url(Route::_('index.php?option=' . ProspeccoesComponent::OPCAO . '&view=prospeccoes', false))
             ->icon('icon-times');

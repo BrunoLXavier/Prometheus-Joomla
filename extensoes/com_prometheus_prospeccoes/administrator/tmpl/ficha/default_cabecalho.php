@@ -124,15 +124,6 @@ if ($semConversao) {
     ]);
 }
 
-// Na Aceita, o checklist de handoff (RN-40): quem marca, marca lá; os outros só o veem.
-if ($this->naAceita()) {
-    array_unshift($acoes, [
-        $this->janela($this->pagina('handoff'), Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_HANDOFF', $titulo)),
-        Text::_('COM_PROMETHEUS_PROSPECCOES_HANDOFF'),
-        'btn-secondary',
-    ]);
-}
-
 foreach ($this->abas as $aba) {
     $acoes[] = [
         $this->janela($this->pagina('aba', '&aba=' . $aba->chave), Text::_($aba->titulo) . ' · ' . $titulo),

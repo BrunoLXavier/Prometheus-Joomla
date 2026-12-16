@@ -42,15 +42,18 @@ final class Rotulos
     }
 
     /**
-     * @return  string  O nome da conta; "Sistema" para o usuário 0 (o que o próprio sistema faz) ou a conta que não
-     *                  existe mais, como o Histórico da Auditoria.
+     * @return  string  O nome da conta; "Sistema" só para o usuário 0 (o que o próprio sistema faz); a conta que não
+     *                  existe mais, pelo número, como o Histórico da Auditoria.
      */
     public static function usuario(int $id): string
     {
-        $contas = Factory::getContainer()->get(UserFactoryInterface::class);
-        $nome   = $id > 0 ? (string) $contas->loadUserById($id)->name : '';
+        if ($id === 0) {
+            return Text::_('COM_PROMETHEUS_PROSPECCOES_SISTEMA');
+        }
 
-        return $nome === '' ? Text::_('COM_PROMETHEUS_PROSPECCOES_SISTEMA') : $nome;
+        $nome = (string) Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($id)->name;
+
+        return $nome === '' ? Text::sprintf('COM_PROMETHEUS_PROSPECCOES_USUARIO_N', $id) : $nome;
     }
 
     /**
