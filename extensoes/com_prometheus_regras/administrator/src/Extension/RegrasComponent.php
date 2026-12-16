@@ -214,6 +214,11 @@ class RegrasComponent extends MVCComponent implements
             ->semear($transicaoId, $codigo, $componente, $grupoDispensa);
     }
 
+    public function marcarDispensavelPelaTrilha(int $transicaoId, string $codigo): void
+    {
+        $this->container->get(RepositorioDeRequisitosJoomla::class)->marcarDispensavelPelaTrilha($transicaoId, $codigo);
+    }
+
     public function agendarVigencia(): AgendarVigencia
     {
         return $this->container->get(AgendarVigencia::class);

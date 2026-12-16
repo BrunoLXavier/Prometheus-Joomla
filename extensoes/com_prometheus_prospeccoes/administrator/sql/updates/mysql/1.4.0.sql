@@ -1,0 +1,1 @@
+-- O banco não muda nesta tarefa: as transições e os requisitos das etapas 3 a 7 chegam pela semente.

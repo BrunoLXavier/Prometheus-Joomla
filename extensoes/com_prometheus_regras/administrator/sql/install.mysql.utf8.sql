@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_regras_requisito_transicao` (
   `codigo` VARCHAR(100) NOT NULL,
   `componente` VARCHAR(100) NOT NULL,
   `grupo_dispensa` INT UNSIGNED NOT NULL DEFAULT 0,
+  `dispensavel_pela_trilha` TINYINT NOT NULL DEFAULT 0,
   `situacao` VARCHAR(10) NOT NULL DEFAULT 'ativo',
   `motivo_inativacao` TEXT NULL,
   `checked_out` INT UNSIGNED NULL,

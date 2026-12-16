@@ -33,6 +33,19 @@ final class Etapas
     /** As seções da ficha que ainda se editam numa prospecção em status final (RN-72, decisão 6C). */
     public const SECOES_EDITAVEIS_NO_FINAL = ['observacoes'];
 
+    /**
+     * As transições do quadro que saem de cada status, na ordem dos botões: a primeira leva adiante (a Aceita, na
+     * etapa 6); as outras encerram sem conversão. A transição fora do quadro (RF-PRO-012) não está aqui.
+     */
+    public const SAIDAS = [
+        self::TRIAGEM                => [self::APRESENTACAO, self::NAO_ADERENTE, self::DESISTENCIA],
+        self::APRESENTACAO           => [self::DEMANDAS_IDENTIFICADAS, self::DESISTENCIA],
+        self::DEMANDAS_IDENTIFICADAS => [self::DEFINIR_FOMENTO, self::RECUSADA, self::DESISTENCIA],
+        self::DEFINIR_FOMENTO        => [self::PROPOSTA_EM_ELABORACAO, self::DESISTENCIA],
+        self::PROPOSTA_EM_ELABORACAO => [self::EM_AVALIACAO, self::DESISTENCIA],
+        self::EM_AVALIACAO           => [self::ACEITA, self::RECUSADA, self::DESISTENCIA],
+    ];
+
     /** Todos os status, na ordem dos estágios do fluxo. */
     public const STATUS = [
         self::TRIAGEM, self::APRESENTACAO, self::DEMANDAS_IDENTIFICADAS, self::DEFINIR_FOMENTO,
@@ -66,13 +79,12 @@ final class Etapas
     }
 
     /**
-     * @return  string|null  O status da etapa seguinte; null nos finais e em Em avaliação, que sai por encerramento.
+     * @return  string|null  O status a que leva a saída principal do quadro: o da etapa seguinte e, em Em avaliação, a
+     *                       Aceita; null nos finais.
      */
-    public static function proximo(string $status): ?string
+    public static function principal(string $status): ?string
     {
-        $numero = self::numero($status);
-
-        return $numero >= 6 ? null : self::ORDEM[$numero];
+        return self::SAIDAS[$status][0] ?? null;
     }
 
     public static function final(string $status): bool

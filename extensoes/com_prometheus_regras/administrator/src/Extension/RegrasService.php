@@ -22,9 +22,11 @@ interface RegrasService
     /**
      * @param   int  $transicaoId  Transição do com_workflow (#__workflow_transitions.id).
      *
-     * @return  list<array{id: int, codigo: string, componente: string, grupoDispensa: int}>  Os requisitos ativos dela,
-     *          de componentes ligados: o número do requisito (para dispensar()), o código que o componente confere, o
-     *          componente e o grupo que pode dispensar (0: ninguém).
+     * @return  list<array{id: int, codigo: string, componente: string, grupoDispensa: int,
+     *                dispensavelPelaTrilha: bool}>  Os requisitos ativos dela, de componentes ligados: o número do
+     *          requisito (para dispensar()), o código que o componente confere, o componente, o grupo que pode
+     *          dispensar (0: ninguém) e se a trilha simplificada o dispensa (RN-67; quem confere decide se a
+     *          prospecção está na trilha).
      */
     public function requisitos(int $transicaoId): array;
 
@@ -97,6 +99,16 @@ interface RegrasService
      * @param   int     $grupoDispensa  Grupo que pode dispensar; 0 para nenhum.
      */
     public function semearRequisito(int $transicaoId, string $codigo, string $componente, int $grupoDispensa): void;
+
+    /**
+     * Marca o requisito já semeado como dispensável pela trilha simplificada (RN-67, decisão 8A): a semente não muda o
+     * que já gravou. Idempotente; chamado uma vez pela semente do componente que confere o requisito, que anota a
+     * marca para não refazê-la depois que o Administrador a tirar.
+     *
+     * @param   int     $transicaoId  Transição do com_workflow.
+     * @param   string  $codigo       Código do requisito na transição.
+     */
+    public function marcarDispensavelPelaTrilha(int $transicaoId, string $codigo): void;
 
     /**
      * Muda o tipo de um parâmetro já semeado (a semente não muda o tipo de quem tem vigência), se as vigências que

@@ -206,13 +206,14 @@ class ProspeccoesComponent extends MVCComponent implements
             throw new \RuntimeException(self::OPCAO . ': a semente exige a Configuração');
         }
 
-        $transicoes = (new FluxoDaSemente($this->container->get(DatabaseDriver::class), $this->estagios()))
-            ->semear();
+        $db         = $this->container->get(DatabaseDriver::class);
+        $marcas     = new CodigosSemeadosJoomla($db, Tabelas::SEMEADOS);
+        $transicoes = (new FluxoDaSemente($db, $this->estagios(), $marcas))->semear();
 
         (new SementeDasProspeccoes(
             $configuracao,
             $regras instanceof RegrasService ? $regras : null,
-            new CodigosSemeadosJoomla($this->container->get(DatabaseDriver::class), Tabelas::SEMEADOS)
+            $marcas
         ))->semear($transicoes);
     }
 

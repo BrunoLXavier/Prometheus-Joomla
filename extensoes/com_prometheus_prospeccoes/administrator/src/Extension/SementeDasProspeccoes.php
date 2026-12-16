@@ -10,9 +10,6 @@ use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoServic
 use Prometheus\Component\Configuracao\Administrator\Extension\ItemDaSemente;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\DecisaoDaCoordenacao as Decisao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
-use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDoEncerramento;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTemperaturaJoomla as Temperatura;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -23,8 +20,7 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 /**
  * A semente das Prospecções, a cada instalação: os domínios (RD-19) de que os campos dependem, com os valores de que
  * o código depende protegidos, os parâmetros da temperatura (RF-REG-005) e os requisitos das transições do quadro
- * (RN-71), dispensáveis pela Coordenação. Cada
- * código semeado se anota: o que o Administrador excluiu não volta.
+ * (RN-71, SementeDosRequisitos). Cada código semeado se anota: o que o Administrador excluiu não volta.
  */
 final class SementeDasProspeccoes
 {
@@ -123,21 +119,6 @@ final class SementeDasProspeccoes
      */
     private const PROTEGIDOS_DEPOIS = ['decisao_coordenacao' => Decisao::CODIGOS];
 
-    /** Transição => requisitos. */
-    private const REQUISITOS = [
-        Etapas::TRIAGEM . '>' . Etapas::APRESENTACAO                     => RequisitosDaTriagem::SECOES,
-        Etapas::APRESENTACAO . '>' . Etapas::DEMANDAS_IDENTIFICADAS      => RequisitosDaApresentacao::SECOES,
-        Etapas::TRIAGEM . '>' . Etapas::NAO_ADERENTE                     => RequisitosDoEncerramento::SECOES,
-    ];
-
-    /**
-     * Transição => requisito => o componente que o confere: o Líder com delegação aceita (C14) é da Delegação, e não
-     * soma enquanto ela não estiver instalada (decisão 8A).
-     */
-    private const REQUISITOS_DE_OUTROS = [
-        Etapas::TRIAGEM . '>' . Etapas::APRESENTACAO => ['lider_com_delegacao_aceita' => 'com_prometheus_delegacao'],
-    ];
-
     /** @var array<string, Language> */
     private array $idiomas = [];
 
@@ -178,14 +159,7 @@ final class SementeDasProspeccoes
 
         $this->acertarTipos($this->regras);
 
-        $proprios = array_map(
-            fn (array $secoes) => array_fill_keys(array_keys($secoes), ProspeccoesComponent::OPCAO),
-            self::REQUISITOS
-        );
-
-        foreach (array_merge_recursive($proprios, self::REQUISITOS_DE_OUTROS) as $transicao => $requisitos) {
-            $this->semearRequisitos($semeados, $transicoes[$transicao] ?? 0, $transicao, $requisitos);
-        }
+        (new SementeDosRequisitos($this->configuracao, $this->regras, $this->marcas))->semear($semeados, $transicoes);
     }
 
     /**
@@ -197,24 +171,6 @@ final class SementeDasProspeccoes
     {
         $regras->acertarTipo(Temperatura::MINIMO_QUENTE, 'limitado');
         $regras->acertarTipo(Temperatura::FATOR_TEMPO, 'faixas');
-    }
-
-    /**
-     * @param   array<string, true>    $semeados
-     * @param   array<string, string>  $requisitos  Código => componente que o confere.
-     */
-    private function semearRequisitos(array $semeados, int $transicaoId, string $transicao, array $requisitos): void
-    {
-        $coordenacao = $this->configuracao->gruposDosPerfis()['coordenacao'];
-
-        foreach ($requisitos as $codigo => $componente) {
-            $marca = 'requisito:' . $transicao . '.' . $codigo;
-
-            if (!isset($semeados[$marca]) && $transicaoId > 0) {
-                $this->regras?->semearRequisito($transicaoId, $codigo, $componente, $coordenacao);
-                $this->marcas->marcar([$marca]);
-            }
-        }
     }
 
     /**

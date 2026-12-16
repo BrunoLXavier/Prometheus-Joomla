@@ -76,6 +76,15 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         <th scope="col">
                             <?php echo HTMLHelper::_(
                                 'searchtools.sort',
+                                'COM_PROMETHEUS_REGRAS_COLUNA_DISPENSAVEL_PELA_TRILHA',
+                                'a.dispensavel_pela_trilha',
+                                $direcao,
+                                $ordem
+                            ); ?>
+                        </th>
+                        <th scope="col">
+                            <?php echo HTMLHelper::_(
+                                'searchtools.sort',
                                 'COM_PROMETHEUS_REGRAS_COLUNA_SITUACAO',
                                 'a.situacao',
                                 $direcao,
@@ -142,6 +151,12 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <?php echo $item->grupo
                                 ? $this->escape($item->grupo)
                                 : Text::_('COM_PROMETHEUS_REGRAS_NINGUEM'); ?>
+                        </td>
+                        <td class="d-block d-md-table-cell">
+                            <span class="d-md-none fw-bold">
+                                <?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_DISPENSAVEL_PELA_TRILHA'); ?>
+                            </span>
+                            <?php echo Text::_($item->dispensavel_pela_trilha ? 'JYES' : 'JNO'); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">
