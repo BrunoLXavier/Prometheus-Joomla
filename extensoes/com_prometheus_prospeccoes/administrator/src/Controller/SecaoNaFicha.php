@@ -103,7 +103,8 @@ trait SecaoNaFicha
 
     /**
      * As linhas de um subformulário de dinheiro (as fontes de receita, os parceiros) pelo filtro do formulário da
-     * seção (o valor de cada uma com ponto decimal); a validação já passou no save() do núcleo.
+     * seção (o valor de cada uma com ponto decimal); a validação já passou no save() do núcleo. Sem linha, o
+     * subformulário posta o campo vazio (''), que não é linha.
      *
      * @param   array<string, mixed>  $dados  O que veio do formulário.
      *
@@ -113,7 +114,8 @@ trait SecaoNaFicha
     {
         $modelo   = $this->getModel();
         $form     = $modelo instanceof ProspeccaoModel ? $modelo->getForm([], false) : false;
-        $filtrado = $form instanceof Form ? $form->filter([$campo => (array) ($dados[$campo] ?? [])]) : [];
+        $linhas   = array_filter((array) ($dados[$campo] ?? []), 'is_array');
+        $filtrado = $form instanceof Form ? $form->filter([$campo => $linhas]) : [];
 
         return (array) ($filtrado[$campo] ?? []);
     }
