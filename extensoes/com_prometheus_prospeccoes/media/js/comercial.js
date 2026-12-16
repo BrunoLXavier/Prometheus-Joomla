@@ -62,8 +62,10 @@
       saida.classList.remove('d-none');
     };
 
-    saida.form?.addEventListener('input', recalcular);
-    saida.form?.addEventListener('change', recalcular);
+    const formulario = saida.closest('form');
+
+    formulario?.addEventListener('input', recalcular);
+    formulario?.addEventListener('change', recalcular);
     document.addEventListener('subform-row-add', recalcular);
     document.addEventListener('subform-row-remove', () => setTimeout(recalcular));
     recalcular();
