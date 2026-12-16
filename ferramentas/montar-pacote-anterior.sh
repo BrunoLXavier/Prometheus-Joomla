@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Uso: ferramentas/montar-pacote-anterior.sh
-# Monta build/pkg_prometheus-anterior.zip: o pkg_prometheus 1.0.0, o da entrega 1 instalado na AL_XAVIER, a partir
-# do histórico do Git (precisa do commit no clone; no CI, checkout com fetch-depth 0). O preparar-integracao.sh o
+# Monta build/pkg_prometheus-anterior.zip: o pkg_prometheus 1.2.0, o da rodada 3a da entrega 3 instalado na AL_XAVIER,
+# a partir do histórico do Git (precisa do commit no clone; no CI, checkout com fetch-depth 0). O preparar-integracao.sh o
 # instala antes do pacote atual quando recebe PACOTE_ANTERIOR, para o teste da atualização (AtualizacaoTest, RR-03).
 # Roda fora do contêiner do Joomla, onde há git, bash e PHP com a extensão zip.
 set -euo pipefail
 
-# Fim da entrega 1 (docs: entrega 1 concluída, #34): o pacote 1.0.0.
-readonly COMMIT=ba5737a9e65fddebf713a05bb29c7ad2aba59aec
-readonly VERSAO=1.0.0
+# Fim da rodada 3a da entrega 3 (tarefas 3.1 a 3.9, verificada pelo Bruno em 14/12/2026): o pacote 1.2.0. A
+# atualização testada no CI parte dele (escolha 13 da especificação do acabamento da 3a).
+readonly COMMIT=0a549901d4c592957d3669a44bc9f586dfd5c5de
+readonly VERSAO=1.2.0
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
 arvore="$(mktemp -d)"

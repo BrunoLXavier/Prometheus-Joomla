@@ -53,7 +53,8 @@ final class PrivacidadeTest extends TesteComBanco
             self::assertSame('anonimizado', $this->linha('#__prometheus_contatos_contato', $id)['situacao']);
             $evento = $this->eventos(ContatosComponent::CONTEXTO, $id)[0];
             self::assertSame(AcaoAuditada::ANONIMIZACAO, $evento->acao);
-            self::assertStringContainsString('31', (string) $evento->motivo);
+            // O site de teste fala en-GB, sem arquivo do Prometheus: o motivo cai para o pt-BR, só com o número.
+            self::assertSame('Pedido de privacidade nº 31', $evento->motivo);
         }
 
         self::assertSame('ativo', $this->linha('#__prometheus_contatos_contato', $outro)['situacao']);
