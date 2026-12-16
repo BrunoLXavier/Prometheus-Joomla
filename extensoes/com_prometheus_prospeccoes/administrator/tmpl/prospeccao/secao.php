@@ -27,9 +27,10 @@ $encerrar = $this->decisaoQueEncerra ? ' data-prometheus-encerrar="'
     . $this->escape(Text::_('COM_PROMETHEUS_PROSPECCOES_SALVAR_E_ENCERRAR')) . '"' : '';
 $encerram = implode(' ', ProspeccoesComponent::DECISOES_QUE_ENCERRAM);
 $sugestoes = (string) json_encode(ProspeccoesComponent::CAUSA_SUGERIDA);
+$nomeDoPara = $this->escape($this->nomeDoPara);
 $salvar   = match ($this->secao) {
     'aceite'       => Text::_('COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_ACEITE'),
-    'encerramento' => Text::sprintf('COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_ENCERRAMENTO', $this->nomeDoPara),
+    'encerramento' => Text::sprintf('COM_PROMETHEUS_PROSPECCOES_CONFIRMAR_ENCERRAMENTO', $nomeDoPara),
     default        => Text::_('JSAVE'),
 };
 $avisoFinal = $this->soLeitura ? '' : match ($this->secao) {
@@ -69,7 +70,7 @@ $avisoFinal = $this->soLeitura ? '' : match ($this->secao) {
     <div class="d-flex flex-wrap gap-2">
         <?php if (!$this->soLeitura) : ?>
             <button type="submit" class="btn btn-primary" name="task" value="prospeccao.save"<?php echo $encerrar; ?>>
-                <?php echo $this->escape($salvar); ?>
+                <?php echo $salvar; ?>
             </button>
         <?php endif; ?>
         <button type="submit" class="btn btn-secondary" name="task" value="prospeccao.cancel" formnovalidate>
