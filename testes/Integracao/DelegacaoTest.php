@@ -117,7 +117,7 @@ final class DelegacaoTest extends TesteComBanco
     }
 
     #[Test]
-    #[TestDox('RF-DEL-008: a pendente se cancela sozinha quando a decisão encerra a prospecção, com o motivo')]
+    #[TestDox('RF-DEL-008: a pendente se cancela sozinha ao encerrar, com o motivo todo no idioma da frase')]
     public function cancelamentoAutomatico(): void
     {
         $delegacao = $this->delegar($this->primeiro);
@@ -128,14 +128,13 @@ final class DelegacaoTest extends TesteComBanco
 
         self::assertSame(Etapas::NAO_ADERENTE, $this->statusDe($this->id));
         self::assertSame(Delegacao::CANCELADA, $this->linha(self::DELEGACOES, $delegacao)['situacao']);
-        $resposta = $this->db->setQuery(
-            'SELECT situacao, motivo FROM ' . self::RESPOSTAS . ' WHERE delegacao_id = ' . $delegacao
-        )->loadAssoc();
+        // O site de teste está em en-GB, sem os arquivos do Prometheus: a frase cai para o pt-BR, e o status junto.
         self::assertSame([
             'situacao' => Delegacao::CANCELADA,
-            'motivo'   => 'Cancelada pelo sistema: a prospecção foi encerrada como '
-                . self::prospeccoes()->prospeccao($this->id)['nomeDoStatus'] . '.',
-        ], $resposta);
+            'motivo'   => 'Cancelada pelo sistema: a prospecção foi encerrada como Não aderente.',
+        ], $this->db->setQuery(
+            'SELECT situacao, motivo FROM ' . self::RESPOSTAS . ' WHERE delegacao_id = ' . $delegacao
+        )->loadAssoc());
     }
 
     private function delegar(int $colaborador, string $justificativa = ''): int
