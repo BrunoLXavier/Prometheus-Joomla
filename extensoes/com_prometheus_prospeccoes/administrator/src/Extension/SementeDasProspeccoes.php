@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Language;
 use Joomla\CMS\Language\LanguageFactoryInterface;
+use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 use Prometheus\Component\Configuracao\Administrator\Extension\ItemDaSemente;
@@ -156,11 +157,13 @@ final class SementeDasProspeccoes
         $semeados = $this->marcas->todos();
 
         $dominios = self::DOMINIOS + DominiosDoComercial::DOMINIOS + DominiosDaProposta::DOMINIOS
-            + DominiosDaProposta::DO_ENCERRAMENTO;
+            + DominiosDaProposta::DO_ENCERRAMENTO + DominiosDaAceita::DOMINIOS;
 
         foreach ($dominios as $dominio => [$chave, $valores]) {
             $this->semearDominio($semeados, $dominio, $chave, $valores);
         }
+
+        PermissaoDoHandoff::conceder(Factory::getContainer()->get(DatabaseInterface::class), $this->marcas, $semeados);
 
         if (!isset($semeados['email:' . AvisosDoTicketJoomla::MODELO])) {
             $this->ticket->semearModelo();

@@ -79,6 +79,7 @@ final class AclDoPacote
             'prometheus.enquadrar'          => ['coordenacao', 'administrador'],
             'prometheus.decidir_aderencia'  => ['coordenacao', 'administrador'],
             'prometheus.transicao_excecao'  => ['coordenacao'],
+            'prometheus.handoff'            => ['lider_responsavel', 'pmo', 'administrador'],
         ],
         'com_prometheus_demandas'      => [
             'core.admin'              => ['administrador'],
