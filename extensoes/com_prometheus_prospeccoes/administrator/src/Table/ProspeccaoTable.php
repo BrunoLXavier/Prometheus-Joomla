@@ -192,6 +192,11 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
 
         $this->potencial_pi = $potencial === '' ? null : (int) $potencial;
 
+        // A cláusula só vale com potencial de PI: o showon a esconde, mas o texto antigo ficaria gravado.
+        if ($potencial === '0') {
+            $this->clausula_pi = null;
+        }
+
         return true;
     }
 
