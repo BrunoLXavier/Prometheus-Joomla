@@ -46,19 +46,12 @@ final class SolucaoTecnica
     }
 
     /**
-     * @throws  ProspeccaoRecusada  FAIXA_INVERTIDA: a máxima abaixo da mínima na moeda base; DATA_FUTURA: a data
-     *                              da apresentação formal depois de hoje, em America/Sao_Paulo.
+     * @throws  ProspeccaoRecusada  FAIXA_INVERTIDA: a máxima abaixo da mínima na moeda base.
      */
-    public function conferir(\DateTimeImmutable $agora): void
+    public function conferir(): void
     {
         if ($this->valor()->faixaInvertida()) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::FAIXA_INVERTIDA);
-        }
-
-        $hoje = $agora->setTimezone(new \DateTimeZone(Temperatura::FUSO))->format('Y-m-d');
-
-        if ($this->dataFormal !== '' && substr($this->dataFormal, 0, 10) > $hoje) {
-            throw new ProspeccaoRecusada(ProspeccaoRecusada::DATA_FUTURA);
         }
     }
 }

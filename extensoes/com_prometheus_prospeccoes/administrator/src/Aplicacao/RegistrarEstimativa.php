@@ -8,7 +8,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 /**
  * A Solução técnica (RN-62, RN-65), depois da gravação da seção pelo ciclo AdminModel → Table e na mesma transação
  * (a posse foi conferida pelo controlador): recusa a faixa máxima abaixo da mínima, comparadas na moeda base pela
- * cotação gravada (RD-18), e a data da apresentação formal futura. A recusa desfaz a gravação.
+ * cotação gravada (RD-18). A recusa desfaz a gravação.
  */
 final class RegistrarEstimativa
 {
@@ -17,7 +17,7 @@ final class RegistrarEstimativa
     }
 
     /**
-     * @throws  ProspeccaoRecusada  Prospecção inexistente ou encerrada, faixa invertida ou data futura.
+     * @throws  ProspeccaoRecusada  Prospecção inexistente ou encerrada, ou faixa invertida.
      */
     public function executar(int $id): void
     {
@@ -29,6 +29,6 @@ final class RegistrarEstimativa
         }
 
         $foto = $prospeccoes->foto($id) ?? throw new ProspeccaoRecusada(ProspeccaoRecusada::INEXISTENTE);
-        $foto->solucaoTecnica?->conferir($this->portas->trilha->relogio->agora());
+        $foto->solucaoTecnica?->conferir();
     }
 }
