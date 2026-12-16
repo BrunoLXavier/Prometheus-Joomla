@@ -54,7 +54,7 @@ final class NumeroNoIdioma
     /**
      * @return  array{0: string, 1: string}  Separador decimal e de milhar.
      */
-    private static function separadores(): array
+    public static function separadores(): array
     {
         Idioma::carregar();
 
