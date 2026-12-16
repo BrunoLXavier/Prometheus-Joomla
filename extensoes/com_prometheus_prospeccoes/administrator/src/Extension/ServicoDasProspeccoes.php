@@ -182,18 +182,20 @@ trait ServicoDasProspeccoes
     }
 
     /**
-     * O aceite, na transação da gravação da janela do aceite (Aceitar), com o bloqueio pego de novo: o save() do
-     * núcleo já devolveu o da seção.
+     * O aceite ou o encerramento sem conversão, na transação da gravação da janela que grava e muda (Encerrar), com o
+     * bloqueio pego de novo: o save() do núcleo já devolveu o da seção.
+     *
+     * @param   string  $para  O status final a que a janela leva.
      *
      * @throws  ProspeccaoRecusada  A recusa do caso de uso, sem tradução: quem grava a janela a mostra nela.
      */
-    public function aceitar(int $id): void
+    public function encerrar(int $id, string $para): void
     {
         try {
             $this->container->get(PosseTemporaria::class)->executar(
                 $id,
                 $this->usuario(),
-                fn () => $this->casos()->aceitar()->executar($id, $this->usuario())
+                fn () => $this->casos()->encerrar()->executar($id, $para, $this->usuario())
             );
         } catch (SemBloqueio) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::EM_EDICAO);

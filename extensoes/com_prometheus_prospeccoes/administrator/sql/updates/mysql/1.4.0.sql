@@ -72,3 +72,8 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_prospeccoes_prospeccao_parceiro` (
   CONSTRAINT `fk_prometheus_prospeccoes_parceiro` FOREIGN KEY (`prospeccao_id`)
     REFERENCES `#__prometheus_prospeccoes_prospeccao` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+-- O encerramento sem conversão (RN-21, decisão 3A): a causa principal (código do domínio motivo_nao_conversao). A data
+-- da decisão e as lições aprendidas são as do aceite: as duas janelas as gravam. Nula nas prospecções que já existem.
+ALTER TABLE `#__prometheus_prospeccoes_prospeccao`
+  ADD COLUMN `causa_nao_conversao` VARCHAR(100) NULL AFTER `licoes_aprendidas`;

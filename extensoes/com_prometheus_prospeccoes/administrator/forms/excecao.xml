@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Transição fora do quadro: o novo status (as opções vêm das transições de exceção do fluxo, na visão) e o motivo. -->
-<form>
+<!-- Transição fora do quadro: o novo status (as opções vêm das transições de exceção do fluxo, na visão) e o motivo.
+     Para Recusada, Desistência ou Não aderente, também a causa principal, a data da decisão e as lições (RN-21), que
+     se gravam na mesma transação; quem confere a causa e a data é o requisito da transição de exceção. -->
+<form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
     <fieldset name="excecao">
         <field
             name="para"
@@ -15,6 +17,35 @@
             type="textarea"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_MOTIVO_LABEL"
             required="true"
+            rows="3"
+            maxlength="2000"
+            filter="string"
+        />
+        <field
+            name="causa_nao_conversao"
+            type="Dominio"
+            dominio="motivo_nao_conversao"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_CAUSA_LABEL"
+            showon="para:recusada,desistencia,nao_aderente"
+            >
+            <option value="">COM_PROMETHEUS_PROSPECCOES_SELECIONE</option>
+        </field>
+        <field
+            name="data_decisao"
+            type="calendar"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_DESC"
+            showon="para:recusada,desistencia,nao_aderente"
+            showtime="false"
+            translateformat="true"
+            filter="string"
+        />
+        <field
+            name="licoes_aprendidas"
+            type="textarea"
+            label="COM_PROMETHEUS_PROSPECCOES_CAMPO_LICOES_LABEL"
+            description="COM_PROMETHEUS_PROSPECCOES_CAMPO_LICOES_DESC"
+            showon="para:recusada,desistencia,nao_aderente"
             rows="3"
             maxlength="2000"
             filter="string"

@@ -53,11 +53,7 @@ final class Aceite
      */
     public function conferir(\DateTimeImmutable $agora): void
     {
-        $hoje = $agora->setTimezone(new \DateTimeZone(Temperatura::FUSO))->format('Y-m-d');
-
-        if ($this->dataDecisao > $hoje) {
-            throw new ProspeccaoRecusada(ProspeccaoRecusada::DATA_FUTURA);
-        }
+        DataDaDecisao::conferir($this->dataDecisao, $agora);
 
         if ($this->valorFinal !== null && bccomp($this->valorFinal->valor(), '0', 4) < 0) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::VALOR_NEGATIVO);

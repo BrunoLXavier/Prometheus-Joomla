@@ -18,6 +18,12 @@ final class DecisaoDaCoordenacao
     /** O status final a que a decisão que encerra leva. */
     public const STATUS_DO_ENCERRAMENTO = Etapas::NAO_ADERENTE;
 
+    /**
+     * A causa principal (domínio motivo_nao_conversao) que a decisão que encerra sugere na janela da Triagem; a pessoa
+     * pode trocar.
+     */
+    public const CAUSA_SUGERIDA = [self::FORA => 'fora_de_perfil', self::ENCAMINHAR => 'outro'];
+
     public static function encerra(string $decisao): bool
     {
         return $decisao === self::FORA || $decisao === self::ENCAMINHAR;

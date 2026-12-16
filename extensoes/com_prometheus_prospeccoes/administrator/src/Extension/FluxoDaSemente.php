@@ -45,7 +45,8 @@ final class FluxoDaSemente
      * Sem transação: a tabela das transições grava o ativo da ACL num conjunto aninhado, que trava a tabela dos
      * ativos (LOCK TABLES), e isso confirma a transação aberta. Se parar no meio, a próxima instalação completa.
      *
-     * @return  array<string, int>  "de>para" => id de cada transição do quadro (também do fluxo que já existia).
+     * @return  array<string, int>  "de>para" => id de cada transição do quadro, e "*>para" => id da de exceção
+     *                              (também do fluxo que já existia).
      *
      * @throws  \RuntimeException  Fluxo, estágio ou transição que não gravou.
      */
@@ -201,8 +202,8 @@ final class FluxoDaSemente
         foreach ($linhas as $id) {
             $transicao = $fluxo->transicao((int) $id);
 
-            if ($transicao !== null && !$transicao->excecao && $transicao->de !== null) {
-                $ids[$transicao->de . '>' . $transicao->para] = $transicao->id;
+            if ($transicao !== null && ($transicao->excecao || $transicao->de !== null)) {
+                $ids[($transicao->excecao ? '*' : $transicao->de) . '>' . $transicao->para] = $transicao->id;
             }
         }
 

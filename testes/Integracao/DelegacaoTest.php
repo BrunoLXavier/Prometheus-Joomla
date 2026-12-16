@@ -122,7 +122,11 @@ final class DelegacaoTest extends TesteComBanco
     {
         $delegacao = $this->delegar($this->primeiro);
         $this->abrir(self::PROSPECCOES, $this->id);
-        $this->gravarNaProspeccao($this->id, ['decisao_aderencia' => Decisao::FORA]);
+        $this->gravarNaProspeccao($this->id, [
+            'decisao_aderencia'   => Decisao::FORA,
+            'causa_nao_conversao' => 'fora_de_perfil',
+            'data_decisao'        => '2026-12-01',
+        ]);
 
         self::assertTrue(self::prospeccoes()->decidirAderencia($this->id, ''));
 

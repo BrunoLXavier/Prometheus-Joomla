@@ -4,6 +4,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Infraestrutura;
 
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Aceite;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Encerramento;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Proposta;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -11,7 +12,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\Proposta;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A Proposta e o aceite lidos das colunas da prospecção (o valor final em quatro colunas, valor_final_*).
+ * A Proposta, o aceite e o encerramento sem conversão lidos das colunas da prospecção (o valor final em quatro
+ * colunas, valor_final_*; a data da decisão e as lições, nas duas janelas).
  */
 final class FechamentoJoomla
 {
@@ -39,6 +41,18 @@ final class FechamentoJoomla
             'tipoEvidencia' => (string) $linha->tipo_evidencia_aceite,
             'evidencia'     => (string) $linha->evidencia_aceite,
             'dataDecisao'   => (string) $linha->data_decisao,
+        ]);
+    }
+
+    /**
+     * @param   object  $linha  A linha da prospecção.
+     */
+    public static function encerramento(object $linha): Encerramento
+    {
+        return new Encerramento([
+            'causa'       => (string) $linha->causa_nao_conversao,
+            'dataDecisao' => (string) $linha->data_decisao,
+            'licoes'      => (string) $linha->licoes_aprendidas,
         ]);
     }
 }

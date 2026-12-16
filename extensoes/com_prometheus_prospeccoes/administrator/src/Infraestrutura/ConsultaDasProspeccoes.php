@@ -30,6 +30,7 @@ final class ConsultaDasProspeccoes
         'tag'                 => ['tags'],
         'formato_apresentacao' => ['formato_apresentacao'],
         'tipo_evidencia_aceite' => ['tipo_evidencia_aceite'],
+        'motivo_nao_conversao'  => ['causa_nao_conversao'],
     ];
 
     public function __construct(

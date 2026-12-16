@@ -47,6 +47,11 @@ class HtmlView extends BaseHtmlView
     /** Na Triagem, para quem registra a decisão: o aviso e o botão de quando ela encerra a prospecção (3C). */
     public bool $decisaoQueEncerra = false;
 
+    /** No encerramento, o status final sem conversão de destino (para=) e o nome dele; vazios nas outras seções. */
+    public string $para = '';
+
+    public string $nomeDoPara = '';
+
     /** Na Solução técnica, o ticket médio de referência no formato da tela, para o aviso (RN-11); '' sem ele. */
     public string $ticket = '';
 
@@ -103,7 +108,13 @@ class HtmlView extends BaseHtmlView
         $this->acompanharObrigacaoDaVisita($form);
         $this->calcularValor($form);
         $this->somarFontes();
-        $this->sugerirAceite($form);
+        $this->destinoDoEncerramento();
+
+        if (!$this->soLeitura) {
+            $valor = $this->secao === 'aceite'
+                ? $this->componente()->solucaoNaTela()->doId((int) ($this->item->id ?? 0)) : null;
+            SugestoesDaJanela::aplicar($form, $this->secao, $valor, $this->getCurrentUser());
+        }
     }
 
     /**
@@ -220,25 +231,16 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * No aceite, o que a janela sugere enquanto vazio (mockup): o valor final igual ao Valor da prospecção, na moeda
-     * base, e a data da decisão de hoje, no fuso de Brasília.
+     * No encerramento, o status de destino (para=), que o Salvar diz e a ação repete.
      */
-    private function sugerirAceite(Form $form): void
+    private function destinoDoEncerramento(): void
     {
-        if ($this->secao !== 'aceite' || $this->soLeitura) {
+        if ($this->secao !== 'encerramento') {
             return;
         }
 
-        $tela = $this->componente()->solucaoNaTela()->doId((int) ($this->item->id ?? 0));
-
-        if (empty($form->getValue('valor_final')) && ($tela['decimal'] ?? '') !== '') {
-            $form->setValue('valor_final', null, ['valor' => $tela['decimal'], 'moeda' => $tela['base']]);
-        }
-
-        if ((string) $form->getValue('data_decisao') === '') {
-            $hoje = new \DateTimeImmutable('now', new \DateTimeZone('America/Sao_Paulo'));
-            $form->setValue('data_decisao', null, $hoje->format('Y-m-d'));
-        }
+        $this->para       = Factory::getApplication()->getInput()->getCmd('para', '');
+        $this->nomeDoPara = Rotulos::status($this->para);
     }
 
     /**

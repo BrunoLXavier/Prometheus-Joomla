@@ -45,27 +45,10 @@ final class LinhasDaProspeccao
      */
     public static function fontes(DatabaseInterface $db, int $id): array
     {
-        $linhas = $db->setQuery(
-            $db->createQuery()
-                ->select($db->quoteName(['fonte', 'valor', 'moeda', 'cotacao', 'data_cotacao']))
-                ->from($db->quoteName('#__prometheus_prospeccoes_prospeccao_fonte_receita'))
-                ->where($db->quoteName('prospeccao_id') . ' = :id')
-                ->where($db->quoteName('ativo') . ' = 1')
-                ->bind(':id', $id, ParameterType::INTEGER)
-                ->order($db->quoteName('id'))
-        )->loadAssocList();
         $fontes = [];
 
-        foreach (array_values($linhas) as $i => $linha) {
-            $fontes['fontes' . $i] = [
-                'fonte' => (string) $linha['fonte'],
-                'valor' => [
-                    'moeda'        => (string) $linha['moeda'],
-                    'valor'        => (string) $linha['valor'],
-                    'cotacao'      => (string) $linha['cotacao'],
-                    'data_cotacao' => (string) $linha['data_cotacao'],
-                ],
-            ];
+        foreach (self::ativas($db, 'fonte_receita', ['fonte'], $id) as $i => $linha) {
+            $fontes['fontes' . $i] = ['fonte' => (string) $linha['fonte'], 'valor' => self::partes($linha)];
         }
 
         return $fontes;
@@ -77,30 +60,52 @@ final class LinhasDaProspeccao
      */
     public static function parceiros(DatabaseInterface $db, int $id): array
     {
-        $linhas    = $db->setQuery(
+        $parceiros = [];
+
+        foreach (self::ativas($db, 'parceiro', ['empresa_id', 'tipo'], $id) as $i => $linha) {
+            $parceiros['parceiros' . $i] = [
+                'empresa_id' => (int) $linha['empresa_id'],
+                'tipo'       => (string) $linha['tipo'],
+                'repasse'    => $linha['valor'] === null ? '' : self::partes($linha),
+            ];
+        }
+
+        return $parceiros;
+    }
+
+    /**
+     * @param   list<string>  $colunas  As colunas além das do dinheiro.
+     *
+     * @return  list<array<string, mixed>>  As linhas ativas da tabela, com as colunas do dinheiro, na ordem em que
+     *                                      entraram.
+     */
+    private static function ativas(DatabaseInterface $db, string $tabela, array $colunas, int $id): array
+    {
+        $linhas = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['empresa_id', 'tipo', 'valor', 'moeda', 'cotacao', 'data_cotacao']))
-                ->from($db->quoteName('#__prometheus_prospeccoes_prospeccao_parceiro'))
+                ->select($db->quoteName([...$colunas, 'valor', 'moeda', 'cotacao', 'data_cotacao']))
+                ->from($db->quoteName('#__prometheus_prospeccoes_prospeccao_' . $tabela))
                 ->where($db->quoteName('prospeccao_id') . ' = :id')
                 ->where($db->quoteName('ativo') . ' = 1')
                 ->bind(':id', $id, ParameterType::INTEGER)
                 ->order($db->quoteName('id'))
         )->loadAssocList();
-        $parceiros = [];
 
-        foreach (array_values($linhas) as $i => $linha) {
-            $parceiros['parceiros' . $i] = [
-                'empresa_id' => (int) $linha['empresa_id'],
-                'tipo'       => (string) $linha['tipo'],
-                'repasse'    => $linha['valor'] === null ? '' : [
-                    'moeda'        => (string) $linha['moeda'],
-                    'valor'        => (string) $linha['valor'],
-                    'cotacao'      => (string) $linha['cotacao'],
-                    'data_cotacao' => (string) $linha['data_cotacao'],
-                ],
-            ];
-        }
+        return array_values($linhas);
+    }
 
-        return $parceiros;
+    /**
+     * @param   array<string, mixed>  $linha
+     *
+     * @return  array<string, string>  O valor nas partes do DinheiroField.
+     */
+    private static function partes(array $linha): array
+    {
+        return [
+            'moeda'        => (string) $linha['moeda'],
+            'valor'        => (string) $linha['valor'],
+            'cotacao'      => (string) $linha['cotacao'],
+            'data_cotacao' => (string) $linha['data_cotacao'],
+        ];
     }
 }

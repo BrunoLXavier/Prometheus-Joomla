@@ -17,16 +17,17 @@ use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
  * O que a edição de uma seção pede além do ciclo do núcleo: a prospecção encerrada só edita as Observações (RN-72,
  * decisão 6C) e a Temperatura só se responde como Líder (decisão 8C), ao abrir e ao gravar, mesmo pela URL direta; e
  * a decisão da Coordenação gravada na Triagem, que pode encerrar a prospecção (RN-60, decisão 3C); o aviso do ticket
- * médio, que sai depois da gravação (RN-11); as fontes de receita do Comercial (RN-28) e os parceiros da Proposta; e
- * o aceite, que só se abre em Em avaliação e muda para Aceita junto com a gravação (RN-77).
+ * médio, que sai depois da gravação (RN-11); as fontes de receita do Comercial (RN-28) e os parceiros da Proposta; o
+ * aceite, que só se abre em Em avaliação e muda para Aceita junto com a gravação (RN-77); e o encerramento sem
+ * conversão, que muda para a saída escolhida no quadro junto com a gravação (RN-21).
  */
 trait SecaoNaFicha
 {
     /** Se a decisão da Coordenação gravada agora encerrou a prospecção. */
     private bool $encerrou = false;
 
-    /** Se a janela do aceite gravada agora mudou a prospecção para Aceita. */
-    private bool $aceitou = false;
+    /** O status final a que a janela que grava e muda (aceite ou encerramento) levou a prospecção agora; '' sem. */
+    private string $mudouPara = '';
 
     /** Se a Solução técnica gravada agora pede o aviso do ticket médio, que sai depois da transação. */
     private bool $avisarTicket = false;
@@ -57,14 +58,16 @@ trait SecaoNaFicha
     }
 
     /**
-     * O aceite, na transação da gravação da janela: a prospecção muda para Aceita ou tudo se desfaz (RN-77).
+     * O aceite ou o encerramento sem conversão, na transação da gravação da janela: a prospecção muda para o status
+     * final ou tudo se desfaz (RN-77, RN-21).
      *
-     * @throws  ProspeccaoRecusada  Fora de Em avaliação, data futura, transição negada ou com requisito pendente.
+     * @throws  ProspeccaoRecusada  Saída que não existe no status atual, data futura, transição negada ou com
+     *                              requisito pendente.
      */
-    private function aceitar(int $id): void
+    private function mudarPelaJanela(int $id, string $para): void
     {
-        $this->componente()->aceitar($id);
-        $this->aceitou = true;
+        $this->componente()->encerrar($id, $para);
+        $this->mudouPara = $para;
     }
 
     /**
@@ -115,20 +118,23 @@ trait SecaoNaFicha
     }
 
     /**
-     * Gravou: a janela fecha e a ficha recarrega, com o aviso se a decisão encerrou a prospecção.
+     * Gravou: a janela fecha e a ficha recarrega; se a gravação mudou o status (a decisão que encerra, o aceite, o
+     * encerramento), a mensagem diz para onde, no lugar do "salvo" do núcleo.
      */
     private function fecharDepoisDeGravar(int $id, bool $gravou): bool
     {
-        if ($gravou && $this->encerrou) {
-            $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_DECISAO_ENCERROU'));
-        }
-
-        if ($gravou && $this->aceitou) {
-            $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_ACEITE_FEITO'));
-        }
+        $mensagem = match (true) {
+            $this->encerrou                       => Text::_('COM_PROMETHEUS_PROSPECCOES_DECISAO_ENCERROU'),
+            $this->mudouPara === Etapas::ACEITA   => Text::_('COM_PROMETHEUS_PROSPECCOES_ACEITE_FEITO'),
+            $this->mudouPara !== ''               => Text::sprintf(
+                'COM_PROMETHEUS_PROSPECCOES_ENCERRAMENTO_FEITO',
+                Text::_(ChavesDosTextos::STATUS[$this->mudouPara] ?? $this->mudouPara)
+            ),
+            default                               => null,
+        };
 
         if ($gravou) {
-            $this->setRedirect($this->depoisDaJanela($id));
+            $this->setRedirect($this->depoisDaJanela($id), $mensagem);
         }
 
         return $gravou;
@@ -136,7 +142,8 @@ trait SecaoNaFicha
 
     /**
      * Seção que quem pede não edita, mesmo pela URL direta: na prospecção encerrada, as que não são as Observações
-     * (RN-72); a Temperatura, de quem não é o Líder da prospecção (RN-70, decisão 8C); o aceite, fora de Em avaliação.
+     * (RN-72); a Temperatura, de quem não é o Líder da prospecção (RN-70, decisão 8C); o aceite, fora de Em avaliação;
+     * o encerramento, para um status que não sai do quadro do atual.
      * Volta à ficha com o motivo.
      *
      * @return  bool  Se recusou (o redirecionamento já está posto).
@@ -149,6 +156,10 @@ trait SecaoNaFicha
             $secao === 'temperatura' && !$componente->ehLider($id) => ProspeccaoRecusada::SO_LIDER_NA_TEMPERATURA,
             $secao === 'aceite' && ($componente->prospeccao($id)['status'] ?? '') !== Etapas::EM_AVALIACAO
                 => ProspeccaoRecusada::ACEITE_FORA_DA_AVALIACAO,
+            $secao === 'encerramento' && !Etapas::saidaSemConversao(
+                (string) ($componente->prospeccao($id)['status'] ?? ''),
+                $this->paraPedido()
+            )                                                => ProspeccaoRecusada::SAIDA_INVALIDA,
             default                                          => '',
         };
 

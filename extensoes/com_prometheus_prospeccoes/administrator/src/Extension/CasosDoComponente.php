@@ -9,12 +9,12 @@ use Prometheus\Biblioteca\Joomla\Adaptador\AuditoriaJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
-use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Aceitar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvisarTicket;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\ConsultaDaTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\DecidirAderencia;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Encerrar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarLigacoes;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MudarDeStatus;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\PortasDaProspeccao;
@@ -31,6 +31,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\AvisosDoTicket
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ComercialJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\DispensasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EncerramentoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\FluxoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\LigacoesDaProspeccaoJoomla;
@@ -77,9 +78,9 @@ final class CasosDoComponente
         return new DecidirAderencia($this->portas(), $this->mudarDeStatus());
     }
 
-    public function aceitar(): Aceitar
+    public function encerrar(): Encerrar
     {
-        return new Aceitar($this->portas(), $this->mudarDeStatus());
+        return new Encerrar($this->portas(), $this->mudarDeStatus(), new EncerramentoJoomla($this->db));
     }
 
     public function transicaoForaDoQuadro(): TransicaoForaDoQuadro

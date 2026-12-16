@@ -79,6 +79,10 @@ class ProspeccoesComponent extends MVCComponent implements
     public const SECOES_EDITAVEIS_NO_FINAL = Etapas::SECOES_EDITAVEIS_NO_FINAL;
     public const DECISOES_QUE_ENCERRAM     = [DecisaoDaCoordenacao::FORA, DecisaoDaCoordenacao::ENCAMINHAR];
 
+    /** Para a tela: os status finais sem conversão (RN-21) e a causa que cada decisão que encerra sugere. */
+    public const SEM_CONVERSAO  = Etapas::SEM_CONVERSAO;
+    public const CAUSA_SUGERIDA = DecisaoDaCoordenacao::CAUSA_SUGERIDA;
+
     /**
      * Sem categorias, lote nem associações: o fluxo é o único recurso do núcleo em uso.
      *

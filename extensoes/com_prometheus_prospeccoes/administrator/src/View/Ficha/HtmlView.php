@@ -62,9 +62,9 @@ class HtmlView extends BaseHtmlView
     public \stdClass $item;
 
     /**
-     * @var array{saidas: array<string, array{quando: string, usuario: int}>, entrada: string|null}  Do histórico.
+     * @var array{saidas: array<string, array{quando: string, usuario: int}>, entrada: string|null, entradaPor: int}
      */
-    public array $datas = ['saidas' => [], 'entrada' => null];
+    public array $datas = ['saidas' => [], 'entrada' => null, 'entradaPor' => 0];
 
     /** Se quem vê edita as seções (o Editar e o Preencher). */
     public bool $edita = false;
