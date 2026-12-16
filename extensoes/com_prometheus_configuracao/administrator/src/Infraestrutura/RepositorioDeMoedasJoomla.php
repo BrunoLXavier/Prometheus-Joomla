@@ -35,14 +35,17 @@ final class RepositorioDeMoedasJoomla
 
         $linhas = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['codigo', 'casas']))
+                ->select($db->quoteName(['codigo', 'casas', 'simbolo']))
                 ->from($db->quoteName(self::MOEDAS))
                 ->where($db->quoteName('situacao') . ' = :ativo')
                 ->bind(':ativo', $ativo)
                 ->order($db->quoteName('id'))
         )->loadObjectList();
 
-        return array_map(fn (object $linha) => new Moeda((string) $linha->codigo, (int) $linha->casas), $linhas);
+        return array_map(
+            fn (object $linha) => new Moeda((string) $linha->codigo, (int) $linha->casas, (string) $linha->simbolo),
+            $linhas
+        );
     }
 
     /**
@@ -51,15 +54,16 @@ final class RepositorioDeMoedasJoomla
     public function moeda(string $codigo): Moeda
     {
         $db    = $this->db;
-        $casas = $db->setQuery(
+        $linha = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName('casas'))
+                ->select($db->quoteName(['casas', 'simbolo']))
                 ->from($db->quoteName(self::MOEDAS))
                 ->where($db->quoteName('codigo') . ' = :codigo')
                 ->bind(':codigo', $codigo)
-        )->loadResult();
+        )->loadObject();
 
-        return $casas === null ? throw new \DomainException($codigo) : new Moeda($codigo, (int) $casas);
+        return $linha === null ? throw new \DomainException($codigo)
+            : new Moeda($codigo, (int) $linha->casas, (string) $linha->simbolo);
     }
 
     /**
