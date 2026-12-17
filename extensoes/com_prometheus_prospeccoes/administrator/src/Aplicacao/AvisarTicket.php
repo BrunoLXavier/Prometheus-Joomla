@@ -38,16 +38,17 @@ final class AvisarTicket
     /**
      * Depois da gravação confirmada, com o bloqueio de quem gravou já pego (PosseTemporaria).
      *
-     * @return  bool  Se o e-mail saiu a todas as pessoas ativas da Coordenação. Saindo, a marca que falhar depois
-     *                (outra pessoa abriu a prospecção, o banco recusou) vai ao registro de falhas: a próxima gravação
-     *                manda de novo.
+     * @return  ?bool  null: não havia o que mandar (outra gravação já avisou a faixa, ou ela deixou de pedir o aviso);
+     *                 true: o e-mail saiu a todas as pessoas ativas da Coordenação; false: o envio falhou. Saindo, a
+     *                 marca que falhar depois (outra pessoa abriu a prospecção, o banco recusou) vai ao registro de
+     *                 falhas: a próxima gravação manda de novo.
      */
-    public function enviar(int $id, int $usuarioId): bool
+    public function enviar(int $id, int $usuarioId): ?bool
     {
         $aviso = $this->avisos->situacao($id);
 
         if (!$aviso->avisar()) {
-            return true;
+            return null;
         }
 
         if (!$this->avisos->enviar($id, $aviso)) {

@@ -96,8 +96,15 @@ trait SecaoNaFicha
 
         $usuario = (int) $this->app->getIdentity()->id;
 
-        if ($this->componente()->casos()->avisarTicketDepoisDaGravacao($id, $usuario)) {
+        $enviou  = $this->componente()->casos()->avisarTicketDepoisDaGravacao($id, $usuario);
+
+        if ($enviou === true) {
             $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_TICKET_AVISADO'), 'info');
+        }
+
+        // Só a tentativa que falhou faz a ficha dizer que o aviso será tentado de novo.
+        if ($enviou === false) {
+            $this->app->setUserState($this->option . '.ticket_falhou.' . $id, true);
         }
     }
 

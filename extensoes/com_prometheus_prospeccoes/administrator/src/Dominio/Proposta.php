@@ -36,7 +36,6 @@ final class Proposta
         return $this->bolsistas !== null && $this->bolsistas >= 0;
     }
 
-
     public function registroNosSistemas(): bool
     {
         return $this->link !== '';

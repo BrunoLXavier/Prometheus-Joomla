@@ -2,6 +2,7 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -157,7 +158,7 @@ final class SolucaoTecnicaNaTela
 
         $avisos = new AvisosDoTicketJoomla(Factory::getContainer()->get(DatabaseInterface::class), $this->leitor);
         $em     = $avisos->enviadoEm($id, (string) $this->leitor->doId($id)?->valor()->maxima);
-        $chave  = $avisos->situacao($id)->avisar()
+        $chave  = $this->tentativaFalhou($id)
             ? 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_TENTAR' : 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA';
         $texto  = $em === null
             ? Text::sprintf($chave, $acima['maxima'], $acima['ticket'])
@@ -170,6 +171,27 @@ final class SolucaoTecnicaNaTela
             );
 
         Factory::getApplication()->enqueueMessage($texto, 'warning');
+    }
+
+    /**
+     * Se a gravação que acabou de voltar tentou mandar o aviso e o envio falhou (a marca vale uma vez só).
+     */
+    private function tentativaFalhou(int $id): bool
+    {
+        $aplicacao = Factory::getApplication();
+
+        if (!$aplicacao instanceof CMSApplication) {
+            return false;
+        }
+
+        $chave  = 'com_prometheus_prospeccoes.ticket_falhou.' . $id;
+        $falhou = (bool) $aplicacao->getUserState($chave, false);
+
+        if ($falhou) {
+            $aplicacao->setUserState($chave, null);
+        }
+
+        return $falhou;
     }
 
     /**

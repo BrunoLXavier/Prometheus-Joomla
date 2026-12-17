@@ -176,15 +176,17 @@ final class CasosDoComponente
      * O e-mail do ticket depois da gravação confirmada, com o bloqueio de quem gravou pego de novo: o save() do núcleo
      * já o devolveu, e a marca da faixa avisada é uma escrita na prospecção.
      *
-     * @return  bool  Se o e-mail saiu a todas as pessoas da Coordenação.
+     * @return  ?bool  null: nada a mandar (a faixa já estava avisada); true: o e-mail saiu; false: o envio falhou.
      */
-    public function avisarTicketDepoisDaGravacao(int $id, int $usuarioId): bool
+    public function avisarTicketDepoisDaGravacao(int $id, int $usuarioId): ?bool
     {
-        return (bool) (new PosseTemporaria($this->db))->executar(
+        $enviou = (new PosseTemporaria($this->db))->executar(
             $id,
             $usuarioId,
             fn () => $this->avisarTicket()->enviar($id, $usuarioId)
         );
+
+        return \is_bool($enviou) ? $enviou : null;
     }
 
     public function gravarLigacoes(): GravarLigacoes
