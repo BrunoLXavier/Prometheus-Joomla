@@ -69,7 +69,8 @@ final class AclDoPacote
         ],
         // Prospecções: consultar, todos os internos; editar as seções e mudar de status, os internos menos o Leitor;
         // enquadrar e decidir a aderência, a Coordenação e o Administrador; a transição fora do quadro, só a
-        // Coordenação (sem "*": o Administrador não a ganha).
+        // Coordenação (sem "*": o Administrador não a ganha); encerrar (as janelas do aceite e do encerramento, decisão
+        // 10D), quem muda de status.
         'com_prometheus_prospeccoes'   => [
             'core.admin'                    => ['administrador'],
             'core.options'                  => ['administrador'],
@@ -80,6 +81,7 @@ final class AclDoPacote
             'prometheus.decidir_aderencia'  => ['coordenacao', 'administrador'],
             'prometheus.transicao_excecao'  => ['coordenacao'],
             'prometheus.handoff'            => ['lider_responsavel', 'pmo', 'administrador'],
+            'prometheus.encerrar'           => self::INTERNOS_QUE_EDITAM,
         ],
         'com_prometheus_demandas'      => [
             'core.admin'              => ['administrador'],

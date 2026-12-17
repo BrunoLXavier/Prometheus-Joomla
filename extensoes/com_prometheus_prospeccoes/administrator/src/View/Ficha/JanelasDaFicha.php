@@ -43,6 +43,12 @@ trait JanelasDaFicha
     /** @var array<string, mixed>  O requisito que se dispensa, como o quadro o lista. */
     public array $requisito = [];
 
+    /**
+     * Se quem vê abre as janelas do aceite e do encerramento: "Encerrar a prospecção" e a transição no componente
+     * (decisão 10D); a de cada saída se confere no botão (podeTransicao()) e de novo no servidor.
+     */
+    public bool $encerra = false;
+
     /** O título da janela do componente vizinho, já traduzido. */
     public string $tituloDaAba = '';
 

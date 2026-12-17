@@ -163,7 +163,9 @@ final class SementeDasProspeccoes
             $this->semearDominio($semeados, $dominio, $chave, $valores);
         }
 
-        PermissaoDoHandoff::conceder(Factory::getContainer()->get(DatabaseInterface::class), $this->marcas, $semeados);
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        PermissaoDoHandoff::conceder($db, $this->marcas, $semeados);
+        PermissaoDoEncerrar::conceder($db, $this->marcas, $semeados);
 
         if (!isset($semeados['email:' . AvisosDoTicketJoomla::MODELO])) {
             $this->ticket->semearModelo();
