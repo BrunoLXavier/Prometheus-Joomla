@@ -187,7 +187,7 @@ final class SementeDasProspeccoes
             }
         }
 
-        $this->acertarParametros($this->regras);
+        $this->acertarParametros($this->regras, $semeados);
 
         (new SementeDosRequisitos($this->configuracao, $this->regras, $this->marcas))->semear($semeados, $transicoes);
     }
@@ -197,14 +197,20 @@ final class SementeDasProspeccoes
      * (a coluna da pontuação guarda até 99.999,999), e as faixas do fator de tempo, cujo limite por fator o leitor
      * já confere. O serviço das Regras muda só o que cabe nas vigências e não repete o que já está certo. O ticket
      * médio vale por ano civil (RN-11, decisão 7D): a marca, e a vigência da semente, se ninguém a mudou, termina em
-     * 31/12 do ano.
+     * 31/12 do ano; uma vez só (anotado), para a vigência que alguém mudou não ir ao log a cada atualização.
+     *
+     * @param   array<string, true>  $semeados
      */
-    private function acertarParametros(RegrasService $regras): void
+    private function acertarParametros(RegrasService $regras, array $semeados): void
     {
         $regras->acertarTipo(Temperatura::MINIMO_QUENTE, 'limitado');
         $regras->acertarTipo(Temperatura::FATOR_TEMPO, 'faixas');
-        $regras->marcarRenovacaoAnual(Solucao::TICKET);
-        $regras->encerrarVigenciaDaSemente(Solucao::TICKET, self::PARAMETROS[Solucao::TICKET][1]);
+
+        if (!isset($semeados['renovacao:' . Solucao::TICKET])) {
+            $regras->marcarRenovacaoAnual(Solucao::TICKET);
+            $regras->encerrarVigenciaDaSemente(Solucao::TICKET, self::PARAMETROS[Solucao::TICKET][1]);
+            $this->marcas->marcar(['renovacao:' . Solucao::TICKET]);
+        }
     }
 
     /**
