@@ -8,6 +8,7 @@ use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseDriver;
 use Prometheus\Biblioteca\Joomla\Instalacao\RegistroDaInstalacao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\ResponsavelNovo;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ContratoJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\HandoffsEmLote;
@@ -36,10 +37,22 @@ trait ServicoDaAceita
             ->cargaDeExecucao($colaboradorIds, $this->estagios()->estagios([Etapas::ACEITA]));
     }
 
-    public function gravarResponsavelPelaExecucao(int $id, int $colaboradorId, string $data): void
+    public function responsavelPelaExecucao(int $id): ?array
     {
+        $responsavel = (new ContratoJoomla($this->container->get(DatabaseDriver::class)))->responsavel($id);
+
+        return $responsavel['colaborador'] === null || $responsavel['data'] === null ? null
+            : ['colaboradorId' => $responsavel['colaborador'], 'data' => $responsavel['data']];
+    }
+
+    public function gravarResponsavelPelaExecucao(
+        int $id,
+        int $colaboradorId,
+        string $data,
+        string $motivoDaTroca = ''
+    ): void {
         $this->comPosse($id, fn () => $this->casos()->gravarResponsavelPelaExecucao()
-            ->executar($id, $colaboradorId, $data, $this->usuario()));
+            ->executar($id, new ResponsavelNovo($colaboradorId, $data, $motivoDaTroca), $this->usuario()));
     }
 
     /**
