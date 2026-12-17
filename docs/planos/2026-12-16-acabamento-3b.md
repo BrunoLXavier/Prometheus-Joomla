@@ -115,8 +115,9 @@ Conferência: primeira delegação da execução (sem o campo); troca com e sem 
 | --- | --- |
 | `com_prometheus_regras`: `1.4.1.sql` e o `install` | coluna `renovacao_anual` (`TINYINT`, padrão 0) no parâmetro |
 | serviço das Regras | `marcarRenovacaoAnual(string $codigo)`, `encerrarVigenciaDaSemente(string $codigo, string $valor)` (o fim é 31/12 do ano de hoje; a vigência da semente se reconhece pelo valor e pelo motivo da semente) e `renovarVigenciasAnuais(\DateTimeImmutable $hoje)`, idempotentes |
+| nova vigência das Regras (`AgendarVigencia`) | com a marca, a nova termina em 31/12 do ano em que começa, ou antes da seguinte (`RenovacaoAnual::agendar()`); sem a marca, como antes |
 | tela do parâmetro | a marca só para leitura, com o ⓘ |
-| semente das Prospecções | marca o ticket e acerta o fim da vigência da semente |
+| semente das Prospecções | marca o ticket e acerta o fim da vigência da semente, uma vez só (anotada em `#__prometheus_prospeccoes_semeado`) |
 | `plg_system_prometheusficha` | rotina do agendador "renovar as vigências anuais" (`TaskPluginTrait`) e a criação da tarefa diária no script |
 
 Conferência:
