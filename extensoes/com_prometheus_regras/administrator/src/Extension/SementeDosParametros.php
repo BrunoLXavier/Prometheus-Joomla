@@ -76,7 +76,7 @@ final class SementeDosParametros
             return;
         }
 
-        $motivo    = $this->motivo();
+        $motivo    = self::motivo();
         $transacao = new TransacaoJoomla(Factory::getContainer()->get(DatabaseInterface::class));
         $transacao->executar(fn () => $this->criar($codigo, $semente, $motivo));
     }
@@ -120,9 +120,10 @@ final class SementeDosParametros
     }
 
     /**
-     * O motivo da vigência semeada, gravado em pt-BR (o idioma da documentação): é texto do registro, não da tela.
+     * O motivo da vigência semeada, gravado em pt-BR (o idioma da documentação): é texto do registro, não da tela. Pelo
+     * motivo a renovação anual reconhece a vigência que ainda é a da semente (RenovacaoAnualDasRegras).
      */
-    private function motivo(): string
+    public static function motivo(): string
     {
         $idioma = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage('pt-BR');
         $idioma->load(RegrasComponent::OPCAO, JPATH_ADMINISTRATOR . '/components/' . RegrasComponent::OPCAO);

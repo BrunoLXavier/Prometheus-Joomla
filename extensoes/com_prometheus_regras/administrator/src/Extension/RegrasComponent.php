@@ -5,7 +5,6 @@ namespace Prometheus\Component\Regras\Administrator\Extension;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Log\Log;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
@@ -181,7 +180,7 @@ class RegrasComponent extends MVCComponent implements
      */
     public function semear(): void
     {
-        $this->sementeDosParametros()->semear();
+        $this->container->get(SementeDosParametros::class)->semear();
         $this->acertarTipo(SementeDosParametros::PTAX_URL, TipoDoParametro::UrlHttps->value);
 
         $configuracao = Factory::getApplication()->bootComponent('com_prometheus_configuracao');
@@ -198,14 +197,13 @@ class RegrasComponent extends MVCComponent implements
         $novo = TipoDoParametro::tryFrom($tipo);
 
         if ($novo === null || !$this->parametros()->acertarTipo($codigo, $novo)) {
-            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
-            Log::add(self::OPCAO . ': o tipo de ' . $codigo . ' não mudou para ' . $tipo, Log::WARNING, 'prometheus');
+            RenovacaoAnualDasRegras::avisarNoLog('o tipo de ' . $codigo . ' não mudou para ' . $tipo);
         }
     }
 
     public function semearParametro(string $codigo, array $semente): void
     {
-        $this->sementeDosParametros()->garantir($codigo, $semente);
+        $this->container->get(SementeDosParametros::class)->garantir($codigo, $semente);
     }
 
     public function semearRequisito(int $transicaoId, string $codigo, string $componente, int $grupoDispensa): void
@@ -225,10 +223,24 @@ class RegrasComponent extends MVCComponent implements
             ->tirarGrupoDeDispensa($transicaoId, $codigo, $grupoSemeado);
 
         if ($ficou > 0) {
-            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
-            Log::add(self::OPCAO . ': o grupo de dispensa de ' . $codigo . ' (transição ' . $transicaoId
-                . ') ficou como o Administrador o deixou: ' . $ficou, Log::WARNING, 'prometheus');
+            RenovacaoAnualDasRegras::avisarNoLog('o grupo de dispensa de ' . $codigo . ' (transição ' . $transicaoId
+                . ') ficou como o Administrador o deixou: ' . $ficou);
         }
+    }
+
+    public function marcarRenovacaoAnual(string $codigo): void
+    {
+        $this->container->get(RenovacaoAnualDasRegras::class)->marcar($codigo);
+    }
+
+    public function encerrarVigenciaDaSemente(string $codigo, string $valor): void
+    {
+        $this->container->get(RenovacaoAnualDasRegras::class)->encerrarDaSemente($codigo, $valor);
+    }
+
+    public function renovarVigenciasAnuais(\DateTimeImmutable $hoje): int
+    {
+        return $this->container->get(RenovacaoAnualDasRegras::class)->renovar($hoje);
     }
 
     public function agendarVigencia(): AgendarVigencia
@@ -276,15 +288,6 @@ class RegrasComponent extends MVCComponent implements
     private function quemAge(): int
     {
         return (int) Factory::getApplication()->getIdentity()?->id;
-    }
-
-    private function sementeDosParametros(): SementeDosParametros
-    {
-        return new SementeDosParametros(
-            $this->getMVCFactory(),
-            $this->parametros(),
-            $this->container->get(Relogio::class)
-        );
     }
 
     private function parametros(): RepositorioDeParametrosJoomla

@@ -4,6 +4,7 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -46,6 +47,7 @@ echo HTMLHelper::_('uitab.startTabSet', 'fichaAbas', ['active' => 'dados', 'reca
                 <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_DE'); ?></th>
                 <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_ATE'); ?></th>
                 <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO'); ?></th>
+                <th scope="col"><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_POR'); ?></th>
             </tr>
         </thead>
         <tbody>
@@ -70,9 +72,9 @@ echo HTMLHelper::_('uitab.startTabSet', 'fichaAbas', ['active' => 'dados', 'reca
                 </td>
                 <td class="d-block d-md-table-cell">
                     <span class="d-md-none fw-bold"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_ATE'); ?></span>
-                    <?php echo $vigencia->fim
-                        ? HTMLHelper::_('date', $vigencia->fim, $formato)
-                        : Text::_('COM_PROMETHEUS_REGRAS_SEM_VALOR'); ?>
+                    <?php // O fim gravado é o primeiro instante em que já não vale: o último dia é o do segundo antes.
+                    $ate = $vigencia->fim ? (string) Factory::getDate($vigencia->fim)->modify('-1 second') : '';
+                    echo $ate ? HTMLHelper::_('date', $ate, $formato) : Text::_('COM_PROMETHEUS_REGRAS_SEM_VALOR'); ?>
                 </td>
                 <td class="d-block d-md-table-cell text-break">
                     <span class="d-md-none fw-bold"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO'); ?></span>
@@ -85,6 +87,13 @@ echo HTMLHelper::_('uitab.startTabSet', 'fichaAbas', ['active' => 'dados', 'reca
                             ); ?>
                         </div>
                     <?php endif; ?>
+                </td>
+                <td class="d-block d-md-table-cell">
+                    <span class="d-md-none fw-bold"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_POR'); ?></span>
+                    <?php echo $vigencia->autor === null
+                        ? Text::_('COM_PROMETHEUS_REGRAS_SISTEMA')
+                        : $this->escape($vigencia->autor); ?>,
+                    <?php echo HTMLHelper::_('date', $vigencia->created, Text::_('DATE_FORMAT_LC5')); ?>
                 </td>
             </tr>
         <?php endforeach; ?>
