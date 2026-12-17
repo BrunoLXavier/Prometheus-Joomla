@@ -10,6 +10,8 @@ use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Valor\Motivo;
 use Prometheus\Biblioteca\Valor\MotivoVazio;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Encerramento;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\PermissaoDoEncerrar;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
@@ -19,9 +21,10 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 /**
  * As tarefas do quadro da etapa, cada uma com o token e a permissão dela: mudar de status pela transição do quadro
- * (core.execute.transition, RN-71 a 73), a transição fora do quadro (prometheus.transicao_excecao, só a Coordenação,
- * com motivo e, para um status final sem conversão, a causa, RF-PRO-012, RN-21) e a dispensa de um requisito (o
- * grupo de dispensa dele, que as Regras conferem, RN-71). A escrita na prospecção pega e devolve o bloqueio dela
+ * (core.execute.transition, RN-71 a 73; para status final, também prometheus.encerrar, decisão 10D), a transição
+ * fora do quadro (prometheus.transicao_excecao, só a Coordenação, com motivo e, para um status final sem conversão,
+ * a causa, RF-PRO-012, RN-21) e a dispensa de um requisito (o grupo de dispensa dele, que as Regras conferem,
+ * RN-71). A escrita na prospecção pega e devolve o bloqueio dela
  * (ProspeccoesComponent::comPosse).
  */
 trait TarefasDoQuadro
@@ -35,6 +38,7 @@ trait TarefasDoQuadro
         // A permissão do componente e a da transição, que o Administrador ajusta no com_workflow (M19).
         $this->exigirAcao('core.execute.transition');
         $this->exigirAcao('core.execute.transition', $this->option . '.transition.' . $transicao);
+        $this->exigirEncerrarNaSaidaFinal($transicao);
 
         $feito = $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()->mudarDeStatus()
             ->executar($id, $transicao, $usuario));
@@ -155,6 +159,23 @@ trait TarefasDoQuadro
      *
      * @throws  NotAllowed  Sem a ação.
      */
+    /**
+     * A saída para status final (Aceita, Recusada, Desistência, Não aderente) é de quem tem "Encerrar a prospecção"
+     * (decisão 10D), também pelo POST forjado desta tarefa, que o quadro não usa para elas (abrem as janelas).
+     *
+     * @throws  NotAllowed  Sem a ação.
+     */
+    private function exigirEncerrarNaSaidaFinal(int $transicao): void
+    {
+        /** @var ProspeccoesComponent $componente */
+        $componente = $this->app->bootComponent($this->option);
+        $para       = $componente->casos()->fluxo()->transicao($transicao)->para ?? '';
+
+        if (Etapas::final($para)) {
+            $this->exigirAcao(PermissaoDoEncerrar::ACAO);
+        }
+    }
+
     private function exigirAcao(string $acao, string $ativo = ''): void
     {
         if (!$this->app->getIdentity()->authorise($acao, $ativo === '' ? $this->option : $ativo)) {

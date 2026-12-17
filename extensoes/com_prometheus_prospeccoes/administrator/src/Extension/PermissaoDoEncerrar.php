@@ -17,7 +17,8 @@ use Prometheus\Biblioteca\Joomla\Instalacao\PermissoesDoAtivo;
  * do pacote (AclDoPacote) só se aplica uma vez a cada ativo, e a atualização não a refaz. Concede uma vez só aos
  * grupos que hoje executam a transição no componente (o core.execute.transition permitido no ativo, com o que o
  * Administrador já mudou nele) e anota; o que o Administrador mudar depois fica. Na instalação limpa, o ativo ainda
- * não tem regras e a ACL do pacote a concede; a instalação seguinte só anota.
+ * não tem regras e a ACL do pacote a concede; a instalação seguinte só anota. Só concede a quem tem a transição
+ * explícita no ativo do componente (onde a ACL do pacote a grava): quem a herda de um grupo pai ou do global não entra.
  */
 final class PermissaoDoEncerrar
 {
