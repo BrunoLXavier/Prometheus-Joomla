@@ -28,6 +28,7 @@ final class DelegacaoRecusada extends \DomainException
     public const CARGA_MUDOU          = 'CARGA_MUDOU';
     public const SIMULTANEA           = 'SIMULTANEA';
     public const PASSAGEM_INCOMPLETA  = 'PASSAGEM_INCOMPLETA';
+    public const SEM_MOTIVO_DA_TROCA  = 'SEM_MOTIVO_DA_TROCA';
 
     /**
      * @param   string  $codigo  Uma das constantes desta classe.
