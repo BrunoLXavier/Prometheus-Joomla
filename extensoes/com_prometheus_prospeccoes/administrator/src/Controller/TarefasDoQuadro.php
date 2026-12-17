@@ -155,11 +155,6 @@ trait TarefasDoQuadro
     }
 
     /**
-     * @param   string  $ativo  Onde se confere; sem ele, no componente.
-     *
-     * @throws  NotAllowed  Sem a ação.
-     */
-    /**
      * A saída para status final (Aceita, Recusada, Desistência, Não aderente) é de quem tem "Encerrar a prospecção"
      * (decisão 10D), também pelo POST forjado desta tarefa, que o quadro não usa para elas (abrem as janelas).
      *
@@ -176,6 +171,11 @@ trait TarefasDoQuadro
         }
     }
 
+    /**
+     * @param   string  $ativo  Onde se confere; sem ele, no componente.
+     *
+     * @throws  NotAllowed  Sem a ação.
+     */
     private function exigirAcao(string $acao, string $ativo = ''): void
     {
         if (!$this->app->getIdentity()->authorise($acao, $ativo === '' ? $this->option : $ativo)) {
