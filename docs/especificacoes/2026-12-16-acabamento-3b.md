@@ -64,7 +64,9 @@ Respostas do Bruno de 16/12/2026 às perguntas da seção 5 do roteiro da 3b: **
    - o parâmetro ganha a marca "renovação anual", que a semente põe só no ticket médio e a tela mostra só para leitura;
    - uma rotina diária do agendador nativo (Sistema › Tarefas agendadas) cria, a partir de 01/01, a vigência do ano novo (01/01 a 31/12) com o valor que valia em 31/12, só quando nenhuma vigência cobre o 01/01;
    - o motivo da vigência copiada é "Cópia automática da vigência de <ano>", e a auditoria a registra como do Sistema;
-   - na atualização, a vigência aberta da semente passa a terminar em 31/12 do ano da instalação, só se continua como a semente a gravou (mesmo valor e mesmo início, sem fim).
+   - na atualização, a vigência aberta da semente passa a terminar em 31/12 do ano da instalação, só se continua como a semente a gravou (mesmo valor e o motivo da semente, sem fim);
+   - nova vigência no meio do ano: a vigência do ano termina onde a nova começa, e a nova vai até 31/12; a vigência agendada para depois do 01/01 corta a cópia no início dela;
+   - a lista das vigências ganha a coluna "Por" (quem criou e quando; "Sistema" para a cópia), como no mockup, e "Até" mostra o último dia em que a vigência vale.
    Por quê: o agendador é do núcleo, e a rotina diária da entrega 6 usará o mesmo caminho. A rotina fica no `plg_system_prometheusficha`, como a expiração dos bloqueios ficou no plugin do bloqueio, e chama o serviço das Regras.
 5. **Ação "Encerrar a prospecção"** (10D):
    - vale para as janelas que gravam e mudam para status final: o aceite (Aceita) e o encerramento (Recusada, Desistência e Não aderente pelo quadro, inclusive na Triagem e na Apresentação);
