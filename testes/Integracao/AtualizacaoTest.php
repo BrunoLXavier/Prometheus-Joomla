@@ -51,11 +51,18 @@ final class AtualizacaoTest extends TestCase
             'valor_final_data_cotacao', 'tipo_evidencia_aceite', 'evidencia_aceite', 'data_decisao',
             'licoes_aprendidas', 'causa_nao_conversao', 'data_assinatura', 'numero_contrato',
             'responsavel_execucao_id', 'data_delegacao_execucao', 'observacoes'],
+        'prometheus_regras_parametro'           => ['renovacao_anual'],
         'prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha'],
     ];
 
-    /** As colunas novas que entram com um padrão, e não nulas, nas linhas antigas (a marca da trilha, 3.20). */
-    private const PADRAO_DAS_NOVAS = ['prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha' => '0']];
+    /**
+     * As colunas novas que entram com um padrão, e não nulas, nas linhas antigas (a marca da trilha, 3.20, e a da
+     * renovação anual, 3.33).
+     */
+    private const PADRAO_DAS_NOVAS = [
+        'prometheus_regras_parametro'           => ['renovacao_anual' => '0'],
+        'prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha' => '0'],
+    ];
 
     /** @var array{tabelas: array<string, array{chave: list<string>, colunas: list<string>, linhas: array<string, array<string, mixed>>}>, opcoes: array<string, mixed>, regras: array<string, mixed>} */
     private static array $foto;
