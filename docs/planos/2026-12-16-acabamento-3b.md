@@ -1,6 +1,6 @@
 # Acabamento da rodada 3b da entrega 3 (Entrada): plano
 
-Data: 2026-12-16 · Especificação: `docs/especificacoes/2026-12-16-acabamento-3b.md` · Situação: rascunho
+Data: 2026-12-16 · Especificação: `docs/especificacoes/2026-12-16-acabamento-3b.md` · Situação: aprovado pelo Bruno em 17/12/2026
 
 > **Para agentes:** execute com `superpowers:subagent-driven-development`, como os planos da 3b e do acabamento da 3a: cada tarefa em contexto novo, um PR por tarefa, sem teto de linhas, em commits legíveis (ADR 0011). Use a skill `joomla-prometheus` em todo código Joomla e `verification-before-completion` antes de dizer pronto. **Testes automatizados não entram nos PRs das tarefas 3.29 a 3.34** (AGENTS.md, seção 9). A conferência de cada tarefa usa os checks e um Joomla descartável no contêiner (AGENTS.md, seção 15), com o pacote 1.3.0 instalado antes. Os testes vêm na tarefa 3.28, depois da verificação do Bruno, e cobrem a 3b e este acabamento. Leia junto a especificação e o mockup (`docs/especificacoes/mockups/2026-12-14-entrada-3b.html`, versão 2, grupo "Acabamento"): a nota acima de cada tela diz o comportamento.
 
@@ -176,7 +176,7 @@ O conteúdo do plano da 3b (`docs/planos/2026-12-14-entrega-3b-entrada.md`, tare
 
 ## Andamento
 
-- [ ] Especificação, plano e mockup aprovados
+- [x] Especificação, plano e mockup aprovados (Bruno, 17/12/2026)
 - [ ] 3.29 Parceiros, aviso do ticket e requisitos
 - [ ] 3.30 Filtro "Minhas"
 - [ ] 3.31 Ação "Encerrar a prospecção"

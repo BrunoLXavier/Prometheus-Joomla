@@ -1,6 +1,6 @@
 # Acabamento da rodada 3b da entrega 3 (Entrada): especificação
 
-Data: 2026-12-16 · Pedido por: Bruno Xavier · Situação: rascunho
+Data: 2026-12-16 · Pedido por: Bruno Xavier · Situação: aprovada pelo Bruno em 17/12/2026
 
 ## Objetivo
 
