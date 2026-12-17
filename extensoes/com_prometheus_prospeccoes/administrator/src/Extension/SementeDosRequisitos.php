@@ -20,10 +20,10 @@ use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 /**
  * Os requisitos das transições do quadro (RN-71) na semente das Prospecções, dispensáveis pela Coordenação (em toda
- * saída sem conversão, também na de exceção, a causa principal e a data da decisão, RN-21), e a marca
- * dos que a trilha simplificada dispensa (RN-67, decisão 8A). Cada requisito e cada marca vão uma vez (a anotação
- * de semeado): o requisito novo chega ao fluxo já instalado, e o que o Administrador mudou ou excluiu fica como ele
- * deixou.
+ * saída sem conversão, também na de exceção, a causa principal e a data da decisão, RN-21), menos a evidência do
+ * aceite, que ninguém dispensa (RN-77, decisão 8B), e a marca dos que a trilha simplificada dispensa (RN-67, decisão
+ * 8A). Cada requisito e cada marca vão uma vez (a anotação de semeado): o requisito novo chega ao fluxo já instalado,
+ * e o que o Administrador mudou ou excluiu fica como ele deixou.
  */
 final class SementeDosRequisitos
 {
@@ -55,6 +55,14 @@ final class SementeDosRequisitos
         Etapas::TRIAGEM . '>' . Etapas::APRESENTACAO => ['lider_com_delegacao_aceita' => 'com_prometheus_delegacao'],
     ];
 
+    /**
+     * Transição => os requisitos sem grupo de dispensa (decisão 8B). No fluxo já instalado, o grupo sai uma vez, só se
+     * continua o que a semente gravou (a Coordenação).
+     */
+    private const SEM_DISPENSA = [
+        Etapas::EM_AVALIACAO . '>' . Etapas::ACEITA => [RequisitosDoAceite::EVIDENCIA_DO_ACEITE],
+    ];
+
     /** Transição => os requisitos que a trilha simplificada dispensa. */
     private const DISPENSAVEIS_PELA_TRILHA = [
         Etapas::APRESENTACAO . '>' . Etapas::DEMANDAS_IDENTIFICADAS
@@ -82,6 +90,10 @@ final class SementeDosRequisitos
 
         foreach (self::DISPENSAVEIS_PELA_TRILHA as $transicao => $codigos) {
             $this->marcarDispensaveis($semeados, $transicoes[$transicao] ?? 0, $transicao, $codigos);
+        }
+
+        foreach (self::SEM_DISPENSA as $transicao => $codigos) {
+            $this->tirarDispensa($semeados, $transicoes[$transicao] ?? 0, $transicao, $codigos);
         }
     }
 
@@ -138,7 +150,8 @@ final class SementeDosRequisitos
             $marca = 'requisito:' . $transicao . '.' . $codigo;
 
             if (!isset($semeados[$marca]) && $transicaoId > 0) {
-                $this->regras->semearRequisito($transicaoId, $codigo, $componente, $coordenacao);
+                $grupo = \in_array($codigo, self::SEM_DISPENSA[$transicao] ?? [], true) ? 0 : $coordenacao;
+                $this->regras->semearRequisito($transicaoId, $codigo, $componente, $grupo);
                 $this->marcas->marcar([$marca]);
             }
         }
@@ -157,6 +170,27 @@ final class SementeDosRequisitos
 
             if (!isset($semeados[$marca]) && $transicaoId > 0) {
                 $this->regras->marcarDispensavelPelaTrilha($transicaoId, $codigo);
+                $this->marcas->marcar([$marca]);
+            }
+        }
+    }
+
+    /**
+     * O grupo de dispensa que a semente gravou sai do requisito (no novo, que já nasce sem, nada muda); o que o
+     * Administrador mudou fica, e o serviço das Regras registra no log. Uma vez só.
+     *
+     * @param   array<string, true>  $semeados
+     * @param   list<string>         $codigos
+     */
+    private function tirarDispensa(array $semeados, int $transicaoId, string $transicao, array $codigos): void
+    {
+        $coordenacao = $this->configuracao->gruposDosPerfis()['coordenacao'];
+
+        foreach ($codigos as $codigo) {
+            $marca = 'sem_dispensa:' . $transicao . '.' . $codigo;
+
+            if (!isset($semeados[$marca]) && $transicaoId > 0) {
+                $this->regras->tirarGrupoDeDispensa($transicaoId, $codigo, $coordenacao);
                 $this->marcas->marcar([$marca]);
             }
         }

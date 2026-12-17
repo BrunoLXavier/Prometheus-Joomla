@@ -4,8 +4,8 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Dominio;
 
 /**
  * O que a prospecção precisa para sair de Proposta em elaboração para Em avaliação (decisão 1A): o prazo, os bolsistas
- * previstos (zero vale), o potencial de propriedade intelectual (com a cláusula acordada, quando Sim) e o link do
- * registro nos sistemas corporativos.
+ * previstos (zero vale), o potencial de propriedade intelectual (Sim ou Não), o link do registro nos sistemas
+ * corporativos e a cláusula de propriedade intelectual acordada, que só se aplica com o potencial em Sim (decisão 9D).
  */
 final class RequisitosDaProposta
 {
@@ -13,6 +13,7 @@ final class RequisitosDaProposta
     public const BOLSISTAS_PREVISTOS   = 'bolsistas_previstos';
     public const POTENCIAL_DE_PI       = 'potencial_de_pi';
     public const REGISTRO_NOS_SISTEMAS = 'registro_nos_sistemas';
+    public const CLAUSULA_DE_PI        = 'clausula_de_pi';
 
     /** Código => seção da ficha onde se preenche. */
     public const SECOES = [
@@ -20,6 +21,7 @@ final class RequisitosDaProposta
         self::BOLSISTAS_PREVISTOS   => 'proposta',
         self::POTENCIAL_DE_PI       => 'proposta',
         self::REGISTRO_NOS_SISTEMAS => 'proposta',
+        self::CLAUSULA_DE_PI        => 'proposta',
     ];
 
     /**
@@ -36,8 +38,18 @@ final class RequisitosDaProposta
         return [
             self::PRAZO_EM_MESES        => $proposta->prazoDefinido(),
             self::BOLSISTAS_PREVISTOS   => $proposta->bolsistasDefinidos(),
-            self::POTENCIAL_DE_PI       => $proposta->propriedadeIntelectualDefinida(),
+            self::POTENCIAL_DE_PI       => $proposta->potencialPi !== null,
             self::REGISTRO_NOS_SISTEMAS => $proposta->registroNosSistemas(),
+            self::CLAUSULA_DE_PI        => $proposta->clausula !== '',
         ];
+    }
+
+    /**
+     * @return  list<string>  Os requisitos que não se aplicam: a cláusula, com o potencial fora de Sim (o quadro nem a
+     *                        mostra).
+     */
+    public static function naoSeAplicam(FotoDaProspeccao $foto): array
+    {
+        return $foto->proposta?->potencialPi === true ? [] : [self::CLAUSULA_DE_PI];
     }
 }

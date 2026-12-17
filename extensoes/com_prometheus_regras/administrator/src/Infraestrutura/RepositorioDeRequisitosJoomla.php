@@ -122,6 +122,38 @@ final class RepositorioDeRequisitosJoomla
     }
 
     /**
+     * Tira o grupo de dispensa do requisito, de qualquer situação, só se ele é o grupo dado. Idempotente.
+     *
+     * @return  int  O grupo que ficou porque era outro; 0 quando saiu, já não tinha ou o requisito não existe.
+     */
+    public function tirarGrupoDeDispensa(int $transicaoId, string $codigo, int $grupo): int
+    {
+        $db = $this->db;
+
+        $db->setQuery(
+            $db->createQuery()
+                ->update($db->quoteName(self::REQUISITOS))
+                ->set($db->quoteName('grupo_dispensa') . ' = 0')
+                ->where($db->quoteName('transicao_id') . ' = :transicao')
+                ->where($db->quoteName('codigo') . ' = :codigo')
+                ->where($db->quoteName('grupo_dispensa') . ' = :grupo')
+                ->bind(':transicao', $transicaoId, ParameterType::INTEGER)
+                ->bind(':codigo', $codigo)
+                ->bind(':grupo', $grupo, ParameterType::INTEGER)
+        )->execute();
+
+        return (int) $db->setQuery(
+            $db->createQuery()
+                ->select('MAX(' . $db->quoteName('grupo_dispensa') . ')')
+                ->from($db->quoteName(self::REQUISITOS))
+                ->where($db->quoteName('transicao_id') . ' = :transicao')
+                ->where($db->quoteName('codigo') . ' = :codigo')
+                ->bind(':transicao', $transicaoId, ParameterType::INTEGER)
+                ->bind(':codigo', $codigo)
+        )->loadResult();
+    }
+
+    /**
      * @return  list<string>  Códigos dos requisitos ativos da transição com dispensa ativa para o registro. A dispensa
      *          concedida vale até encerrar, mesmo que o grupo de dispensa do requisito mude depois (decisão 5B).
      */

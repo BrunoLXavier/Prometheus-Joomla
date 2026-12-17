@@ -34,6 +34,11 @@ interface LigacoesDaProspeccao
     public function gravarEmpresas(int $id, array $empresas): void;
 
     /**
+     * @return  list<int>  As empresas parceiras de PD&I ativas da Proposta (C21).
+     */
+    public function parceiros(int $id): array;
+
+    /**
      * @param   list<int>  $contatos
      *
      * @return  array<int, list<int>>  Contato => as empresas a que se liga.

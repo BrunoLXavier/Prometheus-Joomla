@@ -135,6 +135,8 @@ $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this-
                             : ($item['feito'] !== '' ? $item['feito'] : ($aba?->feitos[$item['codigo']] ?? ''));
                         $linha = $linha !== '' ? $linha : $this->escape($item['explicacao']);
                         $verAvaliacao = $item['secao'] === 'temperatura' && !$item['dispensado'];
+                        // O Valor feito abre a janela com a origem e a conta, como o Valor do cabeçalho.
+                        $verValor = $item['codigo'] === 'valor_da_prospeccao' && !$item['dispensado'];
                         ?>
                         <li class="mb-1" id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
                             <span class="icon-check text-success" aria-hidden="true"></span>
@@ -144,7 +146,7 @@ $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this-
                                     <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSADO'); ?>
                                 </span>
                             <?php endif; ?>
-                            <?php if ($linha !== '' || $aba !== null || $verAvaliacao) : ?>
+                            <?php if ($linha !== '' || $aba !== null || $verAvaliacao || $verValor) : ?>
                                 <span class="d-block small text-body-secondary ms-4">
                                     <?php echo $linha; ?>
                                     <?php if ($aba !== null) : ?>
@@ -163,6 +165,15 @@ $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this-
                                                 Text::_('COM_PROMETHEUS_PROSPECCOES_SECAO_TEMPERATURA')
                                             ); ?>>
                                             <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_AVALIACAO'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                    <?php if ($verValor) : ?>
+                                        <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
+                                            <?php echo $this->janela($this->pagina('valor'), Text::sprintf(
+                                                'COM_PROMETHEUS_PROSPECCOES_JANELA_VALOR',
+                                                $this->prospeccao['identificacao']
+                                            )); ?>>
+                                            <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_VER_O_VALOR'); ?>
                                         </button>
                                     <?php endif; ?>
                                 </span>

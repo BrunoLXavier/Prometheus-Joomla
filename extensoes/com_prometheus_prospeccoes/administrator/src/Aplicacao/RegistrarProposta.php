@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Aplicacao;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Biblioteca\Valor\Dinheiro;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\LigacoesDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\ParceirosDePdi;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
@@ -12,13 +13,14 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 /**
  * Os parceiros de PD&I da Proposta (C21, decisão 1A), depois da gravação da seção pelo ciclo AdminModel → Table e na
  * mesma transação (a posse foi conferida pelo controlador): cada empresa uma vez só, ativa no cadastro e com o tipo
- * ativo no domínio tipo_parceiro_pdi (o parceiro que já estava fica, mesmo inativado depois), e o repasse, quando
- * vem, em dinheiro e não negativo. A recusa desfaz a gravação.
+ * ativo no domínio tipo_parceiro_pdi (o parceiro que já estava fica, mesmo inativado depois), nunca a empresa principal
+ * nem uma vinculada (decisão 1B), e o repasse, quando vem, em dinheiro e não negativo. A recusa desfaz a gravação.
  */
 final class RegistrarProposta
 {
     public function __construct(
         private readonly ParceirosDePdi $parceiros,
+        private readonly LigacoesDaProspeccao $ligacoes,
         private readonly PortasDaProspeccao $portas
     ) {
     }
@@ -27,7 +29,7 @@ final class RegistrarProposta
      * @param   array<array-key, mixed>  $linhas  As linhas do subformulário, filtradas: empresa, tipo e o repasse.
      *
      * @throws  ProspeccaoRecusada  Prospecção inexistente ou encerrada, ou parceiro repetido, inativo, com tipo fora
-     *                              do domínio ou com repasse inválido.
+     *                              do domínio, com repasse inválido, ou que é a principal ou uma vinculada.
      */
     public function executar(int $id, array $linhas, int $usuarioId): void
     {
@@ -53,8 +55,34 @@ final class RegistrarProposta
             $depois[$empresa] = ['tipo' => $tipo, 'repasse' => $this->repasse($linha['repasse'] ?? null)];
         }
 
+        $this->conferirEmpresasDaProspeccao($id, array_keys($depois));
         $this->parceiros->gravar($id, $depois);
         $this->auditar($id, $usuarioId, $antes, $depois);
+    }
+
+    /**
+     * A empresa principal e as vinculadas (janela Empresas) não são parceiras de PD&I (C21, decisão 1B).
+     *
+     * @param   list<int>  $parceiros  As empresas parceiras que se gravam.
+     *
+     * @throws  ProspeccaoRecusada  Com o nome da primeira que é a principal ou uma vinculada.
+     */
+    private function conferirEmpresasDaProspeccao(int $id, array $parceiros): void
+    {
+        $principal  = $this->ligacoes->cabeca($id)['empresa'];
+        $vinculadas = array_column($this->ligacoes->empresas($id), 'empresa');
+
+        foreach ($parceiros as $empresa) {
+            $codigo = match (true) {
+                $empresa === $principal                => ProspeccaoRecusada::PARCEIRO_PRINCIPAL,
+                \in_array($empresa, $vinculadas, true) => ProspeccaoRecusada::PARCEIRO_VINCULADO,
+                default                                => '',
+            };
+
+            if ($codigo !== '') {
+                throw new ProspeccaoRecusada($codigo, $this->portas->vizinhos->empresas->nome($empresa));
+            }
+        }
     }
 
     /**

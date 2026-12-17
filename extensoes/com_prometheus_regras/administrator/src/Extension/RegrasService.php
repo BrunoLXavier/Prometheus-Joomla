@@ -111,6 +111,17 @@ interface RegrasService
     public function marcarDispensavelPelaTrilha(int $transicaoId, string $codigo): void;
 
     /**
+     * Tira o grupo de dispensa de um requisito já semeado (ninguém mais o dispensa), só se ele continua o que a
+     * semente gravou; o grupo que o Administrador mudou fica, com uma linha no log. Idempotente; a dispensa já
+     * concedida vale até encerrar. Chamado pelo script do componente que confere o requisito, na atualização.
+     *
+     * @param   int     $transicaoId   Transição do com_workflow.
+     * @param   string  $codigo        Código do requisito na transição.
+     * @param   int     $grupoSemeado  O grupo que a semente gravou.
+     */
+    public function tirarGrupoDeDispensa(int $transicaoId, string $codigo, int $grupoSemeado): void;
+
+    /**
      * Muda o tipo de um parâmetro já semeado (a semente não muda o tipo de quem tem vigência), se as vigências que
      * ainda valem cabem no tipo novo; senão registra no log e deixa como está. Idempotente; as vigências e os valores
      * não mudam. Chamado pelo script do componente dono do parâmetro, na atualização.

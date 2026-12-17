@@ -81,12 +81,12 @@ trait SecaoNaFicha
         $casos = $this->componente()->casos();
 
         $casos->registrarEstimativa()->executar($id);
-        $this->avisarTicket = $casos->avisarTicket()->marcar($id);
+        $this->avisarTicket = $casos->avisarTicket()->pedeAviso($id);
     }
 
     /**
-     * Depois da gravação confirmada, o e-mail do ticket à Coordenação (decisão 6A): a falha não desfaz a gravação, vai
-     * ao log e a mensagem diz que o aviso não saiu.
+     * Depois da gravação confirmada, o e-mail do ticket à Coordenação (decisão 6B): a falha não desfaz a gravação nem
+     * marca a faixa como avisada; vai ao log, e a ficha diz que o aviso não saiu e será tentado de novo.
      */
     private function avisarCoordenacao(int $id, bool $gravou): void
     {
@@ -94,10 +94,17 @@ trait SecaoNaFicha
             return;
         }
 
-        if ($this->componente()->casos()->avisarTicket()->enviar($id)) {
+        $usuario = (int) $this->app->getIdentity()->id;
+
+        $enviou  = $this->componente()->casos()->avisarTicketDepoisDaGravacao($id, $usuario);
+
+        if ($enviou === true) {
             $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_TICKET_AVISADO'), 'info');
-        } else {
-            $this->app->enqueueMessage(Text::_('COM_PROMETHEUS_PROSPECCOES_TICKET_NAO_AVISADO'), 'warning');
+        }
+
+        // Só a tentativa que falhou faz a ficha dizer que o aviso será tentado de novo.
+        if ($enviou === false) {
+            $this->app->setUserState($this->option . '.ticket_falhou.' . $id, true);
         }
     }
 

@@ -1,0 +1,1 @@
+-- O banco não muda: os requisitos novos do quadro (o Valor da prospecção e a cláusula de PI), a evidência do aceite sem grupo de dispensa, os parceiros de PD&I que não são a principal nem vinculadas e o aviso do ticket marcado depois do envio.

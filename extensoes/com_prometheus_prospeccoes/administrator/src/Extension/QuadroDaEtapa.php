@@ -10,7 +10,9 @@ use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EmpresasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\EstagiosDoFluxo;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RepositorioDeProspeccoesJoomla;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasService;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -72,7 +74,7 @@ final class QuadroDaEtapa
             return [[], ['com_prometheus_regras']];
         }
 
-        $requisitos  = $this->regras->requisitos($transicao);
+        $requisitos  = $this->semOcultos($id, $this->regras->requisitos($transicao));
         $dispensados = $this->regras->dispensados($transicao, Contexto::PROSPECCOES_PROSPECCAO, $id);
         $evento      = $this->perguntar($id, $transicao, $requisitos, $dispensados);
         $respostas   = [];
@@ -105,6 +107,33 @@ final class QuadroDaEtapa
         }
 
         return [$itens, $evento->passouPelaPonte() ? $evento->semConferencia() : ['plg_system_prometheusficha']];
+    }
+
+    /**
+     * Tira o requisito das Prospecções que não se aplica e só existe quando se aplica (a cláusula de propriedade
+     * intelectual com o potencial fora de Sim, decisão 9D): não aparece nem conta no quadro. A conferência da
+     * transição o conta como cumprido.
+     *
+     * @param   list<array{id: int, codigo: string, componente: string, grupoDispensa: int,
+     *                dispensavelPelaTrilha: bool}>  $requisitos  Os requisitos da transição.
+     *
+     * @return  list<array{id: int, codigo: string, componente: string, grupoDispensa: int,
+     *                dispensavelPelaTrilha: bool}>
+     */
+    private function semOcultos(int $id, array $requisitos): array
+    {
+        $ocultaveis = array_filter($requisitos, fn (array $r) => $r['componente'] === ProspeccoesComponent::OPCAO
+            && \in_array($r['codigo'], RequisitosDasTransicoes::OCULTOS_QUANDO_NAO_SE_APLICAM, true));
+
+        if ($ocultaveis === []) {
+            return $requisitos;
+        }
+
+        $foto    = (new RepositorioDeProspeccoesJoomla($this->db, new EmpresasJoomla(), $this->estagios))->foto($id);
+        $ocultos = RequisitosDasTransicoes::ocultos($foto);
+
+        return array_values(array_filter($requisitos, fn (array $r) => $r['componente'] !== ProspeccoesComponent::OPCAO
+            || !\in_array($r['codigo'], $ocultos, true)));
     }
 
     /**

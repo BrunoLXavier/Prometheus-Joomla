@@ -45,6 +45,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParametrosDaTe
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\ParceirosJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RegistroDeFalhasJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PessoasAtivasJoomla;
+use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\PosseTemporaria;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\RepositorioDeProspeccoesJoomla;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
 
@@ -126,7 +127,11 @@ final class CasosDoComponente
 
     public function registrarProposta(): RegistrarProposta
     {
-        return new RegistrarProposta(new ParceirosJoomla($this->db), $this->portas());
+        return new RegistrarProposta(
+            new ParceirosJoomla($this->db),
+            new LigacoesDaProspeccaoJoomla($this->db),
+            $this->portas()
+        );
     }
 
     public function registrarContrato(): RegistrarContrato
@@ -159,7 +164,29 @@ final class CasosDoComponente
 
     public function avisarTicket(): AvisarTicket
     {
-        return new AvisarTicket(new AvisosDoTicketJoomla($this->db));
+        return new AvisarTicket(
+            new AvisosDoTicketJoomla($this->db),
+            $this->portas(),
+            $this->bloqueio(),
+            new RegistroDeFalhasJoomla()
+        );
+    }
+
+    /**
+     * O e-mail do ticket depois da gravação confirmada, com o bloqueio de quem gravou pego de novo: o save() do núcleo
+     * já o devolveu, e a marca da faixa avisada é uma escrita na prospecção.
+     *
+     * @return  ?bool  null: nada a mandar (a faixa já estava avisada); true: o e-mail saiu; false: o envio falhou.
+     */
+    public function avisarTicketDepoisDaGravacao(int $id, int $usuarioId): ?bool
+    {
+        $enviou = (new PosseTemporaria($this->db))->executar(
+            $id,
+            $usuarioId,
+            fn () => $this->avisarTicket()->enviar($id, $usuarioId)
+        );
+
+        return \is_bool($enviou) ? $enviou : null;
     }
 
     public function gravarLigacoes(): GravarLigacoes

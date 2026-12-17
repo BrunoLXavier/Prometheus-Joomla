@@ -38,11 +38,11 @@ final class SementesDaEntradaTest extends TesteComBanco
         'apresentacao>demandas_identificadas' => ['apresentacao_registrada', 'pasta_e_canal', 'lider_designado',
             'temperatura_calculada', 'resumo_a_empresa', 'visita_e_ambientes'],
         'demandas_identificadas>definir_fomento' => ['estimativa_rapida', 'data_apresentacao_formal',
-            'justificativa_estrategica'],
+            'justificativa_estrategica', 'valor_da_prospeccao'],
         'definir_fomento>proposta_em_elaboracao' => ['contratacao_definida', 'papel_de_cada_empresa',
             'valor_por_fonte'],
         'proposta_em_elaboracao>em_avaliacao'    => ['prazo_em_meses', 'bolsistas_previstos', 'potencial_de_pi',
-            'registro_nos_sistemas'],
+            'registro_nos_sistemas', 'clausula_de_pi'],
         'em_avaliacao>aceita'                    => ['valor_final', 'evidencia_do_aceite', 'data_da_decisao',
             'valor_por_fonte'],
     ];

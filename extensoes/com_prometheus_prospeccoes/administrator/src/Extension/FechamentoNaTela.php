@@ -80,10 +80,14 @@ final class FechamentoNaTela
             );
         }
 
-        if ($proposta->propriedadeIntelectualDefinida()) {
+        if ($proposta->potencialPi !== null) {
             $feitos[DaProposta::POTENCIAL_DE_PI] = Text::_($proposta->potencialPi
                 ? 'COM_PROMETHEUS_PROSPECCOES_FEITO_POTENCIAL_DE_PI_SIM'
                 : 'COM_PROMETHEUS_PROSPECCOES_FEITO_POTENCIAL_DE_PI_NAO');
+        }
+
+        if ($proposta->clausula !== '') {
+            $feitos[DaProposta::CLAUSULA_DE_PI] = $proposta->clausula;
         }
 
         if ($proposta->registroNosSistemas()) {

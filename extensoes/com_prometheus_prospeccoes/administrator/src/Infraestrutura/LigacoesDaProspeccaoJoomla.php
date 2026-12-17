@@ -91,6 +91,21 @@ final class LigacoesDaProspeccaoJoomla implements LigacoesDaProspeccao
         }
     }
 
+    public function parceiros(int $id): array
+    {
+        $db = $this->db;
+
+        return array_map('intval', $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('empresa_id'))
+                ->from($db->quoteName(Tabelas::PARCEIROS))
+                ->where($db->quoteName('prospeccao_id') . ' = :id')
+                ->where($db->quoteName('ativo') . ' = 1')
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->order($db->quoteName('id'))
+        )->loadColumn());
+    }
+
     public function empresasDosContatos(array $contatos): array
     {
         if ($contatos === [] || !ComponentHelper::isEnabled('com_prometheus_contatos')) {

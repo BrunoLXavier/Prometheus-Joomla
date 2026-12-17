@@ -1,0 +1,1 @@
+-- O banco não muda: o serviço público tira o grupo de dispensa que a semente gravou num requisito (tirarGrupoDeDispensa).

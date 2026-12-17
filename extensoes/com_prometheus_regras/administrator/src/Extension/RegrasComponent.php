@@ -219,6 +219,18 @@ class RegrasComponent extends MVCComponent implements
         $this->container->get(RepositorioDeRequisitosJoomla::class)->marcarDispensavelPelaTrilha($transicaoId, $codigo);
     }
 
+    public function tirarGrupoDeDispensa(int $transicaoId, string $codigo, int $grupoSemeado): void
+    {
+        $ficou = $this->container->get(RepositorioDeRequisitosJoomla::class)
+            ->tirarGrupoDeDispensa($transicaoId, $codigo, $grupoSemeado);
+
+        if ($ficou > 0) {
+            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+            Log::add(self::OPCAO . ': o grupo de dispensa de ' . $codigo . ' (transição ' . $transicaoId
+                . ') ficou como o Administrador o deixou: ' . $ficou, Log::WARNING, 'prometheus');
+        }
+    }
+
     public function agendarVigencia(): AgendarVigencia
     {
         return $this->container->get(AgendarVigencia::class);

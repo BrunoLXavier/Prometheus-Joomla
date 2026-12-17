@@ -2,6 +2,7 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -59,8 +60,8 @@ final class SolucaoTecnicaNaTela
     }
 
     /**
-     * @return  array<string, string>  Requisito feito => o dado que o cumpriu, escapado: a faixa e o prazo, a data
-     *          da apresentação formal e a justificativa registrada (só quando ela é pedida).
+     * @return  array<string, string>  Requisito feito => o dado que o cumpriu, escapado: a faixa e o prazo, o Valor,
+     *          a data da apresentação formal e a justificativa registrada (só quando ela é pedida).
      */
     public function feitos(int $id): array
     {
@@ -70,18 +71,7 @@ final class SolucaoTecnicaNaTela
             return [];
         }
 
-        $feitos = [];
-        $faixa  = $solucao->valor();
-        $prazo  = $solucao->estimativa->prazoMeses;
-
-        if ($solucao->estimativa->completa() && $faixa->minima !== null && $faixa->maxima !== null) {
-            $feitos[Requisitos::ESTIMATIVA_RAPIDA] = Text::sprintf(
-                'COM_PROMETHEUS_PROSPECCOES_FEITO_ESTIMATIVA_RAPIDA',
-                DinheiroNaTela::formatar($faixa->minima, $faixa->base),
-                DinheiroNaTela::formatar($faixa->maxima, $faixa->base),
-                $prazo
-            );
-        }
+        $feitos = $this->daEstimativa($solucao);
 
         if ($solucao->dataFormal !== '') {
             $feitos[Requisitos::DATA_APRESENTACAO_FORMAL] = Text::sprintf(
@@ -97,6 +87,33 @@ final class SolucaoTecnicaNaTela
         }
 
         return array_map(fn (string $texto) => htmlspecialchars($texto, ENT_QUOTES, 'UTF-8'), $feitos);
+    }
+
+    /**
+     * @return  array<string, string>  A faixa e o prazo, e o Valor calculado deles, sem escapar.
+     */
+    private function daEstimativa(SolucaoTecnica $solucao): array
+    {
+        $feitos = [];
+        $faixa  = $solucao->valor();
+
+        if ($solucao->estimativa->completa() && $faixa->minima !== null && $faixa->maxima !== null) {
+            $feitos[Requisitos::ESTIMATIVA_RAPIDA] = Text::sprintf(
+                'COM_PROMETHEUS_PROSPECCOES_FEITO_ESTIMATIVA_RAPIDA',
+                DinheiroNaTela::formatar($faixa->minima, $faixa->base),
+                DinheiroNaTela::formatar($faixa->maxima, $faixa->base),
+                $solucao->estimativa->prazoMeses
+            );
+        }
+
+        if ($faixa->calculado()) {
+            $feitos[Requisitos::VALOR_DA_PROSPECCAO] = Text::sprintf(
+                'COM_PROMETHEUS_PROSPECCOES_FEITO_VALOR_DA_PROSPECCAO',
+                DinheiroNaTela::formatar($faixa->valor, $faixa->base)
+            );
+        }
+
+        return $feitos;
     }
 
     /**
@@ -128,7 +145,8 @@ final class SolucaoTecnicaNaTela
 
     /**
      * Na área de mensagens da ficha, o aviso que fica enquanto a faixa máxima gravada passa do ticket (RN-11), com
-     * quando a Coordenação foi avisada desta faixa, se o e-mail saiu (a trilha da prospecção).
+     * quando a Coordenação foi avisada desta faixa, se o e-mail saiu (a trilha da prospecção); se a faixa ainda pede o
+     * aviso, ele não saiu e será tentado de novo na próxima gravação da Solução técnica (decisão 6B).
      */
     public function avisarNaFicha(int $id): void
     {
@@ -138,11 +156,12 @@ final class SolucaoTecnicaNaTela
             return;
         }
 
-        $faixa = (string) $this->leitor->doId($id)?->valor()->maxima;
-        $em    = (new AvisosDoTicketJoomla(Factory::getContainer()->get(DatabaseInterface::class), $this->leitor))
-            ->enviadoEm($id, $faixa);
-        $texto = $em === null
-            ? Text::sprintf('COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA', $acima['maxima'], $acima['ticket'])
+        $avisos = new AvisosDoTicketJoomla(Factory::getContainer()->get(DatabaseInterface::class), $this->leitor);
+        $em     = $avisos->enviadoEm($id, (string) $this->leitor->doId($id)?->valor()->maxima);
+        $chave  = $this->tentativaFalhou($id)
+            ? 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_TENTAR' : 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA';
+        $texto  = $em === null
+            ? Text::sprintf($chave, $acima['maxima'], $acima['ticket'])
             : Text::sprintf(
                 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_AVISADA',
                 $acima['maxima'],
@@ -152,6 +171,27 @@ final class SolucaoTecnicaNaTela
             );
 
         Factory::getApplication()->enqueueMessage($texto, 'warning');
+    }
+
+    /**
+     * Se a gravação que acabou de voltar tentou mandar o aviso e o envio falhou (a marca vale uma vez só).
+     */
+    private function tentativaFalhou(int $id): bool
+    {
+        $aplicacao = Factory::getApplication();
+
+        if (!$aplicacao instanceof CMSApplication) {
+            return false;
+        }
+
+        $chave  = 'com_prometheus_prospeccoes.ticket_falhou.' . $id;
+        $falhou = (bool) $aplicacao->getUserState($chave, false);
+
+        if ($falhou) {
+            $aplicacao->setUserState($chave, null);
+        }
+
+        return $falhou;
     }
 
     /**
