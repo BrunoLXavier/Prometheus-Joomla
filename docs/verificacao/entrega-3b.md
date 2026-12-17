@@ -244,6 +244,8 @@ Responda no formato "1A 2B…". Nenhuma pergunta impede o roteiro. As letras A s
     - **D)** Separar uma ação "encerrar" na ACL. Pró: controle fino. Contra: ação nova.
     - Recomendação: **A**, porque a janela grava campos da prospecção, e gravar exige editar.
 
+**Resultado da verificação do Bruno (16/12/2026):** os 39 passos passaram. **Respostas do Bruno (16/12/2026):** 1B 2A 3C 4C 5A 6B 7D 8B 9D 10D. Registradas no ADR 0020 e aplicadas no acabamento da 3b (`docs/especificacoes/2026-12-16-acabamento-3b.md`).
+
 ## 6. Desvios conhecidos
 
 Já listados, para não contarem como falha; se algum incomodar, vira achado.
