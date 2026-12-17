@@ -154,7 +154,7 @@ trait SecaoNaFicha
      * Seção que quem pede não edita, mesmo pela URL direta: na prospecção encerrada, todas menos as Observações (na
      * Aceita, também o contrato; fora dela, o contrato nunca) (RN-72); a Temperatura, de quem não é o Líder da
      * prospecção (RN-70, decisão 8C); o aceite, fora de Em avaliação; o encerramento, para um status que não sai do
-     * quadro do atual.
+     * quadro do atual; as duas, sem "Encerrar a prospecção" e a transição (decisão 10D).
      * Volta à ficha com o motivo.
      *
      * @return  bool  Se recusou (o redirecionamento já está posto).
@@ -172,6 +172,7 @@ trait SecaoNaFicha
                 (string) ($componente->prospeccao($id)['status'] ?? ''),
                 $this->paraPedido()
             )                                                => ProspeccaoRecusada::SAIDA_INVALIDA,
+            $this->janelaFinalRecusada($id, $secao)          => ProspeccaoRecusada::TRANSICAO_NEGADA,
             default                                          => '',
         };
 

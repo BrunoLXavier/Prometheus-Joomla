@@ -39,8 +39,8 @@ $outras    = array_filter($quadro['outras'], fn (array $t) => $this->podeTransic
 $acao      = Route::_('index.php?option=com_prometheus_prospeccoes&task=prospeccao.mudarStatus&id='
     . $this->prospeccao['id']);
 // Aceita grava o aceite e muda o status de uma vez (RF-ENC-003): o botão e o "Preencher" abrem a janela do aceite, só
-// para quem pode executar a transição. Recusada, Desistência e Não aderente abrem a janela de encerramento, que grava a
-// causa e muda o status de uma vez (RN-21).
+// para quem tem "Encerrar a prospecção" e pode executar a transição (decisão 10D). Recusada, Desistência e Não aderente
+// abrem a janela de encerramento, que grava a causa e muda o status de uma vez (RN-21), com as mesmas permissões.
 $aceita       = $quadro['aceite'];
 $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this->prospeccao['identificacao']);
 ?>
@@ -70,9 +70,10 @@ $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this-
             $titulo  = $item['codigo'] === 'papel_de_cada_empresa'
                 ? Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_EMPRESAS', $this->prospeccao['identificacao'])
                 : $titulo;
-            // A seção abre para quem edita; a temperatura, só para o Líder; o aceite, só para quem muda para Aceita.
-            $preencher = $this->edita && $secao !== '' && ($secao !== 'temperatura' || $this->ehLider)
-                && ($secao !== 'aceite' || $principal > 0);
+            // A seção abre para quem edita; a temperatura, só para o Líder; o aceite, só para quem encerra e muda para
+            // Aceita, mesmo sem editar (decisão 10D).
+            $preencher = $secao === 'aceite' ? $this->encerra && $principal > 0
+                : $this->edita && $secao !== '' && ($secao !== 'temperatura' || $this->ehLider);
             $dispensa = $this->pagina('dispensar', '&requisito=' . (int) $item['requisito']);
             $tituloDaDispensa = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_DISPENSAR_TITULO', $item['descricao']);
             // A ação que outra extensão oferece ao requisito (o "Responder" do questionário, das Demandas, M31).
@@ -190,7 +191,7 @@ $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this-
         <?php endif; ?>
         <?php if ($principal > 0 || $outras !== []) : ?>
             <form action="<?php echo $acao; ?>" method="post" class="d-flex flex-wrap gap-2 mt-3">
-                <?php if ($principal > 0 && $aceita && $this->edita) : ?>
+                <?php if ($principal > 0 && $aceita && $this->encerra) : ?>
                     <button type="button" class="btn btn-success"
                         <?php echo $this->janela($this->secao('aceite'), $tituloAceite); ?>>
                         <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_STATUS_ACEITA'); ?>
@@ -204,7 +205,7 @@ $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this-
                 <?php endif; ?>
                 <?php foreach ($outras as $transicao) : ?>
                     <?php if ($transicao['final']) :
-                        if (!$this->edita) {
+                        if (!$this->encerra) {
                             continue;
                         }
 

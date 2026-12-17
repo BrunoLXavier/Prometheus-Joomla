@@ -29,6 +29,7 @@ class ProspeccaoController extends ControladorDeFicha
     use TarefasDoQuadro;
     use TarefasDoHandoff;
     use SecaoNaFicha;
+    use JanelasFinais;
 
     protected const string OPCAO = ProspeccoesComponent::OPCAO;
 
@@ -60,7 +61,7 @@ class ProspeccaoController extends ControladorDeFicha
         $gravou = false;
 
         // Sem o bloqueio, a recusa (mensagem e volta) já foi feita, e nada se criou.
-        if ($novas && !$this->retomarPosse($id)) {
+        if (($novas || $this->retomaSemEditar($secao)) && !$this->retomarPosse($id)) {
             return false;
         }
 
