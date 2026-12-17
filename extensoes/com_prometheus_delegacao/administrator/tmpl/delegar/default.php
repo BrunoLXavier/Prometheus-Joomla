@@ -93,7 +93,7 @@ $colunas  = [
                                         </span>
                                     <?php endif; ?>
                                     <?php if ($linha['atual']) : ?>
-                                        <span class="badge bg-info text-dark">
+                                        <span class="badge bg-info">
                                             <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_RESPONSAVEL_ATUAL'); ?>
                                         </span>
                                     <?php endif; ?>
