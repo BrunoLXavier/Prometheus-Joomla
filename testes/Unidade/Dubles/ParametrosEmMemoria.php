@@ -73,6 +73,11 @@ final class ParametrosEmMemoria implements ParametrosComVigencia
         return $this->moedas[$codigo] ?? null;
     }
 
+    public function renovacaoAnual(string $codigo): bool
+    {
+        return false;
+    }
+
     public function inicioDaVigencia(int $vigenciaId, int $parametroId): \DateTimeImmutable
     {
         $vigencia = $this->vigencias[$vigenciaId] ?? null;

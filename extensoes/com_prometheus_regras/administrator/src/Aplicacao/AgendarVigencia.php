@@ -10,10 +10,12 @@ use Prometheus\Biblioteca\Parametro\Vigencia;
 use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Regras\Administrator\Aplicacao\Porta\ParametrosComVigencia;
+use Prometheus\Component\Regras\Administrator\Dominio\RenovacaoAnual;
 
 /**
  * Nova vigência de um parâmetro (RD-07, RF-REG-001, RF-REG-003): exige o bloqueio de quem agenda, confere o valor pelo
- * tipo do parâmetro e agenda de hoje em diante (Parametro::agendar). O valor de hoje só muda se a vigência começa
+ * tipo do parâmetro e agenda de hoje em diante (Parametro::agendar; o parâmetro que se renova por ano civil, como o
+ * ticket médio, por RenovacaoAnual::agendar, que fecha a nova em 31/12). O valor de hoje só muda se a vigência começa
  * hoje; a de outro dia fica agendada. A moeda (moeda_base e parâmetro em dinheiro) e a troca da moeda base passam
  * pela ConferenciaDaMoeda (RD-15). Grava e audita numa só transação.
  */
@@ -43,7 +45,9 @@ final class AgendarVigencia
         $antes  = $this->parametros->porCodigo($codigo);
         $nova   = new Vigencia($valor, $pedida->inicio, null, $pedida->motivo);
         $this->moeda->troca($codigo, self::valorEm($antes, $agora)['valor'] ?? null, $nova, $agora);
-        $depois = $antes->agendar($nova, $agora);
+        $depois = $this->parametros->renovacaoAnual($codigo)
+            ? RenovacaoAnual::agendar($antes, $nova, $agora)
+            : $antes->agendar($nova, $agora);
         $inicio = max($pedida->inicio, $agora);
 
         $evento = (new EventoDeAuditoria(

@@ -150,6 +150,13 @@ final class RepositorioDeParametrosJoomla implements ParametrosComVigencia
         return $moeda === null ? null : (string) $moeda;
     }
 
+    public function renovacaoAnual(string $codigo): bool
+    {
+        $id = $this->idDe($codigo);
+
+        return $id !== null && (int) $this->coluna('renovacao_anual', $id) === 1;
+    }
+
     public function inicioDaVigencia(int $vigenciaId, int $parametroId): \DateTimeImmutable
     {
         $db    = $this->db;

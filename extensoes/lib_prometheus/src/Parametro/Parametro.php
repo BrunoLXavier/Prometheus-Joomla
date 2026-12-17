@@ -75,11 +75,10 @@ final class Parametro
     }
 
     /**
-     * Agenda uma vigência de hoje em diante (RF-REG-001). A vigência que contém o início da nova termina onde a nova
-     * começa, e a nova fica com o fim que ela tinha: sem fim, se ela não tinha; com o fim do ano, na vigência por ano
-     * civil (RN-11), que termina sem outra logo depois.
-     * Qualquer outra sobreposição é recusada (cancele antes a futura). Início hoje, mas antes de agora, passa a ser
-     * agora: o valor de um instante passado não muda (RD-07).
+     * Agenda uma vigência de hoje em diante, sem fim (RF-REG-001): o fim só é posto aqui, ao encerrar a anterior. A
+     * vigência sem fim que começou antes termina onde a nova começa; qualquer outra sobreposição é recusada (cancele
+     * antes a futura). Início hoje, mas antes de agora, passa a ser agora: o valor de um instante passado não muda
+     * (RD-07).
      *
      * @param   Vigencia            $nova  Vigência nova, sem fim.
      * @param   \DateTimeImmutable  $hoje  Agora; o dia é o do fuso do início da nova.
@@ -105,35 +104,15 @@ final class Parametro
         }
 
         $vigencias = [];
-        $fim       = null;
 
         foreach ($this->vigencias as $vigencia) {
-            $contem = $vigencia->inicio < $nova->inicio && $vigencia->contem($nova->inicio);
-
-            if ($contem && !$this->seguida($vigencia)) {
-                $fim      = $vigencia->fim;
-                $vigencia = $vigencia->encerradaEm($nova->inicio);
-            }
-
-            $vigencias[] = $vigencia;
+            $vigencias[] = $vigencia->fim === null && $vigencia->inicio < $nova->inicio
+                ? $vigencia->encerradaEm($nova->inicio)
+                : $vigencia;
         }
 
-        $vigencias[] = new Vigencia($nova->valor, $nova->inicio, $fim, $nova->motivo);
+        $vigencias[] = $nova;
 
         return new self($this->codigo, $vigencias);
-    }
-
-    /**
-     * @return  bool  Se outra vigência começa onde esta termina (o fim veio dela; a sem fim nunca é seguida).
-     */
-    private function seguida(Vigencia $vigencia): bool
-    {
-        foreach ($this->vigencias as $outra) {
-            if ($vigencia->fim !== null && $outra->inicio == $vigencia->fim) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
