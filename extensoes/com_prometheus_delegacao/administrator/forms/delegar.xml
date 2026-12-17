@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Delegar a condução: a área (só as ativas do domínio area) e a justificativa, que o caso de uso exige na carga
-     cheia, no desvio da ordem ou na fila esgotada. O colaborador vem do botão "Designar" de cada linha da fila. -->
+<!-- Delegar a condução ou a execução: a área (só as ativas do domínio area) e a justificativa, que o caso de uso exige
+     na carga cheia, no desvio da ordem ou na fila esgotada; na execução já aceita, o motivo da troca do responsável
+     (RN-35, decisão 4C), que a tela só mostra nesse caso e o caso de uso confere. O colaborador vem do botão
+     "Designar" de cada linha da fila. -->
 <form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
     <field
         name="area"
@@ -8,6 +10,15 @@
         dominio="area"
         label="COM_PROMETHEUS_DELEGACAO_CAMPO_AREA"
         onchange="this.form.submit();"
+    />
+    <field
+        name="motivo_da_troca"
+        type="textarea"
+        label="COM_PROMETHEUS_DELEGACAO_CAMPO_MOTIVO_DA_TROCA"
+        description="COM_PROMETHEUS_DELEGACAO_CAMPO_MOTIVO_DA_TROCA_DESC"
+        rows="3"
+        maxlength="2000"
+        required="true"
     />
     <field
         name="justificativa"
