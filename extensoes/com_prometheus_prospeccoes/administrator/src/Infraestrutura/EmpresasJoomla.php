@@ -25,6 +25,11 @@ final class EmpresasJoomla implements EmpresasDaProspeccao
         return $empresa === null ? null : ['raiz' => $empresa['raiz'], 'ativa' => $empresa['situacao'] === 'ativo'];
     }
 
+    public function nome(int $id): string
+    {
+        return (string) ($this->dados($id)['razaoSocial'] ?? '');
+    }
+
     /**
      * @return  array{id: int, cnpj: string, raiz: string, razaoSocial: string, sigla: string, uf: string,
      *                porte: string, situacao: string}|null  O que a ficha e os requisitos leem da empresa.

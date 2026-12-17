@@ -46,9 +46,17 @@ final class VizinhosDaProspeccaoEmMemoria implements
     /** @var array<int, list<int>> Contato => empresas. */
     public array $empresasDoContato = [];
 
+    /** @var array<int, list<int>> Prospecção => as empresas parceiras de PD&I. */
+    public array $parceirosGravados = [];
+
     public function empresa(int $id): ?array
     {
         return $this->empresas[$id] ?? null;
+    }
+
+    public function nome(int $id): string
+    {
+        return 'Empresa ' . $id;
     }
 
     public function colaboradores(array $ids): array
@@ -99,6 +107,11 @@ final class VizinhosDaProspeccaoEmMemoria implements
     public function gravarEmpresas(int $id, array $empresas): void
     {
         $this->empresasGravadas[$id] = $empresas;
+    }
+
+    public function parceiros(int $id): array
+    {
+        return $this->parceirosGravados[$id] ?? [];
     }
 
     public function empresasDosContatos(array $contatos): array

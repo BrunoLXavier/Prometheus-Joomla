@@ -12,7 +12,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
  * Grava as pessoas ou as empresas vinculadas, quando a seção editada é uma delas, na transação da gravação da seção
  * (o ciclo AdminModel → Table grava os campos da própria prospecção). Cada pessoa é um colaborador ou um contato,
  * uma vez só e nunca o Líder ou o Agente, com o grupo calculado (C02); cada empresa vinculada, uma vez só, nunca a
- * principal, ativa ao entrar e com papel (C10).
+ * principal nem uma parceira de PD&I da Proposta (C21, decisão 1B), ativa ao entrar e com papel (C10).
  */
 final class GravarLigacoes
 {
@@ -91,8 +91,28 @@ final class GravarLigacoes
             $empresas[] = ['empresa' => $empresa, 'papel' => $papel];
         }
 
+        $this->conferirParceiras($id, array_column($empresas, 'empresa'));
         $this->ligacoes->gravarEmpresas($id, $empresas);
         $this->auditar($id, $usuarioId, 'empresas', [$antes, $empresas]);
+    }
+
+    /**
+     * A empresa que já é parceira de PD&I da Proposta não se vincula também (C21, decisão 1B).
+     *
+     * @param   list<int>  $empresas  As empresas vinculadas que se gravam.
+     *
+     * @throws  ProspeccaoRecusada  Com o nome da primeira que já é parceira.
+     */
+    private function conferirParceiras(int $id, array $empresas): void
+    {
+        $parceiras = array_values(array_intersect($empresas, $this->ligacoes->parceiros($id)));
+
+        if ($parceiras !== []) {
+            throw new ProspeccaoRecusada(
+                ProspeccaoRecusada::VINCULADA_PARCEIRA,
+                $this->portas->vizinhos->empresas->nome($parceiras[0])
+            );
+        }
     }
 
     /**

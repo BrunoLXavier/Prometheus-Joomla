@@ -49,6 +49,9 @@ final class ProspeccaoRecusada extends \DomainException
     public const DATA_INVALIDA           = 'data_invalida';
     public const OBSERVACAO_LONGA        = 'observacao_longa';
     public const PASSAGEM_INCOMPLETA     = 'passagem_incompleta';
+    public const PARCEIRO_PRINCIPAL      = 'parceiro_principal';
+    public const PARCEIRO_VINCULADO      = 'parceiro_vinculado';
+    public const VINCULADA_PARCEIRA      = 'vinculada_parceira';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {
