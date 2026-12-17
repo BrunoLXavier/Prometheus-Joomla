@@ -39,6 +39,7 @@ As dos planos da 3a, do acabamento da 3a e da 3b, mais:
 | `com_prometheus_delegacao` | 1.1.0 | 1.1.1 | 3.32 |
 | `com_prometheus_regras` | 1.4.0 | 1.4.1 | 3.29 (a 3.33 acrescenta ao mesmo `1.4.1.sql`) |
 | `plg_system_prometheusficha` | 1.3.1 | 1.3.2 | 3.33 |
+| `lib_prometheus` | 1.2.2 | 1.2.3 | 3.31 (`AclDoPacote`, a ação nova na instalação limpa) |
 
 ## Pontos de atenção
 

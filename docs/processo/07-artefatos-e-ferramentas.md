@@ -84,7 +84,7 @@ Base única das prospecções, da Triagem ao status final. Os status seguem a se
 
 5)  atualizar a data do último contato a cada interação e as datas dos marcos quando ocorrem (RN-44);
 
-6)  no encerramento, registrar o status final, a causa principal e as lições aprendidas ([D-13](09-modelos-de-documento/D-13.md#d-13-registro-de-encerramento-e-lições-aprendidas); atividades [7.2](04-subprocessos.md#act_7_2) e [7.3](04-subprocessos.md#act_7_3)). Na versão em Joomla, os botões das saídas para status final abrem a janela de encerramento ou a do aceite, que gravam os campos e mudam o status de uma vez ([4.7](04-subprocessos.md#47-encerrar-prospecção)).
+6)  no encerramento, registrar o status final, a causa principal e as lições aprendidas ([D-13](09-modelos-de-documento/D-13.md#d-13-registro-de-encerramento-e-lições-aprendidas); atividades [7.2](04-subprocessos.md#act_7_2) e [7.3](04-subprocessos.md#act_7_3)). Na versão em Joomla, os botões das saídas para status final abrem a janela de encerramento ou a do aceite, que gravam os campos e mudam o status de uma vez, para quem tem a permissão "Encerrar a prospecção" ([4.7](04-subprocessos.md#47-encerrar-prospecção)).
 
 **Regras de uso:**
 
