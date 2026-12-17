@@ -87,14 +87,27 @@ interface ProspeccoesService
     public function passagemCompleta(int $id): bool;
 
     /**
+     * @return  array{colaboradorId: int, data: string}|null  O responsável pela execução já aceita e a data da
+     *          delegação (AAAA-MM-DD, C31); null sem execução aceita.
+     */
+    public function responsavelPelaExecucao(int $id): ?array;
+
+    /**
      * Grava o responsável pela execução e a data da delegação (C31), com o bloqueio pego e devolvido e a auditoria
-     * (o aceite da delegação da execução, RN-35, na transação dele).
+     * (o aceite da delegação da execução, RN-35, na transação dele). Na troca do responsável, o motivo vai na linha
+     * da trilha (decisão 4C).
      *
-     * @param   string  $data  A data da delegação, AAAA-MM-DD.
+     * @param   string  $data           A data da delegação, AAAA-MM-DD.
+     * @param   string  $motivoDaTroca  O motivo da troca do responsável; vazio na primeira delegação.
      *
      * @throws  \DomainException  Prospecção fora da Aceita, passagem incompleta (a mensagem da RN-30), colaborador
      *                            inativo, data inválida ou prospecção aberta por outra pessoa; a mensagem vem
      *                            traduzida.
      */
-    public function gravarResponsavelPelaExecucao(int $id, int $colaboradorId, string $data): void;
+    public function gravarResponsavelPelaExecucao(
+        int $id,
+        int $colaboradorId,
+        string $data,
+        string $motivoDaTroca = ''
+    ): void;
 }

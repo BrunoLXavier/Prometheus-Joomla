@@ -102,8 +102,20 @@ final class VizinhosDaDelegacaoEmMemoria implements
         return $this->passagens[$id] ?? false;
     }
 
-    public function gravarResponsavelPelaExecucao(int $id, int $colaboradorId, \DateTimeImmutable $data): void
+    public function responsavelPelaExecucao(int $id): ?array
     {
+        $ultimo = array_values(array_filter($this->responsaveis, fn (array $r) => $r[0] === $id));
+        $ultimo = end($ultimo);
+
+        return $ultimo === false ? null : ['colaboradorId' => $ultimo[1], 'data' => $ultimo[2]];
+    }
+
+    public function gravarResponsavelPelaExecucao(
+        int $id,
+        int $colaboradorId,
+        \DateTimeImmutable $data,
+        string $motivoDaTroca = ''
+    ): void {
         $this->responsaveis[] = [$id, $colaboradorId, $data->format('Y-m-d')];
     }
 

@@ -36,6 +36,10 @@ class HtmlView extends BaseHtmlView
     /** @var array{nome: string, desde: string, delegouId: int}|null  A execução pendente; null sem ela. */
     public ?array $pendente = null;
 
+    /** @var array{id: int, nome: string, desde: string}|null  O responsável pela execução já aceita (a troca pede o
+     *       motivo, RN-35, decisão 4C); null sem ele ou com a execução pendente. */
+    public ?array $responsavel = null;
+
     /** @var array<string, mixed>  TelaDaDelegacao::fila(). */
     public array $fila = [];
 
@@ -65,10 +69,7 @@ class HtmlView extends BaseHtmlView
         $this->area       = $input->getCmd('area', '') ?: $prospeccao['area'];
         $this->tipo       = $input->getCmd('tipo', '') === TelaDaDelegacao::EXECUCAO
             ? TelaDaDelegacao::EXECUCAO : TelaDaDelegacao::CONDUCAO;
-        // A condução segue como na 3a; na execução, a pendente aparece no lugar da fila (o "Ver a delegação").
-        $this->pendente   = $this->tipo === TelaDaDelegacao::EXECUCAO
-            ? $componente->tela()->pendente($prospeccao['id'], TelaDaDelegacao::EXECUCAO) : null;
-        $this->fila       = $componente->tela()->fila($this->area, $this->tipo, $prospeccao['liderId']);
+        $this->carregarFila($componente->tela());
         $this->form       = $this->getLayout() === 'esgotada' ? $this->formulario('esgotada') : $this->delegar();
         $this->getDocument()->getWebAssetManager()->useScript('joomla.dialog-autocreate')->useScript('form.validate');
 
@@ -81,6 +82,24 @@ class HtmlView extends BaseHtmlView
         }
 
         parent::display($tpl);
+    }
+
+    /**
+     * A condução segue como na 3a; na execução, a pendente aparece no lugar da fila (o "Ver a delegação"), e sem ela
+     * o responsável já aceito fica no aviso da troca e marcado na fila (RN-35, decisão 4C).
+     */
+    private function carregarFila(TelaDaDelegacao $tela): void
+    {
+        $execucao          = $this->tipo === TelaDaDelegacao::EXECUCAO;
+        $id                = (int) $this->prospeccao['id'];
+        $this->pendente    = $execucao ? $tela->pendente($id, TelaDaDelegacao::EXECUCAO) : null;
+        $this->responsavel = $execucao && $this->pendente === null ? $tela->responsavelAtual($id) : null;
+        $this->fila        = $tela->fila(
+            $this->area,
+            $this->tipo,
+            (int) $this->prospeccao['liderId'],
+            $this->responsavel['id'] ?? 0
+        );
     }
 
     /**
@@ -119,6 +138,7 @@ class HtmlView extends BaseHtmlView
         $this->escolhido = (int) ($digitado['colaborador'] ?? 0);
         $form->setValue('area', null, $this->area);
         $form->setValue('justificativa', null, (string) ($digitado['justificativa'] ?? ''));
+        $form->setValue('motivo_da_troca', null, (string) ($digitado['motivo_da_troca'] ?? ''));
 
         return $form;
     }

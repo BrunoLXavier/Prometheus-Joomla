@@ -37,6 +37,7 @@ final class Mensagens
         DelegacaoRecusada::CARGA_MUDOU        => 'COM_PROMETHEUS_DELEGACAO_ERRO_CARGA_MUDOU',
         DelegacaoRecusada::SIMULTANEA         => 'COM_PROMETHEUS_DELEGACAO_ERRO_SIMULTANEA',
         DelegacaoRecusada::PASSAGEM_INCOMPLETA => 'COM_PROMETHEUS_DELEGACAO_ERRO_PASSAGEM_INCOMPLETA',
+        DelegacaoRecusada::SEM_MOTIVO_DA_TROCA => 'COM_PROMETHEUS_DELEGACAO_ERRO_SEM_MOTIVO_DA_TROCA',
     ];
 
     /** Na execução, as recusas que citam a fila, a carga ou o limite da execução. */

@@ -28,14 +28,20 @@ final class TelaDaDelegacao
     }
 
     /**
-     * @param   int  $liderId  O Líder da prospecção, primeiro na execução e marcado na tela; 0 sem ele.
+     * @param   int  $liderId        O Líder da prospecção, primeiro na execução e marcado na tela; 0 sem ele.
+     * @param   int  $responsavelId  O responsável pela execução já aceita, marcado "Responsável atual"; 0 sem ele.
      *
      * @return  array{limite: int, erro: string, esgotada: bool, sugerido: int, linhas: list<array{id: int,
-     *          nome: string, posicao: int, carga: int, principal: bool, cheio: bool, exige: bool, lider: bool}>}  A
-     *          fila da área no tipo, com a carga de cada um; erro: a recusa traduzida (sem o limite, por exemplo).
+     *          nome: string, posicao: int, carga: int, principal: bool, cheio: bool, exige: bool, lider: bool,
+     *          atual: bool}>}  A fila da área no tipo, com a carga de cada um; erro: a recusa traduzida (sem o limite,
+     *          por exemplo).
      */
-    public function fila(string $area, string $tipo = Delegacao::CONDUCAO, int $liderId = 0): array
-    {
+    public function fila(
+        string $area,
+        string $tipo = Delegacao::CONDUCAO,
+        int $liderId = 0,
+        int $responsavelId = 0
+    ): array {
         try {
             $fila = $this->casos->filas()->de($area, $tipo, $liderId);
         } catch (DelegacaoRecusada $e) {
@@ -56,7 +62,24 @@ final class TelaDaDelegacao
                 'cheio'     => $c->cheio($fila->limite),
                 'exige'     => $fila->exigeJustificativa($c),
                 'lider'     => $tipo === Delegacao::EXECUCAO && $c->colaboradorId === $liderId,
+                'atual'     => $responsavelId > 0 && $c->colaboradorId === $responsavelId,
             ], $fila->candidatos),
+        ];
+    }
+
+    /**
+     * @return  array{id: int, nome: string, desde: string}|null  O responsável pela execução já aceita e a data da
+     *          delegação (AAAA-MM-DD), para o aviso da troca (RN-35, decisão 4C); null sem execução aceita.
+     */
+    public function responsavelAtual(int $prospeccaoId): ?array
+    {
+        $vizinhos    = $this->casos->vizinhos();
+        $responsavel = $vizinhos->responsavelPelaExecucao($prospeccaoId);
+
+        return $responsavel === null ? null : [
+            'id'    => $responsavel['colaboradorId'],
+            'nome'  => (string) ($vizinhos->colaborador($responsavel['colaboradorId'])['nome'] ?? ''),
+            'desde' => $responsavel['data'],
         ];
     }
 

@@ -2,7 +2,8 @@
 -- quem recebe, a exceção da fila esgotada sem designar e a sugestão do redirecionamento pela área (origem
 -- redirecionamento, sem designado até alguém assumir). A carga, o limite e os desvios (carga cheia, fila esgotada, fora da ordem da fila) são os do momento
 -- da delegação. A coluna aberta_de é a prospecção enquanto a linha está pendente ou sugerida: o índice único dela com o
--- tipo deixa uma só aberta por prospecção e tipo, mesmo com duas gravações ao mesmo tempo. Datas em UTC.
+-- tipo deixa uma só aberta por prospecção e tipo, mesmo com duas gravações ao mesmo tempo. O motivo da troca só existe na
+-- delegação da execução feita com a execução já aceita (RN-35, decisão 4C). Datas em UTC.
 CREATE TABLE IF NOT EXISTS `#__prometheus_delegacao_delegacao` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `prospeccao_id` INT UNSIGNED NOT NULL,
@@ -20,6 +21,7 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_delegacao_delegacao` (
   `desvio_da_fila` TINYINT(1) NOT NULL DEFAULT 0,
   `decisao` VARCHAR(100) NULL,
   `justificativa` TEXT NULL,
+  `motivo_da_troca` TEXT NULL,
   `delegado_por` INT UNSIGNED NOT NULL,
   `delegado_em` DATETIME NOT NULL,
   PRIMARY KEY (`id`),

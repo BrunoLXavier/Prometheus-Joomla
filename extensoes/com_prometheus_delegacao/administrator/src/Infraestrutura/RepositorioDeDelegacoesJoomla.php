@@ -27,7 +27,7 @@ final class RepositorioDeDelegacoesJoomla implements RepositorioDeDelegacoes
     private const IMPASSE = [1213, 40001];
 
     private const COLUNAS = ['id', 'prospeccao_id', 'tipo', 'colaborador_id', 'area', 'situacao', 'origem',
-        'delegado_por', 'delegado_em'];
+        'delegado_por', 'delegado_em', 'motivo_da_troca'];
 
     public function __construct(private readonly DatabaseInterface $db, private readonly Relogio $relogio)
     {

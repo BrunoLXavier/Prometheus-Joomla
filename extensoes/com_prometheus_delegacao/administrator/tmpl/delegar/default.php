@@ -11,10 +11,15 @@ use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Delegacao\Administrator\Extension\TelaDaDelegacao;
 
 /**
- * Delegar a condução ou a execução (mockups "Delegar a condução" e "Delegar a execução"): a área (trocá-la recarrega
- * a fila), a justificativa acima da fila (escrita antes do clique) e a fila com posição, carga contra o limite e
- * alinhamento ao tema, com o botão "Designar" em cada linha: ele delega na hora, e o do sugerido é o primário. Na
- * execução, o Líder vem primeiro, marcado, e a execução já pendente aparece no lugar da fila (a quem, desde quando).
+ * Delegar a condução ou a execução (mockups "Delegar a condução" e "Delegar a execução"): a área (trocá-la recarrega a
+ * fila pelo formulário GET à parte, que o campo preenche e envia; o campo fica no adminForm, na ordem do mockup, com a
+ * barra de preenchimento e o "→ Ir" do padrão), a justificativa acima da fila (escrita antes do clique) e a fila com
+ * posição, carga contra o limite e alinhamento ao tema, com o botão "Designar" em cada linha: ele delega na hora, e o
+ * do sugerido é o primário. Na execução, o Líder vem primeiro, marcado, e a execução já pendente aparece no lugar da
+ * fila (a quem, desde quando). Com a execução já aceita (mockup "Delegar a execução: troca do responsável"), o aviso
+ * diz quem é o responsável e desde quando, o motivo da troca vem antes da área, obrigatório, e o responsável fica
+ * marcado na fila. O Designar não usa a validação do navegador: a recusa é do servidor, com o "→ Ir" e o digitado de
+ * volta (RN-35).
  *
  * @var \Prometheus\Component\Delegacao\Administrator\View\Delegar\HtmlView $this
  */
@@ -38,15 +43,26 @@ $colunas  = [
             ); ?>
         </div>
     <?php else : ?>
-        <form action="<?php echo Route::_('index.php'); ?>" method="get" class="mb-3">
+        <form action="<?php echo Route::_('index.php'); ?>" method="get" id="prometheus-delegar-area">
             <input type="hidden" name="option" value="com_prometheus_delegacao">
             <input type="hidden" name="view" value="delegar">
             <input type="hidden" name="prospeccao" value="<?php echo (int) $this->prospeccao['id']; ?>">
             <input type="hidden" name="tipo" value="<?php echo $this->escape($this->tipo); ?>">
-            <?php echo $this->form->renderField('area'); ?>
+            <input type="hidden" name="area" value="<?php echo $this->escape($this->area); ?>">
         </form>
         <form action="<?php echo Route::_('index.php?option=com_prometheus_delegacao'); ?>" method="post"
             name="adminForm" id="adminForm" class="form-validate">
+            <?php if ($this->responsavel !== null) : ?>
+                <div class="alert alert-info">
+                    <?php echo Text::sprintf(
+                        'COM_PROMETHEUS_DELEGACAO_TROCA_DO_RESPONSAVEL',
+                        $this->escape($this->responsavel['nome']),
+                        HTMLHelper::_('date', $this->responsavel['desde'], Text::_('DATE_FORMAT_LC4'), null)
+                    ); ?>
+                </div>
+                <?php echo $fila['linhas'] !== [] ? $this->form->renderField('motivo_da_troca') : ''; ?>
+            <?php endif; ?>
+            <?php echo $this->form->renderField('area'); ?>
             <?php if ($fila['linhas'] === []) : ?>
                 <div class="alert alert-info">
                     <?php echo Text::_($execucao ? 'COM_PROMETHEUS_DELEGACAO_FILA_VAZIA_EXECUCAO'
@@ -77,6 +93,11 @@ $colunas  = [
                                     <?php if ($linha['lider']) : ?>
                                         <span class="badge bg-secondary">
                                             <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_LIDER_DESTA_PROSPECCAO'); ?>
+                                        </span>
+                                    <?php endif; ?>
+                                    <?php if ($linha['atual']) : ?>
+                                        <span class="badge bg-info">
+                                            <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_RESPONSAVEL_ATUAL'); ?>
                                         </span>
                                     <?php endif; ?>
                                     <?php if ($linha['id'] === $fila['sugerido']) : ?>
@@ -121,7 +142,7 @@ $colunas  = [
                                     ?>
                                     <button type="submit" name="colaborador" value="<?php echo (int) $linha['id']; ?>"
                                         class="btn <?php echo $primario ? 'btn-primary' : 'btn-secondary'; ?>"
-                                        aria-label="<?php echo $this->escape($rotulo); ?>">
+                                        formnovalidate aria-label="<?php echo $this->escape($rotulo); ?>">
                                         <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_DESIGNAR'); ?>
                                     </button>
                                 </td>
@@ -131,7 +152,6 @@ $colunas  = [
                 </table>
             <?php endif; ?>
             <input type="hidden" name="prospeccao" value="<?php echo (int) $this->prospeccao['id']; ?>">
-            <input type="hidden" name="area" value="<?php echo $this->escape($this->area); ?>">
             <input type="hidden" name="tipo" value="<?php echo $this->escape($this->tipo); ?>">
             <input type="hidden" name="task" value="delegacao.delegar">
             <?php echo HTMLHelper::_('form.token'); ?>

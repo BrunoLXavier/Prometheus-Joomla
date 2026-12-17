@@ -55,17 +55,27 @@ final class VizinhosJoomla implements ProspeccoesDaDelegacao, ColaboradoresDaDel
         return $this->prospeccoes()->passagemCompleta($id);
     }
 
+    public function responsavelPelaExecucao(int $id): ?array
+    {
+        return $this->prospeccoes()->responsavelPelaExecucao($id);
+    }
+
     /**
      * A data do aceite no fuso do site (America/Sao_Paulo), como as outras datas da ficha.
      */
-    public function gravarResponsavelPelaExecucao(int $id, int $colaboradorId, \DateTimeImmutable $quando): void
-    {
+    public function gravarResponsavelPelaExecucao(
+        int $id,
+        int $colaboradorId,
+        \DateTimeImmutable $quando,
+        string $motivoDaTroca = ''
+    ): void {
         $fuso = (string) Factory::getApplication()->get('offset', 'UTC') ?: 'UTC';
 
         $this->prospeccoes()->gravarResponsavelPelaExecucao(
             $id,
             $colaboradorId,
-            $quando->setTimezone(new \DateTimeZone($fuso))->format('Y-m-d')
+            $quando->setTimezone(new \DateTimeZone($fuso))->format('Y-m-d'),
+            $motivoDaTroca
         );
     }
 

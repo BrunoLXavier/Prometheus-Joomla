@@ -39,8 +39,9 @@ final class AtualizacaoTest extends TestCase
         'prometheus_regras_dispensa' => ['motivo_inativacao', 'checked_out', 'checked_out_time'],
     ];
 
-    /** As colunas que a atualização acrescenta, nulas nas linhas antigas (3.14, decisão 6C, 3.21 a 3.25). */
+    /** As colunas que a atualização acrescenta, nulas nas linhas antigas (3.14, decisão 6C, 3.21 a 3.25, 3.32). */
     private const NOVAS = [
+        'prometheus_delegacao_delegacao'        => ['motivo_da_troca'],
         'prometheus_demandas_resposta_item'     => ['pontos_aderencia', 'pontos_area', 'pontos_natureza'],
         'prometheus_prospeccoes_prospeccao'     => ['faixa_minima_valor', 'faixa_minima_moeda', 'faixa_minima_cotacao',
             'faixa_minima_data_cotacao', 'faixa_maxima_valor', 'faixa_maxima_moeda', 'faixa_maxima_cotacao',
