@@ -36,13 +36,6 @@ final class Proposta
         return $this->bolsistas !== null && $this->bolsistas >= 0;
     }
 
-    /**
-     * O potencial respondido e, quando Sim, com a cláusula acordada (RN-71: a cláusula só se pede com Sim).
-     */
-    public function propriedadeIntelectualDefinida(): bool
-    {
-        return $this->potencialPi === false || ($this->potencialPi === true && $this->clausula !== '');
-    }
 
     public function registroNosSistemas(): bool
     {

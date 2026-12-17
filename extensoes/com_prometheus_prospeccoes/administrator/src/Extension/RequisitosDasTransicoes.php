@@ -47,7 +47,12 @@ final class RequisitosDasTransicoes
             'COM_PROMETHEUS_PROSPECCOES_FEITO_VISITA_NAO_SE_APLICA',
         RequisitosDaSolucaoTecnica::JUSTIFICATIVA_ESTRATEGICA =>
             'COM_PROMETHEUS_PROSPECCOES_FEITO_JUSTIFICATIVA_NAO_SE_APLICA',
+        RequisitosDaProposta::CLAUSULA_DE_PI =>
+            'COM_PROMETHEUS_PROSPECCOES_FEITO_CLAUSULA_NAO_SE_APLICA',
     ];
+
+    /** Os que não se aplicam e que o quadro nem mostra (a cláusula com o potencial fora de Sim, decisão 9D). */
+    public const OCULTOS_QUANDO_NAO_SE_APLICAM = [RequisitosDaProposta::CLAUSULA_DE_PI];
 
     /**
      * @return  array<string, bool>  Código => cumprido; nenhum sem a prospecção.
@@ -58,6 +63,18 @@ final class RequisitosDasTransicoes
             + RequisitosDaApresentacao::cumpridos($foto) + RequisitosDoEncerramento::cumpridos($foto)
             + RequisitosDaSolucaoTecnica::cumpridos($foto) + RequisitosDoComercial::cumpridos($foto)
             + RequisitosDaProposta::cumpridos($foto) + RequisitosDoAceite::cumpridos($foto);
+    }
+
+    /**
+     * @return  list<string>  Os requisitos que o quadro não mostra nesta prospecção: os que não se aplicam a ela e só
+     *                        existem quando se aplicam.
+     */
+    public static function ocultos(?FotoDaProspeccao $foto): array
+    {
+        return $foto === null ? [] : array_values(array_intersect(
+            self::OCULTOS_QUANDO_NAO_SE_APLICAM,
+            RequisitosDaProposta::naoSeAplicam($foto)
+        ));
     }
 
     /**
@@ -119,6 +136,7 @@ final class RequisitosDasTransicoes
         $naoSeAplicam = [
             ...RequisitosDaApresentacao::naoSeAplicam($foto),
             ...RequisitosDaSolucaoTecnica::naoSeAplicam($foto),
+            ...RequisitosDaProposta::naoSeAplicam($foto),
         ];
         $motivos      = array_intersect_key(self::NAO_SE_APLICA, array_flip($naoSeAplicam));
 
