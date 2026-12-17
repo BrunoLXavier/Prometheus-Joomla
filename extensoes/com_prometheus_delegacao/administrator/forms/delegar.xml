@@ -9,7 +9,7 @@
         type="Dominio"
         dominio="area"
         label="COM_PROMETHEUS_DELEGACAO_CAMPO_AREA"
-        onchange="this.form.submit();"
+        onchange="const f = document.getElementById('prometheus-delegar-area'); f.elements.area.value = this.value; f.submit();"
     />
     <field
         name="motivo_da_troca"

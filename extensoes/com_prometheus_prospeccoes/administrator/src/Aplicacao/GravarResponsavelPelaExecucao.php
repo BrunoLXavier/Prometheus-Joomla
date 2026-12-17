@@ -29,15 +29,16 @@ final class GravarResponsavelPelaExecucao
      */
     public function executar(int $id, ResponsavelNovo $novo, int $usuarioId): void
     {
-        $colaboradorId = $novo->colaboradorId;
-        $data          = $novo->data;
-        $lida = \DateTimeImmutable::createFromFormat('!Y-m-d', $data);
+        $lida = \DateTimeImmutable::createFromFormat('!Y-m-d', $novo->data);
 
-        if ($lida === false || $lida->format('Y-m-d') !== $data) {
+        if ($lida === false || $lida->format('Y-m-d') !== $novo->data) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::DATA_INVALIDA);
         }
 
-        if ($colaboradorId <= 0 || $this->portas->vizinhos->pessoas->colaboradores([$colaboradorId]) === []) {
+        if (
+            $novo->colaboradorId <= 0
+            || $this->portas->vizinhos->pessoas->colaboradores([$novo->colaboradorId]) === []
+        ) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::PESSOA_INATIVA);
         }
 
