@@ -125,8 +125,8 @@ final class SementeDasProspeccoes
         Solucao::MINIMO_SEM_JUSTIFICATIVA => [
             'dinheiro', '200000.00', 'RN-12', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_MINIMO_SEM_JUSTIFICATIVA',
         ],
-        // Até o plano anual (entrega 6), o ticket médio de referência é este parâmetro, que a Coordenação renova a
-        // cada ano com uma vigência nova (RN-11, decisão 6A).
+        // Até o plano anual (entrega 6), o ticket médio de referência é este parâmetro, com vigência por ano civil: a
+        // Coordenação cria a do ano, e a rotina diária copia a do ano anterior se ninguém a criou (RN-11, decisão 7D).
         Solucao::TICKET => ['dinheiro', '400000.00', 'RN-11', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_TICKET'],
     ];
 
@@ -187,7 +187,7 @@ final class SementeDasProspeccoes
             }
         }
 
-        $this->acertarTipos($this->regras);
+        $this->acertarParametros($this->regras);
 
         (new SementeDosRequisitos($this->configuracao, $this->regras, $this->marcas))->semear($semeados, $transicoes);
     }
@@ -195,12 +195,16 @@ final class SementeDasProspeccoes
     /**
      * Os tipos que os parâmetros ganharam depois de semeados (decisão M24): o mínimo para Quente, número com limites
      * (a coluna da pontuação guarda até 99.999,999), e as faixas do fator de tempo, cujo limite por fator o leitor
-     * já confere. O serviço das Regras muda só o que cabe nas vigências e não repete o que já está certo.
+     * já confere. O serviço das Regras muda só o que cabe nas vigências e não repete o que já está certo. O ticket
+     * médio vale por ano civil (RN-11, decisão 7D): a marca, e a vigência da semente, se ninguém a mudou, termina em
+     * 31/12 do ano.
      */
-    private function acertarTipos(RegrasService $regras): void
+    private function acertarParametros(RegrasService $regras): void
     {
         $regras->acertarTipo(Temperatura::MINIMO_QUENTE, 'limitado');
         $regras->acertarTipo(Temperatura::FATOR_TEMPO, 'faixas');
+        $regras->marcarRenovacaoAnual(Solucao::TICKET);
+        $regras->encerrarVigenciaDaSemente(Solucao::TICKET, self::PARAMETROS[Solucao::TICKET][1]);
     }
 
     /**
