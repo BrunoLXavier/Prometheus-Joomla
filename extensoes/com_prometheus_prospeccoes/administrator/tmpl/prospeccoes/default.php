@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\MinhasNaConsulta;
 
 /**
  * Lista Prospecções (mockup "Lista de prospecções"): no celular cada linha vira um cartão, com o rótulo de cada
@@ -34,7 +35,12 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
     <div class="main-card">
         <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
         <?php if (empty($this->items)) : ?>
-            <div class="alert alert-info"><?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_ITENS'); ?></div>
+            <div class="alert alert-info">
+                <?php echo Text::_(
+                    $this->state->get('filter.minhas') === MinhasNaConsulta::SO_AS_MINHAS
+                        ? 'COM_PROMETHEUS_PROSPECCOES_SEM_MINHAS' : 'COM_PROMETHEUS_PROSPECCOES_SEM_ITENS'
+                ); ?>
+            </div>
         <?php else : ?>
             <table class="table" id="prospeccaoList">
                 <caption class="visually-hidden"><?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_TITULO'); ?></caption>

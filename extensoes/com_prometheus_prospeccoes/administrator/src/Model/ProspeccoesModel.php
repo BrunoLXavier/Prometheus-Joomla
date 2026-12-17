@@ -9,6 +9,7 @@ use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\MinhasNaConsulta;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\SolucaoTecnicaNaConsulta;
 
@@ -53,7 +54,7 @@ class ProspeccoesModel extends ModeloDeLista
     protected function getStoreId($id = '')
     {
         $filtros = ['search', 'etapa', 'lider_id', 'area', 'temperatura', 'empresa_id', 'porta_entrada', 'situacao',
-            'atualizada', 'trilha'];
+            'atualizada', 'trilha', 'minhas'];
 
         foreach ($filtros as $f) {
             $id .= ':' . $this->getState('filter.' . $f);
@@ -96,6 +97,7 @@ class ProspeccoesModel extends ModeloDeLista
         $this->filtrar($consulta);
         $this->filtrarTrilha($consulta, $solucao->trilha());
         $this->filtrarSituacao($consulta);
+        (new MinhasNaConsulta($this->getDatabase()))->filtrar($consulta, (string) $this->getState('filter.minhas'));
         $this->filtrarAtualizada($consulta);
         $this->buscar($consulta);
 
