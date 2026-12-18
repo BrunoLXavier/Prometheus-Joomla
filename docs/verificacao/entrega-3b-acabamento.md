@@ -47,6 +47,8 @@ As mesmas da verificação da 3b (seção 2.2 de `entrega-3b.md`), com a senha q
 
 Ficam como estão os dados das verificações anteriores: empresas ABI e GDT, o contrato `CA-2025-07`, os contatos e as prospecções da 3a, do acabamento da 3a e da 3b. A **P-1** da 3b (Aceita, execução aceita por `lider1.teste`, handoff concluído) é usada no passo D-01.
 
+**Atenção:** na instalação de 18/12/2026, o banco da AL_XAVIER tinha 0 prospecções. Se a P-1 não existir, crie-a antes dos passos: uma quinta demanda registrada por `lider1.teste` (como as de baixo), levada por `coord.teste` a **Aceita** pelo "Mudar como exceção"; depois, como `coord.teste`, "Delegar a execução" a `lider1.teste`, que aceita em Minhas delegações. No passo U-02, confira só as prospecções que existirem.
+
 Como `admin.teste`:
 
 1. Prometheus › Cadastros › Empresas › Novo: CNPJ `33.444.555/0001-81`, razão social "Parceira Exemplo Instituto", tipo Instituição de pesquisa, porte e fonte do porte quaisquer, UF RJ. Salve.
