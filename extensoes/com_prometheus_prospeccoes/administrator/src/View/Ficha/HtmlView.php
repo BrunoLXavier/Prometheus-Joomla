@@ -12,6 +12,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Joomla\CMS\User\UserFactoryInterface;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\DatasDasEtapas;
+use Prometheus\Component\Prospeccoes\Administrator\Extension\PermissaoDoEncerrar;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\Model\ProspeccaoModel;
 
@@ -118,7 +119,8 @@ class HtmlView extends BaseHtmlView
         $this->edita      = $usuario->authorise('core.edit', ProspeccoesComponent::OPCAO);
         $this->ehLider    = $componente->ehLider($id);
         $this->transita   = $usuario->authorise('core.execute.transition', ProspeccoesComponent::OPCAO);
-        $this->encerra    = $this->transita && $usuario->authorise('prometheus.encerrar', ProspeccoesComponent::OPCAO);
+        $this->encerra    = $this->transita
+            && $usuario->authorise(PermissaoDoEncerrar::ACAO, ProspeccoesComponent::OPCAO);
         $this->excecao    = $usuario->authorise('prometheus.transicao_excecao', ProspeccoesComponent::OPCAO)
             && $componente->destinosDaExcecao($prospeccao['status']) !== [];
         $this->datas      = DatasDasEtapas::daProspeccao($componente, $id, $prospeccao['etapa']);
