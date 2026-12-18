@@ -6,6 +6,8 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Log\Log;
+use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
 use Prometheus\Biblioteca\Parametro\Parametro;
 use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
 use Prometheus\Biblioteca\Relogio\Relogio;
@@ -69,11 +71,21 @@ final class RenovacaoAnualDasRegras
     }
 
     /**
+     * O parâmetro aberto para edição fica para o dia seguinte, com uma linha no log.
+     *
      * @return  int  Quantas vigências copiou.
      */
     public function renovar(\DateTimeImmutable $hoje): int
     {
-        return $this->renovar->executar($hoje, $this->motivo(RenovacaoAnual::anoDe($hoje) - 1));
+        $db        = Factory::getContainer()->get(DatabaseInterface::class);
+        $prazo     = (new BloqueioJoomla($db, RegrasComponent::TABELAS))->prazo();
+        $resultado = $this->renovar->executar($hoje, $this->motivo(RenovacaoAnual::anoDe($hoje) - 1), $prazo);
+
+        foreach ($resultado['puladas'] as $codigo) {
+            self::avisarNoLog('a vigência de ' . $codigo . ' fica para amanhã: o parâmetro está aberto para edição');
+        }
+
+        return $resultado['copiadas'];
     }
 
     public static function avisarNoLog(string $mensagem): void

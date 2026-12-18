@@ -129,4 +129,14 @@ class ParametroModel extends FichaDasRegras
 
         return $id > 0 && $tabela->load($id) ? (string) $tabela->tipo : 'texto';
     }
+
+    /**
+     * @return  bool  Se o parâmetro vale por ano civil (a marca renovacao_anual).
+     */
+    public function renovacaoAnual(int $id): bool
+    {
+        $tabela = $this->getTable();
+
+        return $id > 0 && $tabela->load($id) && (int) $tabela->renovacao_anual === 1;
+    }
 }

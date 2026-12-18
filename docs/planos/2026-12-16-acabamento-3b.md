@@ -179,11 +179,11 @@ O conteúdo do plano da 3b (`docs/planos/2026-12-14-entrega-3b-entrada.md`, tare
 ## Andamento
 
 - [x] Especificação, plano e mockup aprovados (Bruno, 17/12/2026)
-- [ ] 3.29 Parceiros, aviso do ticket e requisitos
-- [ ] 3.30 Filtro "Minhas"
-- [ ] 3.31 Ação "Encerrar a prospecção"
-- [ ] 3.32 Motivo da troca do responsável
-- [ ] 3.33 Ticket médio por ano civil
-- [ ] 3.34 Pacote 1.3.1, instalação e roteiro
+- [x] 3.29 Parceiros, aviso do ticket e requisitos
+- [x] 3.30 Filtro "Minhas"
+- [x] 3.31 Ação "Encerrar a prospecção"
+- [x] 3.32 Motivo da troca do responsável
+- [x] 3.33 Ticket médio por ano civil
+- [x] 3.34 Pacote 1.3.1, instalação e roteiro
 - [ ] Verificado pelo Bruno
 - [ ] 3.28 Testes da 3b e do acabamento

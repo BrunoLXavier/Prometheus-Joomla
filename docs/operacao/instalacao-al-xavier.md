@@ -48,6 +48,8 @@ Depois da instalação, mudar as variáveis `JOOMLA_ADMIN_*` não tem efeito: a 
 
 Os contêineres sobem com o Docker Desktop (`restart: unless-stopped`).
 
+As tarefas agendadas do Prometheus (Sistema › Gerenciar › Tarefas agendadas: encerrar os bloqueios de edição sem sinal de vida e renovar as vigências anuais) só rodam quando o agendador do Joomla roda: pelas visitas ao site ou à administração (o executor por visitas, ligado no padrão), pela CLI (`docker compose exec -T -u www-data joomla php cli/joomla.php scheduler:run`) ou pelo webcron. Sem visita, a tarefa atrasada roda na primeira.
+
 ## Atualizar
 
 - **Correção (6.2.x):** faça a cópia (abaixo) e atualize pela administração, em Sistema > Atualização do Joomla. Os arquivos do Joomla ficam no volume `site`; `docker compose pull` só troca a imagem (PHP e Apache), não o Joomla instalado.
