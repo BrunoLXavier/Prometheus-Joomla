@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS `#__prometheus_regras_parametro` (
   `regra` VARCHAR(20) NOT NULL DEFAULT '',
   `tipo` VARCHAR(10) NOT NULL,
   `moeda` CHAR(3) NULL,
+  `renovacao_anual` TINYINT NOT NULL DEFAULT 0,
   `situacao` VARCHAR(10) NOT NULL DEFAULT 'ativo',
   `motivo_inativacao` TEXT NULL,
   `checked_out` INT UNSIGNED NULL,

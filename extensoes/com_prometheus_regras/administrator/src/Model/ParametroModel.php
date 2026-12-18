@@ -59,20 +59,28 @@ class ParametroModel extends FichaDasRegras
     }
 
     /**
-     * @return  list<object>  Todas as vigências do parâmetro, as canceladas também, pela ordem do início.
+     * @return  list<object>  Todas as vigências do parâmetro, as canceladas também, pela ordem do início, com quem as
+     *                        criou (autor vazio: o Sistema) e quando.
      */
     public function vigencias(int $id): array
     {
-        $db = $this->getDatabase();
+        $db      = $this->getDatabase();
+        $colunas = ['id', 'valor', 'inicio', 'fim', 'motivo', 'situacao', 'motivo_inativacao', 'created'];
 
         return $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['id', 'valor', 'inicio', 'fim', 'motivo', 'situacao', 'motivo_inativacao']))
-                ->from($db->quoteName('#__prometheus_regras_vigencia'))
-                ->where($db->quoteName('parametro_id') . ' = :id')
+                ->select($db->quoteName(array_map(fn (string $c): string => 'v.' . $c, $colunas), $colunas))
+                ->select($db->quoteName('u.name', 'autor'))
+                ->from($db->quoteName('#__prometheus_regras_vigencia', 'v'))
+                ->join(
+                    'LEFT',
+                    $db->quoteName('#__users', 'u'),
+                    $db->quoteName('u.id') . ' = ' . $db->quoteName('v.created_by')
+                )
+                ->where($db->quoteName('v.parametro_id') . ' = :id')
                 ->bind(':id', $id, ParameterType::INTEGER)
-                ->order($db->quoteName('inicio') . ' ASC')
-                ->order($db->quoteName('id') . ' ASC')
+                ->order($db->quoteName('v.inicio') . ' ASC')
+                ->order($db->quoteName('v.id') . ' ASC')
         )->loadObjectList();
     }
 

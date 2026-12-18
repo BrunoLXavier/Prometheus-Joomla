@@ -10,7 +10,8 @@ use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
 
 /**
- * Quadro "Parâmetro" da ficha: código, regra de origem, tipo e o valor que vale hoje.
+ * Quadro "Parâmetro" da ficha: código, regra de origem, tipo, a renovação anual (só para leitura, quando marcada) e
+ * o valor que vale hoje.
  *
  * @var array{view: \Prometheus\Component\Regras\Administrator\View\Parametro\HtmlView} $displayData
  */
@@ -27,6 +28,10 @@ $item  = $visao->item;
             <dd><?php echo $visao->escape($item->regra); ?></dd>
             <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_TIPO'); ?></dt>
             <dd><?php echo Text::_(ParametroModel::TIPOS[(string) $item->tipo][0] ?? ''); ?></dd>
+            <?php if ((int) ($item->renovacao_anual ?? 0) === 1) : ?>
+                <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_RENOVACAO'); ?></dt>
+                <dd><?php echo Text::_('COM_PROMETHEUS_REGRAS_RENOVACAO_ANUAL'); ?></dd>
+            <?php endif; ?>
             <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_VALE_HOJE'); ?></dt>
             <dd>
                 <?php echo LayoutHelper::render(

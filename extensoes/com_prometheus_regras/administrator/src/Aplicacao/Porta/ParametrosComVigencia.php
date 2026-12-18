@@ -25,6 +25,11 @@ interface ParametrosComVigencia extends RepositorioDeParametros
     public function moedaDe(string $codigo): ?string;
 
     /**
+     * @return  bool  Se o parâmetro vale por ano civil e se renova sozinho (RN-11).
+     */
+    public function renovacaoAnual(string $codigo): bool;
+
+    /**
      * @param   int  $vigenciaId   Vigência que vale (não cancelada).
      * @param   int  $parametroId  Parâmetro dela.
      *

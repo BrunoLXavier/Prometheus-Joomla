@@ -8,6 +8,9 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent;
+use Joomla\Component\Scheduler\Administrator\Task\Status;
+use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
@@ -45,6 +48,10 @@ use Prometheus\Biblioteca\Joomla\Saude\AvisoDeSaude;
 final class Ficha extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
+    use TaskPluginTrait;
+
+    /** As rotinas do agendador (TaskPluginTrait). */
+    protected const TASKS_MAP = RenovacaoAgendada::ROTINAS;
 
     private const PREFIXO = 'com_prometheus_';
 
@@ -82,6 +89,8 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
             AbasDaFichaEvent::NOME            => 'abasDaFicha',
             RequisitosDaTransicaoEvent::NOME  => 'requisitosDaTransicao',
             QualificacaoGravadaEvent::NOME    => 'qualificacaoGravada',
+            'onTaskOptionsList'               => 'advertiseRoutines',
+            'onExecuteTask'                   => 'standardRoutineHandler',
         ] + array_fill_keys(array_keys(self::PERGUNTAS), 'repassarPergunta');
     }
 
@@ -186,27 +195,18 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     public function depoisDaRota(): void
     {
-        $this->carregarIdiomaDoFluxo();
+        IdiomaDoFluxo::carregar($this->getApplication());
         (new AvisoDeSaude($this->getApplication(), $this->getDatabase()))->mostrar();
     }
 
     /**
-     * As telas do com_workflow traduzem os títulos do fluxo, dos estágios e das transições sem carregar o idioma da
-     * extensão dona; os nossos ficam no .sys.ini do componente.
+     * A rotina diária que copia as vigências por ano civil (TASKS_MAP, RenovacaoAgendada).
      */
-    private function carregarIdiomaDoFluxo(): void
+    protected function renovar(ExecuteTaskEvent $event): int
     {
-        $app = $this->getApplication();
+        $this->logTask((new RenovacaoAgendada($this->getApplication()))->executar());
 
-        if (!$app->isClient('administrator') || $app->getInput()->getCmd('option') !== 'com_workflow') {
-            return;
-        }
-
-        $opcao = explode('.', $app->getInput()->getCmd('extension', ''))[0];
-
-        if (preg_match('/^' . self::PREFIXO . '[a-z0-9_]+$/', $opcao)) {
-            $app->getLanguage()->load($opcao . '.sys', JPATH_ADMINISTRATOR . '/components/' . $opcao);
-        }
+        return Status::OK;
     }
 
     /**

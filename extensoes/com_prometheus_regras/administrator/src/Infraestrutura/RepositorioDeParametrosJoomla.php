@@ -67,7 +67,7 @@ final class RepositorioDeParametrosJoomla implements ParametrosComVigencia
             $fim    = $vigencia->fim === null ? null : $this->texto($vigencia->fim);
 
             if (!isset($gravadas[$inicio])) {
-                $this->inserir($id, $vigencia);
+                $this->inserir($id, $vigencia, $this->usuario());
             } elseif ($gravadas[$inicio]->fim !== $fim) {
                 $this->mudarFim((int) $gravadas[$inicio]->id, $fim);
             }
@@ -150,6 +150,13 @@ final class RepositorioDeParametrosJoomla implements ParametrosComVigencia
         return $moeda === null ? null : (string) $moeda;
     }
 
+    public function renovacaoAnual(string $codigo): bool
+    {
+        $id = $this->idDe($codigo);
+
+        return $id !== null && (int) $this->coluna('renovacao_anual', $id) === 1;
+    }
+
     public function inicioDaVigencia(int $vigenciaId, int $parametroId): \DateTimeImmutable
     {
         $db    = $this->db;
@@ -213,10 +220,12 @@ final class RepositorioDeParametrosJoomla implements ParametrosComVigencia
         )->loadObjectList();
     }
 
-    private function inserir(int $parametroId, Vigencia $vigencia): void
+    /**
+     * Uma vigência nova, em nome de quem age (0: o Sistema), sem conferir as outras: quem chama já as conferiu.
+     */
+    public function inserir(int $parametroId, Vigencia $vigencia, int $usuario): void
     {
         $agora   = Factory::getDate()->toSql();
-        $usuario = $this->usuario();
         $linha   = (object) [
             'parametro_id' => $parametroId,
             'valor'        => $vigencia->valor,

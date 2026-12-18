@@ -130,4 +130,34 @@ interface RegrasService
      * @param   string  $tipo    Tipo novo (TipoDoParametro: por exemplo url_https ou limitado).
      */
     public function acertarTipo(string $codigo, string $tipo): void;
+
+    /**
+     * Marca o parâmetro como de vigência por ano civil, copiada para o ano seguinte pela rotina diária (RN-11, decisão
+     * 7D); a tela a mostra só para leitura. Idempotente; chamado pelo script do componente dono do parâmetro.
+     *
+     * @param   string  $codigo  Código do parâmetro.
+     */
+    public function marcarRenovacaoAnual(string $codigo): void;
+
+    /**
+     * Faz a vigência aberta do parâmetro terminar em 31/12 do ano de hoje (America/Sao_Paulo), só se ela continua como
+     * a semente a gravou (o valor semeado, o motivo da semente e sem fim); a que alguém mudou fica, com uma linha no
+     * log. Idempotente; chamado pelo script do componente dono do parâmetro, na atualização.
+     *
+     * @param   string  $codigo  Código do parâmetro.
+     * @param   string  $valor   O valor que a semente gravou, como se grava.
+     */
+    public function encerrarVigenciaDaSemente(string $codigo, string $valor): void;
+
+    /**
+     * A rotina diária (o agendador do Joomla, pelo plg_system_prometheusficha): para cada parâmetro com a marca de
+     * renovação anual, se nenhuma vigência cobre o 01/01 do ano de $hoje e uma terminou em 31/12 do ano anterior, cria
+     * a do ano (01/01 a 31/12, ou até a que alguém já agendou) com o mesmo valor, do Sistema, com o motivo e a
+     * auditoria. Idempotente; duas execuções simultâneas não criam duas vigências.
+     *
+     * @param   \DateTimeImmutable  $hoje  Agora.
+     *
+     * @return  int  Quantas vigências copiou.
+     */
+    public function renovarVigenciasAnuais(\DateTimeImmutable $hoje): int;
 }

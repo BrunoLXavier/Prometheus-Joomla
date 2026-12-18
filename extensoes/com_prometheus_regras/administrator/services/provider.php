@@ -29,7 +29,10 @@ use Prometheus\Component\Regras\Administrator\Aplicacao\ConcederDispensa;
 use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensa;
 use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensasDaEtapa;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PortasDaDispensa;
+use Prometheus\Component\Regras\Administrator\Aplicacao\RenovarVigenciasAnuais;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
+use Prometheus\Component\Regras\Administrator\Extension\RenovacaoAnualDasRegras;
+use Prometheus\Component\Regras\Administrator\Extension\SementeDosParametros;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\AcessoAsDispensas;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\CadastroDeMoedasJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\PessoasDaDispensaJoomla;
@@ -37,6 +40,7 @@ use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeDispen
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeParametrosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeRequisitosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\VerificadorDeDependenciasDoRequisito;
+use Prometheus\Component\Regras\Administrator\Infraestrutura\VigenciasAnuaisJoomla;
 
 return new class () implements ServiceProviderInterface {
     /**
@@ -62,6 +66,15 @@ return new class () implements ServiceProviderInterface {
             fn (Container $c) => new RepositorioDeRequisitosJoomla($c->get(DatabaseInterface::class))
         );
 
+        $container->share(
+            SementeDosParametros::class,
+            fn (Container $c) => new SementeDosParametros(
+                $c->get(MVCFactoryInterface::class),
+                $c->get(RepositorioDeParametrosJoomla::class),
+                $c->get(Relogio::class)
+            )
+        );
+
         $this->registrarVigencias($container);
         $this->registrarDispensas($container);
         $this->registrarCasosComuns($container);
@@ -78,7 +91,7 @@ return new class () implements ServiceProviderInterface {
     }
 
     /**
-     * Agendar e cancelar vigência, sobre o parâmetro.
+     * Agendar e cancelar vigência, sobre o parâmetro, e a renovação anual (a rotina diária, RN-11).
      *
      * @param   Container  $container  Contêiner do componente.
      *
@@ -93,6 +106,25 @@ return new class () implements ServiceProviderInterface {
                 new ConferenciaDaMoeda($c->get(RepositorioDeParametrosJoomla::class), new CadastroDeMoedasJoomla()),
                 $c->get(Relogio::class),
                 $this->portas($c, RegrasComponent::CONTEXTO_PARAMETRO)
+            )
+        );
+        $container->share(
+            VigenciasAnuaisJoomla::class,
+            fn (Container $c) => new VigenciasAnuaisJoomla(
+                $c->get(DatabaseInterface::class),
+                $c->get(RepositorioDeParametrosJoomla::class)
+            )
+        );
+        $container->share(
+            RenovacaoAnualDasRegras::class,
+            fn (Container $c) => new RenovacaoAnualDasRegras(
+                $c->get(VigenciasAnuaisJoomla::class),
+                $c->get(RepositorioDeParametrosJoomla::class),
+                new RenovarVigenciasAnuais(
+                    $c->get(VigenciasAnuaisJoomla::class),
+                    $this->portas($c, RegrasComponent::CONTEXTO_PARAMETRO)
+                ),
+                $c->get(Relogio::class)
             )
         );
         $container->share(
