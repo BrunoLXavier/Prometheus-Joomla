@@ -10,6 +10,7 @@ use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Biblioteca\Parametro\Vigencia;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeCancelamento;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeVigencia;
+use Prometheus\Component\Regras\Administrator\Dominio\RenovacaoAnual;
 use Prometheus\Component\Regras\Administrator\Dominio\TipoDoParametro;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
 use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
@@ -139,7 +140,7 @@ class ParametroController extends FichaDasRegras
             return $validos;
         }
 
-        $inicio = $this->meiaNoite((string) $validos['inicio']);
+        $inicio = $this->meiaNoite((string) $validos['inicio'], $this->fusoDoInicio($modelo, $id));
 
         if ($inicio === null) {
             return Text::_('COM_PROMETHEUS_REGRAS_ERRO_DATA_FORMATO');
@@ -192,25 +193,32 @@ class ParametroController extends FichaDasRegras
     }
 
     /**
-     * O dia escolhido (AAAA-MM-DD, data que existe), à meia-noite no fuso de quem agenda: o do perfil, ou o do site se
-     * o do perfil não vale.
+     * O dia escolhido (AAAA-MM-DD, data que existe), à meia-noite no fuso dado.
      *
      * @return  \DateTimeImmutable|null  null se o dia não vale.
      */
-    private function meiaNoite(string $dia): ?\DateTimeImmutable
+    private function meiaNoite(string $dia, \DateTimeZone $fuso): ?\DateTimeImmutable
     {
         // O filtro do CalendarField devolve 'Y-m-d H:i:s', com a hora do momento do envio: a hora se descarta.
         if (!preg_match('/^(\d{4}-\d{2}-\d{2})(?: \d{2}:\d{2}:\d{2})?$/', trim($dia), $partes)) {
             return null;
         }
 
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $partes[1], $this->fusoDeQuemAgenda());
+        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $partes[1], $fuso);
 
         return $data !== false && $data->format('Y-m-d') === $partes[1] ? $data : null;
     }
 
-    private function fusoDeQuemAgenda(): \DateTimeZone
+    /**
+     * O fuso em que o dia do início se lê: o de America/Sao_Paulo no parâmetro que vale por ano civil (o ano é o de
+     * Brasília, RenovacaoAnual); nos outros, o de quem agenda: o do perfil, ou o do site se o do perfil não vale.
+     */
+    private function fusoDoInicio(ParametroModel $modelo, int $id): \DateTimeZone
     {
+        if ($modelo->renovacaoAnual($id)) {
+            return new \DateTimeZone(RenovacaoAnual::FUSO);
+        }
+
         $site = (string) $this->app->get('offset', 'UTC');
 
         foreach ([(string) $this->app->getIdentity()->getParam('timezone', ''), $site] as $nome) {
