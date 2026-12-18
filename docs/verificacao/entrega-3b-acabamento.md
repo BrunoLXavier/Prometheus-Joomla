@@ -135,7 +135,7 @@ Igual ao da 3b. Nada de menu novo: o filtro "Minhas" fica na lista de Prospecç�
 | --- | --- | --- | --- |
 | L-01 (`RF-PRO-002`) | Como `lider1.teste`, lista de Prospecções: filtro "Minhas" = "Só as minhas", Situação padrão (Em andamento). Depois Situação "Todas". | Em andamento: só as prospecções abertas em que `lider1.teste` é o Líder (as da 3a e desta rodada que não estão encerradas). A P-1, com o handoff concluído, não aparece. Com "Todas", entram as encerradas dele, a P-1 inclusive (ele continua Líder dela). O filtro combina com os outros e com a ordenação; a 360 px aparece a etiqueta "Minhas: Só as minhas" com o ×. | |
 | L-02 (`RF-PRO-002`) | Como `lider2.teste`, "Só as minhas" com Situação "Todas". | Aparecem a P-1 (ele é o responsável pela execução desde o D-03) e as prospecções em que ele é o Líder. | |
-| L-03 (`RF-PRO-002`) | Como `leitor.teste` (ou `pmo.teste`, seção 2.3), "Só as minhas". | Lista vazia com "Nenhuma prospecção aberta em que você seja o Líder ou o responsável pela execução. Tire o filtro Minhas para ver todas." | |
+| L-03 (`RF-PRO-002`) | Como `leitor.teste` (ou `pmo.teste`, seção 2.3), "Só as minhas". | Lista vazia com "Nenhuma prospecção em que você seja o Líder ou o responsável pela execução. Tire o filtro Minhas para ver todas." | |
 
 ### 3.8 Ticket médio por ano civil (decisão 7D)
 

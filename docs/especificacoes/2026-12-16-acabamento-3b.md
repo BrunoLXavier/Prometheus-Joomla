@@ -100,7 +100,7 @@ Respostas do Bruno de 16/12/2026 às perguntas da seção 5 do roteiro da 3b: **
 - O filtro "Minhas" (Todas ou Só as minhas) entra no `filter_prospeccoes.xml`, ao lado de Situação, com o ⓘ e a etiqueta × do padrão de telas.
 - "Só as minhas": prospecções em que o colaborador da conta é o Líder ou o responsável pela execução (escolha 1). O colaborador vem do serviço dos Colaboradores (`doUsuario()`).
 - Combina com os outros filtros. Com Situação em Abertas (o padrão), a Aceita com o handoff concluído sai, como já sai hoje.
-- Conta sem colaborador ativo: a lista vem vazia, com a explicação "Nenhuma prospecção aberta em que você seja o Líder ou o responsável pela execução".
+- Conta sem colaborador ativo: a lista vem vazia, com a explicação "Nenhuma prospecção em que você seja o Líder ou o responsável pela execução".
 - A frase da especificação da 3b sobre "Minhas prospecções" passa a apontar para este filtro.
 
 ### Prospecções: aviso do ticket (6B, RN-11, RF-TEC-003)
