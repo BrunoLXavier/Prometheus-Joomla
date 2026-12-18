@@ -167,14 +167,14 @@ Igual ao da 3b. Nada de menu novo: o filtro "Minhas" fica na lista de Prospecç�
 
 | Item | Resultado |
 | --- | --- |
-| Commit instalado e SHA-256 do pacote 1.3.1 | |
-| Cópia antes (banco e arquivos) | |
-| Atualização pela CLI (saída) | |
-| Comparação do núcleo com o Joomla oficial | |
-| Versões das extensões depois | |
-| Foto do banco antes e depois (o que mudou) | |
-| Dados da verificação da 3b no mesmo estado | |
-| Site e administração respondem; log sem erro | |
+| Commit instalado e SHA-256 do pacote 1.3.1 | `main` em `5d291f5` (PR 92), sem alteração local; pacote montado na AL_XAVIER com SHA-256 `b27f0b6d7481bc916cb2feca16c0bbe7c130fb0b2dda8cd09f5a3afc04d7aa68`, igual ao esperado (18/12/2026). Antes de instalar, só leitura: 0 prospecções com parceiro que é a principal ou uma vinculada; 0 dispensas ativas do Potencial de PI. |
+| Cópia antes (banco e arquivos) | `C:\Projetos\Prometheus-Joomla-copias\2026-12-18_1541`: `bd.sql` (1.074.273 bytes, termina em "Dump completed") e `site.tgz` (29.461.734 bytes, lido de volta sem erro), com as fotos do banco antes e depois e a saída da instalação. |
+| Atualização pela CLI (saída) | "Extension installed successfully", sem avisos (www-data, `umask 022`). |
+| Comparação do núcleo com o Joomla oficial | Joomla 6.2.0, soma oficial conferida: 0 alterados, 0 faltando, 0 sobrando; núcleo intocado. |
+| Versões das extensões depois | Pacote 1.3.1, Prospecções 1.4.1, Regras 1.4.1, Delegação 1.1.1, plugin da ficha 1.3.2, biblioteca 1.2.3 (id 286 → 287); as outras sem mudança, todas ligadas. |
+| Foto do banco antes e depois (o que mudou) | Só o previsto: versões (6 linhas em `#__extensions`, 3 em `#__schemas`); 10 itens do menu de componentes recriados; ativo novo da tarefa do agendador (157) e `prometheus.encerrar` no ativo das Prospecções (119) para os grupos 11 a 20, os outros 51 ativos só com `lft`/`rgt`; coluna `renovacao_anual` (1 só no ticket médio) e `motivo_da_troca`; vigência 17 do ticket (R$ 400.000,00) com fim `2027-01-01 03:00:00` UTC; requisitos 51 → 53 (`valor_da_prospeccao` e `clausula_de_pi`) e a evidência do aceite sem grupo de dispensa; 5 marcas da semente; tarefa 5 "Prometheus: renovar as vigências anuais", diária, próxima em 19/12 03:05. Nenhuma tabela nova ou sumida, nenhuma linha de negócio mudada. |
+| Dados da verificação da 3b no mesmo estado | A AL_XAVIER não tem prospecções, parceiros nem dispensas (0 em cada): os dados da seção 2.3 precisam ser criados antes dos passos. |
+| Site e administração respondem; log sem erro | `/` e `/administrator/` respondem 200; log do contêiner sem erro desde a instalação. Atenção: as tarefas 2, 3 e 4 do agendador estão com a próxima execução parada em 4 e 5/12, ou seja, o agendador do Joomla não está rodando nesta instalação (pergunta 13). |
 
 ## 5. Para você responder
 
@@ -263,6 +263,15 @@ Responda no formato "1A 2B…". Nenhuma pergunta impede o roteiro. As letras A s
     - **C)** "Em andamento (abertas)". Pró: as duas palavras. Contra: rótulo longo a 360 px.
     - **D)** Mudar o mockup para "Em andamento". Pró: nada muda no sistema. Contra: o mockup aprovado muda depois da aprovação, e "Em andamento" inclui a Aceita sem o handoff concluído, o que "Abertas" talvez diga melhor.
     - Recomendação: **D**, porque "Em andamento" já está nas telas e no manual.
+
+### Agendador do Joomla na AL_XAVIER
+
+13. **O agendador não está rodando.** Na instalação de 18/12, as tarefas do agendador do Joomla (limpeza das sessões, aviso de atualização e a dos bloqueios do Prometheus) estavam com a próxima execução parada em 4 e 5/12. Sem o agendador, a cópia do ticket médio não sai em 01/01. O passo A-04 não depende disso, porque a tarefa se roda à mão.
+    - **A)** Ligar o executor por visitas do Joomla (o "Lazy Scheduler" das Opções do agendador e o plugin dele). Pró: sem nada fora do Joomla; roda a cada página aberta. Contra: sem ninguém usando o sistema, não roda.
+    - **B)** Tarefa agendada do Windows que chama `scheduler:run` no contêiner a cada hora. Pró: roda mesmo sem visitas. Contra: mais uma peça fora do Joomla, na AL_XAVIER.
+    - **C)** Cron dentro do contêiner do Joomla. Pró: tudo no Docker, igual à produção. Contra: a imagem oficial não tem cron; precisa de outro serviço no `compose.yaml`.
+    - **D)** Investigar primeiro por que parou e só depois escolher. Pró: entende a causa. Contra: até lá, nada roda.
+    - Recomendação: **A**, porque resolve na AL_XAVIER em minutos e se desfaz nas Opções; a produção decide o seu na entrega dela.
 
 ## 6. Desvios conhecidos
 
