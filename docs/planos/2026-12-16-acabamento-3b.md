@@ -185,5 +185,5 @@ O conteúdo do plano da 3b (`docs/planos/2026-12-14-entrega-3b-entrada.md`, tare
 - [x] 3.32 Motivo da troca do responsável
 - [x] 3.33 Ticket médio por ano civil
 - [x] 3.34 Pacote 1.3.1, instalação e roteiro
-- [ ] Verificado pelo Bruno
-- [ ] 3.28 Testes da 3b e do acabamento
+- [x] Verificado pelo Bruno (18/12/2026, os 32 passos passaram; as respostas às 13 perguntas viram o segundo acabamento, `docs/planos/2026-12-18-acabamento-3b-2.md`)
+- [ ] 3.28 Testes da 3b e dos acabamentos (no plano do segundo acabamento)
