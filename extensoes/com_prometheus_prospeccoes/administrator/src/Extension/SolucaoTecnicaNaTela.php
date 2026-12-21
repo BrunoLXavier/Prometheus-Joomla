@@ -145,8 +145,9 @@ final class SolucaoTecnicaNaTela
 
     /**
      * Na área de mensagens da ficha, o aviso que fica enquanto a faixa máxima gravada passa do ticket (RN-11), com
-     * quando a Coordenação foi avisada desta faixa, se o e-mail saiu (a trilha da prospecção); se a faixa ainda pede o
-     * aviso, ele não saiu e será tentado de novo na próxima gravação da Solução técnica (decisão 6B).
+     * quando a Coordenação foi avisada desta faixa, se o e-mail saiu a todos (a trilha da prospecção); se a
+     * gravação que acabou de voltar não o mandou a todos, para quantas pessoas não saiu, e que será tentado de novo
+     * para elas na próxima gravação da Solução técnica (decisões 6B e 8B).
      */
     public function avisarNaFicha(int $id): void
     {
@@ -158,40 +159,58 @@ final class SolucaoTecnicaNaTela
 
         $avisos = new AvisosDoTicketJoomla(Factory::getContainer()->get(DatabaseInterface::class), $this->leitor);
         $em     = $avisos->enviadoEm($id, (string) $this->leitor->doId($id)?->valor()->maxima);
-        $chave  = $this->tentativaFalhou($id)
-            ? 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_TENTAR' : 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA';
-        $texto  = $em === null
-            ? Text::sprintf($chave, $acima['maxima'], $acima['ticket'])
-            : Text::sprintf(
+        $falha  = $this->tentativaFalhou($id);
+        $texto  = match (true) {
+            // A ordem dos números: quantas pessoas estão na Coordenação (o plural) e para quantas não saiu.
+            $falha !== null && $falha['coordenacao'] > 0 => Text::plural(
+                'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_FALTARAM',
+                $falha['coordenacao'],
+                $falha['naoSaiu'],
+                $acima['maxima'],
+                $acima['ticket']
+            ),
+            $falha !== null || $em === null => Text::sprintf(
+                $falha !== null ? 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_TENTAR'
+                    : 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA',
+                $acima['maxima'],
+                $acima['ticket']
+            ),
+            default => Text::sprintf(
                 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_AVISADA',
                 $acima['maxima'],
                 $acima['ticket'],
                 HTMLHelper::_('date', $em, Text::_('DATE_FORMAT_LC4')),
                 HTMLHelper::_('date', $em, 'H:i')
-            );
+            ),
+        };
 
         Factory::getApplication()->enqueueMessage($texto, 'warning');
     }
 
     /**
-     * Se a gravação que acabou de voltar tentou mandar o aviso e o envio falhou (a marca vale uma vez só).
+     * Se a gravação que acabou de voltar tentou mandar o aviso e o envio falhou (a marca vale uma vez só): para
+     * quantas das pessoas da Coordenação não saiu (sem ninguém nela, zero de zero).
+     *
+     * @return  array{naoSaiu: int, coordenacao: int}|null
      */
-    private function tentativaFalhou(int $id): bool
+    private function tentativaFalhou(int $id): ?array
     {
         $aplicacao = Factory::getApplication();
 
         if (!$aplicacao instanceof CMSApplication) {
-            return false;
+            return null;
         }
 
         $chave  = 'com_prometheus_prospeccoes.ticket_falhou.' . $id;
-        $falhou = (bool) $aplicacao->getUserState($chave, false);
+        $falhou = $aplicacao->getUserState($chave);
 
-        if ($falhou) {
-            $aplicacao->setUserState($chave, null);
+        if (!\is_array($falhou)) {
+            return null;
         }
 
-        return $falhou;
+        $aplicacao->setUserState($chave, null);
+
+        return ['naoSaiu' => (int) ($falhou['naoSaiu'] ?? 0), 'coordenacao' => (int) ($falhou['coordenacao'] ?? 0)];
     }
 
     /**
