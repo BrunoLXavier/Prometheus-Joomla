@@ -128,8 +128,9 @@ final class AvisosDoTicketJoomla implements AvisosDoTicket
         try {
             $this->db->insertObject(Tabelas::AVISOS, $linha);
         } catch (ExecutionFailureException $e) {
-            // 1062: a marca que outra gravação pôs antes (o índice único); o aviso já saiu a essa pessoa.
-            if ($e->getCode() !== 1062 && !str_contains($e->getMessage(), 'Duplicate')) {
+            // A marca que outra gravação pôs antes (o índice único; 1062 no mysqli, SQLSTATE 23000 no PDO): o aviso
+            // já saiu a essa pessoa.
+            if (!\in_array($e->getCode(), [1062, 23000], true)) {
                 throw $e;
             }
         }

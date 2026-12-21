@@ -50,11 +50,21 @@ final class AvisoDoTicket
     }
 
     /**
-     * Sem ninguém na Coordenação, o aviso também se pede: não sai, e a ficha diz que será tentado de novo.
+     * Sem ninguém na Coordenação, o aviso também se pede: não sai, e a ficha diz que será tentado de novo. Com todas
+     * marcadas e a faixa ainda não avisada na ficha (a gravação dela falhou depois dos envios), também: só falta
+     * fechar a marca.
      */
     public function avisar(): bool
     {
-        return $this->acima() && ($this->coordenacao === [] || $this->faltam() !== []);
+        return $this->acima() && ($this->coordenacao === [] || $this->faltam() !== [] || !$this->avisadaATodos());
+    }
+
+    /**
+     * Se todas as pessoas da Coordenação já receberam o aviso desta faixa e só falta gravá-la como avisada.
+     */
+    public function soFaltaFechar(): bool
+    {
+        return $this->acima() && $this->coordenacao !== [] && $this->faltam() === [] && !$this->avisadaATodos();
     }
 
     /**

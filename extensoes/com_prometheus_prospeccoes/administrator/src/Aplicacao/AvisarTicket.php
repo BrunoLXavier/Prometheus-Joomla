@@ -39,10 +39,11 @@ final class AvisarTicket
     /**
      * Depois da gravação confirmada, com o bloqueio de quem gravou já pego (PosseTemporaria).
      *
-     * @return  ?EnvioDoTicket  null: não havia o que mandar (outra gravação já avisou a todos, ou a faixa deixou de
-     *                          pedir o aviso); senão, para quantas pessoas não saiu. A marca que falhar depois do
-     *                          envio (outra pessoa abriu a prospecção, o banco recusou) vai ao registro de falhas: a
-     *                          próxima gravação manda de novo a essa pessoa.
+     * @return  ?EnvioDoTicket  null: não havia o que mandar (outra gravação já avisou a todos, a faixa deixou de pedir
+     *                          o aviso ou só faltava gravá-la como avisada); senão, para quantas pessoas não saiu
+     *                          (sem a vez de mandar, sem saber para quantas). A marca que falhar depois do envio
+     *                          (outra pessoa abriu a prospecção, o banco recusou) vai ao registro de falhas: a próxima
+     *                          gravação manda de novo a essa pessoa.
      */
     public function enviar(int $id, int $usuarioId): ?EnvioDoTicket
     {
@@ -54,7 +55,7 @@ final class AvisarTicket
         if (!$this->avisos->tomarAVez($id)) {
             $this->falhas->registrar('aviso do ticket da prospecção ' . $id . ': outra gravação não liberou o envio');
 
-            return null;
+            return EnvioDoTicket::semSaberParaQuantos();
         }
 
         try {
@@ -72,12 +73,33 @@ final class AvisarTicket
             return null;
         }
 
+        // A gravação da faixa avisada falhou depois dos envios: fecha a marca, sem mandar de novo.
+        if ($aviso->soFaltaFechar()) {
+            $this->gravar($id, $usuarioId, 0, fn () => $this->avisadaATodos($id, $aviso));
+
+            return null;
+        }
+
         if ($aviso->coordenacao() === []) {
             $this->falhas->registrar('aviso do ticket da prospecção ' . $id . ': nenhuma pessoa ativa na Coordenação');
 
-            return new EnvioDoTicket(0, 0);
+            return EnvioDoTicket::semSaberParaQuantos();
         }
 
+        $naoSaiu = $this->enviarUmAUm($id, $usuarioId, $aviso);
+
+        if ($naoSaiu === 0) {
+            $this->gravar($id, $usuarioId, 0, fn () => $this->avisadaATodos($id, $aviso));
+        }
+
+        return new EnvioDoTicket($naoSaiu, \count($aviso->coordenacao()));
+    }
+
+    /**
+     * @return  int  Para quantas pessoas o e-mail não saiu; quem o recebeu fica marcado.
+     */
+    private function enviarUmAUm(int $id, int $usuarioId, AvisoDoTicket $aviso): int
+    {
         $naoSaiu = 0;
 
         foreach ($aviso->faltam() as $pessoa) {
@@ -94,11 +116,7 @@ final class AvisarTicket
             ));
         }
 
-        if ($naoSaiu === 0) {
-            $this->gravar($id, $usuarioId, 0, fn () => $this->avisadaATodos($id, $aviso));
-        }
-
-        return new EnvioDoTicket($naoSaiu, \count($aviso->coordenacao()));
+        return $naoSaiu;
     }
 
     /**
