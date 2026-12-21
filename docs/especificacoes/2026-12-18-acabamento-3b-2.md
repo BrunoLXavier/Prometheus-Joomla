@@ -1,6 +1,6 @@
 # Segundo acabamento da rodada 3b da entrega 3 (Entrada): especificação
 
-Data: 2026-12-18 · Pedido por: Bruno Xavier · Situação: aguardando aprovação do Bruno
+Data: 2026-12-18 · Pedido por: Bruno Xavier · Situação: aprovado pelo Bruno em 21/12/2026
 
 ## Objetivo
 
@@ -128,7 +128,7 @@ Versão 3 do mockup da rodada 3b, no mesmo arquivo: `docs/especificacoes/mockups
 
 Telas que mudaram, com o que mudou na nota: "Lista: só as minhas" (quem registrou; a Situação "Em andamento"), "Delegar a execução: troca do responsável" (sem a escolha na linha do responsável atual), "Ficha: o aviso do ticket não saiu" (por pessoa), "Permissões: Encerrar a prospecção" (só os dois grupos) e a lista de prospecções (Situação "Em andamento", 12D).
 
-Aguardam a aprovação do Bruno, junto com esta especificação.
+Aprovados pelo Bruno em 21/12/2026, junto com esta especificação.
 
 ## Critérios de aceite
 
