@@ -8,6 +8,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Asset;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
+use Prometheus\Biblioteca\Joomla\Instalacao\AclDoPacote;
 use Prometheus\Biblioteca\Joomla\Instalacao\PermissoesDoAtivo;
 use Prometheus\Biblioteca\Joomla\Instalacao\RegistroDaInstalacao;
 
@@ -16,14 +17,14 @@ use Prometheus\Biblioteca\Joomla\Instalacao\RegistroDaInstalacao;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A ação prometheus.encerrar (as janelas do aceite e do encerramento, decisão 10D) no componente já instalado: a ACL
- * do pacote (AclDoPacote) só se aplica uma vez a cada ativo, e a atualização não a refaz. Concede uma vez só aos
- * grupos que hoje executam a transição no componente (o core.execute.transition permitido no ativo, com o que o
- * Administrador já mudou nele) e anota; o que o Administrador mudar depois fica. Na instalação limpa, o ativo ainda
- * não tem regras e a ACL do pacote a concede; a instalação seguinte só anota. Só concede a quem tem a transição
+ * A ação prometheus.encerrar (as janelas do aceite e do encerramento, decisão 10D) no componente já instalado: a ACL do
+ * pacote (AclDoPacote) só se aplica uma vez a cada ativo, e a atualização não a refaz. Concede uma vez só aos grupos
+ * que hoje executam a transição no componente (o core.execute.transition permitido no ativo, com o que o Administrador
+ * já mudou nele) e anota; o que o Administrador mudar depois fica. Na instalação limpa, a ACL do pacote se aplica antes
+ * das sementes (PassosDaInstalacao) e já gravou a ação no ativo: só se anota. Só concede a quem tem a transição
  * explícita no ativo do componente (onde a ACL do pacote a grava): quem a herda de um grupo pai ou do global não entra.
- * Desde a decisão 9B, a ação é só do Líder Responsável e da Coordenação: restringir() a tira dos outros grupos na
- * regra que o pacote 1.3.1 gravou.
+ * Desde a decisão 9B, a ação é só do Líder Responsável e da Coordenação: restringir() a tira dos outros grupos na regra
+ * que o pacote 1.3.1 gravou.
  */
 final class PermissaoDoEncerrar
 {
@@ -60,7 +61,7 @@ final class PermissaoDoEncerrar
         $transicao = isset($regras['core.execute.transition']) ? $regras['core.execute.transition']->getData() : [];
         $grupos    = array_keys(array_filter($transicao, fn ($permite) => (int) $permite === 1));
 
-        // Sem grupo nenhum é a instalação limpa (a ACL do pacote concede depois): sem anotar, a seguinte confere.
+        // Sem grupo nenhum, a ACL do pacote não chegou a este ativo (falhou): sem anotar, a seguinte confere.
         if ($grupos === []) {
             return;
         }
@@ -70,10 +71,12 @@ final class PermissaoDoEncerrar
     }
 
     /**
-     * Uma vez só, depois de conceder(): reduz a ação ao Líder Responsável e à Coordenação se a regra do ativo ainda é a
-     * que o pacote 1.3.1 gravou, ou seja, os mesmos grupos que têm a transição permitida no ativo, todos permitidos e
-     * nenhum negado (a ACL do pacote e o conceder() a gravaram assim). Com outra regra, o Administrador a mudou: fica
-     * como está, com uma linha no log. Na instalação limpa a ACL do pacote já a deu só aos dois; a seguinte só anota.
+     * Uma vez só, depois de conceder(): reduz a ação ao Líder Responsável e à Coordenação se a regra do ativo ainda é
+     * exatamente a que o pacote 1.3.1 gravou: os grupos dos perfis AclDoPacote::INTERNOS_QUE_EDITAM (ids do registro da
+     * instalação), todos permitidos e nenhum negado. Com outra regra, fica como está, com uma linha no log. Na
+     * instalação limpa, o registro ainda não tem grupo nenhum (só se grava depois das sementes) e a ACL do pacote
+     * acabou de dar a ação só aos dois: anota, para uma atualização futura não desfazer o que o Administrador conceder
+     * depois.
      *
      * @param   array<string, true>  $semeados  O que a semente já fez.
      *
@@ -87,14 +90,20 @@ final class PermissaoDoEncerrar
             return;
         }
 
-        $dois = self::idsDosDoisGrupos($db);
+        $grupos = (new RegistroDaInstalacao($db, 'pkg_prometheus'))->feito['grupos'];
+        $dois   = self::permitidos($grupos, self::GRUPOS);
 
-        if (\count($dois) !== \count(self::GRUPOS)) {
-            // Sem anotar: a instalação seguinte tenta de novo. Sem grupo nenhum é a instalação limpa (o registro só se
-            // grava depois das sementes, e a ACL do pacote já deu a ação aos dois); com parte deles, um perfil sumiu.
-            if ($dois !== []) {
-                self::noLog(self::ACAO . ': perfil fora do registro da instalação, ação não restringida');
-            }
+        if ($grupos === []) {
+            $marcas->marcar([self::MARCA_DOS_DOIS]);
+
+            return;
+        }
+
+        $doPacote = self::permitidos($grupos, AclDoPacote::INTERNOS_QUE_EDITAM);
+
+        if (\count($dois) !== \count(self::GRUPOS) || \count($doPacote) !== \count(AclDoPacote::INTERNOS_QUE_EDITAM)) {
+            // Sem anotar: um perfil sumiu do registro, e a instalação seguinte tenta de novo.
+            self::noLog(self::ACAO . ': perfil fora do registro da instalação, ação não restringida');
 
             return;
         }
@@ -102,33 +111,28 @@ final class PermissaoDoEncerrar
         $regras = (new Rules((string) $ativo->rules))->getData();
         $atual  = self::identidades($regras, self::ACAO);
 
-        if ($atual !== $dois) {
-            $transicao = array_filter(self::identidades($regras, 'core.execute.transition'));
-
-            if ($transicao === [] || $atual !== $transicao) {
-                self::noLog(self::ACAO . ': regra mudada pelo Administrador, ficou como está');
-                $marcas->marcar([self::MARCA_DOS_DOIS]);
-
-                return;
-            }
-
+        if ($atual === $doPacote) {
             self::trocar($ativo, $regras, $dois);
+        } elseif ($atual !== $dois) {
+            self::noLog(self::ACAO . ': regra diferente da que o pacote gravou, ficou como está');
         }
 
         $marcas->marcar([self::MARCA_DOS_DOIS]);
     }
 
     /**
-     * @return  array<int, int>  Id => 1 dos dois grupos que estão no registro da instalação, em ordem de id.
+     * @param   array<string, int>  $grupos   Código => id, do registro da instalação.
+     * @param   list<string>        $codigos
+     *
+     * @return  array<int, int>  Id => 1 dos grupos que estão no registro, em ordem de id.
      */
-    private static function idsDosDoisGrupos(DatabaseInterface $db): array
+    private static function permitidos(array $grupos, array $codigos): array
     {
-        $grupos = (new RegistroDaInstalacao($db, 'pkg_prometheus'))->feito['grupos'];
-        $ids    = array_filter(array_map(fn (string $codigo) => (int) ($grupos[$codigo] ?? 0), self::GRUPOS));
-        $dois   = array_fill_keys($ids, 1);
-        ksort($dois);
+        $ids       = array_filter(array_map(fn (string $codigo) => (int) ($grupos[$codigo] ?? 0), $codigos));
+        $permitido = array_fill_keys($ids, 1);
+        ksort($permitido);
 
-        return $dois;
+        return $permitido;
     }
 
     /**

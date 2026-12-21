@@ -12,8 +12,11 @@ namespace Prometheus\Biblioteca\Joomla\Instalacao;
  */
 final class AclDoPacote
 {
-    /** Os perfis internos menos o Leitor, que só consulta. */
-    private const INTERNOS_QUE_EDITAM = [
+    /**
+     * Os perfis internos menos o Leitor, que só consulta. Público: as Prospecções reconhecem por ela a regra do
+     * Encerrar que o pacote 1.3.1 gravou (PermissaoDoEncerrar::restringir()).
+     */
+    public const INTERNOS_QUE_EDITAM = [
         'lider_responsavel', 'coordenacao', 'mercado', 'gerencia', 'pmo', 'nit_juridico', 'dicap', 'financeiro',
         'equipe_tecnica', 'apoio_administrativo',
     ];
