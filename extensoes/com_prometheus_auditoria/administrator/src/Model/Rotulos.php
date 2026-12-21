@@ -5,6 +5,7 @@ namespace Prometheus\Component\Auditoria\Administrator\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
+use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -43,17 +44,20 @@ final class Rotulos
         AcaoAuditada::SAIDA_DA_FILA            => 'COM_PROMETHEUS_AUDITORIA_ACAO_SAIDA_DA_FILA',
         AcaoAuditada::REORDENACAO_DA_FILA      => 'COM_PROMETHEUS_AUDITORIA_ACAO_REORDENACAO_DA_FILA',
         AcaoAuditada::AVISO_POR_EMAIL          => 'COM_PROMETHEUS_AUDITORIA_ACAO_AVISO_POR_EMAIL',
+        AcaoAuditada::TROCA_DO_RESPONSAVEL_PELA_EXECUCAO
+            => 'COM_PROMETHEUS_AUDITORIA_ACAO_TROCA_DO_RESPONSAVEL_PELA_EXECUCAO',
     ];
 
     /**
-     * Campos que a própria auditoria grava (encerramento de bloqueio) e os grupos de um usuário
-     * (plg_user_prometheusgrupos).
+     * Campos que a própria auditoria grava (encerramento de bloqueio), os grupos de um usuário
+     * (plg_user_prometheusgrupos) e quem sai e quem entra numa troca de papel.
      */
     public const CAMPOS = [
-        'em_edicao_por' => 'COM_PROMETHEUS_AUDITORIA_CAMPO_EM_EDICAO_POR',
-        'desde'         => 'COM_PROMETHEUS_AUDITORIA_CAMPO_DESDE',
-        'ultimo_sinal'  => 'COM_PROMETHEUS_AUDITORIA_CAMPO_ULTIMO_SINAL',
-        'grupos'        => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPOS',
+        'em_edicao_por'           => 'COM_PROMETHEUS_AUDITORIA_CAMPO_EM_EDICAO_POR',
+        'desde'                   => 'COM_PROMETHEUS_AUDITORIA_CAMPO_DESDE',
+        'ultimo_sinal'            => 'COM_PROMETHEUS_AUDITORIA_CAMPO_ULTIMO_SINAL',
+        'grupos'                  => 'COM_PROMETHEUS_AUDITORIA_CAMPO_GRUPOS',
+        EventoDeAuditoria::PESSOA => 'COM_PROMETHEUS_AUDITORIA_CAMPO_PESSOA',
     ];
 
     /**
@@ -80,6 +84,31 @@ final class Rotulos
     public static function acao(string $acao): string
     {
         return isset(self::ACOES[$acao]) ? Text::_(self::ACOES[$acao]) : $acao;
+    }
+
+    /**
+     * A ação com quem saiu e quem entrou, quando o evento é uma troca de papel (os nomes gravados em
+     * EventoDeAuditoria::PESSOA, antes e depois): "Troca do responsável pela execução: Davi → Gabi", com a ação em
+     * negrito. Nas outras, só a ação. Sai escapado: a ficha de outro componente imprime o Histórico como está.
+     */
+    public static function acaoNoHistorico(\stdClass $evento): string
+    {
+        $acao   = htmlspecialchars(self::acao((string) $evento->acao), ENT_QUOTES, 'UTF-8');
+        $antes  = (array) json_decode((string) ($evento->antes ?? ''), true);
+        $depois = (array) json_decode((string) ($evento->depois ?? ''), true);
+        $saiu   = $antes[EventoDeAuditoria::PESSOA] ?? null;
+        $entrou = $depois[EventoDeAuditoria::PESSOA] ?? null;
+
+        if (!\is_string($saiu) || !\is_string($entrou)) {
+            return $acao;
+        }
+
+        return Text::sprintf(
+            'COM_PROMETHEUS_AUDITORIA_ACAO_COM_TROCA',
+            '<strong>' . $acao . '</strong>',
+            htmlspecialchars($saiu, ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($entrou, ENT_QUOTES, 'UTF-8')
+        );
     }
 
     /**

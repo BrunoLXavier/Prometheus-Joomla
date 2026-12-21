@@ -159,7 +159,8 @@ final class CasosDoComponente
         return new GravarResponsavelPelaExecucao(
             new ContratoJoomla($this->db),
             $this->portas(),
-            $this->bloqueio()
+            $this->bloqueio(),
+            new PessoasAtivasJoomla()
         );
     }
 

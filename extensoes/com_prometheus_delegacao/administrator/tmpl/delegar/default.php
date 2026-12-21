@@ -18,8 +18,8 @@ use Prometheus\Component\Delegacao\Administrator\Extension\TelaDaDelegacao;
  * do sugerido é o primário. Na execução, o Líder vem primeiro, marcado, e a execução já pendente aparece no lugar da
  * fila (a quem, desde quando). Com a execução já aceita (mockup "Delegar a execução: troca do responsável"), o aviso
  * diz quem é o responsável e desde quando, o motivo da troca vem antes da área, obrigatório, e o responsável fica
- * marcado na fila. O Designar não usa a validação do navegador: a recusa é do servidor, com o "→ Ir" e o digitado de
- * volta (RN-35).
+ * marcado na fila, sem o Designar (decisão 4B). O Designar não usa a validação do navegador: a recusa é do servidor,
+ * com o "→ Ir" e o digitado de volta (RN-35).
  *
  * @var \Prometheus\Component\Delegacao\Administrator\View\Delegar\HtmlView $this
  */
@@ -135,16 +135,26 @@ $colunas  = [
                                         : 'COM_PROMETHEUS_DELEGACAO_AREA_APOIO'); ?>
                                 </td>
                                 <td class="d-grid d-md-table-cell">
-                                    <?php
-                                    $primario = $this->escolhido > 0 ? $linha['id'] === $this->escolhido
-                                        : $linha['id'] === $fila['sugerido'];
-                                    $rotulo   = Text::sprintf('COM_PROMETHEUS_DELEGACAO_DESIGNAR_NOME', $linha['nome']);
-                                    ?>
-                                    <button type="submit" name="colaborador" value="<?php echo (int) $linha['id']; ?>"
-                                        class="btn <?php echo $primario ? 'btn-primary' : 'btn-secondary'; ?>"
-                                        formnovalidate aria-label="<?php echo $this->escape($rotulo); ?>">
-                                        <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_DESIGNAR'); ?>
-                                    </button>
+                                    <?php if ($linha['atual']) : ?>
+                                        <span class="small text-body-secondary">
+                                            <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_JA_E_O_RESPONSAVEL'); ?>
+                                        </span>
+                                    <?php else : ?>
+                                        <?php
+                                        $primario = $this->escolhido > 0 ? $linha['id'] === $this->escolhido
+                                            : $linha['id'] === $fila['sugerido'];
+                                        $rotulo   = Text::sprintf(
+                                            'COM_PROMETHEUS_DELEGACAO_DESIGNAR_NOME',
+                                            $linha['nome']
+                                        );
+                                        ?>
+                                        <button type="submit" name="colaborador"
+                                            value="<?php echo (int) $linha['id']; ?>"
+                                            class="btn <?php echo $primario ? 'btn-primary' : 'btn-secondary'; ?>"
+                                            formnovalidate aria-label="<?php echo $this->escape($rotulo); ?>">
+                                            <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_DESIGNAR'); ?>
+                                        </button>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

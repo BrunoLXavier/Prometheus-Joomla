@@ -21,6 +21,13 @@ final class EventoDeAuditoria
     public const MASCARA_PESSOAL = 'LIB_PROMETHEUS_MASCARA_DADO_PESSOAL';
 
     /**
+     * Na troca de quem ocupa um papel (AcaoAuditada::TROCA_DO_RESPONSAVEL_PELA_EXECUCAO), o nome de quem sai (antes) e
+     * o de quem entra (depois), gravados no evento: o Histórico os mostra ao lado da ação sem perguntar ao cadastro
+     * dono da pessoa.
+     */
+    public const PESSOA = 'pessoa';
+
+    /**
      * @var array<string, mixed>
      */
     private array $antes = [];

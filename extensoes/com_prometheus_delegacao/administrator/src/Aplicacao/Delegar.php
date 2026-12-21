@@ -12,7 +12,8 @@ use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
  * justificativa, e o desvio fica gravado. A delegação fica pendente até a resposta; o designado vai para o fim da fila
  * agora (especificação, "designado ao fim da fila na delegação") e recebe o aviso por e-mail depois da gravação. A
  * sugestão de redirecionamento aberta se fecha. Na execução já aceita, a nova delegação troca o responsável quando for
- * aceita e só sai com o motivo da troca, gravado na delegação (RN-35, decisão 4C).
+ * aceita e só sai com o motivo da troca, gravado na delegação (RN-35, decisão 4C); nunca ao próprio responsável atual
+ * (decisão 4B).
  */
 final class Delegar
 {
@@ -36,7 +37,7 @@ final class Delegar
         $prospeccao = ProspeccaoAberta::doTipo($this->portas->vizinhos->prospeccoes, $pedido->prospeccaoId, $tipo);
         $area       = $pedido->area !== '' ? $pedido->area : $prospeccao['area'];
         $motivo     = $tipo === Delegacao::EXECUCAO
-            ? $this->motivoDaTroca($prospeccao['id'], $pedido->motivoDaTroca()) : null;
+            ? $this->motivoDaTroca($prospeccao['id'], $pedido->colaboradorId, $pedido->motivoDaTroca()) : null;
 
         if ($area === '') {
             throw new DelegacaoRecusada(DelegacaoRecusada::SEM_AREA, $tipo);
@@ -94,7 +95,11 @@ final class Delegar
             // execução passar, e o aceite gravado no meio não deixa a troca sair sem o motivo.
             if ($tipo === Delegacao::EXECUCAO) {
                 ProspeccaoAberta::conferirPassagem($this->portas->vizinhos->prospeccoes, $prospeccao);
-                $this->motivoDaTroca($prospeccao, (string) ($linha['motivo_da_troca'] ?? ''));
+                $this->motivoDaTroca(
+                    $prospeccao,
+                    (int) $linha['colaborador_id'],
+                    (string) ($linha['motivo_da_troca'] ?? '')
+                );
             }
 
             $id = $this->portas->delegacoes->inserir($linha + ['delegado_por' => $usuarioId]);
@@ -110,16 +115,24 @@ final class Delegar
     }
 
     /**
-     * O motivo da troca, obrigatório só quando a prospecção já tem a execução aceita (RN-35, decisão 4C).
+     * O motivo da troca, obrigatório só quando a prospecção já tem a execução aceita (RN-35, decisão 4C); a troca não
+     * se faz ao próprio responsável atual (decisão 4B), conferido antes do motivo, para o POST forjado sem motivo
+     * receber a recusa que explica.
      *
      * @return  string|null  O motivo; null sem execução aceita (a primeira delegação da execução não o pede).
      *
-     * @throws  DelegacaoRecusada  SEM_MOTIVO_DA_TROCA ou TEXTO_LONGO.
+     * @throws  DelegacaoRecusada  JA_E_O_RESPONSAVEL, SEM_MOTIVO_DA_TROCA ou TEXTO_LONGO.
      */
-    private function motivoDaTroca(int $prospeccaoId, string $motivo): ?string
+    private function motivoDaTroca(int $prospeccaoId, int $colaboradorId, string $motivo): ?string
     {
-        if ($this->portas->vizinhos->prospeccoes->responsavelPelaExecucao($prospeccaoId) === null) {
+        $responsavel = $this->portas->vizinhos->prospeccoes->responsavelPelaExecucao($prospeccaoId);
+
+        if ($responsavel === null) {
             return null;
+        }
+
+        if ($responsavel['colaboradorId'] === $colaboradorId) {
+            throw new DelegacaoRecusada(DelegacaoRecusada::JA_E_O_RESPONSAVEL, Delegacao::EXECUCAO);
         }
 
         return Delegacao::texto($motivo, DelegacaoRecusada::SEM_MOTIVO_DA_TROCA);

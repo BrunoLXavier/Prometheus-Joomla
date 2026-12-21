@@ -48,7 +48,7 @@ $formato = Text::_('DATE_FORMAT_LC5');
                     ); ?>
                 </td>
                 <td class="d-block d-md-table-cell">
-                    <?php echo htmlspecialchars(Rotulos::acao($item->acao), ENT_QUOTES, 'UTF-8'); ?>
+                    <?php echo Rotulos::acaoNoHistorico($item); ?>
                 </td>
                 <td class="d-block d-md-table-cell text-break">
                     <?php echo htmlspecialchars((string) $item->motivo, ENT_QUOTES, 'UTF-8'); ?>
