@@ -1,5 +1,5 @@
--- A empresa da prospecção num papel só, o filtro Minhas com quem registrou e a cláusula de PI que não se aplica não
--- mudam o banco.
+-- A empresa da prospecção num papel só, o filtro Minhas com quem registrou, a cláusula de PI que não se aplica e a ação
+-- Encerrar só do Líder Responsável e da Coordenação (a semente muda a ACL do ativo) não mudam o banco.
 
 -- A marca do aviso do ticket médio por pessoa (RN-11, decisão 8B): quem da Coordenação recebeu o aviso de qual faixa
 -- máxima (decimal na moeda base) de uma prospecção, e quando (UTC). Uma marca por prospecção, pessoa e faixa: ninguém
