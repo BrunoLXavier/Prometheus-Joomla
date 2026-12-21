@@ -45,3 +45,10 @@ O acabamento da 3b (ADR 0020, pacote 1.3.1) foi instalado na AL_XAVIER e verific
 - Na atualização do 1.3.1, a ação `prometheus.encerrar` sai dos grupos que não são o Líder Responsável nem a Coordenação, só se a regra continua a que a instalação gravou (o que o Administrador mudou fica, com uma linha no log). Na instalação limpa, o pacote já a concede só aos dois.
 - RN-11, RN-21, RN-35, RF-ACO-001, RF-PRO-014 e o dado C21 mudam; a PEN-221 se resolve.
 - A tarefa 3.28 (testes) vem depois deste segundo acabamento e da verificação dele, e a atualização no CI parte do 1.3.1 (`5d291f5`), o pacote instalado na AL_XAVIER.
+
+## Respostas da verificação do 1.3.2 (21/12/2026)
+
+O Bruno respondeu às oito perguntas do roteiro `docs/verificacao/entrega-3b-acabamento-2.md` com 1A 2A 3A 4A 5A 6A 7B 8A. As escolhas do agente ficam como estão, com duas consequências:
+
+- **7B:** na delegação da execução, a sugestão da fila pula o responsável atual e cai no primeiro da fila pela regra de sempre (PEN-222), no pacote 1.3.3.
+- **8A:** no cancelamento da vigência anual, a anterior vai a 31/12 do ano dela sem passar do fim da cancelada; a especificação e o plano do segundo acabamento passam a dizer isso.
