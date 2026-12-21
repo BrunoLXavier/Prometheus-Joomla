@@ -176,7 +176,7 @@ Igual ao da 3b. Nada de menu novo: o filtro "Minhas" fica na lista de Prospecç�
 | Versões das extensões depois | Pacote 1.3.1, Prospecções 1.4.1, Regras 1.4.1, Delegação 1.1.1, plugin da ficha 1.3.2, biblioteca 1.2.3 (id 286 → 287); as outras sem mudança, todas ligadas. |
 | Foto do banco antes e depois (o que mudou) | Só o previsto: versões (6 linhas em `#__extensions`, 3 em `#__schemas`); 10 itens do menu de componentes recriados; ativo novo da tarefa do agendador (157) e `prometheus.encerrar` no ativo das Prospecções (119) para os grupos 11 a 20, os outros 51 ativos só com `lft`/`rgt`; coluna `renovacao_anual` (1 só no ticket médio) e `motivo_da_troca`; vigência 17 do ticket (R$ 400.000,00) com fim `2027-01-01 03:00:00` UTC; requisitos 51 → 53 (`valor_da_prospeccao` e `clausula_de_pi`) e a evidência do aceite sem grupo de dispensa; 5 marcas da semente; tarefa 5 "Prometheus: renovar as vigências anuais", diária, próxima em 19/12 03:05. Nenhuma tabela nova ou sumida, nenhuma linha de negócio mudada. |
 | Dados da verificação da 3b no mesmo estado | A AL_XAVIER não tem prospecções, parceiros nem dispensas (0 em cada): os dados da seção 2.3 precisam ser criados antes dos passos. |
-| Site e administração respondem; log sem erro | `/` e `/administrator/` respondem 200; log do contêiner sem erro desde a instalação. Atenção: as tarefas 2, 3 e 4 do agendador estão com a próxima execução parada em 4 e 5/12, ou seja, o agendador do Joomla não está rodando nesta instalação (pergunta 13). |
+| Site e administração respondem; log sem erro | `/` e `/administrator/` respondem 200; log do contêiner sem erro desde a instalação. As tarefas 2, 3 e 4 do agendador estavam com a próxima execução em 4 e 5/12; conferido depois (18/12): o executor por visitas já estava ligado (plugin e "Lazy Scheduler" nos padrões do núcleo) e só não rodava porque ninguém abriu o Joomla de 5 a 18/12 (a checagem por `curl` não o dispara). Na verificação do Bruno, todas rodaram. |
 
 ## 5. Para você responder
 
@@ -299,6 +299,10 @@ O markdown do manual foi atualizado nas tarefas 3.29 a 3.33 e vale como a nota d
 - `docs/processo/04-subprocessos.md`: seções 4.3 (Valor da prospecção no quadro, aviso do ticket depois do envio, ticket por ano civil), 4.5 (parceiros, cláusula de PI) e 4.7 (evidência sem dispensa, "Encerrar a prospecção");
 - `docs/processo/05-processos-de-apoio.md`: seção 5.1 (motivo da troca do responsável);
 - `docs/processo/07-artefatos-e-ferramentas.md`: a permissão "Encerrar a prospecção".
+
+## Resultado da verificação (18/12/2026)
+
+O Bruno percorreu o roteiro em 18/12/2026: os 32 passos passaram. Respostas às 13 perguntas da seção 5: **1A 2B 3A 4B 5B 6B 7B 8B 9B 10B 11A 12D 13A**. As mudanças viram o segundo acabamento da 3b (ADR 0021, `docs/especificacoes/2026-12-18-acabamento-3b-2.md`). A 13A já estava assim: nada mudou na AL_XAVIER.
 
 ## 9. Ao terminar
 
