@@ -42,6 +42,28 @@ final class RenovacaoAnual
     }
 
     /**
+     * O fim que a vigência anterior recebe quando a seguinte, que começava no fim dela, é cancelada (decisão 2B): 31/12
+     * do ano em que a anterior terminava, sem passar do fim da cancelada. Se ela já terminava em 31/12, nada muda.
+     *
+     * @param   Vigencia  $anterior   A vigência que terminava onde a cancelada começava (com fim).
+     * @param   Vigencia  $cancelada  A vigência cancelada.
+     */
+    public static function fimAoCancelar(Vigencia $anterior, Vigencia $cancelada): \DateTimeImmutable
+    {
+        $fimDoAno = self::fimDoAno(($anterior->fim ?? $cancelada->inicio)->modify('-1 second'));
+
+        return $cancelada->fim === null ? $fimDoAno : min($fimDoAno, $cancelada->fim);
+    }
+
+    /**
+     * @return  bool  Se a vigência termina em 31/12 de um ano, onde a cópia automática de 01/01 a continua.
+     */
+    public static function terminaNoFimDoAno(Vigencia $vigencia): bool
+    {
+        return $vigencia->fim !== null && $vigencia->fim == self::fimDoAno($vigencia->fim->modify('-1 second'));
+    }
+
+    /**
      * @param   Parametro           $parametro  O parâmetro, com as vigências que valem (as canceladas fora).
      * @param   \DateTimeImmutable  $hoje       Agora.
      * @param   string              $motivo     O motivo da cópia (já com o ano anterior).
