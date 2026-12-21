@@ -164,18 +164,18 @@ Antes deste bloco, apague as mensagens do Mailpit.
 | `#__prometheus_prospeccoes_ticket_aviso` | Tabela nova, vazia, com a chave única (prospecção, pessoa, faixa) e a chave estrangeira para a prospecção. |
 | Todas as outras | Nenhuma linha mudou: prospecções (inclusive `faixa_avisada`), histórico de status, auditoria, delegações, empresas, colaboradores, filas, vigências e requisitos. |
 
-### 4.1 Instalação na AL_XAVIER (preenchido pelo coordenador)
+### 4.1 Instalação na AL_XAVIER (21/12/2026)
 
 | Item | Resultado |
 | --- | --- |
-| Commit instalado e SHA-256 do pacote 1.3.2 | |
-| Cópia antes (banco e arquivos) | |
-| Regra do Encerrar antes da atualização | |
-| Atualização pela CLI (saída) | |
-| Comparação do núcleo com o Joomla oficial | |
-| Versões das extensões depois | |
-| Foto do banco antes e depois (o que mudou) | |
-| Site e administração respondem; log sem erro | |
+| Commit instalado e SHA-256 do pacote 1.3.2 | `main` em `28d1629` (PR 100), sem alteração local; pacote montado na AL_XAVIER com SHA-256 `65f8487d926848f319f8573ed03aa07618338f958af490443fa1beab689b6c94`, igual ao esperado (21/12/2026). Antes de instalar, só leitura: 0 prospecções, 0 parceiros, 186 linhas em `#__prometheus_prospeccoes_semeado`. |
+| Cópia antes (banco e arquivos) | `C:\Projetos\Prometheus-Joomla-copias\2026-12-21_1632`: `bd.sql` (1.065.376 bytes, termina em "Dump completed") e `site.tgz` (29.548.727 bytes, lido de volta sem erro), com as fotos do banco antes e depois e a saída da instalação. |
+| Regra do Encerrar antes da atualização | Ativo das Prospecções (119): `prometheus.encerrar` permitido para os grupos 11 a 20, nenhum negado; o registro da instalação (params do pacote) dá esses ids aos dez perfis internos que editam. A regra era a que o pacote gravou: a atualização a restringiu. |
+| Atualização pela CLI (saída) | "Extension installed successfully", sem avisos (www-data, `umask 022`). |
+| Comparação do núcleo com o Joomla oficial | Joomla 6.2.0, soma oficial conferida: 0 alterados, 0 faltando, 0 sobrando; núcleo intocado. |
+| Versões das extensões depois | Pacote 1.3.2, Prospecções 1.4.2, Regras 1.4.2, Delegação 1.1.2, Auditoria 1.2.3, biblioteca 1.2.4 (id 287 → 288); as outras sem mudança, todas ligadas. |
+| Foto do banco antes e depois (o que mudou) | Só o previsto: versões (6 linhas em `#__extensions`, 4 em `#__schemas`); 10 itens do menu de componentes recriados; tabela nova `#__prometheus_prospeccoes_ticket_aviso`, vazia; no ativo das Prospecções (119), `prometheus.encerrar` só para os grupos 11 (Líder Responsável) e 12 (Coordenação); uma anotação nova em `#__prometheus_prospeccoes_semeado` (187); `instalado_em` nos params do pacote; 2 sessões das requisições da conferência. |
+| Site e administração respondem; log sem erro | `/` e `/administrator/` respondem 200; log do contêiner sem erro desde a instalação. |
 
 ## 5. Para você responder
 
