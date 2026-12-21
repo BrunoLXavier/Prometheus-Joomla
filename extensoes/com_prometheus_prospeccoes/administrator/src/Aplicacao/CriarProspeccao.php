@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Aplicacao;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Identificacao;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\PapeisDasEmpresas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 
 /**
@@ -22,7 +23,7 @@ final class CriarProspeccao
     /**
      * @return  int  O id da prospecção.
      *
-     * @throws  ProspeccaoRecusada  Empresa inexistente ou inativa.
+     * @throws  ProspeccaoRecusada  Empresa inexistente ou inativa, ou que já tem outro papel na prospecção.
      */
     public function executar(NovaProspeccao $nova, int $usuarioId): int
     {
@@ -31,6 +32,11 @@ final class CriarProspeccao
         if ($empresa === null || !$empresa['ativa']) {
             throw new ProspeccaoRecusada(ProspeccaoRecusada::EMPRESA_INATIVA);
         }
+
+        // A criação é o único caminho que grava a principal (C21, decisão 6B); a prospecção nova ainda não tem vinculada
+        // nem parceira, então a conferência passa, mas a regra fica no mesmo lugar dos outros papéis.
+        (new PapeisDasEmpresas($nova->empresaId, [], []))
+            ->conferir(PapeisDasEmpresas::PRINCIPAL, $this->portas->vizinhos->empresas->nome(...));
 
         $abertura = $this->portas->trilha->relogio->agora()->setTimezone(new \DateTimeZone(self::FUSO));
         $id       = 0;

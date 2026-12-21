@@ -52,6 +52,8 @@ final class ProspeccaoRecusada extends \DomainException
     public const PARCEIRO_PRINCIPAL      = 'parceiro_principal';
     public const PARCEIRO_VINCULADO      = 'parceiro_vinculado';
     public const VINCULADA_PARCEIRA      = 'vinculada_parceira';
+    public const PRINCIPAL_VINCULADA     = 'principal_vinculada';
+    public const PRINCIPAL_PARCEIRA      = 'principal_parceira';
 
     public function __construct(public readonly string $codigo, public readonly string $quem = '')
     {

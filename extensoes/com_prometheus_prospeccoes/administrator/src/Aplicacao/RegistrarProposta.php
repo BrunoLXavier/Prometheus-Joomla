@@ -8,6 +8,7 @@ use Prometheus\Biblioteca\Valor\Dinheiro;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\LigacoesDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\ParceirosDePdi;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\PapeisDasEmpresas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 
 /**
@@ -69,20 +70,11 @@ final class RegistrarProposta
      */
     private function conferirEmpresasDaProspeccao(int $id, array $parceiros): void
     {
-        $principal  = $this->ligacoes->cabeca($id)['empresa'];
-        $vinculadas = array_column($this->ligacoes->empresas($id), 'empresa');
-
-        foreach ($parceiros as $empresa) {
-            $codigo = match (true) {
-                $empresa === $principal                => ProspeccaoRecusada::PARCEIRO_PRINCIPAL,
-                \in_array($empresa, $vinculadas, true) => ProspeccaoRecusada::PARCEIRO_VINCULADO,
-                default                                => '',
-            };
-
-            if ($codigo !== '') {
-                throw new ProspeccaoRecusada($codigo, $this->portas->vizinhos->empresas->nome($empresa));
-            }
-        }
+        (new PapeisDasEmpresas(
+            $this->ligacoes->cabeca($id)['empresa'],
+            array_column($this->ligacoes->empresas($id), 'empresa'),
+            $parceiros
+        ))->conferir(PapeisDasEmpresas::PARCEIRA, $this->portas->vizinhos->empresas->nome(...));
     }
 
     /**
