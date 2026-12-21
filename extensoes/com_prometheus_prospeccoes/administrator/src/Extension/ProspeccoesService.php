@@ -94,8 +94,8 @@ interface ProspeccoesService
 
     /**
      * Grava o responsável pela execução e a data da delegação (C31), com o bloqueio pego e devolvido e a auditoria
-     * (o aceite da delegação da execução, RN-35, na transação dele). Na troca do responsável, o motivo vai na linha
-     * da trilha (decisão 4C).
+     * (o aceite da delegação da execução, RN-35, na transação dele). Na troca do responsável, a linha da trilha é da
+     * ação própria, com quem saiu, quem entrou e o motivo (decisões 4C e 5B).
      *
      * @param   string  $data           A data da delegação, AAAA-MM-DD.
      * @param   string  $motivoDaTroca  O motivo da troca do responsável; vazio na primeira delegação.
