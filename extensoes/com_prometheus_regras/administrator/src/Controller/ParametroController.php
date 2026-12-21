@@ -108,7 +108,7 @@ class ParametroController extends FichaDasRegras
         try {
             /** @var RegrasComponent $regras */
             $regras = $this->app->bootComponent($this->option);
-            $regras->cancelarVigencia()->executar(new PedidoDeCancelamento(
+            $anual  = $regras->cancelarVigencia()->executar(new PedidoDeCancelamento(
                 $id,
                 (int) ($dados['vigencia'] ?? 0),
                 (int) $this->app->getIdentity()->id,
@@ -120,7 +120,7 @@ class ParametroController extends FichaDasRegras
             return false;
         }
 
-        $this->setMessage(Text::_('COM_PROMETHEUS_REGRAS_VIGENCIA_CANCELADA'));
+        $this->setMessage(MensagemDaRegra::doCancelamento($anual));
 
         return true;
     }
