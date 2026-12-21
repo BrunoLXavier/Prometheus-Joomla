@@ -14,7 +14,7 @@ use Prometheus\Biblioteca\Auditoria\MudancaDeStatus;
 final class AuditoriaTest extends TestCase
 {
     #[Test]
-    #[TestDox('RS-08, RD-04, RN-37, RN-11, RN-35: a trilha conhece as ações da Base, do contato, filas, status, aviso, troca')]
+    #[TestDox('RS-08, RD-04, RN-37, RN-11, RN-35: a trilha conhece as ações da Base, contato, filas, status e troca')]
     public function acoesAuditadas(): void
     {
         self::assertEqualsCanonicalizing(
