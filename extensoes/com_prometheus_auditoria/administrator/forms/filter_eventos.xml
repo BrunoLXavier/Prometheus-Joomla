@@ -55,6 +55,7 @@
             <option value="saida_da_fila">COM_PROMETHEUS_AUDITORIA_ACAO_SAIDA_DA_FILA</option>
             <option value="reordenacao_da_fila">COM_PROMETHEUS_AUDITORIA_ACAO_REORDENACAO_DA_FILA</option>
             <option value="aviso_por_email">COM_PROMETHEUS_AUDITORIA_ACAO_AVISO_POR_EMAIL</option>
+            <option value="troca_do_responsavel_pela_execucao">COM_PROMETHEUS_AUDITORIA_ACAO_TROCA_DO_RESPONSAVEL_PELA_EXECUCAO</option>
         </field>
         <field
             name="componente"
