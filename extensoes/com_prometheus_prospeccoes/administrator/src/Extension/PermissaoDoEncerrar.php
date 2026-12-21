@@ -73,7 +73,7 @@ final class PermissaoDoEncerrar
      * Uma vez só, depois de conceder(): reduz a ação ao Líder Responsável e à Coordenação se a regra do ativo ainda é a
      * que o pacote 1.3.1 gravou, ou seja, os mesmos grupos que têm a transição permitida no ativo, todos permitidos e
      * nenhum negado (a ACL do pacote e o conceder() a gravaram assim). Com outra regra, o Administrador a mudou: fica
-     * como está, com uma linha no log. Na instalação limpa a ACL do pacote já a deu só aos dois, e só se anota.
+     * como está, com uma linha no log. Na instalação limpa a ACL do pacote já a deu só aos dois; a seguinte só anota.
      *
      * @param   array<string, true>  $semeados  O que a semente já fez.
      *
@@ -89,9 +89,12 @@ final class PermissaoDoEncerrar
 
         $dois = self::idsDosDoisGrupos($db);
 
-        if ($dois === null) {
-            // Sem anotar: a instalação seguinte tenta de novo.
-            self::noLog(self::ACAO . ': perfil fora do registro da instalação, ação não restringida');
+        if (\count($dois) !== \count(self::GRUPOS)) {
+            // Sem anotar: a instalação seguinte tenta de novo. Sem grupo nenhum é a instalação limpa (o registro só se
+            // grava depois das sementes, e a ACL do pacote já deu a ação aos dois); com parte deles, um perfil sumiu.
+            if ($dois !== []) {
+                self::noLog(self::ACAO . ': perfil fora do registro da instalação, ação não restringida');
+            }
 
             return;
         }
@@ -116,18 +119,13 @@ final class PermissaoDoEncerrar
     }
 
     /**
-     * @return  array<int, int>|null  Id => 1 dos dois grupos, em ordem de id; null se algum falta no registro.
+     * @return  array<int, int>  Id => 1 dos dois grupos que estão no registro da instalação, em ordem de id.
      */
-    private static function idsDosDoisGrupos(DatabaseInterface $db): ?array
+    private static function idsDosDoisGrupos(DatabaseInterface $db): array
     {
         $grupos = (new RegistroDaInstalacao($db, 'pkg_prometheus'))->feito['grupos'];
         $ids    = array_filter(array_map(fn (string $codigo) => (int) ($grupos[$codigo] ?? 0), self::GRUPOS));
-
-        if (\count($ids) !== \count(self::GRUPOS)) {
-            return null;
-        }
-
-        $dois = array_fill_keys($ids, 1);
+        $dois   = array_fill_keys($ids, 1);
         ksort($dois);
 
         return $dois;
