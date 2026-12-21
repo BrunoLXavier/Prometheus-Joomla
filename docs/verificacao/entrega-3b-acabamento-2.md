@@ -195,7 +195,7 @@ Responda no formato "1A 2B…". Nenhuma pergunta impede o roteiro. As letras A s
    - **C)** Contar como feito e mostrar num grupo próprio "Não se aplica". Pró: separa de relance. Contra: grupo novo no quadro e no padrão de telas.
    - **D)** Esconder de novo, como no 1.3.1. Pró: quadro mais curto. Contra: volta atrás da 10B.
    - Recomendação: **A**, porque segue a especificação e o mockup aprovados.
-3. **Encerrar na atualização (escolha 3, passo U-02).** A ação só saiu dos outros grupos porque a regra ainda era a que o 1.3.1 gravou (os grupos com a transição permitida, nenhum negado). Se o Administrador a tivesse mudado, ficaria, com uma linha no log.
+3. **Encerrar na atualização (escolha 3, passo U-02).** A ação só saiu dos outros grupos porque a regra ainda era a que o 1.3.1 gravou (exatamente os grupos dos dez perfis internos que editam, Líder Responsável a Apoio Administrativo, pelos ids que o registro da instalação guarda, todos permitidos e nenhum outro grupo, permitido ou negado). Se o Administrador a tivesse mudado, ficaria, com uma linha no log.
    - **A)** Manter. Pró: não desfaz decisão do Administrador, como na evidência do aceite (11A). Contra: numa instalação mexida, a 9B pode ficar sem efeito.
    - **B)** Tirar sempre dos outros grupos. Pró: a 9B vale em toda instalação. Contra: desfaz o que o Administrador escolheu.
    - **C)** Tirar sempre e avisar o Administrador na tela da próxima entrada. Pró: ele fica sabendo. Contra: aviso novo para um caso de uma vez só.
@@ -245,7 +245,8 @@ Já listados, para não contarem como falha; se algum incomodar, vira achado.
 4. **"Quem saiu → quem entrou" só no Histórico da ficha.** A lista geral da Auditoria e o CSV mostram só o rótulo da ação; o detalhe do evento tem os nomes.
 5. **Nome gravado no evento da troca.** Se o nome do colaborador mudar no cadastro depois, a trilha mostra o nome do dia da troca.
 6. **Item do handoff e valores de domínio no Histórico** pelo código, não pelo nome (PEN-220, sem decisão).
-7. **Os desvios 3, 5 e 6 do roteiro do primeiro acabamento** continuam (tarefa do agendador criada pelo plugin da ficha; lista de erros repetida na recusa do parceiro; tarefa dos bloqueios sem o prefixo "Prometheus:").
+7. **Linha "Aviso por e-mail" do Histórico só quando todos receberam.** Numa tentativa em que o aviso do ticket sai só para parte da Coordenação, os e-mails que saíram ficam registrados só na marca de cada pessoa (com a hora do envio), sem linha na trilha; a linha "Sistema · Aviso por e-mail" entra quando a última pessoa recebe.
+8. **Os desvios 3, 5 e 6 do roteiro do primeiro acabamento** continuam (tarefa do agendador criada pelo plugin da ficha; lista de erros repetida na recusa do parceiro; tarefa dos bloqueios sem o prefixo "Prometheus:").
 
 ## 7. O que ainda não é cobrado
 
@@ -253,10 +254,11 @@ Igual à seção 7 de `entrega-3b-acabamento.md`.
 
 ## 8. Artigos do manual que mudaram (PEN-199)
 
-O markdown do manual foi atualizado nas tarefas 3.35 a 3.39 e vale como a nota da versão para a carga da wiki:
+O markdown do manual foi atualizado nas tarefas 3.35 a 3.40 e vale como a nota da versão para a carga da wiki:
 
-- `docs/processo/04-subprocessos.md`: Quadro 35 (Encerrar a prospecção só do Líder Responsável e da Coordenação);
-- `docs/processo/05-processos-de-apoio.md`: Quadro 39 (delegar o responsável pela execução sem o responsável atual, e a troca no Histórico).
+- `docs/processo/04-subprocessos.md`: a estimativa rápida da etapa 3 (o aviso do ticket marcado por pessoa e por faixa: só quem faltou recebe de novo, a ficha diz para quantas pessoas não saiu, e uma faixa maior avisa todos de novo); a seção Proposta da etapa 5 (a cláusula de PI com "Não se aplica" e contada como feita com o potencial em Não, e pendente com o potencial sem resposta); Quadro 35 (Encerrar a prospecção só do Líder Responsável e da Coordenação);
+- `docs/processo/05-processos-de-apoio.md`: Quadro 39 (delegar o responsável pela execução sem o responsável atual, e a troca no Histórico);
+- `docs/processo/07-artefatos-e-ferramentas.md`: o filtro "Minhas" da lista de Prospecções (Líder, responsável pela execução ou a conta que registrou a demanda) e o item 8 dos Parâmetros (renovação anual do ticket médio e o cancelamento da versão do ano seguinte, que devolve a anterior só até 31/12 do ano dela).
 
 ## 9. Ao terminar
 
