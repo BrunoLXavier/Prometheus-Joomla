@@ -6,6 +6,7 @@ use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\LigacoesDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\GrupoDaPessoa;
+use Prometheus\Component\Prospeccoes\Administrator\Dominio\PapeisDasEmpresas;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\ProspeccaoRecusada;
 
 /**
@@ -82,7 +83,7 @@ final class GravarLigacoes
                 || ($this->portas->vizinhos->empresas->empresa($empresa)['ativa'] ?? false);
 
             if (
-                $empresa <= 0 || $empresa === $principal || $papel === '' || !$ativa
+                $empresa <= 0 || $papel === '' || !$ativa
                 || \in_array($empresa, array_column($empresas, 'empresa'), true)
             ) {
                 throw new ProspeccaoRecusada(ProspeccaoRecusada::EMPRESA_INVALIDA);
@@ -91,28 +92,10 @@ final class GravarLigacoes
             $empresas[] = ['empresa' => $empresa, 'papel' => $papel];
         }
 
-        $this->conferirParceiras($id, array_column($empresas, 'empresa'));
+        (new PapeisDasEmpresas($principal, array_column($empresas, 'empresa'), $this->ligacoes->parceiros($id)))
+            ->conferir(PapeisDasEmpresas::VINCULADA, $this->portas->vizinhos->empresas->nome(...));
         $this->ligacoes->gravarEmpresas($id, $empresas);
         $this->auditar($id, $usuarioId, 'empresas', [$antes, $empresas]);
-    }
-
-    /**
-     * A empresa que já é parceira de PD&I da Proposta não se vincula também (C21, decisão 1B).
-     *
-     * @param   list<int>  $empresas  As empresas vinculadas que se gravam.
-     *
-     * @throws  ProspeccaoRecusada  Com o nome da primeira que já é parceira.
-     */
-    private function conferirParceiras(int $id, array $empresas): void
-    {
-        $parceiras = array_values(array_intersect($empresas, $this->ligacoes->parceiros($id)));
-
-        if ($parceiras !== []) {
-            throw new ProspeccaoRecusada(
-                ProspeccaoRecusada::VINCULADA_PARCEIRA,
-                $this->portas->vizinhos->empresas->nome($parceiras[0])
-            );
-        }
     }
 
     /**

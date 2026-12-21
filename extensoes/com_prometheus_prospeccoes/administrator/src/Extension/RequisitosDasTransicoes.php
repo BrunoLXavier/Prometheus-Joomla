@@ -51,8 +51,9 @@ final class RequisitosDasTransicoes
             'COM_PROMETHEUS_PROSPECCOES_FEITO_CLAUSULA_NAO_SE_APLICA',
     ];
 
-    /** Os que não se aplicam e que o quadro nem mostra (a cláusula com o potencial fora de Sim, decisão 9D). */
-    public const OCULTOS_QUANDO_NAO_SE_APLICAM = [RequisitosDaProposta::CLAUSULA_DE_PI];
+    /** Os que, quando não se aplicam, o quadro mostra entre os feitos com a etiqueta "Não se aplica" (a cláusula com
+     * o potencial em Não, decisão 10B). */
+    public const ETIQUETADOS_QUANDO_NAO_SE_APLICAM = [RequisitosDaProposta::CLAUSULA_DE_PI];
 
     /**
      * @return  array<string, bool>  Código => cumprido; nenhum sem a prospecção.
@@ -66,13 +67,12 @@ final class RequisitosDasTransicoes
     }
 
     /**
-     * @return  list<string>  Os requisitos que o quadro não mostra nesta prospecção: os que não se aplicam a ela e só
-     *                        existem quando se aplicam.
+     * @return  list<string>  Os requisitos que o quadro mostra com a etiqueta "Não se aplica" nesta prospecção.
      */
-    public static function ocultos(?FotoDaProspeccao $foto): array
+    public static function etiquetados(?FotoDaProspeccao $foto): array
     {
         return $foto === null ? [] : array_values(array_intersect(
-            self::OCULTOS_QUANDO_NAO_SE_APLICAM,
+            self::ETIQUETADOS_QUANDO_NAO_SE_APLICAM,
             RequisitosDaProposta::naoSeAplicam($foto)
         ));
     }

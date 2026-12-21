@@ -12,9 +12,9 @@ use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresServ
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * O filtro Minhas da lista (RF-PRO-002): só as prospecções em que o colaborador da conta é o Líder ou o responsável
- * pela execução. O colaborador vem do serviço dos Colaboradores; a conta que não é de um colaborador ativo não vê
- * nenhuma.
+ * O filtro Minhas da lista (RF-PRO-002, RF-ACO-001): as prospecções em que o colaborador da conta é o Líder ou o
+ * responsável pela execução, ou que a própria conta registrou. O colaborador vem do serviço dos Colaboradores; a conta
+ * que não é de um colaborador ativo vê só as que registrou.
  */
 final class MinhasNaConsulta
 {
@@ -32,25 +32,27 @@ final class MinhasNaConsulta
         }
 
         $db            = $this->db;
-        $colaboradorId = $this->colaboradorDaConta();
-        $consulta->where(
-            $colaboradorId > 0
-                ? '(' . $db->quoteName('a.lider_id') . ' = ' . $colaboradorId . ' OR '
-                    . $db->quoteName('a.responsavel_execucao_id') . ' = ' . $colaboradorId . ')'
-                : '1 = 0'
-        );
+        $contaId       = (int) Factory::getApplication()->getIdentity()->id;
+        $colaboradorId = $this->colaboradorDaConta($contaId);
+        $condicoes     = [$db->quoteName('a.created_by') . ' = ' . $contaId];
+
+        if ($colaboradorId > 0) {
+            $condicoes[] = $db->quoteName('a.lider_id') . ' = ' . $colaboradorId;
+            $condicoes[] = $db->quoteName('a.responsavel_execucao_id') . ' = ' . $colaboradorId;
+        }
+
+        $consulta->where($contaId > 0 ? '(' . implode(' OR ', $condicoes) . ')' : '1 = 0');
     }
 
-    private function colaboradorDaConta(): int
+    private function colaboradorDaConta(int $contaId): int
     {
-        $app     = Factory::getApplication();
-        $servico = $app->bootComponent('com_prometheus_colaboradores');
+        $servico = Factory::getApplication()->bootComponent('com_prometheus_colaboradores');
 
         if (!$servico instanceof ColaboradoresService) {
             return 0;
         }
 
-        $id = $servico->doUsuario((int) $app->getIdentity()->id);
+        $id = $servico->doUsuario($contaId);
 
         return $id > 0 && ($servico->colaborador($id)['situacao'] ?? '') === 'ativo' ? $id : 0;
     }
