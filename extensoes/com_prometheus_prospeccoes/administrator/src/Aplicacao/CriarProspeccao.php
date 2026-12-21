@@ -33,8 +33,8 @@ final class CriarProspeccao
             throw new ProspeccaoRecusada(ProspeccaoRecusada::EMPRESA_INATIVA);
         }
 
-        // A criação é o único caminho que grava a principal (C21, decisão 6B); a prospecção nova ainda não tem vinculada
-        // nem parceira, então a conferência passa, mas a regra fica no mesmo lugar dos outros papéis.
+        // A criação é o único caminho que grava a principal (C21, decisão 6B); a prospecção nova ainda não tem
+        // vinculada nem parceira, então a conferência passa, mas a regra fica no mesmo lugar dos outros papéis.
         (new PapeisDasEmpresas($nova->empresaId, [], []))
             ->conferir(PapeisDasEmpresas::PRINCIPAL, $this->portas->vizinhos->empresas->nome(...));
 
