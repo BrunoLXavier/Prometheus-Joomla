@@ -95,8 +95,8 @@ Conferência: cancelar a de 2027 do ticket médio (a de 2026 fica até 31/12/202
 
 ### Tarefa 3.40: pacote 1.3.2, instalação e roteiro
 
-- [ ] Pacote 1.3.2; `verificar-atualizacoes-sql.sh` verde; versões conferidas contra a tabela acima.
-- [ ] Conferência da atualização no Joomla descartável: montar o 1.3.1 do commit `5d291f5` (SHA-256 `b27f0b6d…`, o instalado na AL_XAVIER), criar pela tela os dados (uma prospecção na etapa 3 com faixa acima do ticket, uma Aceita com execução aceita), atualizar, foto do banco antes e depois por tabela (só versões, menu de componentes, a tabela nova, a regra do Encerrar e a anotação da semente podem mudar), reinstalar por cima sem duplicar.
+- [x] Pacote 1.3.2; `verificar-atualizacoes-sql.sh` verde; versões conferidas contra a tabela acima.
+- [x] Conferência da atualização no Joomla descartável: montar o 1.3.1 do commit `5d291f5` (SHA-256 `b27f0b6d…`, o instalado na AL_XAVIER), criar pela tela os dados (uma prospecção na etapa 3 com faixa acima do ticket, uma Aceita com execução aceita), atualizar, foto do banco antes e depois por tabela (só versões, menu de componentes, a tabela nova, a regra do Encerrar e a anotação da semente podem mudar), reinstalar por cima sem duplicar.
 - [ ] Revisão final do ramo inteiro (SDD) e a onda de correção.
 - [ ] Instalar na AL_XAVIER pelo Remote Control: cópia do banco e dos arquivos antes, comparação do núcleo depois; falhou, restaura com o ok do Bruno.
 - [ ] Roteiro `docs/verificacao/entrega-3b-acabamento-2.md`: um passo por critério de aceite da especificação, a seção "Conferido pelo agente" e as quatro escolhas do agente para o Bruno confirmar; entregar com o questionário clicável.
@@ -126,11 +126,11 @@ O conteúdo do plano do primeiro acabamento (`docs/planos/2026-12-16-acabamento-
 ## Andamento
 
 - [x] Especificação, plano e mockup aprovados (Bruno, 21/12/2026)
-- [ ] 3.35 Empresa da prospecção, "Minhas" e cláusula
-- [ ] 3.36 Aviso do ticket por pessoa
-- [ ] 3.37 "Encerrar a prospecção" só do Líder e da Coordenação
-- [ ] 3.38 Responsável atual e troca no Histórico
-- [ ] 3.39 Cancelar a vigência do ano seguinte
-- [ ] 3.40 Pacote 1.3.2, instalação e roteiro
+- [x] 3.35 Empresa da prospecção, "Minhas" e cláusula
+- [x] 3.36 Aviso do ticket por pessoa
+- [x] 3.37 "Encerrar a prospecção" só do Líder e da Coordenação
+- [x] 3.38 Responsável atual e troca no Histórico
+- [x] 3.39 Cancelar a vigência do ano seguinte
+- [ ] 3.40 Pacote 1.3.2, instalação e roteiro (pacote, conferência da atualização e rascunho do roteiro feitos em 21/12/2026; faltam a revisão final e a instalação na AL_XAVIER)
 - [ ] Verificado pelo Bruno
 - [ ] 3.28 Testes da 3b e dos dois acabamentos
