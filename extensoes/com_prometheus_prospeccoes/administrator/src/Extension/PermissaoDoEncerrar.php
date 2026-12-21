@@ -22,8 +22,8 @@ use Prometheus\Biblioteca\Joomla\Instalacao\RegistroDaInstalacao;
  * Administrador já mudou nele) e anota; o que o Administrador mudar depois fica. Na instalação limpa, o ativo ainda
  * não tem regras e a ACL do pacote a concede; a instalação seguinte só anota. Só concede a quem tem a transição
  * explícita no ativo do componente (onde a ACL do pacote a grava): quem a herda de um grupo pai ou do global não entra.
- * Desde a decisão 9B, a ação é só do Líder Responsável e da Coordenação: restringir() tira dos outros grupos a regra que
- * o pacote 1.3.1 gravou.
+ * Desde a decisão 9B, a ação é só do Líder Responsável e da Coordenação: restringir() a tira dos outros grupos na
+ * regra que o pacote 1.3.1 gravou.
  */
 final class PermissaoDoEncerrar
 {
