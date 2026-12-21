@@ -21,4 +21,5 @@ final class Tabelas
     public const HANDOFF     = '#__prometheus_prospeccoes_handoff_item';
     public const SEMEADOS    = '#__prometheus_prospeccoes_semeado';
     public const ESTAGIOS    = '#__prometheus_prospeccoes_estagio';
+    public const AVISOS      = '#__prometheus_prospeccoes_ticket_aviso';
 }
