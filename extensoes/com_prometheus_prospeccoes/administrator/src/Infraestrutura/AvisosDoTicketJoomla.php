@@ -10,6 +10,7 @@ use Joomla\CMS\Language\LanguageFactoryInterface;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\Exception\ExecutionFailureException;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
@@ -35,7 +36,8 @@ use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesService;
 /**
  * O aviso do ticket médio no banco do Joomla e pelo modelo do com_mails (com_prometheus_prospeccoes.ticket), que o
  * Administrador edita em Sistema › Modelos de e-mail, no idioma da administração de quem recebe. Vai a cada conta
- * ativa do grupo da Coordenação (o das Opções da Configuração). A falha vai ao log prometheus.php.
+ * ativa do grupo da Coordenação (o das Opções da Configuração) que não tem a marca da faixa (decisão 8B). A falha vai
+ * ao log prometheus.php.
  */
 final class AvisosDoTicketJoomla implements AvisosDoTicket
 {
@@ -80,11 +82,31 @@ final class AvisosDoTicketJoomla implements AvisosDoTicket
                 ->bind(':id', $id, ParameterType::INTEGER)
         )->loadResult();
 
-        return new AvisoDoTicket(
-            $this->solucao->doId($id)?->valor()->maxima,
+        $maxima = $this->solucao->doId($id)?->valor()->maxima;
+
+        return (new AvisoDoTicket(
+            $maxima,
             $this->solucao->parametro(SolucaoTecnicaJoomla::TICKET),
             $avisada === null ? null : (string) $avisada
-        );
+        ))->comPessoas($this->coordenacao(), $maxima === null ? [] : $this->marcadas($id, $maxima));
+    }
+
+    /**
+     * @return  list<int>  Quem tem a marca do aviso desta faixa máxima (decimal na moeda base).
+     */
+    private function marcadas(int $id, string $faixa): array
+    {
+        $db = $this->db;
+
+        return array_map('intval', $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('user_id'))
+                ->from($db->quoteName(Tabelas::AVISOS))
+                ->where($db->quoteName('prospeccao_id') . ' = :id')
+                ->where($db->quoteName('faixa') . ' = CAST(:faixa AS DECIMAL(20,4))')
+                ->bind(':id', $id, ParameterType::INTEGER)
+                ->bind(':faixa', $faixa)
+        )->loadColumn());
     }
 
     public function marcar(int $id, string $faixa): void
@@ -94,37 +116,52 @@ final class AvisosDoTicketJoomla implements AvisosDoTicket
         $this->db->updateObject(Tabelas::PROSPECCOES, $linha, 'id');
     }
 
-    public function enviar(int $id, AvisoDoTicket $aviso): bool
+    public function marcarPessoa(int $id, int $usuarioId, string $faixa): void
     {
-        $pessoas = $this->coordenacao();
+        $linha = (object) [
+            'prospeccao_id' => $id,
+            'user_id'       => $usuarioId,
+            'faixa'         => $faixa,
+            'enviado_em'    => Factory::getDate()->toSql(),
+        ];
 
-        if ($pessoas === []) {
-            $this->registrar($id, 'nenhuma pessoa ativa na Coordenação');
+        try {
+            $this->db->insertObject(Tabelas::AVISOS, $linha);
+        } catch (ExecutionFailureException $e) {
+            // A marca que outra gravação pôs antes (o índice único; 1062 no mysqli, SQLSTATE 23000 no PDO): o aviso
+            // já saiu a essa pessoa.
+            if (!\in_array($e->getCode(), [1062, 23000], true)) {
+                throw $e;
+            }
+        }
+    }
+
+    public function tomarAVez(int $id): bool
+    {
+        return (new VezDoAviso($this->db))->tomar($id);
+    }
+
+    public function liberarAVez(int $id): void
+    {
+        (new VezDoAviso($this->db))->liberar($id);
+    }
+
+    public function enviarA(int $id, AvisoDoTicket $aviso, int $usuarioId): bool
+    {
+        $marcas = $this->marcas($id);
+
+        try {
+            return (new EmailNoIdioma($this->db))->enviar(
+                self::OPCAO,
+                self::MODELO,
+                $usuarioId,
+                fn (string $tag) => $marcas + $this->noIdioma($id, $aviso, $this->idioma($tag))
+            ) !== false;
+        } catch (\Throwable $erro) {
+            $this->registrar($id, 'a ' . $usuarioId . ': ' . $erro->getMessage());
 
             return false;
         }
-
-        $marcas = $this->marcas($id);
-        $email  = new EmailNoIdioma($this->db);
-        $todas  = true;
-
-        foreach ($pessoas as $usuarioId) {
-            try {
-                $saiu = $email->enviar(
-                    self::OPCAO,
-                    self::MODELO,
-                    $usuarioId,
-                    fn (string $tag) => $marcas + $this->noIdioma($id, $aviso, $this->idioma($tag))
-                );
-            } catch (\Throwable $erro) {
-                $saiu = false;
-                $this->registrar($id, 'a ' . $usuarioId . ': ' . $erro->getMessage());
-            }
-
-            $todas = $todas && $saiu !== false;
-        }
-
-        return $todas;
     }
 
     /**

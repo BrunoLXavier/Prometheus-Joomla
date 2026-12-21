@@ -16,6 +16,7 @@ use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\DecidirAderencia;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\DesmarcarItemDoHandoff;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Encerrar;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\EnvioDoTicket;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarLigacoes;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\GravarResponsavelPelaExecucao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\MarcarItemDoHandoff;
@@ -176,9 +177,10 @@ final class CasosDoComponente
      * O e-mail do ticket depois da gravação confirmada, com o bloqueio de quem gravou pego de novo: o save() do núcleo
      * já o devolveu, e a marca da faixa avisada é uma escrita na prospecção.
      *
-     * @return  ?bool  null: nada a mandar (a faixa já estava avisada); true: o e-mail saiu; false: o envio falhou.
+     * @return  ?EnvioDoTicket  null: nada a mandar (a faixa já estava avisada a todos); senão, para quantas pessoas
+     *                          da Coordenação o e-mail não saiu.
      */
-    public function avisarTicketDepoisDaGravacao(int $id, int $usuarioId): ?bool
+    public function avisarTicketDepoisDaGravacao(int $id, int $usuarioId): ?EnvioDoTicket
     {
         $enviou = (new PosseTemporaria($this->db))->executar(
             $id,
@@ -186,7 +188,7 @@ final class CasosDoComponente
             fn () => $this->avisarTicket()->enviar($id, $usuarioId)
         );
 
-        return \is_bool($enviou) ? $enviou : null;
+        return $enviou instanceof EnvioDoTicket ? $enviou : null;
     }
 
     public function gravarLigacoes(): GravarLigacoes
