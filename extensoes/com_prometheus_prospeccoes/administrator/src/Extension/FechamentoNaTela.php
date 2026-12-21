@@ -86,7 +86,8 @@ final class FechamentoNaTela
                 : 'COM_PROMETHEUS_PROSPECCOES_FEITO_POTENCIAL_DE_PI_NAO');
         }
 
-        if ($proposta->clausula !== '') {
+        // Com o potencial em Não, a cláusula que sobrou de antes não é o feito: vale o "Não se aplica" (decisão 10B).
+        if ($proposta->clausula !== '' && $proposta->potencialPi === true) {
             $feitos[DaProposta::CLAUSULA_DE_PI] = $proposta->clausula;
         }
 

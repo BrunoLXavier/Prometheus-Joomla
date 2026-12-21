@@ -45,11 +45,11 @@ final class RequisitosDaProposta
     }
 
     /**
-     * @return  list<string>  Os requisitos que não se aplicam: a cláusula, com o potencial fora de Sim (o quadro nem a
-     *                        mostra).
+     * @return  list<string>  Os requisitos que não se aplicam: a cláusula, com o potencial em Não (decisão 10B); sem
+     *                        o potencial respondido, ela fica pendente, como ele.
      */
     public static function naoSeAplicam(FotoDaProspeccao $foto): array
     {
-        return $foto->proposta?->potencialPi === true ? [] : [self::CLAUSULA_DE_PI];
+        return $foto->proposta?->potencialPi === false ? [self::CLAUSULA_DE_PI] : [];
     }
 }

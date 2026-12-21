@@ -1,0 +1,1 @@
+-- O banco não muda: a empresa da prospecção num papel só, o filtro Minhas com quem registrou e a cláusula de PI que não se aplica.

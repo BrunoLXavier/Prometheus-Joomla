@@ -74,7 +74,8 @@ final class QuadroDaEtapa
             return [[], ['com_prometheus_regras']];
         }
 
-        $requisitos  = $this->semOcultos($id, $this->regras->requisitos($transicao));
+        $requisitos  = $this->regras->requisitos($transicao);
+        $etiquetados = $this->etiquetados($id, $requisitos);
         $dispensados = $this->regras->dispensados($transicao, Contexto::PROSPECCOES_PROSPECCAO, $id);
         $evento      = $this->perguntar($id, $transicao, $requisitos, $dispensados);
         $respostas   = [];
@@ -87,18 +88,17 @@ final class QuadroDaEtapa
         $feitos = (new FeitosDoQuadro($this->db))->de($id);
 
         foreach ($requisitos as $r) {
-            $resposta = $respostas[$r['codigo']] ?? null;
-            $itens[]  = [
+            $resposta   = $respostas[$r['codigo']] ?? null;
+            $dispensado = \in_array($r['codigo'], $dispensados, true);
+            $itens[]    = [
                 'codigo'        => $r['codigo'],
                 'requisito'     => $r['id'],
-                'descricao'     => $resposta->descricao ?? self::semResposta(
-                    $r['codigo'],
-                    \in_array($r['codigo'], $dispensados, true)
-                ),
+                'descricao'     => $resposta->descricao ?? self::semResposta($r['codigo'], $dispensado),
                 'explicacao'    => $resposta?->explicacao() ?? '',
                 'feito'         => $feitos[$r['codigo']] ?? '',
                 'cumprido'      => (bool) $resposta?->cumprido,
-                'dispensado'    => \in_array($r['codigo'], $dispensados, true),
+                'dispensado'    => $dispensado,
+                'naoSeAplica'   => \in_array($r['codigo'], $etiquetados, true),
                 'podeDispensar' => $this->regras->podeDispensar($r['id']),
                 'secao'         => ProspeccoesComponent::SECOES_DOS_REQUISITOS[$r['codigo']] ?? '',
                 'link'          => $resposta->link ?? '',
@@ -110,30 +110,27 @@ final class QuadroDaEtapa
     }
 
     /**
-     * Tira o requisito das Prospecções que não se aplica e só existe quando se aplica (a cláusula de propriedade
-     * intelectual com o potencial fora de Sim, decisão 9D): não aparece nem conta no quadro. A conferência da
-     * transição o conta como cumprido.
+     * O requisito das Prospecções que, quando não se aplica, aparece entre os feitos com a etiqueta "Não se aplica"
+     * (a cláusula de propriedade intelectual com o potencial em Não, decisão 10B). A conferência da transição o conta
+     * como cumprido.
      *
      * @param   list<array{id: int, codigo: string, componente: string, grupoDispensa: int,
      *                dispensavelPelaTrilha: bool}>  $requisitos  Os requisitos da transição.
      *
-     * @return  list<array{id: int, codigo: string, componente: string, grupoDispensa: int,
-     *                dispensavelPelaTrilha: bool}>
+     * @return  list<string>  Os códigos que levam a etiqueta.
      */
-    private function semOcultos(int $id, array $requisitos): array
+    private function etiquetados(int $id, array $requisitos): array
     {
-        $ocultaveis = array_filter($requisitos, fn (array $r) => $r['componente'] === ProspeccoesComponent::OPCAO
-            && \in_array($r['codigo'], RequisitosDasTransicoes::OCULTOS_QUANDO_NAO_SE_APLICAM, true));
+        $etiquetaveis = array_filter($requisitos, fn (array $r) => $r['componente'] === ProspeccoesComponent::OPCAO
+            && \in_array($r['codigo'], RequisitosDasTransicoes::ETIQUETADOS_QUANDO_NAO_SE_APLICAM, true));
 
-        if ($ocultaveis === []) {
-            return $requisitos;
+        if ($etiquetaveis === []) {
+            return [];
         }
 
-        $foto    = (new RepositorioDeProspeccoesJoomla($this->db, new EmpresasJoomla(), $this->estagios))->foto($id);
-        $ocultos = RequisitosDasTransicoes::ocultos($foto);
+        $foto = (new RepositorioDeProspeccoesJoomla($this->db, new EmpresasJoomla(), $this->estagios))->foto($id);
 
-        return array_values(array_filter($requisitos, fn (array $r) => $r['componente'] !== ProspeccoesComponent::OPCAO
-            || !\in_array($r['codigo'], $ocultos, true)));
+        return RequisitosDasTransicoes::etiquetados($foto);
     }
 
     /**

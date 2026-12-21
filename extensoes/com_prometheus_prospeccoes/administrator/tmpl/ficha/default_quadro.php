@@ -142,9 +142,10 @@ $tituloAceite = Text::sprintf('COM_PROMETHEUS_PROSPECCOES_JANELA_ACEITE', $this-
                         <li class="mb-1" id="prometheus-requisito-<?php echo $this->escape($item['codigo']); ?>">
                             <span class="icon-check text-success" aria-hidden="true"></span>
                             <?php echo $this->escape($item['descricao']); ?>
-                            <?php if ($item['dispensado']) : ?>
+                            <?php if ($item['dispensado'] || $item['naoSeAplica']) : ?>
                                 <span class="badge bg-secondary">
-                                    <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_DISPENSADO'); ?>
+                                    <?php echo Text::_($item['dispensado'] ? 'COM_PROMETHEUS_PROSPECCOES_DISPENSADO'
+                                        : 'COM_PROMETHEUS_PROSPECCOES_NAO_SE_APLICA'); ?>
                                 </span>
                             <?php endif; ?>
                             <?php if ($linha !== '' || $aba !== null || $verAvaliacao || $verValor) : ?>
