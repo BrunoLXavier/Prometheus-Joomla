@@ -51,8 +51,8 @@ final class AvisoDoTicket
 
     /**
      * Sem ninguém na Coordenação, o aviso também se pede: não sai, e a ficha diz que será tentado de novo. Com todas
-     * marcadas e a faixa ainda não avisada na ficha (a gravação dela falhou depois dos envios), também: só falta
-     * fechar a marca.
+     * marcadas e a faixa ainda não avisada na ficha (ela voltou a um valor avisado, ou a gravação dela falhou depois
+     * dos envios), também: só falta fechar a marca.
      */
     public function avisar(): bool
     {

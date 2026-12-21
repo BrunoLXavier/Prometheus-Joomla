@@ -73,9 +73,10 @@ final class AvisarTicket
             return null;
         }
 
-        // A gravação da faixa avisada falhou depois dos envios: fecha a marca, sem mandar de novo.
+        // Todas já receberam esta faixa (ela voltou a um valor avisado, ou a gravação dela falhou depois dos envios):
+        // fecha a marca sem mandar de novo e sem linha na trilha, que só registra o aviso que saiu agora.
         if ($aviso->soFaltaFechar()) {
-            $this->gravar($id, $usuarioId, 0, fn () => $this->avisadaATodos($id, $aviso));
+            $this->gravar($id, $usuarioId, 0, fn () => $this->avisos->marcar($id, (string) $aviso->maxima));
 
             return null;
         }
