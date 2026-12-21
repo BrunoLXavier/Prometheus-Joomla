@@ -12,8 +12,11 @@ namespace Prometheus\Biblioteca\Joomla\Instalacao;
  */
 final class AclDoPacote
 {
-    /** Os perfis internos menos o Leitor, que só consulta. */
-    private const INTERNOS_QUE_EDITAM = [
+    /**
+     * Os perfis internos menos o Leitor, que só consulta. Público: as Prospecções reconhecem por ela a regra do
+     * Encerrar que o pacote 1.3.1 gravou (PermissaoDoEncerrar::restringir()).
+     */
+    public const INTERNOS_QUE_EDITAM = [
         'lider_responsavel', 'coordenacao', 'mercado', 'gerencia', 'pmo', 'nit_juridico', 'dicap', 'financeiro',
         'equipe_tecnica', 'apoio_administrativo',
     ];
@@ -70,7 +73,7 @@ final class AclDoPacote
         // Prospecções: consultar, todos os internos; editar as seções e mudar de status, os internos menos o Leitor;
         // enquadrar e decidir a aderência, a Coordenação e o Administrador; a transição fora do quadro, só a
         // Coordenação (sem "*": o Administrador não a ganha); encerrar (as janelas do aceite e do encerramento, decisão
-        // 10D), quem muda de status.
+        // 10D), o Líder Responsável e a Coordenação (decisão 9B).
         'com_prometheus_prospeccoes'   => [
             'core.admin'                    => ['administrador'],
             'core.options'                  => ['administrador'],
@@ -81,7 +84,7 @@ final class AclDoPacote
             'prometheus.decidir_aderencia'  => ['coordenacao', 'administrador'],
             'prometheus.transicao_excecao'  => ['coordenacao'],
             'prometheus.handoff'            => ['lider_responsavel', 'pmo', 'administrador'],
-            'prometheus.encerrar'           => self::INTERNOS_QUE_EDITAM,
+            'prometheus.encerrar'           => ['lider_responsavel', 'coordenacao'],
         ],
         'com_prometheus_demandas'      => [
             'core.admin'              => ['administrador'],

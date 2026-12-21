@@ -142,7 +142,7 @@ Fichas completas em [RF-EXT.md](RF-EXT.md) (RF-EXT-001 a 012), da especificaçã
 
 | ID | Nome | Enunciado (EARS) | Origem | Prior. |
 | --- | --- | --- | --- | --- |
-| RF-ENC-001 | Causa da não conversão | Quando a prospecção for encerrada sem conversão, o sistema deve exigir a causa principal. No Joomla, pela janela de encerramento, que grava e muda o status de uma vez (ADR 0019, decisão 3A); abrir e gravar a janela pede a ação "Encerrar a prospecção" e a transição, sem exigir a edição (ADR 0020, decisão 10D). | RN-21 | Deve |
+| RF-ENC-001 | Causa da não conversão | Quando a prospecção for encerrada sem conversão, o sistema deve exigir a causa principal. No Joomla, pela janela de encerramento, que grava e muda o status de uma vez (ADR 0019, decisão 3A); abrir e gravar a janela pede a ação "Encerrar a prospecção" e a transição, sem exigir a edição (ADR 0020, decisão 10D); a ação é só do Líder Responsável e da Coordenação (ADR 0021, decisão 9B). | RN-21 | Deve |
 | RF-ENC-002 | Condições da passagem à execução | O sistema deve recusar a passagem à execução sem data de assinatura, valor por fonte e receita prevista por ano. | RN-30 | Deve |
 | RF-ENC-003 | Evidência do aceite | O sistema deve registrar o aceite da empresa só com evidência de e-mail ou ata (D-03). No Joomla, a evidência não se dispensa, e a janela do aceite pede a ação "Encerrar a prospecção" (ADR 0020, decisões 8B e 10D). | RN-77 | Deve |
 | RF-ENC-004 | Proposta de Desistência | Enquanto não houver resposta da empresa há 1 mês, o sistema deve propor ao Líder o encerramento como Desistência, sem encerrar sozinho. No Joomla, entra na entrega 6, com os alertas e a rotina diária; até lá, a Desistência é só manual (ADR 0019, decisão 7A). | RN-23, RN-75 | Deveria |
