@@ -35,7 +35,7 @@ As dos planos da 3a, da 3b e do primeiro acabamento da 3b, mais:
 2. **Aviso por pessoa** (3.36): a marca de cada pessoa se grava depois do envio dela, fora da transação da gravação da seção e dentro da `PosseTemporaria` (como no primeiro acabamento); duas gravações seguidas não mandam duas vezes à mesma pessoa (índice único em prospecção, pessoa e faixa; a inserção que perde a corrida não reenvia).
 3. **Encerrar na atualização** (3.37): conferir a regra exata do ativo antes de tirar; o 1.3.1 da AL_XAVIER gravou os grupos 11 a 20 (relatório da instalação de 18/12/2026).
 4. **Troca no Histórico** (3.38): a linha da trilha sai na mesma transação do aceite, com a ação nova; a linha antiga de mudança de campo do responsável deixa de ser gravada para a troca (só uma linha por troca).
-5. **Cancelamento anual** (3.39): a anterior volta ao fim de 31/12 do ano dela (01/01 seguinte, 03:00 em UTC), nunca além do início da cancelada; a rotina anual de 01/01 cria a cópia como antes.
+5. **Cancelamento anual** (3.39): a anterior volta ao fim de 31/12 do ano dela (01/01 seguinte, 03:00 em UTC), sem passar do fim da cancelada (resposta 8A); a rotina anual de 01/01 cria a cópia como antes.
 
 ## Implementação
 

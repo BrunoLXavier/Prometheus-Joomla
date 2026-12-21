@@ -62,7 +62,7 @@ Respostas do Bruno de 18/12/2026: **1A 2B 3A 4B 5B 6B 7B 8B 9B 10B 11A 12D 13A**
 
 ### Regras: cancelar a vigência do ano seguinte (2B, RN-11)
 
-- No parâmetro com a marca de renovação anual, cancelar uma vigência agendada devolve à vigência anterior o fim de 31/12 do ano dela (01/01 seguinte, 03:00 em UTC), nunca o fim da cancelada.
+- No parâmetro com a marca de renovação anual, cancelar uma vigência agendada devolve à vigência anterior o fim de 31/12 do ano dela (01/01 seguinte, 03:00 em UTC), sem passar do fim da cancelada (resposta 8A do Bruno, 21/12/2026: assim nunca fica intervalo sem vigência).
 - Se a anterior já terminava antes disso, nada muda nela.
 - Nos parâmetros sem a marca, o cancelamento continua como antes.
 - A mensagem depois do cancelamento diz até quando a anterior vale e que a cópia automática vem em 01/01 (mockup "Parâmetro: cancelar a vigência do ano seguinte").

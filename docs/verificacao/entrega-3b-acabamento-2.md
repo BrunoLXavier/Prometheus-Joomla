@@ -181,6 +181,8 @@ Antes deste bloco, apague as mensagens do Mailpit.
 
 Responda no formato "1A 2B…". Nenhuma pergunta impede o roteiro. As letras A são o que o sistema faz hoje.
 
+**Respostas do Bruno (21/12/2026): 1A 2A 3A 4A 5A 6A 7B 8A.** Fica como está, salvo a 7: a sugestão da fila da execução pula o responsável atual (PEN-222, no pacote 1.3.3).
+
 ### Escolhas do agente da especificação
 
 1. **Quem registrou, em "Minhas" (escolha 1, passos L-01 a L-03).** "Quem registrou" é a conta que criou a prospecção (o registro da demanda), e não o colaborador. Por isso a conta sem colaborador que registrou a demanda (como o PMO, que escolheu outro Líder) passa a vê-la em "Só as minhas".
