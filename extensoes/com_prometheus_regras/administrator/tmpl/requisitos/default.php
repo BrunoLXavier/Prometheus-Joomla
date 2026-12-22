@@ -102,7 +102,10 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
                     $abre              = $podeEditar && $item->situacao === 'ativo' && !$bloqueadoPorOutro;
                     $desligado         = !ComponentHelper::isEnabled((string) $item->componente);
-                    $chave             = RegraNaTela::chaveDoRequisito((string) $item->codigo, (string) $item->componente);
+                    $chave             = RegraNaTela::chaveDoRequisito(
+                        (string) $item->codigo,
+                        (string) $item->componente
+                    );
                     $nome              = $chave === '' ? (string) $item->codigo : Text::_($chave);
                     ?>
                     <tr class="d-block d-md-table-row"
