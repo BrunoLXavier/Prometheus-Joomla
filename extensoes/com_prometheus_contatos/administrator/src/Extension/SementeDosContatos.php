@@ -36,10 +36,10 @@ final class SementeDosContatos
     /** Parâmetro => tipo, valor, regra de origem e a chave do nome (RegrasService::semearParametro()). */
     private const PARAMETROS = [
         LimiteDaConfirmacaoJoomla::TENTATIVAS => [
-            'inteiro', '5', 'RS-21', 'COM_PROMETHEUS_CONTATOS_PARAMETRO_PRIVACIDADE_TENTATIVAS',
+            'positivo', '5', 'RS-21', 'COM_PROMETHEUS_CONTATOS_PARAMETRO_PRIVACIDADE_TENTATIVAS',
         ],
         LimiteDaConfirmacaoJoomla::MINUTOS    => [
-            'minutos', '15', 'RS-21', 'COM_PROMETHEUS_CONTATOS_PARAMETRO_PRIVACIDADE_MINUTOS',
+            'positivo', '15', 'RS-21', 'COM_PROMETHEUS_CONTATOS_PARAMETRO_PRIVACIDADE_MINUTOS',
         ],
     ];
 
