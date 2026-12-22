@@ -2,6 +2,8 @@
 
 namespace Prometheus\Biblioteca\Joomla\Campo;
 
+use Joomla\CMS\Application\CMSWebApplicationInterface;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\CalendarField;
 use Joomla\CMS\Language\Text;
 use Joomla\Registry\Registry;
@@ -40,6 +42,8 @@ class DataField extends CalendarField
             $this->format       = DataNaTela::formatoDoCalendario();
             $this->filterFormat = DataNaTela::formato();
             $this->showtime     = 'false';
+            // O data.js acha o campo por aqui.
+            $this->dataAttributes['data-prometheus-data'] = '';
             // Vazio, o campo mostra o formato esperado (mockup).
             $this->hint = $this->hint ?: 'LIB_PROMETHEUS_DATA_MODELO';
         }
@@ -55,8 +59,24 @@ class DataField extends CalendarField
      */
     protected function getInput()
     {
+        $app = Factory::getApplication();
+
+        if ($app instanceof CMSWebApplicationInterface) {
+            $ativos = $app->getDocument()->getWebAssetManager();
+            $ativos->getRegistry()->addExtensionRegistryFile('lib_prometheus');
+            $ativos->useScript('lib_prometheus.data');
+        }
+
+        $texto = trim((string) $this->value);
+        $valor = DataNaTela::paraTela($texto);
+
+        // A data digitada e recusada volta como foi digitada (data.js), não vazia; a do banco (AAAA-MM-DD) não.
+        if ($valor === '' && $texto !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}/', $texto)) {
+            $this->dataAttributes['data-prometheus-digitado'] = $texto;
+        }
+
         $dados          = $this->collectLayoutData();
-        $dados['value'] = DataNaTela::paraTela((string) $this->value);
+        $dados['value'] = $valor;
 
         return $this->getRenderer($this->layout)->render($dados);
     }
