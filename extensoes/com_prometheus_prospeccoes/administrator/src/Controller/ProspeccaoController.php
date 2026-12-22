@@ -30,6 +30,7 @@ class ProspeccaoController extends ControladorDeFicha
     use TarefasDoHandoff;
     use SecaoNaFicha;
     use JanelasFinais;
+    use LeituraDaFicha;
 
     protected const string OPCAO = ProspeccoesComponent::OPCAO;
 
