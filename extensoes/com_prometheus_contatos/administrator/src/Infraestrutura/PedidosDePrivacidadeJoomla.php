@@ -29,7 +29,7 @@ final class PedidosDePrivacidadeJoomla implements PedidosDePrivacidade
         // O e-mail compara sem diferença de maiúsculas pela colação da coluna, como o load() da tabela do núcleo.
         $linhas = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['id', 'confirm_token', 'confirm_token_created_at']))
+                ->select($db->quoteName(['id', 'confirm_token', 'confirm_token_created_at', 'email']))
                 ->from($db->quoteName(Tabelas::PEDIDOS_DE_PRIVACIDADE))
                 ->where($db->quoteName('email') . ' = :email')
                 ->where($db->quoteName('status') . ' = 0')
@@ -41,8 +41,9 @@ final class PedidosDePrivacidadeJoomla implements PedidosDePrivacidade
             static fn (object $linha) => new PedidoPendente(
                 (int) $linha->id,
                 (string) $linha->confirm_token,
-                $linha->confirm_token_created_at === null
-                    ? null : new \DateTimeImmutable((string) $linha->confirm_token_created_at, new \DateTimeZone('UTC'))
+                $linha->confirm_token_created_at === null ? null
+                    : new \DateTimeImmutable((string) $linha->confirm_token_created_at, new \DateTimeZone('UTC')),
+                (string) $linha->email
             ),
             $linhas
         );

@@ -11,12 +11,20 @@ use Prometheus\Component\Contatos\Administrator\Dominio\PedidoPendente;
  * com_prometheus_contatos, aonde o link do e-mail do núcleo leva o visitante. Repete a conferência do núcleo
  * (ConfirmacaoDoPedido) com o e-mail digitado no lugar do da conta, e deixa o pedido como o núcleo o deixaria.
  *
- * Cada tentativa é gravada antes de qualquer conferência, por endereço IP e por e-mail, e só depois se conta: duas
- * requisições ao mesmo tempo veem uma a outra, e a rajada não passa do limite. A tentativa recusada pelo limite sai,
- * para quem insiste não empurrar o prazo para a frente. Toda recusa é igual para quem pede.
+ * Cada tentativa é gravada antes de qualquer conferência, por endereço IP, pelo e-mail digitado e pelo titular (o
+ * e-mail gravado no pedido pendente, que a colação do banco acha também pela grafia com outro acento ou caixa; sem
+ * pedido, o digitado), e só depois se conta: duas requisições ao mesmo tempo veem uma a outra, e a rajada não passa do
+ * limite. A tentativa recusada pelo limite sai, para quem insiste não empurrar o prazo para a frente. Toda recusa é
+ * igual para quem pede, também no tempo: as três chaves e as conferências do código são sempre as mesmas em número.
  */
 final class ConfirmarPedidoDePrivacidade
 {
+    /**
+     * Conferências do código em toda tentativa: o núcleo deixa um pedido pendente por tipo (exportar e apagar), e o
+     * tempo de resposta não pode dizer quantos o titular tem.
+     */
+    private const CONFERENCIAS = 2;
+
     public function __construct(
         private readonly PortasDaConfirmacao $portas,
         private readonly EfeitosDaConfirmacao $efeitos,
@@ -29,14 +37,18 @@ final class ConfirmarPedidoDePrivacidade
      */
     public function executar(PedidoDeConfirmacao $pedido): ResultadoDaConfirmacao
     {
-        $agora    = $this->relogio->agora();
-        $liberaEm = $this->contarTentativa($pedido, $agora);
+        $agora     = $this->relogio->agora();
+        $email     = trim($pedido->email);
+        $pendentes = $email === '' ? [] : $this->portas->pedidos->pendentesDoEmail($email);
+        $titular   = $pendentes === [] ? $email : $pendentes[0]->email;
+        $chaves    = ['ip:' . $pedido->ip, 'email:' . mb_strtolower($email), 'titular:' . mb_strtolower($titular)];
+        $liberaEm  = $this->contarTentativa($chaves, $agora);
 
         if ($liberaEm !== null) {
             return ResultadoDaConfirmacao::noLimite($liberaEm);
         }
 
-        $achado = $this->pedidoDoCodigo($pedido);
+        $achado = $this->pedidoDoCodigo($pedido->codigo, $pendentes);
 
         if ($achado === null) {
             return ResultadoDaConfirmacao::recusado();
@@ -50,10 +62,12 @@ final class ConfirmarPedidoDePrivacidade
     }
 
     /**
-     * @return  \DateTimeImmutable|null  null se a tentativa cabe no limite das duas chaves; senão, quando a próxima
-     *                                   cabe nas duas.
+     * @param   list<string>  $chaves  As chaves da tentativa.
+     *
+     * @return  \DateTimeImmutable|null  null se a tentativa cabe no limite de todas as chaves; senão, quando a próxima
+     *                                   cabe em todas.
      */
-    private function contarTentativa(PedidoDeConfirmacao $pedido, \DateTimeImmutable $agora): ?\DateTimeImmutable
+    private function contarTentativa(array $chaves, \DateTimeImmutable $agora): ?\DateTimeImmutable
     {
         $limite     = $this->portas->limite->em($agora);
         $inicio     = $limite->inicioDaJanela($agora);
@@ -62,7 +76,7 @@ final class ConfirmarPedidoDePrivacidade
 
         $ids = [];
 
-        foreach (['ip:' . $pedido->ip, 'email:' . mb_strtolower(trim($pedido->email))] as $chave) {
+        foreach ($chaves as $chave) {
             $ids[$chave] = $tentativas->registrar($chave, $agora);
         }
 
@@ -81,23 +95,19 @@ final class ConfirmarPedidoDePrivacidade
     }
 
     /**
-     * O pedido pendente do e-mail cujo hash confere com o código. Sem pedido pendente, confere contra um hash qualquer,
-     * para o tempo de resposta ser o mesmo.
+     * O pedido pendente cujo hash confere com o código. Confere sempre o mesmo número de hashes, sem parar no primeiro
+     * que confere: onde falta pedido, um hash qualquer (o hash vazio da porta).
+     *
+     * @param   list<PedidoPendente>  $pendentes  Os pedidos pendentes do e-mail.
      */
-    private function pedidoDoCodigo(PedidoDeConfirmacao $pedido): ?PedidoPendente
+    private function pedidoDoCodigo(string $codigo, array $pendentes): ?PedidoPendente
     {
-        $email     = trim($pedido->email);
-        $pendentes = $email === '' ? [] : $this->portas->pedidos->pendentesDoEmail($email);
-        $achado    = null;
+        $achado = null;
 
-        if ($pendentes === []) {
-            $this->portas->codigo->confere($pedido->codigo, '');
-        }
-
-        foreach ($pendentes as $pendente) {
-            if ($this->portas->codigo->confere($pedido->codigo, $pendente->hash) && $achado === null) {
-                $achado = $pendente;
-            }
+        for ($i = 0, $total = max(self::CONFERENCIAS, \count($pendentes)); $i < $total; $i++) {
+            $pendente = $pendentes[$i] ?? null;
+            $confere  = $this->portas->codigo->confere($codigo, $pendente->hash ?? '');
+            $achado   = $confere && $achado === null ? $pendente : $achado;
         }
 
         return $achado;
