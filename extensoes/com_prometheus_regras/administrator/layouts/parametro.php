@@ -8,6 +8,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
+use Prometheus\Component\Regras\Administrator\View\RegraNaTela;
 
 /**
  * Quadro "Parâmetro" da ficha: código, regra de origem, tipo, a renovação anual (só para leitura, quando marcada) e
@@ -25,7 +26,7 @@ $item  = $visao->item;
             <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_CODIGO'); ?></dt>
             <dd class="text-break"><?php echo $visao->escape($item->codigo); ?></dd>
             <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_COLUNA_REGRA'); ?></dt>
-            <dd><?php echo $visao->escape($item->regra); ?></dd>
+            <dd><?php echo RegraNaTela::regra((string) $item->regra); ?></dd>
             <dt><?php echo Dica::coluna('COM_PROMETHEUS_REGRAS_TIPO'); ?></dt>
             <dd><?php echo Text::_(ParametroModel::TIPOS[(string) $item->tipo][0] ?? ''); ?></dd>
             <?php if ((int) ($item->renovacao_anual ?? 0) === 1) : ?>

@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Component\Regras\Administrator\View\RegraNaTela;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Parametros\HtmlView $this */
 
@@ -118,7 +119,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_REGRA'); ?>
                             </span>
-                            <?php echo $this->escape($item->regra); ?>
+                            <?php echo RegraNaTela::regra((string) $item->regra); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">
