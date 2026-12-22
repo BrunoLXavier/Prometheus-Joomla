@@ -4,6 +4,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\View;
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Tela\SimNao;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -159,12 +160,12 @@ final class DadosDoFechamento
         }
 
         if (!(int) $potencial) {
-            return DadosDaProspeccao::texto(Text::_('JNO'));
+            return DadosDaProspeccao::texto(SimNao::texto(false));
         }
 
         $clausula = trim((string) ($item->clausula_pi ?? ''));
 
-        return DadosDaProspeccao::texto(Text::_('JYES'))
+        return DadosDaProspeccao::texto(SimNao::texto(true))
             . ($clausula === '' ? '' : '<br>' . nl2br(DadosDaProspeccao::texto($clausula)));
     }
 }

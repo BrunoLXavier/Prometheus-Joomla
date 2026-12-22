@@ -61,7 +61,7 @@ abstract class VisaoDeLeitura extends HtmlView
         $item    = $modelo?->getItem($id);
 
         if ($modelo === null || !$item instanceof \stdClass || (int) $item->id !== $id) {
-            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+            throw NaoEncontrado::excecao();
         }
 
         // Sem os dados da sessão (o que a pessoa digitava em outra ficha): só o registro gravado. O id vai junto porque

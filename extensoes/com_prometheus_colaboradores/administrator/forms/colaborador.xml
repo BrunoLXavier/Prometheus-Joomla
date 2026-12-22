@@ -42,25 +42,25 @@
         </field>
         <field
             name="apto_conduzir"
-            type="radio"
+            type="SimNao"
             layout="joomla.form.field.radio.switcher"
             label="COM_PROMETHEUS_COLABORADORES_CAMPO_APTO_CONDUZIR_LABEL"
             default="0"
             filter="integer"
             >
-            <option value="0">JNO</option>
-            <option value="1">JYES</option>
+            <option value="0">LIB_PROMETHEUS_NAO</option>
+            <option value="1">LIB_PROMETHEUS_SIM</option>
         </field>
         <field
             name="apto_executar"
-            type="radio"
+            type="SimNao"
             layout="joomla.form.field.radio.switcher"
             label="COM_PROMETHEUS_COLABORADORES_CAMPO_APTO_EXECUTAR_LABEL"
             default="0"
             filter="integer"
             >
-            <option value="0">JNO</option>
-            <option value="1">JYES</option>
+            <option value="0">LIB_PROMETHEUS_NAO</option>
+            <option value="1">LIB_PROMETHEUS_SIM</option>
         </field>
         <field
             name="areas"
@@ -85,14 +85,15 @@
                 </field>
                 <field
                     name="principal"
-                    type="radio"
+                    type="SimNao"
+                    addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
                     layout="joomla.form.field.radio.switcher"
                     label="COM_PROMETHEUS_COLABORADORES_CAMPO_PRINCIPAL_LABEL"
                     default="0"
                     filter="integer"
                     >
-                    <option value="0">JNO</option>
-                    <option value="1">JYES</option>
+                    <option value="0">LIB_PROMETHEUS_NAO</option>
+                    <option value="1">LIB_PROMETHEUS_SIM</option>
                 </field>
             </form>
         </field>

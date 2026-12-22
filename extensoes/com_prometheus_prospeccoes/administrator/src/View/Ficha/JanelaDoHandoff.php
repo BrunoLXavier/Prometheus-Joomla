@@ -6,6 +6,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\Toolbar;
+use Prometheus\Biblioteca\Joomla\Mvc\NaoEncontrado;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\View\Prospeccao\SugestoesDaJanela;
 
@@ -62,7 +63,7 @@ trait JanelaDoHandoff
     private function janelaDoHandoff(): void
     {
         if (!$this->naAceita()) {
-            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+            throw NaoEncontrado::excecao();
         }
 
         $id                   = $this->prospeccao['id'];

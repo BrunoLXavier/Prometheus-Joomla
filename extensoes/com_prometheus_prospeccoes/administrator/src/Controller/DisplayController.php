@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Controller;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Mvc\NaoEncontrado;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -45,7 +46,7 @@ class DisplayController extends BaseController
         // ficha não se consulta aqui, e a resposta é a mesma para o id que não existe e o que existe em outro lugar.
         if ($view === 'leitura') {
             if ($this->input->getCmd('ficha', '') !== 'prospeccao') {
-                throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+                throw NaoEncontrado::excecao();
             }
 
             $view = 'ficha';

@@ -8,6 +8,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
+use Prometheus\Biblioteca\Joomla\Tela\SimNao;
 use Prometheus\Component\Prospeccoes\Administrator\View\Rotulos;
 
 /**
@@ -69,7 +70,7 @@ $papelDa  = fn (bool $principal) => Route::_(
                     </td>
                     <td class="d-block d-md-table-cell">
                         <span class="d-md-none fw-bold"><?php echo Text::_($colunas[2]); ?></span>
-                        <?php echo Text::_($linha['principal'] ? 'JYES' : 'JNO'); ?>
+                        <?php echo SimNao::texto((bool) $linha['principal']); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
