@@ -61,9 +61,9 @@ class AuditoriaComponent extends MVCComponent implements
         Contexto::COLABORADORES_FILA   => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_FILA',
         Contexto::PROSPECCOES_PROSPECCAO => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_PROSPECCAO',
         Contexto::DELEGACAO_DELEGACAO  => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_DELEGACAO',
-        'com_prometheus_demandas.demanda'  => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_DEMANDA',
-        'com_prometheus_demandas.resposta' => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_RESPOSTA',
-        'com_prometheus_demandas.versao'   => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_VERSAO',
+        Contexto::DEMANDAS_DEMANDA     => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_DEMANDA',
+        Contexto::DEMANDAS_RESPOSTA    => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_RESPOSTA',
+        Contexto::DEMANDAS_VERSAO      => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_VERSAO',
         'com_users.group'              => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_GRUPO',
         'com_users.user'               => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_USUARIO',
     ];

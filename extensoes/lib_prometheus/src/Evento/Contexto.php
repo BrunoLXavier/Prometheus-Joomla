@@ -56,6 +56,13 @@ final class Contexto
     public const DELEGACAO_DELEGACAO = 'com_prometheus_delegacao.delegacao';
 
     /**
+     * Registros do com_prometheus_demandas (os mesmos do Contextos dele).
+     */
+    public const DEMANDAS_DEMANDA  = 'com_prometheus_demandas.demanda';
+    public const DEMANDAS_RESPOSTA = 'com_prometheus_demandas.resposta';
+    public const DEMANDAS_VERSAO   = 'com_prometheus_demandas.versao';
+
+    /**
      * Pedido de privacidade do núcleo (com_privacy), confirmado pelo titular na página do com_prometheus_contatos.
      */
     public const PRIVACIDADE_PEDIDO = 'com_privacy.request';
