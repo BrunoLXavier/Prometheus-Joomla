@@ -55,9 +55,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 
     private const PREFIXO = 'com_prometheus_';
 
-    /**
-     * Categoria do log (administrator/logs/prometheus.php).
-     */
+    /** Categoria do log (administrator/logs/prometheus.php). */
     private const LOG = 'prometheus';
 
     /** Evento de pergunta => a interface de quem responde e o método dela (repassarPergunta). */
@@ -196,6 +194,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     public function depoisDaRota(): void
     {
         IdiomaDoFluxo::carregar($this->getApplication());
+        PrivacidadeSemLogin::levar($this->getApplication());
         (new AvisoDeSaude($this->getApplication(), $this->getDatabase()))->mostrar();
     }
 

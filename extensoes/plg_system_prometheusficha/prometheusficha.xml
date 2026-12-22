@@ -5,7 +5,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>1.3.2</version>
+    <version>1.3.3</version>
     <description>PLG_SYSTEM_PROMETHEUSFICHA_XML_DESCRIPTION</description>
     <namespace path="src">Prometheus\Plugin\System\Ficha</namespace>
     <!-- O script cria a tarefa agendada que renova as vigências anuais (e a apaga na desinstalação). -->
