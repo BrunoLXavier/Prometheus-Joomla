@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Biblioteca\Joomla\NomeDoComponente;
@@ -99,7 +100,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <?php echo Text::sprintf(
                                 'COM_PROMETHEUS_REGRAS_CONCEDIDA_POR_EM',
                                 $this->escape((string) $item->quem),
-                                HTMLHelper::_('date', $item->concedida_em, Text::_('DATE_FORMAT_LC5'))
+                                DataNaTela::comHora($item->concedida_em)
                             ); ?>
                         </td>
                         <td class="d-block d-md-table-cell text-break">

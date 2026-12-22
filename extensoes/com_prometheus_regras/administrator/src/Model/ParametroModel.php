@@ -6,9 +6,9 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Valor\Situacao;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -110,7 +110,7 @@ class ParametroModel extends FichaDasRegras
             if ($campo instanceof ListField) {
                 $texto = Text::sprintf(
                     'COM_PROMETHEUS_REGRAS_OPCAO_VIGENCIA',
-                    HTMLHelper::_('date', $vigencia->inicio, Text::_('DATE_FORMAT_LC4')),
+                    DataNaTela::diaDoInstante($vigencia->inicio),
                     $vigencia->valor
                 );
                 $campo->addOption($texto, ['value' => (string) $vigencia->id]);

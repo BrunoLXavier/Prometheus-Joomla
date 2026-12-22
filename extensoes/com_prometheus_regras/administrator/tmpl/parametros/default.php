@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Component\Regras\Administrator\View\RegraNaTela;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Parametros\HtmlView $this */
@@ -19,7 +20,6 @@ $ordem      = $this->escape((string) $this->state->get('list.ordering'));
 $direcao    = $this->escape((string) $this->state->get('list.direction'));
 $ficha      = 'index.php?option=com_prometheus_regras&task=parametro.edit&id=';
 $layouts    = JPATH_ADMINISTRATOR . '/components/com_prometheus_regras/layouts';
-$formato    = Text::_('DATE_FORMAT_LC4');
 // Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
 $this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
@@ -132,7 +132,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 <?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_DESDE'); ?>
                             </span>
                             <?php echo $item->desde
-                                ? HTMLHelper::_('date', $item->desde, $formato)
+                                ? DataNaTela::diaDoInstante($item->desde)
                                 : Text::_('COM_PROMETHEUS_REGRAS_SEM_VALOR'); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
@@ -143,7 +143,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 <?php echo Text::sprintf(
                                     'COM_PROMETHEUS_REGRAS_PROXIMA_VIGENCIA',
                                     LayoutHelper::render('valor', ['valor' => $item->proximo_valor] + $valor, $layouts),
-                                    HTMLHelper::_('date', $item->proximo_inicio, $formato)
+                                    DataNaTela::diaDoInstante($item->proximo_inicio)
                                 ); ?>
                             <?php else : ?>
                                 <?php echo Text::_('COM_PROMETHEUS_REGRAS_SEM_VALOR'); ?>

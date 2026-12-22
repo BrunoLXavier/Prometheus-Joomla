@@ -2,8 +2,8 @@
 
 namespace Prometheus\Component\Regras\Administrator\Controller;
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Parametro\VigenciaRecusada;
@@ -95,12 +95,7 @@ final class MensagemDaRegra
 
         $fim    = $anual->anterior->fim ?? $anual->inicioDaCancelada;
         $ultimo = $fim->modify('-1 second');
-        $data   = fn (\DateTimeImmutable $dia): string => HTMLHelper::_(
-            'date',
-            $dia->format('Y-m-d H:i:s'),
-            Text::_('DATE_FORMAT_LC4'),
-            RenovacaoAnual::FUSO
-        );
+        $data   = fn (\DateTimeImmutable $dia): string => DataNaTela::diaDoInstante($dia, RenovacaoAnual::FUSO);
 
         return Text::sprintf(
             'COM_PROMETHEUS_REGRAS_VIGENCIA_CANCELADA_ANUAL',

@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Parametro\HtmlView $this */
@@ -17,7 +18,6 @@ use Prometheus\Biblioteca\Joomla\Tela\Dica;
 $item    = $this->item;
 $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_regras/layouts';
 $acao    = Route::_('index.php?option=com_prometheus_regras&view=parametro&layout=edit&id=' . (int) $item->id);
-$formato = Text::_('DATE_FORMAT_LC4');
 $tipo    = ['tipo' => $item->tipo, 'moeda' => $item->moeda];
 ?>
 <div class="main-card">
@@ -68,13 +68,13 @@ echo HTMLHelper::_('uitab.startTabSet', 'fichaAbas', ['active' => 'dados', 'reca
                 </th>
                 <td class="d-block d-md-table-cell">
                     <span class="d-md-none fw-bold"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_DE'); ?></span>
-                    <?php echo HTMLHelper::_('date', $vigencia->inicio, $formato); ?>
+                    <?php echo DataNaTela::diaDoInstante($vigencia->inicio); ?>
                 </td>
                 <td class="d-block d-md-table-cell">
                     <span class="d-md-none fw-bold"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_ATE'); ?></span>
                     <?php // O fim gravado é o primeiro instante em que já não vale: o último dia é o do segundo antes.
                     $ate = $vigencia->fim ? (string) Factory::getDate($vigencia->fim)->modify('-1 second') : '';
-                    echo $ate ? HTMLHelper::_('date', $ate, $formato) : Text::_('COM_PROMETHEUS_REGRAS_SEM_VALOR'); ?>
+                    echo $ate ? DataNaTela::diaDoInstante($ate) : Text::_('COM_PROMETHEUS_REGRAS_SEM_VALOR'); ?>
                 </td>
                 <td class="d-block d-md-table-cell text-break">
                     <span class="d-md-none fw-bold"><?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_MOTIVO'); ?></span>
@@ -93,7 +93,7 @@ echo HTMLHelper::_('uitab.startTabSet', 'fichaAbas', ['active' => 'dados', 'reca
                     <?php echo $vigencia->autor === null
                         ? Text::_('COM_PROMETHEUS_REGRAS_SISTEMA')
                         : $this->escape($vigencia->autor); ?>,
-                    <?php echo HTMLHelper::_('date', $vigencia->created, Text::_('DATE_FORMAT_LC5')); ?>
+                    <?php echo DataNaTela::comHora($vigencia->created); ?>
                 </td>
             </tr>
         <?php endforeach; ?>
