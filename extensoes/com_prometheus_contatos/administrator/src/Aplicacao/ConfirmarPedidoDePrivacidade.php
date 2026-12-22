@@ -13,8 +13,8 @@ use Prometheus\Component\Contatos\Administrator\Dominio\PedidoPendente;
  * (ConfirmacaoDoPedido) com o e-mail digitado no lugar do da conta, e deixa o pedido como o núcleo o deixaria.
  *
  * Cada tentativa é gravada antes de qualquer conferência, por endereço IP (o IPv6 pelo prefixo /64, ChaveDoEndereco) e
- * pelo e-mail na forma da colação da busca (as grafias que a busca junta, com outro acento ou caixa, contam juntas, haja
- * ou não pedido), e só depois se conta: duas requisições ao mesmo tempo veem uma a outra, e a rajada não passa do
+ * pelo e-mail na forma da colação da busca (as grafias que a busca junta, com outro acento ou caixa, contam juntas,
+ * haja ou não pedido), e só depois se conta: duas requisições ao mesmo tempo veem uma a outra, e a rajada não passa do
  * limite. A tentativa recusada pelo limite sai, para quem insiste não empurrar o prazo para a frente. Toda recusa é
  * igual para quem pede, também no tempo e no limite: as chaves não dependem de haver pedido, e as conferências do
  * código são sempre as mesmas em número.
