@@ -49,6 +49,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
     use TaskPluginTrait;
+    use PaginaForaDoCache;
 
     /** As rotinas do agendador (TaskPluginTrait). */
     protected const TASKS_MAP = RenovacaoAgendada::ROTINAS;
@@ -89,6 +90,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
             QualificacaoGravadaEvent::NOME    => 'qualificacaoGravada',
             'onTaskOptionsList'               => 'advertiseRoutines',
             'onExecuteTask'                   => 'standardRoutineHandler',
+            'onPageCacheIsExcluded'           => 'foraDoCache',
         ] + array_fill_keys(array_keys(self::PERGUNTAS), 'repassarPergunta');
     }
 
@@ -183,8 +185,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     public function qualificacaoGravada(QualificacaoGravadaEvent $event): void
     {
         // Quem falha já foi para o log (iniciar, chamar); o questionário segue gravado.
-        $registrar = static function (): void {
-        };
+        $registrar = static fn () => null;
 
         foreach ($this->componentesQue(OuveQualificacaoGravada::class, $registrar) as $opcao => $componente) {
             $this->chamar($opcao, fn () => $componente->qualificacaoGravada($event), $registrar);
@@ -199,11 +200,13 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * A rotina diária que copia as vigências por ano civil (TASKS_MAP, RenovacaoAgendada).
+     * A rotina diária que copia as vigências por ano civil (TASKS_MAP, RenovacaoAgendada) e apaga as tentativas de
+     * confirmar um pedido de privacidade que saíram da janela (RetencaoDasTentativas).
      */
     protected function renovar(ExecuteTaskEvent $event): int
     {
         $this->logTask((new RenovacaoAgendada($this->getApplication()))->executar());
+        $this->logTask((new RetencaoDasTentativas($this->getApplication()))->executar());
 
         return Status::OK;
     }
@@ -283,8 +286,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     /**
      * Para as perguntas de uso (exclusão definitiva, troca da moeda base): sem a resposta de um componente, quem
      * perguntou não pode concluir que nada depende, e a ação é recusada.
-     *
-     * @return  never
      */
     private function recusar(string $opcao): never
     {
