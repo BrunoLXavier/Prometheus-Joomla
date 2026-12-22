@@ -29,7 +29,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Componente da Auditoria: a trilha (RD-05, RD-12, RS-08), o histórico de status (RN-73) e os bloqueios ativos
  * (RF-BAS-006). Serviço público (AuditoriaService) do plugin da auditoria e a aba Histórico das fichas dos outros
- * componentes, para quem pode consultar a trilha.
+ * componentes, para quem lê a ficha (LeituraDoHistorico).
  */
 class AuditoriaComponent extends MVCComponent implements
     BootableExtensionInterface,
@@ -59,6 +59,11 @@ class AuditoriaComponent extends MVCComponent implements
         Contexto::PRIVACIDADE_PEDIDO   => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_PEDIDO_DE_PRIVACIDADE',
         Contexto::COLABORADORES_COLABORADOR => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_COLABORADOR',
         Contexto::COLABORADORES_FILA   => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_FILA',
+        Contexto::PROSPECCOES_PROSPECCAO => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_PROSPECCAO',
+        Contexto::DELEGACAO_DELEGACAO  => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_DELEGACAO',
+        Contexto::DEMANDAS_DEMANDA     => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_DEMANDA',
+        Contexto::DEMANDAS_RESPOSTA    => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_RESPOSTA',
+        Contexto::DEMANDAS_VERSAO      => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_VERSAO',
         'com_users.group'              => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_GRUPO',
         'com_users.user'               => 'COM_PROMETHEUS_AUDITORIA_REGISTRO_USUARIO',
     ];
@@ -115,13 +120,17 @@ class AuditoriaComponent extends MVCComponent implements
     }
 
     /**
-     * A aba Histórico, com os eventos do registro (RD-12), só para quem pode consultar a trilha.
+     * A aba Histórico, com os eventos do registro (RD-12), para quem abre a ficha dele (LeituraDoHistorico).
      */
     public function abasDaFicha(AbasDaFichaEvent $event): void
     {
-        $app = Factory::getApplication();
+        $app     = Factory::getApplication();
+        $usuario = $app->getIdentity();
 
-        if (!$app->getIdentity()?->authorise('core.manage', self::OPCAO)) {
+        if (
+            $usuario === null
+            || !LeituraDoHistorico::permite($usuario, $event->getContexto(), $event->getIdDoRegistro())
+        ) {
             return;
         }
 
@@ -131,12 +140,19 @@ class AuditoriaComponent extends MVCComponent implements
         $modelo = $this->getMVCFactory()->createModel('Eventos', 'Administrator', ['ignore_request' => true]);
         $modelo->setState('filter.contexto', $event->getContexto());
         $modelo->setState('filter.registro_id', $event->getIdDoRegistro());
+        $modelo->setState('filter.historico', true);
         $modelo->setState('list.start', 0);
         $modelo->setState('list.limit', self::EVENTOS_NA_ABA);
 
+        $itens = $modelo->getItems();
+
+        foreach ($itens as $item) {
+            $item->motivo = MotivoNoHistorico::esconde($item, $usuario) ? '' : $item->motivo;
+        }
+
         $html = LayoutHelper::render(
             'historico',
-            ['itens' => $modelo->getItems(), 'total' => $modelo->getTotal()],
+            ['itens' => $itens, 'total' => $modelo->getTotal()],
             JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts'
         );
 

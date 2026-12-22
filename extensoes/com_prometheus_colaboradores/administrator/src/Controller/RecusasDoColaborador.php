@@ -3,9 +3,9 @@
 namespace Prometheus\Component\Colaboradores\Administrator\Controller;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\UserFactoryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Component\Colaboradores\Administrator\Dominio\ColaboradorRecusado;
@@ -60,9 +60,7 @@ trait RecusasDoColaborador
         $fonte = Fontes::dosCampos();
         $area  = $fonte === null ? $e->chave->area : $fonte->rotulo('area', $e->chave->area);
         $nome  = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($e->posse->usuarioId)->name;
-        $desde = $e->posse->desde === null
-            ? ''
-            : HTMLHelper::_('date', $e->posse->desde->format('Y-m-d H:i:s'), Text::_('DATE_FORMAT_LC2'));
+        $desde = $e->posse->desde === null ? '' : DataNaTela::comHora($e->posse->desde);
 
         $fila  = $area . ' · ' . Text::_(ColaboradoresComponent::TIPOS_DE_FILA[$e->chave->tipo->value]);
 

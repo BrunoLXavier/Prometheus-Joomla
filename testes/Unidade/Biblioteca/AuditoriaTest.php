@@ -22,7 +22,8 @@ final class AuditoriaTest extends TestCase
                 'criacao', 'alteracao', 'inativacao', 'reativacao', 'exclusao_definitiva',
                 'encerramento_de_bloqueio', 'mudanca_de_status', 'permissao', 'vigencia', 'anonimizacao',
                 'entrada_na_fila', 'saida_da_fila', 'reordenacao_da_fila', 'excecao_de_status', 'aviso_por_email',
-                'troca_do_responsavel_pela_execucao',
+                'troca_do_responsavel_pela_execucao', 'delegacao_da_conducao', 'excecao_da_fila_esgotada',
+                'mudanca_de_temperatura', 'recalculo_da_temperatura',
             ],
             AcaoAuditada::todas()
         );

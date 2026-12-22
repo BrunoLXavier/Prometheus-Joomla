@@ -27,9 +27,14 @@
     }
 
     fechar();
+    dica.setAttribute('data-aberta', '');
+    posicionar(dica);
+    aberta = dica;
+  };
+
+  function posicionar(dica) {
     const botao = dica.querySelector('[data-prometheus-dica-botao]').getBoundingClientRect();
     const resumo = resumoDe(dica);
-    dica.setAttribute('data-aberta', '');
     const largura = resumo.offsetWidth;
     const esquerda = Math.min(Math.max(8, botao.left - 8), window.innerWidth - largura - 8);
     resumo.style.left = `${Math.max(8, esquerda)}px`;
@@ -38,9 +43,7 @@
     if (botao.bottom + 4 + resumo.offsetHeight > window.innerHeight) {
       resumo.style.top = `${Math.max(8, botao.top - 4 - resumo.offsetHeight)}px`;
     }
-
-    aberta = dica;
-  };
+  }
 
   const dicaDo = (evento) => (evento.target instanceof Element ? evento.target.closest('[data-prometheus-dica]') : null);
 
@@ -105,5 +108,13 @@
     }
   });
 
-  window.addEventListener('scroll', fechar, { passive: true, capture: true });
+  // O foco pelo teclado rola a página (ou a tabela) até o botão logo depois de abrir: com o foco nele, o resumo
+  // acompanha a rolagem em vez de fechar.
+  window.addEventListener('scroll', () => {
+    if (aberta && aberta.contains(document.activeElement)) {
+      posicionar(aberta);
+    } else {
+      fechar();
+    }
+  }, { passive: true, capture: true });
 })();

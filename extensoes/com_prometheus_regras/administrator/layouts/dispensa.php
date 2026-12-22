@@ -4,8 +4,8 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Regras\Administrator\Model\DispensasModel;
 
@@ -29,7 +29,7 @@ $ativa  = $item->situacao === DispensasModel::ATIVA;
         <?php echo Text::sprintf(
             'COM_PROMETHEUS_REGRAS_ENCERRADA_POR_EM',
             htmlspecialchars((string) $item->quem_encerrou, ENT_QUOTES, 'UTF-8'),
-            HTMLHelper::_('date', $item->encerrada_em, Text::_('DATE_FORMAT_LC5'))
+            DataNaTela::comHora($item->encerrada_em)
         ); ?>
         <?php echo $item->motivo_encerramento === null
             ? Text::_('COM_PROMETHEUS_REGRAS_ENCERRADA_PELA_ETAPA')

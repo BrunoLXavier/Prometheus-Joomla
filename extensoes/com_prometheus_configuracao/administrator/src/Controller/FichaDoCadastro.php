@@ -64,4 +64,13 @@ abstract class FichaDoCadastro extends ControladorDeFicha
 
         return $tabela->load($id) && (int) $tabela->checked_out === (int) $this->app->getIdentity()->id;
     }
+
+    /**
+     * A ficha abre pela visão dela (DisplayController::abreAVisao()) e pela regra do edit().
+     */
+    public function abreAFicha(int $id): bool
+    {
+        return DisplayController::abreAVisao($this->app->getIdentity(), (string) $this->view_item)
+            && parent::abreAFicha($id);
+    }
 }

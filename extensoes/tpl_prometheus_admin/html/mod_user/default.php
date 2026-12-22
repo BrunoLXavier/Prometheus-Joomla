@@ -16,6 +16,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 
 /** @var \Joomla\CMS\Application\AdministratorApplication $app */
 /** @var \Joomla\CMS\User\User $user */
@@ -111,7 +112,7 @@ HTMLHelper::_('bootstrap.dropdown', '.dropdown-toggle');
                     ? Text::sprintf(
                         'TPL_PROMETHEUS_ADMIN_VERSAO',
                         $versao,
-                        HTMLHelper::_('date', $data, Text::_('DATE_FORMAT_LC4'))
+                        DataNaTela::diaDoInstante($data)
                     )
                     : Text::sprintf('TPL_PROMETHEUS_ADMIN_VERSAO_SEM_DATA', $versao); ?>
                 <br>

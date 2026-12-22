@@ -11,7 +11,9 @@ use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
+use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
@@ -48,8 +50,14 @@ class ContatosComponent extends MVCComponent implements
     RegistrosComBloqueio,
     OuveUsoDoValor,
     OuveAbasDaFicha,
-    OuveDependenciasDoRegistro
+    OuveDependenciasDoRegistro,
+    OuveLeituraDoRegistro
 {
+    use PrivacidadeDosContatos;
+    use RespondeLeituraDoRegistro;
+
+    protected const FICHAS_COM_HISTORICO = ['contato'];
+
     /**
      * O Joomla deduziria com_contatos do namespace; controladores e modelos a repassam na constante OPCAO.
      */
@@ -84,28 +92,6 @@ class ContatosComponent extends MVCComponent implements
     public function tabelasComBloqueio(): array
     {
         return self::TABELAS;
-    }
-
-    public function porEmail(string $email): array
-    {
-        return $this->consulta()->porEmail($email);
-    }
-
-    public function exportar(array $ids): array
-    {
-        $this->carregarIdioma();
-
-        return $this->servico()->exportar($ids);
-    }
-
-    public function anonimizar(array $ids, string $motivo): int
-    {
-        return $this->servico()->anonimizar($ids, $motivo);
-    }
-
-    public function impedimentoParaAnonimizar(array $ids): ?string
-    {
-        return $this->servico()->impedimentoParaAnonimizar($ids);
     }
 
     public function ligadosAEmpresa(int $empresaId): array

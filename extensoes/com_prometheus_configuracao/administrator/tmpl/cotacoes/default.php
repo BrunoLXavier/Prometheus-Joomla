@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
@@ -95,7 +96,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
                     $abre              = $this->podeEditar && $item->situacao === 'ativo' && !$bloqueadoPorOutro;
                     // A data da cotação é um dia, sem hora: não se converte de fuso.
-                    $dia               = HTMLHelper::_('date', $item->data, Text::_('DATE_FORMAT_LC4'), null);
+                    $dia               = DataNaTela::paraTela((string) $item->data);
                     ?>
                     <tr class="d-block d-md-table-row"
                         data-prometheus-nome="<?php echo $this->escape($item->moeda . ' ' . $dia); ?>">

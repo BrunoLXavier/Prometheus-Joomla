@@ -4,8 +4,8 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\AceitaNaTela;
@@ -65,7 +65,7 @@ if ($semConversao) {
     );
     $decisao = (string) ($this->item->data_decisao ?? '');
     $campos['COM_PROMETHEUS_PROSPECCOES_DECIDIDA_EM'] = $decisao === '' ? $this->escape($semValor)
-        : HTMLHelper::_('date', $decisao, Text::_('DATE_FORMAT_LC4'), null);
+        : DataNaTela::paraTela($decisao);
 }
 
 // Na Aceita, o responsável pela execução, quando a delegação dela foi aceita (RN-35); enquanto pendente, quem a recebeu

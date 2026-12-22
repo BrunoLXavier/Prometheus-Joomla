@@ -10,7 +10,9 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\SimNao;
+use Prometheus\Component\Regras\Administrator\Model\RotuloDoRequisito;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Requisitos\HtmlView $this */
 
@@ -100,11 +102,16 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
                     $abre              = $podeEditar && $item->situacao === 'ativo' && !$bloqueadoPorOutro;
                     $desligado         = !ComponentHelper::isEnabled((string) $item->componente);
+                    $chave             = RotuloDoRequisito::chave(
+                        (string) $item->codigo,
+                        (string) $item->componente
+                    );
+                    $nome              = RotuloDoRequisito::nome($item);
                     ?>
                     <tr class="d-block d-md-table-row"
-                        data-prometheus-nome="<?php echo $this->escape($item->codigo); ?>">
+                        data-prometheus-nome="<?php echo $this->escape($nome); ?>">
                         <td class="d-block d-md-table-cell text-md-center">
-                            <?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $item->codigo); ?>
+                            <?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $nome); ?>
                         </td>
                         <th scope="row" class="d-block d-md-table-cell text-break">
                             <?php if ($item->checked_out) : ?>
@@ -119,11 +126,12 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <?php endif; ?>
                             <?php if ($abre) : ?>
                                 <a href="<?php echo Route::_($ficha . (int) $item->id); ?>">
-                                    <?php echo $this->escape($item->codigo); ?>
+                                    <?php echo $this->escape($nome); ?>
                                 </a>
                             <?php else : ?>
-                                <?php echo $this->escape($item->codigo); ?>
+                                <?php echo $this->escape($nome); ?>
                             <?php endif; ?>
+                            <?php echo $chave === '' ? '' : Dica::html($chave); ?>
                         </th>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">

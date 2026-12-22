@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
@@ -55,11 +56,11 @@ $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_termos/layouts';
                                 </dd>
                                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_CRIADO_EM'); ?></dt>
                                 <dd>
-                                    <?php echo HTMLHelper::_('date', $item->created, Text::_('DATE_FORMAT_LC5')); ?>
+                                    <?php echo DataNaTela::comHora($item->created); ?>
                                 </dd>
                                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_TERMOS_ALTERADO_EM'); ?></dt>
                                 <dd>
-                                    <?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC5')); ?>
+                                    <?php echo DataNaTela::comHora($item->modified); ?>
                                 </dd>
                             </dl>
                         </div>

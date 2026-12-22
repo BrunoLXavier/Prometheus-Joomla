@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /**
@@ -122,7 +123,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns')->useScrip
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold"><?php echo Text::_($colunas['desde']); ?></span>
-                            <?php echo HTMLHelper::_('date', $item->desde, Text::_('DATE_FORMAT_LC5')); ?>
+                            <?php echo DataNaTela::comHora($item->desde); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold"><?php echo Text::_($colunas['situacao']); ?></span>

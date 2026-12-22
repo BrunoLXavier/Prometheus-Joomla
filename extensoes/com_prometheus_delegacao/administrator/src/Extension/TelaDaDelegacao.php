@@ -29,12 +29,13 @@ final class TelaDaDelegacao
 
     /**
      * @param   int  $liderId        O Líder da prospecção, primeiro na execução e marcado na tela; 0 sem ele.
-     * @param   int  $responsavelId  O responsável pela execução já aceita, marcado "Responsável atual"; 0 sem ele.
+     * @param   int  $responsavelId  O responsável pela execução já aceita, marcado "Responsável atual" e pulado pela
+     *                               sugestão (decisão 7B); 0 sem ele.
      *
      * @return  array{limite: int, erro: string, esgotada: bool, sugerido: int, linhas: list<array{id: int,
      *          nome: string, posicao: int, carga: int, principal: bool, cheio: bool, exige: bool, lider: bool,
      *          atual: bool}>}  A fila da área no tipo, com a carga de cada um; erro: a recusa traduzida (sem o limite,
-     *          por exemplo).
+     *          por exemplo). Sem área, nenhuma linha: a fila só aparece depois da escolha (PEN-223).
      */
     public function fila(
         string $area,
@@ -42,10 +43,16 @@ final class TelaDaDelegacao
         int $liderId = 0,
         int $responsavelId = 0
     ): array {
+        $vazia = ['limite' => 0, 'erro' => '', 'esgotada' => false, 'sugerido' => 0, 'linhas' => []];
+
         try {
-            $fila = $this->casos->filas()->de($area, $tipo, $liderId);
+            $fila = $area === '' ? null : $this->casos->filas()->de($area, $tipo, $liderId, $responsavelId);
         } catch (DelegacaoRecusada $e) {
-            return ['limite' => 0, 'erro' => Mensagens::de($e), 'esgotada' => false, 'sugerido' => 0, 'linhas' => []];
+            return ['erro' => Mensagens::de($e)] + $vazia;
+        }
+
+        if ($fila === null) {
+            return $vazia;
         }
 
         return [
@@ -60,7 +67,8 @@ final class TelaDaDelegacao
                 'carga'     => $c->carga,
                 'principal' => $c->principal,
                 'cheio'     => $c->cheio($fila->limite),
-                'exige'     => $fila->exigeJustificativa($c),
+                // O responsável atual não se escolhe de novo (decisão 4B): a linha dele não pede justificativa.
+                'exige'     => $c->colaboradorId !== $responsavelId && $fila->exigeJustificativa($c),
                 'lider'     => $tipo === Delegacao::EXECUCAO && $c->colaboradorId === $liderId,
                 'atual'     => $responsavelId > 0 && $c->colaboradorId === $responsavelId,
             ], $fila->candidatos),

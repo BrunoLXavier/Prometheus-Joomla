@@ -2,8 +2,8 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\View;
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\AvaliacaoNaTela;
@@ -123,7 +123,7 @@ final class DadosDaProspeccao
     {
         $dia = (string) $dia;
 
-        return $dia === '' ? self::texto('') : HTMLHelper::_('date', $dia, Text::_('DATE_FORMAT_LC4'), null);
+        return $dia === '' ? self::texto('') : DataNaTela::paraTela($dia);
     }
 
     /**
@@ -180,7 +180,7 @@ final class DadosDaProspeccao
             ['COM_PROMETHEUS_PROSPECCOES_CAMPO_CODIGO_LABEL', self::texto((string) $item->codigo)],
             [
                 'COM_PROMETHEUS_PROSPECCOES_CAMPO_ABERTURA_LABEL',
-                HTMLHelper::_('date', $abertura, Text::_('DATE_FORMAT_LC4'), null),
+                DataNaTela::paraTela($abertura),
             ],
         ];
     }

@@ -7,6 +7,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\AvisoDoTicket;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaSolucaoTecnica as Requisitos;
@@ -76,7 +77,7 @@ final class SolucaoTecnicaNaTela
         if ($solucao->dataFormal !== '') {
             $feitos[Requisitos::DATA_APRESENTACAO_FORMAL] = Text::sprintf(
                 'COM_PROMETHEUS_PROSPECCOES_FEITO_DATA_APRESENTACAO_FORMAL',
-                HTMLHelper::_('date', $solucao->dataFormal, Text::_('DATE_FORMAT_LC4'), null)
+                DataNaTela::paraTela($solucao->dataFormal)
             );
         }
 
@@ -179,7 +180,7 @@ final class SolucaoTecnicaNaTela
                 'COM_PROMETHEUS_PROSPECCOES_TICKET_AVISO_FICHA_AVISADA',
                 $acima['maxima'],
                 $acima['ticket'],
-                HTMLHelper::_('date', $em, Text::_('DATE_FORMAT_LC4')),
+                DataNaTela::diaDoInstante($em),
                 HTMLHelper::_('date', $em, 'H:i')
             ),
         };

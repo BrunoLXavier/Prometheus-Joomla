@@ -116,16 +116,32 @@ window.PrometheusSessaoAviso = (() => {
     }
   };
 
+  /** O dia do instante no fuso de quem entrou (AAAA-MM-DD), para dizer "hoje" ou "amanhã". */
+  const diaNoFuso = (instante, fuso) => {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: fuso }).format(new Date(instante));
+    } catch (erro) {
+      return new Intl.DateTimeFormat('en-CA').format(new Date(instante));
+    }
+  };
+
+  /** O limite do dia no aviso, na pílula e no menu: "hoje" ou, se ele cai depois da meia-noite, "amanhã". */
+  const limiteDoDia = (chave, instante, agora, fuso) => {
+    const amanha = diaNoFuso(instante, fuso) !== diaNoFuso(agora, fuso);
+
+    return texto(amanha ? `${chave}_AMANHA` : chave).replace('%s', horaDoFim(instante, fuso));
+  };
+
   /** opcoes: as da página (prometheus.sessao), com o limite do dia em horas e o fuso. */
   const frase = (prazo, restante, opcoes) => {
     if (!prazo.peloDia) {
       return texto('TPL_PROMETHEUS_ADMIN_SESSAO_SEM_USO').replace('%s', minutos(restante));
     }
 
-    const limite = opcoes.horas === 1 ? texto('TPL_PROMETHEUS_ADMIN_SESSAO_DIA_1')
-      : texto('TPL_PROMETHEUS_ADMIN_SESSAO_DIA').replace('%d', opcoes.horas);
+    const chave = opcoes.horas === 1 ? 'TPL_PROMETHEUS_ADMIN_SESSAO_DIA_1' : 'TPL_PROMETHEUS_ADMIN_SESSAO_DIA';
 
-    return limite.replace('%s', horaDoFim(prazo.instante, opcoes.fuso));
+    // O agora do servidor (o sessao.js corrige o relógio da máquina): o instante do fim menos o que resta.
+    return limiteDoDia(chave, prazo.instante, prazo.instante - restante, opcoes.fuso).replace('%d', opcoes.horas);
   };
 
   const trocar = (elemento, atributo, valor) => {
@@ -153,7 +169,7 @@ window.PrometheusSessaoAviso = (() => {
 
     if (pilula) {
       const frase = prazo.peloDia
-        ? texto('TPL_PROMETHEUS_ADMIN_SESSAO_PILULA_DIA').replace('%s', horaDoFim(prazo.instante, opcoes.fuso))
+        ? limiteDoDia('TPL_PROMETHEUS_ADMIN_SESSAO_PILULA_DIA', prazo.instante, agora, opcoes.fuso)
         : texto('TPL_PROMETHEUS_ADMIN_SESSAO_PILULA_USO').replace('%s', minutos(restante));
 
       escrever(
@@ -180,7 +196,7 @@ window.PrometheusSessaoAviso = (() => {
     if (linhaDoDia && estado.fimDoDia !== null) {
       escrever(
         linhaDoDia,
-        texto('TPL_PROMETHEUS_ADMIN_SESSAO_MENU_DIA').replace('%s', horaDoFim(estado.fimDoDia, opcoes.fuso))
+        limiteDoDia('TPL_PROMETHEUS_ADMIN_SESSAO_MENU_DIA', estado.fimDoDia, agora, opcoes.fuso)
       );
     }
   };

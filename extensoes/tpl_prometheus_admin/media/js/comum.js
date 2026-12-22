@@ -38,7 +38,11 @@ window.PrometheusTelas = (() => {
 
     const grupo = campo.closest('joomla-field-fancy-select, .controls') || campo.parentElement;
 
-    return grupo.querySelector('input:not([type=hidden]), select, textarea, button') || campo;
+    // No choices, o select escondido vem antes da busca, e o "Remove item" de cada escolha também: o primeiro campo
+    // visível e, sem nenhum, o primeiro botão.
+    const visivel = (seletor) => [...grupo.querySelectorAll(seletor)].find((e) => e.offsetParent !== null);
+
+    return visivel('input:not([type=hidden]), select, textarea') || visivel('button') || campo;
   };
 
   const irPara = (campo) => {

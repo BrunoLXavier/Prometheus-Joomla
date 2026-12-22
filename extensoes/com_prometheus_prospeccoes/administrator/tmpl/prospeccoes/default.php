@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\MinhasNaConsulta;
 
 /**
@@ -197,7 +198,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_COLUNA_ATUALIZADA'); ?>
                             </span>
-                            <?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC4')); ?>
+                            <?php echo DataNaTela::diaDoInstante($item->modified); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

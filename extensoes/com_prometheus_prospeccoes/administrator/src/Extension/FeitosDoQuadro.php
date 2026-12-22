@@ -2,10 +2,10 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseDriver;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaApresentacao;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\RequisitosDaTriagem;
 use Prometheus\Component\Prospeccoes\Administrator\Infraestrutura\Tabelas;
@@ -91,7 +91,7 @@ final class FeitosDoQuadro
 
         return [RequisitosDaApresentacao::RESUMO_A_EMPRESA => Text::sprintf(
             'COM_PROMETHEUS_PROSPECCOES_FEITO_RESUMO_A_EMPRESA',
-            HTMLHelper::_('date', (string) $linha->data_resumo_cliente, Text::_('DATE_FORMAT_LC4'), null)
+            DataNaTela::paraTela((string) $linha->data_resumo_cliente)
         )];
     }
 
@@ -107,7 +107,7 @@ final class FeitosDoQuadro
         return [RequisitosDaApresentacao::TEMPERATURA_CALCULADA => Text::sprintf(
             'COM_PROMETHEUS_PROSPECCOES_FEITO_TEMPERATURA',
             Rotulos::valor('temperatura', (string) $linha->temperatura),
-            HTMLHelper::_('date', (string) $linha->temperatura_avaliada_em, Text::_('DATE_FORMAT_LC4'))
+            DataNaTela::diaDoInstante($linha->temperatura_avaliada_em)
         )];
     }
 }

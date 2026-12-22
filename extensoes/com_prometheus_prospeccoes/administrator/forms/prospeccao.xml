@@ -733,18 +733,22 @@
             filter="string"
         />
     </fieldset>
-    <!-- Só para os nomes no Histórico: a delegação da execução aceita grava estes dois pelo serviço (RN-35). -->
+    <!-- Só para os nomes no Histórico: a delegação da execução aceita grava estes dois pelo serviço (RN-35). Componente,
+         entidade e formato dizem como a trilha os mostra (ValorDoCampo). -->
     <fieldset name="execucao">
         <field
             name="responsavel_execucao_id"
             type="hidden"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_RESPONSAVEL_EXECUCAO_LABEL"
+            componente="com_prometheus_colaboradores"
+            entidade="colaborador"
             filter="integer"
         />
         <field
             name="data_delegacao_execucao"
             type="hidden"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DELEGACAO_EXECUCAO_LABEL"
+            formato="data"
             filter="string"
         />
     </fieldset>

@@ -4,9 +4,9 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
@@ -35,7 +35,7 @@ $criou = $novo ? null : $visao->nomeDoUsuario((int) $item->created_by);
             <?php if (!$novo) : ?>
                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_COLABORADORES_CRIADO_EM'); ?></dt>
                 <dd>
-                    <?php echo HTMLHelper::_('date', $item->created, Text::_('DATE_FORMAT_LC5')); ?>
+                    <?php echo DataNaTela::comHora($item->created); ?>
                     <?php if ($criou !== null) : ?>
                         <?php echo Text::sprintf('COM_PROMETHEUS_COLABORADORES_POR', $visao->escape($criou)); ?>
                     <?php endif; ?>

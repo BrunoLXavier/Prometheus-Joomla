@@ -1,7 +1,7 @@
 /**
  * Filtros das listas (ADR 0016), sobre as ferramentas de busca nativas: no celular o botão dos filtros diz quantos
- * estão ativos ("Filtros (N ativos)") e cada filtro ativo vira uma etiqueta com ×, que o tira e recarrega a lista. No
- * computador os filtros ficam abertos (CSS do template) e as etiquetas não aparecem.
+ * estão ativos ("Filtros (N ativos)"); no computador os filtros ficam abertos (CSS do template). Nos dois, cada filtro
+ * ativo vira uma etiqueta com ×, que o tira e recarrega a lista.
  */
 (() => {
   'use strict';

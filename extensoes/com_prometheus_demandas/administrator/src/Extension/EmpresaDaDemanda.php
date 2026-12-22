@@ -3,8 +3,8 @@
 namespace Prometheus\Component\Demandas\Administrator\Extension;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Demandas\Administrator\Infraestrutura\ColaboradoresJoomla;
@@ -94,7 +94,7 @@ final class EmpresaDaDemanda
 
         return Text::sprintf(
             'COM_PROMETHEUS_DEMANDAS_EMPRESA_NOVA_NAO',
-            HTMLHelper::_('date', (string) $nova['contrato'], Text::_('DATE_FORMAT_LC4'), null),
+            DataNaTela::paraTela((string) $nova['contrato']),
             $nova['anos']
         );
     }

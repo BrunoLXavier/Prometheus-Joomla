@@ -5,8 +5,8 @@
 // phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -74,7 +74,7 @@ $linhas    = $resposta === null ? [] : [
             <?php echo Text::sprintf(
                 'COM_PROMETHEUS_DEMANDAS_RESPONDIDO_EM',
                 (int) $resposta['versao'],
-                HTMLHelper::_('date', $resposta['quando'], Text::_('DATE_FORMAT_LC5')),
+                DataNaTela::comHora($resposta['quando']),
                 htmlspecialchars($quem, ENT_QUOTES, 'UTF-8')
             ); ?>
         </p>

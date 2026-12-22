@@ -113,7 +113,11 @@ class ContratoController extends FichaDoCadastro
     private function mensagem(ContratoRecusado $e): string
     {
         if ($e->codigo === ContratoRecusado::NUMERO_REPETIDO) {
-            $link = Route::_('index.php?option=' . $this->option . '&task=contrato.edit&id=' . $e->contratoId, false);
+            // O contrato que já existe se consulta só para leitura, sem check-out (ADR 0018), como o CNPJ repetido.
+            $link = Route::_(
+                'index.php?option=' . $this->option . '&view=leitura&ficha=contrato&id=' . $e->contratoId,
+                false
+            );
 
             return Text::sprintf(
                 'COM_PROMETHEUS_EMPRESAS_ERRO_NUMERO_REPETIDO',

@@ -13,7 +13,7 @@ use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
  * agora (especificação, "designado ao fim da fila na delegação") e recebe o aviso por e-mail depois da gravação. A
  * sugestão de redirecionamento aberta se fecha. Na execução já aceita, a nova delegação troca o responsável quando for
  * aceita e só sai com o motivo da troca, gravado na delegação (RN-35, decisão 4C); nunca ao próprio responsável atual
- * (decisão 4B).
+ * (decisão 4B), que a sugestão pula: a troca para o sugerido pede só o motivo, sem a justificativa (decisão 7B).
  */
 final class Delegar
 {
@@ -43,7 +43,12 @@ final class Delegar
             throw new DelegacaoRecusada(DelegacaoRecusada::SEM_AREA, $tipo);
         }
 
-        $fila      = $this->filas->de($area, $tipo, $prospeccao['liderId']);
+        $fila      = $this->filas->de(
+            $area,
+            $tipo,
+            $prospeccao['liderId'],
+            $this->filas->responsavelAtual($prospeccao['id'], $tipo)
+        );
         $escolhido = $fila->candidato($pedido->colaboradorId)
             ?? throw new DelegacaoRecusada(DelegacaoRecusada::FORA_DA_FILA, $tipo);
         $exige     = $fila->exigeJustificativa($escolhido);

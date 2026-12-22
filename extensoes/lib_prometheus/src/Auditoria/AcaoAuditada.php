@@ -23,6 +23,15 @@ final class AcaoAuditada
     public const REORDENACAO_DA_FILA      = 'reordenacao_da_fila';
     public const AVISO_POR_EMAIL          = 'aviso_por_email';
     public const TROCA_DO_RESPONSAVEL_PELA_EXECUCAO = 'troca_do_responsavel_pela_execucao';
+    public const DELEGACAO_DA_CONDUCAO    = 'delegacao_da_conducao';
+    public const EXCECAO_DA_FILA_ESGOTADA = 'excecao_da_fila_esgotada';
+    public const MUDANCA_DE_TEMPERATURA   = 'mudanca_de_temperatura';
+
+    /**
+     * O recálculo da temperatura que muda só os pontos, sem mudar a temperatura: fica na trilha, mas não no Histórico
+     * da ficha (decisão 4B).
+     */
+    public const RECALCULO_DA_TEMPERATURA = 'recalculo_da_temperatura';
 
     /**
      * @return  list<string>

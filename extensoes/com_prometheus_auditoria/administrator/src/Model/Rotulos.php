@@ -6,6 +6,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -28,6 +29,11 @@ final class Rotulos
      */
     public const GRUPO = 'com_users.group';
 
+    /**
+     * Domínio dos valores da temperatura da prospecção, que a mudança da temperatura grava antes e depois.
+     */
+    private const DOMINIO_DA_TEMPERATURA = 'temperatura';
+
     private const ACOES = [
         AcaoAuditada::CRIACAO                  => 'COM_PROMETHEUS_AUDITORIA_ACAO_CRIACAO',
         AcaoAuditada::ALTERACAO                => 'COM_PROMETHEUS_AUDITORIA_ACAO_ALTERACAO',
@@ -46,6 +52,10 @@ final class Rotulos
         AcaoAuditada::AVISO_POR_EMAIL          => 'COM_PROMETHEUS_AUDITORIA_ACAO_AVISO_POR_EMAIL',
         AcaoAuditada::TROCA_DO_RESPONSAVEL_PELA_EXECUCAO
             => 'COM_PROMETHEUS_AUDITORIA_ACAO_TROCA_DO_RESPONSAVEL_PELA_EXECUCAO',
+        AcaoAuditada::DELEGACAO_DA_CONDUCAO    => 'COM_PROMETHEUS_AUDITORIA_ACAO_DELEGACAO_DA_CONDUCAO',
+        AcaoAuditada::EXCECAO_DA_FILA_ESGOTADA => 'COM_PROMETHEUS_AUDITORIA_ACAO_EXCECAO_DA_FILA_ESGOTADA',
+        AcaoAuditada::MUDANCA_DE_TEMPERATURA   => 'COM_PROMETHEUS_AUDITORIA_ACAO_MUDANCA_DE_TEMPERATURA',
+        AcaoAuditada::RECALCULO_DA_TEMPERATURA => 'COM_PROMETHEUS_AUDITORIA_ACAO_RECALCULO_DA_TEMPERATURA',
     ];
 
     /**
@@ -87,28 +97,89 @@ final class Rotulos
     }
 
     /**
-     * A ação com quem saiu e quem entrou, quando o evento é uma troca de papel (os nomes gravados em
-     * EventoDeAuditoria::PESSOA, antes e depois): "Troca do responsável pela execução: Davi → Gabi", com a ação em
-     * negrito. Nas outras, só a ação. Sai escapado: a ficha de outro componente imprime o Histórico como está.
+     * A ação como o Histórico da ficha a mostra, com a ação em negrito: na troca de papel (os nomes gravados em
+     * EventoDeAuditoria::PESSOA), "Troca do responsável pela execução: Davi → Gabi"; na delegação da condução, quem
+     * passou a conduzir; na mudança da temperatura, a de antes e a de depois, no idioma de quem vê (decisão 4B). Nas
+     * outras, só a ação. Sai escapado: a ficha de outro componente imprime o Histórico como está.
      */
     public static function acaoNoHistorico(\stdClass $evento): string
     {
-        $acao   = htmlspecialchars(self::acao((string) $evento->acao), ENT_QUOTES, 'UTF-8');
+        $nome   = self::escapar(self::acao((string) $evento->acao));
+        $acao   = '<strong>' . $nome . '</strong>';
         $antes  = (array) json_decode((string) ($evento->antes ?? ''), true);
         $depois = (array) json_decode((string) ($evento->depois ?? ''), true);
+
+        $detalhe = match ((string) $evento->acao) {
+            AcaoAuditada::DELEGACAO_DA_CONDUCAO  => self::conducao($acao, $depois),
+            AcaoAuditada::MUDANCA_DE_TEMPERATURA => self::temperatura($acao, $antes, $depois),
+            default                              => self::troca($acao, $antes, $depois),
+        };
+
+        return $detalhe ?? $nome;
+    }
+
+    /**
+     * @param   array<mixed>  $antes   Valores antes, com o nome de quem saiu.
+     * @param   array<mixed>  $depois  Valores depois, com o nome de quem entrou.
+     */
+    private static function troca(string $acao, array $antes, array $depois): ?string
+    {
         $saiu   = $antes[EventoDeAuditoria::PESSOA] ?? null;
         $entrou = $depois[EventoDeAuditoria::PESSOA] ?? null;
 
         if (!\is_string($saiu) || !\is_string($entrou)) {
-            return $acao;
+            return null;
         }
 
         return Text::sprintf(
             'COM_PROMETHEUS_AUDITORIA_ACAO_COM_TROCA',
-            '<strong>' . $acao . '</strong>',
-            htmlspecialchars($saiu, ENT_QUOTES, 'UTF-8'),
-            htmlspecialchars($entrou, ENT_QUOTES, 'UTF-8')
+            $acao,
+            self::escapar($saiu),
+            self::escapar($entrou)
         );
+    }
+
+    /**
+     * @param   array<mixed>  $depois  Valores depois, com o nome de quem passou a conduzir.
+     */
+    private static function conducao(string $acao, array $depois): ?string
+    {
+        $entrou = $depois[EventoDeAuditoria::PESSOA] ?? null;
+
+        return \is_string($entrou)
+            ? Text::sprintf('COM_PROMETHEUS_AUDITORIA_ACAO_COM_CONDUCAO', $acao, self::escapar($entrou))
+            : null;
+    }
+
+    /**
+     * @param   array<mixed>  $antes   A temperatura de antes (código do domínio; null sem cálculo).
+     * @param   array<mixed>  $depois  A de depois.
+     */
+    private static function temperatura(string $acao, array $antes, array $depois): string
+    {
+        return Text::sprintf(
+            'COM_PROMETHEUS_AUDITORIA_ACAO_COM_TEMPERATURA',
+            $acao,
+            self::escapar(self::faixa($antes['temperatura'] ?? null)),
+            self::escapar(self::faixa($depois['temperatura'] ?? null))
+        );
+    }
+
+    /**
+     * O rótulo do valor do domínio da temperatura pela Configuração; sem ela, o código gravado.
+     */
+    private static function faixa(mixed $codigo): string
+    {
+        if (!\is_string($codigo) || $codigo === '') {
+            return Text::_('COM_PROMETHEUS_AUDITORIA_SEM_TEMPERATURA');
+        }
+
+        return Fontes::dosCampos()?->rotulo(self::DOMINIO_DA_TEMPERATURA, $codigo) ?? $codigo;
+    }
+
+    private static function escapar(string $texto): string
+    {
+        return htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
     }
 
     /**

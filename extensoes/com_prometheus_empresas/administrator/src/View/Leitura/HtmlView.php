@@ -16,7 +16,15 @@ class HtmlView extends VisaoDeLeitura
 {
     protected const string OPCAO = EmpresasComponent::OPCAO;
 
-    protected const array FICHAS = ['empresa'];
+    protected const array FICHAS = ['empresa', 'contrato'];
 
     protected const string CAMPO_DO_NOME = 'razao_social';
+
+    /**
+     * O contrato não tem razão social: o título da consulta é o número dele.
+     */
+    protected function nomeDoRegistro(\stdClass $item): string
+    {
+        return parent::nomeDoRegistro($item) ?: trim((string) ($item->numero ?? ''));
+    }
 }

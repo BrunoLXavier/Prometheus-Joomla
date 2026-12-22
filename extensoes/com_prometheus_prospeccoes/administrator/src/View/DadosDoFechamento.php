@@ -2,8 +2,8 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\View;
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\SimNao;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -100,7 +100,7 @@ final class DadosDoFechamento
                 ? DadosDaProspeccao::texto('') : DadosDaProspeccao::texto(Text::sprintf(
                     'COM_PROMETHEUS_PROSPECCOES_FEITO_CONTRATO',
                     $numero,
-                    $data === '' ? '' : HTMLHelper::_('date', $data, Text::_('DATE_FORMAT_LC4'), null)
+                    $data === '' ? '' : DataNaTela::paraTela($data)
                 ))],
             [
                 'COM_PROMETHEUS_PROSPECCOES_CAMPO_RECEITAS_LABEL',
@@ -121,7 +121,7 @@ final class DadosDoFechamento
         $registro = $quando === null ? DadosDaProspeccao::texto('') : DadosDaProspeccao::texto(Text::sprintf(
             'COM_PROMETHEUS_PROSPECCOES_REGISTRADO_EM',
             Rotulos::usuario($usuario),
-            HTMLHelper::_('date', $quando, Text::_('DATE_FORMAT_LC4') . ' H:i')
+            DataNaTela::comHora($quando)
         ));
 
         return [

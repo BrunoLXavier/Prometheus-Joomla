@@ -399,6 +399,11 @@ body:has(#content .login) #sidebar-wrapper {
     overflow-wrap: anywhere;
 }
 
+/* A paginação com muitas páginas (Auditoria) quebra a linha, em vez de passar da tela. */
+#content .pagination {
+    flex-wrap: wrap;
+}
+
 /* ---------- Listas próprias do Prometheus em cartões no celular (linhas d-block d-md-table-row) ---------- */
 
 @media (width < 768px) {

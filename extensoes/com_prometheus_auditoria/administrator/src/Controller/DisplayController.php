@@ -10,8 +10,9 @@ use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Controlador padrão: exibe a trilha, o detalhe de um evento e os bloqueios ativos. O despachante já exige core.manage
- * (consultar a trilha: Administrador e Coordenação, pela semente do pacote); nenhuma tela grava.
+ * Controlador padrão: exibe a trilha, o detalhe de um evento e os bloqueios ativos. O despachante exige core.manage
+ * (consultar a trilha: Administrador e Coordenação, pela semente do pacote), menos no detalhe do evento, que a visão
+ * confere por evento (LeituraDoHistorico); nenhuma tela grava.
  */
 class DisplayController extends BaseController
 {

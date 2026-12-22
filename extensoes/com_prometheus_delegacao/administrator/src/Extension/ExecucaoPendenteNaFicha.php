@@ -2,11 +2,11 @@
 
 namespace Prometheus\Component\Delegacao\Administrator\Extension;
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AcaoDoRequisito;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -39,7 +39,7 @@ final class ExecucaoPendenteNaFicha
             ENT_QUOTES,
             'UTF-8'
         );
-        $data       = HTMLHelper::_('date', (string) $pendente['delegado_em'], Text::_('DATE_FORMAT_LC4'));
+        $data       = DataNaTela::diaDoInstante($pendente['delegado_em']);
         $ver        = $usuario?->authorise('prometheus.delegar', DelegacaoComponent::OPCAO) ? [(new AcaoDoRequisito(
             self::RESPONSAVEL,
             'index.php?option=' . DelegacaoComponent::OPCAO . '&view=delegar&tipo=execucao&prospeccao=' . $prospeccao,

@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasService;
 
@@ -30,7 +31,7 @@ $acao     = 'index.php?option=com_prometheus_contatos&view=contato&layout=edit&i
         <div class="alert alert-info">
             <?php echo Text::sprintf(
                 'COM_PROMETHEUS_CONTATOS_ANONIMIZADO_EM_POR',
-                HTMLHelper::_('date', $item->anonimizado, Text::_('DATE_FORMAT_LC2')),
+                DataNaTela::comHora($item->anonimizado),
                 $this->escape($quem),
                 $this->escape((string) $item->motivo_anonimizacao)
             ); ?>

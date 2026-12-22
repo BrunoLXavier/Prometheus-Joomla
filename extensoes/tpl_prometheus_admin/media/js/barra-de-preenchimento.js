@@ -1,15 +1,18 @@
 /**
  * Barra de preenchimento no alto de todo formulário (ADR 0016): "N de M obrigatórios preenchidos · Faltam … · → Ir",
- * atualizada ao digitar. Conta os campos obrigatórios do form.form-validate que estão à vista (o campo que o showon
- * esconde não conta); grupo de opções conta uma vez.
+ * atualizada ao digitar. Conta os campos obrigatórios do form.form-validate que estão à vista e se editam (o campo que
+ * o showon esconde e o só para leitura não contam); grupo de opções conta uma vez; sem nenhum, a barra some.
  */
 (() => {
   'use strict';
 
   const { texto, rotuloDo, botaoIr } = window.PrometheusTelas;
 
-  const escondido = (campo) => campo.disabled || campo.type === 'hidden'
-    || campo.closest('.control-group')?.style.display === 'none' || campo.closest('[hidden]:not([role="tabpanel"])');
+  // O campo só para leitura (a ficha que só se consulta ou que outra pessoa edita) não se preenche: não conta. A
+  // seleção com busca (choices) esconde o <select> original com o atributo hidden: vale a caixa dela, que está à vista.
+  const escondido = (campo) => campo.disabled || campo.readOnly || campo.type === 'hidden'
+    || campo.closest('.control-group')?.style.display === 'none'
+    || (campo.closest('.choices') ?? campo).closest('[hidden]:not([role="tabpanel"])');
 
   /** @returns {Array<{campo: Element, preenchido: boolean}>} Um item por campo obrigatório (por grupo de opções). */
   const obrigatorios = (formulario) => {

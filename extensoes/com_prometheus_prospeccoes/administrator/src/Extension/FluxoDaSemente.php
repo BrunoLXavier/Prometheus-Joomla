@@ -63,6 +63,7 @@ final class FluxoDaSemente
         }
 
         $this->acrescentarTransicoes($fluxoId);
+        $this->ordenarEstagios();
 
         if ($novo) {
             foreach (array_diff(Etapas::STATUS, [Etapas::ACEITA]) as $para) {
@@ -122,6 +123,35 @@ final class FluxoDaSemente
     }
 
     /**
+     * A ordem dos estágios é a dos status (a coluna Status da lista ordena por ela). O fluxo criado antes dela tem
+     * todos em 0: uma vez só, põe a ordem nos que ainda estão em 0, sem mexer no que o Administrador já ordenou.
+     */
+    private function ordenarEstagios(): void
+    {
+        if (isset($this->marcas->todos()['estagios:ordem'])) {
+            return;
+        }
+
+        $db = $this->db;
+
+        foreach (Etapas::STATUS as $posicao => $status) {
+            $estagio = $this->estagios->estagio($status);
+
+            if ($estagio > 0) {
+                $db->setQuery(
+                    $db->createQuery()
+                        ->update($db->quoteName('#__workflow_stages'))
+                        ->set($db->quoteName('ordering') . ' = ' . ($posicao + 1))
+                        ->where($db->quoteName('id') . ' = ' . $estagio)
+                        ->where($db->quoteName('ordering') . ' = 0')
+                )->execute();
+            }
+        }
+
+        $this->marcas->marcar(['estagios:ordem']);
+    }
+
+    /**
      * @return  list<array{0: int, 1: int}>  Os estágios de origem e de destino de cada transição do quadro do fluxo.
      */
     private function paresDoQuadro(int $fluxoId): array
@@ -152,6 +182,7 @@ final class FluxoDaSemente
                 !$estagio->save([
                 'workflow_id' => $fluxoId, 'title' => ChavesDosTextos::STATUS[$status],
                 'description' => '', 'published' => 1, 'default' => $status === Etapas::TRIAGEM ? 1 : 0,
+                'ordering'    => \count($ids) + 1,
                 ])
             ) {
                 throw new \RuntimeException('estágio: ' . $status);

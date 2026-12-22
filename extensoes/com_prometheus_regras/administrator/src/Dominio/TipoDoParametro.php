@@ -10,10 +10,10 @@ use Prometheus\Biblioteca\Valor\Dinheiro;
 
 /**
  * Tipos de valor de um parâmetro (especificação da entrega 1, Regras). O valor é gravado como texto: inteiro sem
- * separadores, decimal com ponto, texto como digitado. Faixas de dias, inteiros por código, endereço https e número
- * com limites são textos com formato (FaixasDeDias, InteirosPorCodigo, UrlHttps e NumeroLimitado da biblioteca),
- * conferidos aqui para que um erro de digitação não chegue a quem
- * lê o parâmetro.
+ * separadores (o positivo, de 1 em diante, para o que o zero quebraria, como um limite de tentativas), decimal com
+ * ponto, texto como digitado. Faixas de dias, inteiros por código, endereço https e número com limites são textos com
+ * formato (FaixasDeDias, InteirosPorCodigo, UrlHttps e NumeroLimitado da biblioteca), conferidos aqui para que um erro
+ * de digitação não chegue a quem lê o parâmetro.
  */
 enum TipoDoParametro: string
 {
@@ -27,6 +27,7 @@ enum TipoDoParametro: string
     case PorCodigo = 'por_codigo';
     case UrlHttps = 'url_https';
     case Limitado = 'limitado';
+    case Positivo = 'positivo';
 
     /**
      * Tamanho máximo do texto curto (a coluna do valor).
@@ -46,6 +47,7 @@ enum TipoDoParametro: string
         $valido = match ($this) {
             self::Inteiro               => (bool) preg_match('/^-?\d{1,18}$/', $valor),
             self::Dias, self::Minutos   => (bool) preg_match('/^\d{1,18}$/', $valor),
+            self::Positivo              => (bool) preg_match('/^[1-9]\d{0,17}$/', $valor),
             self::Decimal               => Dinheiro::decimalValido($valor),
             self::Dinheiro              => Dinheiro::decimalValido($valor) && !str_starts_with($valor, '-')
                 && Dinheiro::casas($valor) <= Dinheiro::ESCALA,

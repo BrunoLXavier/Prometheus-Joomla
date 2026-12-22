@@ -6,6 +6,7 @@ use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\User\User;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -55,10 +56,7 @@ class DisplayController extends BaseController
         $id   = $this->input->getInt('id');
         $this->input->set('view', $view);
 
-        if (
-            !\in_array($view, self::DAS_COTACOES, true)
-            && !$this->app->getIdentity()->authorise('core.create', $this->option)
-        ) {
+        if (!self::abreAVisao($this->app->getIdentity(), $view)) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -73,5 +71,15 @@ class DisplayController extends BaseController
         }
 
         return parent::display($cachable, $urlparams);
+    }
+
+    /**
+     * A visão das Cotações abre com core.manage (o despachante); as outras exigem também core.create. A ficha
+     * (FichaDoCadastro::abreAFicha()) usa a mesma regra.
+     */
+    public static function abreAVisao(?User $usuario, string $view): bool
+    {
+        return \in_array($view, self::DAS_COTACOES, true)
+            || ($usuario !== null && $usuario->authorise('core.create', ConfiguracaoComponent::OPCAO));
     }
 }

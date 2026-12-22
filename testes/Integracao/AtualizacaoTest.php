@@ -19,11 +19,23 @@ final class AtualizacaoTest extends TestCase
 {
     private const FOTO = '/tmp/prometheus-versao-anterior.json';
 
+    private const USADO_EM = '.usado_em: Empresas e contratos anteriores (com_prometheus_empresas)'
+        . ' → Empresas e contratos anteriores';
+
     /**
      * O que a atualização muda de propósito no dado já gravado (a semente, sem auditoria; AGENTS.md, seção 15): os
-     * valores da decisão da Coordenação ficam protegidos (3.15) e dois parâmetros ganham o tipo com formato (3.13).
+     * valores da decisão da Coordenação ficam protegidos (3.15), dois parâmetros ganham o tipo com formato (3.13) e o
+     * "Usado em" dos domínios das Empresas perde o nome técnico do componente (1.3.3).
      */
     private const ALTERACOES = [
+        'prometheus_configuracao_dominio#cnae_subclasse' . self::USADO_EM,
+        'prometheus_configuracao_dominio#fonte_porte' . self::USADO_EM,
+        'prometheus_configuracao_dominio#natureza_servico' . self::USADO_EM,
+        'prometheus_configuracao_dominio#origem_contrato' . self::USADO_EM,
+        'prometheus_configuracao_dominio#porte' . self::USADO_EM,
+        'prometheus_configuracao_dominio#segmento_cnae' . self::USADO_EM,
+        'prometheus_configuracao_dominio#tipo_empresa' . self::USADO_EM,
+        'prometheus_configuracao_dominio#uf' . self::USADO_EM,
         'prometheus_configuracao_dominio_valor#encaminhar_ou_coexecutar.protegido: 0 → 1',
         'prometheus_configuracao_dominio_valor#fora_do_perfil.protegido: 0 → 1',
         'prometheus_configuracao_dominio_valor#seguir_com_a_prospeccao.protegido: 0 → 1',

@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Biblioteca\Joomla\NomeDoComponente;
@@ -60,6 +61,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     $encerravel = $item->situacao === DispensasModel::ATIVA
                         && ($this->encerraQualquer || (int) $item->concedida_por === (int) $usuario->id);
                     $requisito  = RotuloDoRequisito::de($item, $this->transicoes);
+                    $nomeDaLinha = RotuloDoRequisito::nome($item);
                     [$opcao, $entidade] = explode('.', (string) $item->contexto, 2) + ['', ''];
                     // O rótulo do registro vem de quem o guarda (a prospecção mostra a identificação).
                     $registro   = (ComponentHelper::isEnabled($opcao)
@@ -71,7 +73,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         );
                     ?>
                     <tr class="d-block d-md-table-row"
-                        data-prometheus-nome="<?php echo $this->escape($item->codigo . ' · ' . $registro); ?>">
+                        data-prometheus-nome="<?php echo $this->escape($nomeDaLinha . ' · ' . $registro); ?>">
                         <td class="d-block d-md-table-cell text-md-center">
                             <?php if ($encerravel) : ?>
                                 <?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $requisito); ?>
@@ -98,7 +100,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <?php echo Text::sprintf(
                                 'COM_PROMETHEUS_REGRAS_CONCEDIDA_POR_EM',
                                 $this->escape((string) $item->quem),
-                                HTMLHelper::_('date', $item->concedida_em, Text::_('DATE_FORMAT_LC5'))
+                                DataNaTela::comHora($item->concedida_em)
                             ); ?>
                         </td>
                         <td class="d-block d-md-table-cell text-break">

@@ -75,9 +75,15 @@ class ProspeccaoTable extends Table implements CurrentUserInterface
         $agente = $this->agenteOuNulo();
         $apoio = array_filter(explode(',', (string) $this->areas_apoio));
 
+        // A recusa cita o rótulo das Áreas de apoio: a lista de erros da tela põe nela o "→ Ir".
+        if ((string) $this->area !== '' && \in_array((string) $this->area, $apoio, true)) {
+            $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_AREA_NO_APOIO'));
+
+            return false;
+        }
+
         if (
             !$this->id || (int) $this->lider_id <= 0 || (int) $this->empresa_id <= 0 || !$this->secoesValidas()
-            || ((string) $this->area !== '' && \in_array((string) $this->area, $apoio, true))
             || $agente === (int) $this->lider_id
         ) {
             $this->setError(Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_CAMPOS'));

@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 
 /** @var \Prometheus\Component\Auditoria\Administrator\View\Eventos\HtmlView $this */
@@ -16,7 +17,6 @@ use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 // cada linha vira um cartão.
 $ordem   = $this->escape((string) $this->state->get('list.ordering'));
 $direcao = $this->escape((string) $this->state->get('list.direction'));
-$formato = Text::_('DATE_FORMAT_LC5');
 // Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
 $this->getDocument()->getWebAssetManager()->useScript('table.columns');
 ?>
@@ -77,7 +77,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     <tr class="d-block d-md-table-row">
                         <th scope="row" class="d-block d-md-table-cell">
                             <a href="<?php echo Route::_($detalhe); ?>">
-                                <?php echo HTMLHelper::_('date', $item->criado, $formato); ?>
+                                <?php echo DataNaTela::comHora($item->criado); ?>
                             </a>
                         </th>
                         <td class="d-block d-md-table-cell text-break">

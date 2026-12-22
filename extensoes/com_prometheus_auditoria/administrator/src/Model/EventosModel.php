@@ -25,6 +25,12 @@ class EventosModel extends ModeloDeLista
 
     public const TABELA = '#__prometheus_auditoria_evento';
 
+    /**
+     * Ações que ficam só na trilha, fora da aba Histórico da ficha: o recálculo que não muda a temperatura
+     * (decisão 4B).
+     */
+    public const FORA_DO_HISTORICO = [AcaoAuditada::RECALCULO_DA_TEMPERATURA];
+
     /** Colunas por que a lista se ordena; a primeira é a ordem padrão. O desempate é sempre o mais novo. */
     private const ORDENAVEIS = ['a.criado', 'quem', 'a.acao', 'a.contexto'];
 
@@ -87,7 +93,7 @@ class EventosModel extends ModeloDeLista
      */
     protected function getStoreId($id = '')
     {
-        $filtros = ['search', 'de', 'ate', 'usuario_id', 'acao', 'componente', 'contexto', 'registro_id'];
+        $filtros = ['search', 'de', 'ate', 'usuario_id', 'acao', 'componente', 'contexto', 'registro_id', 'historico'];
 
         foreach ($filtros as $filtro) {
             $id .= ':' . $this->getState('filter.' . $filtro);
@@ -202,7 +208,7 @@ class EventosModel extends ModeloDeLista
     }
 
     /**
-     * Pessoa, ação e, na aba Histórico, o registro.
+     * Pessoa, ação e, na aba Histórico, o registro, sem as ações que ficam só na trilha.
      */
     private function filtrarPorCampos(QueryInterface $consulta): void
     {
@@ -227,6 +233,10 @@ class EventosModel extends ModeloDeLista
                 ->where($db->quoteName('a.registro_id') . ' = :registro')
                 ->bind(':contexto', $contexto)
                 ->bind(':registro', $registro, ParameterType::INTEGER);
+        }
+
+        if ($this->getState('filter.historico')) {
+            $consulta->whereNotIn($db->quoteName('a.acao'), self::FORA_DO_HISTORICO, ParameterType::STRING);
         }
     }
 

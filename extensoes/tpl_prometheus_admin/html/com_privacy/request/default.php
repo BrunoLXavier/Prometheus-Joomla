@@ -15,6 +15,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\Component\Actionlogs\Administrator\Helper\ActionlogsHelper;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosService;
 
 /** @var \Joomla\Component\Privacy\Administrator\View\Request\HtmlView $this */
@@ -66,11 +67,7 @@ if ($this->item->request_type === 'remove' && \in_array((int) $this->item->statu
 
                         <dt><?php echo Text::_('COM_PRIVACY_FIELD_REQUESTED_AT_LABEL'); ?>:</dt>
                         <dd>
-                            <?php echo HTMLHelper::_(
-                                'date',
-                                $this->item->requested_at,
-                                Text::_('DATE_FORMAT_LC6')
-                            ); ?>
+                            <?php echo DataNaTela::comHora($this->item->requested_at); ?>
                         </dd>
                     </dl>
                 </div>
@@ -120,11 +117,7 @@ if ($this->item->request_type === 'remove' && \in_array((int) $this->item->statu
                                             <?php echo ActionlogsHelper::getHumanReadableLogMessage($item); ?>
                                         </th>
                                         <td>
-                                            <?php echo HTMLHelper::_(
-                                                'date',
-                                                $item->log_date,
-                                                Text::_('DATE_FORMAT_LC6')
-                                            ); ?>
+                                            <?php echo DataNaTela::comHora($item->log_date); ?>
                                         </td>
                                         <td>
                                             <?php echo $item->name; ?>

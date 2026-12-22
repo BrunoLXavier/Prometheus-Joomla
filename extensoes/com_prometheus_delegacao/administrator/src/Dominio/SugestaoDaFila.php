@@ -9,6 +9,9 @@ namespace Prometheus\Component\Delegacao\Administrator\Dominio;
  */
 final class SugestaoDaFila
 {
+    /** O responsável pela execução já aceita: fica na fila, mas não é sugerido (decisão 7B); 0 sem ele. */
+    private int $atual = 0;
+
     /**
      * @param   list<Candidato>     $candidatos  Na ordem da fila.
      * @param   array<int, string>  $nomes       Colaborador => nome, para as telas.
@@ -51,10 +54,22 @@ final class SugestaoDaFila
         );
     }
 
+    /**
+     * Na execução já aceita (RN-35, decisão 7B): a sugestão pula o responsável atual, que não se escolhe de novo
+     * (decisão 4B), e cai no primeiro da fila pela regra de sempre; trocar para o sugerido não pede justificativa.
+     */
+    public function semSugerir(int $responsavelAtual): self
+    {
+        $copia        = clone $this;
+        $copia->atual = $responsavelAtual;
+
+        return $copia;
+    }
+
     public function sugerido(): ?Candidato
     {
         foreach ($this->candidatos as $candidato) {
-            if (!$candidato->cheio($this->limite)) {
+            if ($candidato->colaboradorId !== $this->atual && !$candidato->cheio($this->limite)) {
                 return $candidato;
             }
         }

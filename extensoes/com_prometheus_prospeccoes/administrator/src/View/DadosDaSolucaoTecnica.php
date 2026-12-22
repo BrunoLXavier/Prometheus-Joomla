@@ -3,8 +3,8 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\View;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
@@ -79,7 +79,7 @@ final class DadosDaSolucaoTecnica
                 'COM_PROMETHEUS_PROSPECCOES_DINHEIRO_COM_COTACAO',
                 $texto,
                 NumeroNoIdioma::paraTela($partes['cotacao'], 0),
-                HTMLHelper::_('date', $partes['data_cotacao'], Text::_('DATE_FORMAT_LC4'), null)
+                DataNaTela::paraTela((string) $partes['data_cotacao'])
             );
         }
 

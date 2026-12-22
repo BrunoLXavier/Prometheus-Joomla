@@ -101,7 +101,8 @@ final class CasosDoComponente
             new TrilhaDaDelegacao(
                 new AuditoriaJoomla($this->db, $this->relogio),
                 new TransacaoJoomla($this->db),
-                Contexto::DELEGACAO_DELEGACAO
+                Contexto::DELEGACAO_DELEGACAO,
+                Contexto::PROSPECCOES_PROSPECCAO
             ),
             new AvisosPorEmail($this->db)
         );

@@ -58,6 +58,20 @@ final class CamposDoFormulario
     }
 
     /**
+     * @return  \SimpleXMLElement|null  O primeiro campo com o nome no formulário do contexto; null se não há.
+     */
+    public static function campo(string $contexto, string $nome): ?\SimpleXMLElement
+    {
+        $xml = self::formulario($contexto);
+
+        if ($xml === false || !preg_match('/^[a-z0-9_]+$/', $nome)) {
+            return null;
+        }
+
+        return ($xml->xpath('//field[@name="' . $nome . '"]') ?: [null])[0];
+    }
+
+    /**
      * O componente dono do contexto, se for do Prometheus (com_prometheus_<capacidade>); senão null.
      */
     public static function componente(string $contexto): ?string

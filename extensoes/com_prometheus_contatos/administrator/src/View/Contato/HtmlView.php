@@ -5,7 +5,6 @@ namespace Prometheus\Component\Contatos\Administrator\View\Contato;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ContentHelper;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\Toolbar;
@@ -13,6 +12,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\FichaSoLeitura;
 use Prometheus\Biblioteca\Joomla\Mvc\PermissaoComMotivo;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
@@ -132,7 +132,7 @@ class HtmlView extends BaseHtmlView
     {
         return Text::sprintf(
             'COM_PROMETHEUS_CONTATOS_INATIVO_DESDE',
-            HTMLHelper::_('date', $this->item->modified, Text::_('DATE_FORMAT_LC4')),
+            DataNaTela::diaDoInstante($this->item->modified),
             $this->escape($this->nomeDoUsuario((int) $this->item->modified_by) ?? Text::_('JUNDEFINED')),
             $this->escape((string) $this->item->motivo_inativacao)
         );

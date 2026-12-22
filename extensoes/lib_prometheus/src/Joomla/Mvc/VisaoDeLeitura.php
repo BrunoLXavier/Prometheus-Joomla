@@ -69,6 +69,7 @@ abstract class VisaoDeLeitura extends HtmlView
         $formulario = $modelo->getForm(['id' => $id], false);
         $formulario->bind($item);
         FichaSoLeitura::travar($formulario);
+        $this->ajustarFormulario($formulario);
         $this->form = $formulario;
         $this->item = $item;
 
@@ -91,10 +92,25 @@ abstract class VisaoDeLeitura extends HtmlView
         $ativos->useScript('lib_prometheus.relacao');
     }
 
+    /**
+     * O nome que dá o título da consulta como página; a ficha que não tem um campo com o nome o monta aqui.
+     */
+    protected function nomeDoRegistro(\stdClass $item): string
+    {
+        return trim((string) ($item->{static::CAMPO_DO_NOME} ?? ''));
+    }
+
+    /**
+     * Para a ficha que mostra na consulta menos do que na edição (o código que só o cadastro usa).
+     */
+    protected function ajustarFormulario(Form $formulario): void
+    {
+    }
+
     private function barraDaPagina(\stdClass $item): void
     {
         Idioma::carregar();
-        $nome = trim((string) ($item->{static::CAMPO_DO_NOME} ?? ''));
+        $nome = $this->nomeDoRegistro($item);
         $titulo = $nome === ''
             ? Text::_('LIB_PROMETHEUS_CONSULTA')
             : Text::sprintf('LIB_PROMETHEUS_CONSULTA_DE', $this->escape($nome));

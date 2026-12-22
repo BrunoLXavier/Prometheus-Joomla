@@ -98,7 +98,7 @@ final class CasosDoComponente
 
     public function trocarLider(): TrocarLider
     {
-        return new TrocarLider($this->portas(), $this->bloqueio());
+        return new TrocarLider($this->portas(), $this->bloqueio(), new PessoasAtivasJoomla());
     }
 
     public function avaliarTemperatura(): AvaliarTemperatura

@@ -4,9 +4,9 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 
@@ -16,7 +16,6 @@ use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
  *
  * @var array{itens: list<\stdClass>, total: int} $displayData
  */
-$formato = Text::_('DATE_FORMAT_LC5');
 ?>
 <?php if ($displayData['itens'] === []) : ?>
     <div class="alert alert-info"><?php echo Text::_('COM_PROMETHEUS_AUDITORIA_SEM_EVENTOS'); ?></div>
@@ -37,7 +36,7 @@ $formato = Text::_('DATE_FORMAT_LC5');
             <tr class="d-block d-md-table-row">
                 <th scope="row" class="d-block d-md-table-cell">
                     <a href="<?php echo Route::_($detalhe); ?>">
-                        <?php echo HTMLHelper::_('date', $item->criado, $formato); ?>
+                        <?php echo DataNaTela::comHora($item->criado); ?>
                     </a>
                 </th>
                 <td class="d-block d-md-table-cell text-break">

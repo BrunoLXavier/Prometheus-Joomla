@@ -6,9 +6,10 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Valor\Situacao;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -22,6 +23,8 @@ use Prometheus\Biblioteca\Valor\Situacao;
 class ParametroModel extends FichaDasRegras
 {
     protected const string FORMULARIO = 'parametro';
+
+    private const LAYOUTS = JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts';
 
     /**
      * Tipo do parâmetro (TipoDoParametro) => chave do nome do tipo e chave da ajuda, que diz o formato do valor.
@@ -37,6 +40,7 @@ class ParametroModel extends FichaDasRegras
         'por_codigo' => ['COM_PROMETHEUS_REGRAS_TIPO_POR_CODIGO', 'COM_PROMETHEUS_REGRAS_TIPO_POR_CODIGO_DESC'],
         'url_https' => ['COM_PROMETHEUS_REGRAS_TIPO_URL_HTTPS', 'COM_PROMETHEUS_REGRAS_TIPO_URL_HTTPS_DESC'],
         'limitado' => ['COM_PROMETHEUS_REGRAS_TIPO_LIMITADO', 'COM_PROMETHEUS_REGRAS_TIPO_LIMITADO_DESC'],
+        'positivo' => ['COM_PROMETHEUS_REGRAS_TIPO_POSITIVO', 'COM_PROMETHEUS_REGRAS_TIPO_POSITIVO_DESC'],
     ];
 
     /**
@@ -87,10 +91,11 @@ class ParametroModel extends FichaDasRegras
     /**
      * @param   list<object>  $vigencias  As do parâmetro (vigencias()).
      * @param   string        $agora      Agora, em UTC, no formato do banco.
+     * @param   array{tipo: string, moeda: string|null}  $tipo  Do parâmetro: o valor sai como na tabela (layout valor).
      *
      * @return  Form|null  O formulário de cancelar, com as vigências que ainda não começaram; null se não há.
      */
-    public function formularioDoCancelamento(array $vigencias, string $agora): ?Form
+    public function formularioDoCancelamento(array $vigencias, string $agora, array $tipo): ?Form
     {
         $futuras = array_filter(
             $vigencias,
@@ -110,8 +115,12 @@ class ParametroModel extends FichaDasRegras
             if ($campo instanceof ListField) {
                 $texto = Text::sprintf(
                     'COM_PROMETHEUS_REGRAS_OPCAO_VIGENCIA',
-                    HTMLHelper::_('date', $vigencia->inicio, Text::_('DATE_FORMAT_LC4')),
-                    $vigencia->valor
+                    DataNaTela::diaDoInstante($vigencia->inicio),
+                    html_entity_decode(
+                        LayoutHelper::render('valor', ['valor' => (string) $vigencia->valor] + $tipo, self::LAYOUTS),
+                        ENT_QUOTES,
+                        'UTF-8'
+                    )
                 );
                 $campo->addOption($texto, ['value' => (string) $vigencia->id]);
             }

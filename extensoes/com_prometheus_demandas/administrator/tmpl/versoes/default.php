@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 
 /** @var \Prometheus\Component\Demandas\Administrator\View\Versoes\HtmlView $this */
 
@@ -95,7 +96,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 <?php echo Text::_('COM_PROMETHEUS_DEMANDAS_COLUNA_PUBLICADA'); ?>
                             </span>
                             <?php echo $item->publicada
-                                ? HTMLHelper::_('date', $item->publicada, Text::_('DATE_FORMAT_LC4'))
+                                ? DataNaTela::diaDoInstante($item->publicada)
                                 : '—'; ?>
                         </td>
                     </tr>

@@ -4,8 +4,8 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
@@ -31,10 +31,10 @@ $item  = $visao->item;
                 <dd><?php echo Text::_('COM_PROMETHEUS_CONFIGURACAO_PROTEGIDO_DESC'); ?></dd>
             <?php endif; ?>
             <dt><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_CRIADO_EM'); ?></dt>
-            <dd><?php echo HTMLHelper::_('date', $item->created, Text::_('DATE_FORMAT_LC5')); ?></dd>
+            <dd><?php echo DataNaTela::comHora($item->created); ?></dd>
             <?php if (!empty($item->modified)) : ?>
                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_ALTERADO_EM'); ?></dt>
-                <dd><?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC5')); ?></dd>
+                <dd><?php echo DataNaTela::comHora($item->modified); ?></dd>
             <?php endif; ?>
             <?php if ($visao->usos !== []) : ?>
                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_CONFIGURACAO_USADO_EM'); ?></dt>

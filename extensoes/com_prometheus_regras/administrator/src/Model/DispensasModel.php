@@ -2,11 +2,13 @@
 
 namespace Prometheus\Component\Regras\Administrator\Model;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Form\Form;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
 
@@ -71,7 +73,7 @@ class DispensasModel extends ModeloDeLista
     }
 
     /**
-     * @return  array<int, string>  Requisito => "código · transição", dos que têm dispensa.
+     * @return  array<int, string>  Requisito => "nome · transição", dos que têm dispensa.
      */
     public function requisitosDispensados(): array
     {
@@ -79,7 +81,9 @@ class DispensasModel extends ModeloDeLista
         $transicoes = $this->transicoes();
         $linhas     = $db->setQuery(
             $db->createQuery()
-                ->select('DISTINCT ' . implode(', ', $db->quoteName(['r.id', 'r.codigo', 'r.transicao_id'])))
+                ->select('DISTINCT ' . implode(', ', $db->quoteName(
+                    ['r.id', 'r.codigo', 'r.componente', 'r.transicao_id']
+                )))
                 ->from($db->quoteName(self::TABELA, 'a'))
                 ->join('INNER', $db->quoteName('#__prometheus_regras_requisito_transicao', 'r'), $db->quoteName('r.id')
                     . ' = ' . $db->quoteName('a.requisito_id'))
@@ -141,7 +145,7 @@ class DispensasModel extends ModeloDeLista
         $consulta = $db->createQuery()
             ->select($db->quoteName(['a.id', 'a.contexto', 'a.registro_id', 'a.requisito_id', 'a.motivo']))
             ->select($db->quoteName(['a.situacao', 'a.concedida_por', 'a.concedida_em', 'a.encerrada_em']))
-            ->select($db->quoteName(['a.motivo_encerramento', 'r.codigo', 'r.transicao_id']))
+            ->select($db->quoteName(['a.motivo_encerramento', 'r.codigo', 'r.componente', 'r.transicao_id']))
             ->select($db->quoteName(['q.name', 'e.name'], ['quem', 'quem_encerrou']))
             ->from($db->quoteName(self::TABELA, 'a'))
             ->join('INNER', $db->quoteName('#__prometheus_regras_requisito_transicao', 'r'), $db->quoteName('r.id')
@@ -211,6 +215,34 @@ class DispensasModel extends ModeloDeLista
             $consulta->bind(':busca' . $i, $termo);
         }
 
-        $consulta->where('(' . implode(' OR ', $partes) . ')');
+        $consulta->where('(' . implode(' OR ', [...$partes, ...$this->registrosDaBusca($busca)]) . ')');
+    }
+
+    /**
+     * O registro dispensado pelo rótulo que a lista mostra (a identificação da prospecção): quem o guarda acha os
+     * números pelo texto (BuscaDeRelacao), em cada contexto que tem dispensa.
+     *
+     * @return  list<string>  Uma condição por contexto com achados.
+     */
+    private function registrosDaBusca(string $busca): array
+    {
+        $db       = $this->getDatabase();
+        $contexto = $db->setQuery(
+            $db->createQuery()->select('DISTINCT ' . $db->quoteName('contexto'))->from($db->quoteName(self::TABELA))
+        )->loadColumn();
+        $partes   = [];
+
+        foreach ($contexto as $um) {
+            [$opcao, $entidade] = explode('.', (string) $um, 2) + ['', ''];
+            $ids                = ComponentHelper::isEnabled($opcao)
+                ? array_map('intval', Fontes::daBusca($opcao)?->registrosDaBusca($entidade, $busca) ?? []) : [];
+
+            if ($ids !== []) {
+                $partes[] = '(' . $db->quoteName('a.contexto') . ' = ' . $db->quote((string) $um) . ' AND '
+                    . $db->quoteName('a.registro_id') . ' IN (' . implode(',', $ids) . '))';
+            }
+        }
+
+        return $partes;
     }
 }

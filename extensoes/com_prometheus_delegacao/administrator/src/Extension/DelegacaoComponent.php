@@ -115,11 +115,13 @@ class DelegacaoComponent extends MVCComponent implements
             if ($codigo === self::LIDER_COM_DELEGACAO_ACEITA) {
                 $event->addResult((new RequisitoDaTransicao(
                     $codigo,
-                    Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER'),
+                    Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_COM_DELEGACAO_ACEITA'),
                     $cumprido,
                     $delegar
-                ))->comDica(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_DICA'))
-                    ->comExplicacao(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_EXPLICACAO')));
+                ))->comDica(Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_COM_DELEGACAO_ACEITA_DICA'))
+                    ->comExplicacao(
+                        Text::_('COM_PROMETHEUS_DELEGACAO_REQUISITO_LIDER_COM_DELEGACAO_ACEITA_EXPLICACAO')
+                    ));
             }
         }
     }

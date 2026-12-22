@@ -5,9 +5,9 @@
 // phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
 use Prometheus\Component\Empresas\Administrator\View\Rotulos;
@@ -52,7 +52,7 @@ $abre   = Factory::getApplication()->getIdentity()->authorise('core.manage', Emp
                     <span class="d-md-none fw-bold">
                         <?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_LABEL'); ?>
                     </span>
-                    <?php echo HTMLHelper::_('date', $contrato->data, Text::_('DATE_FORMAT_LC4'), null); ?>
+                    <?php echo DataNaTela::paraTela((string) $contrato->data); ?>
                 </td>
                 <td class="d-block d-md-table-cell">
                     <span class="d-md-none fw-bold">

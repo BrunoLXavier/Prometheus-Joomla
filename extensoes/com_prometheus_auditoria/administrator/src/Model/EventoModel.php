@@ -3,14 +3,15 @@
 namespace Prometheus\Component\Auditoria\Administrator\Model;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Config\CamposDoFormulario;
 use Prometheus\Biblioteca\Joomla\Idioma;
+use Prometheus\Biblioteca\Joomla\Tela\ValorDoCampo;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -19,7 +20,7 @@ use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 
 /**
  * Um evento da trilha e a tabela campo a campo com antes e depois (RD-12). O campo da RN-51 aparece mascarado mesmo
- * que tenha sido gravado inteiro. Os valores saem como texto; a tela os escapa.
+ * que tenha sido gravado inteiro. Os valores saem como a ficha os mostra (ValorDoCampo), em texto; a tela os escapa.
  */
 class EventoModel extends BaseDatabaseModel
 {
@@ -77,8 +78,8 @@ class EventoModel extends BaseDatabaseModel
             $campo    = (string) $campo;
             $linhas[] = [
                 'campo'  => $this->rotulo($campo, $rotulos, $evento->acao),
-                'antes'  => $this->valor($campo, $antes, $sensiveis, $evento->acao),
-                'depois' => $this->valor($campo, $depois, $sensiveis, $evento->acao),
+                'antes'  => $this->valor($campo, $antes, $sensiveis, $evento),
+                'depois' => $this->valor($campo, $depois, $sensiveis, $evento),
             ];
         }
 
@@ -119,11 +120,11 @@ class EventoModel extends BaseDatabaseModel
      * @param   array<string, mixed>  $valores    Antes ou depois.
      * @param   array<string, string> $sensiveis  Campo => máscara.
      */
-    private function valor(string $campo, array $valores, array $sensiveis, string $acao): string
+    private function valor(string $campo, array $valores, array $sensiveis, \stdClass $evento): string
     {
         $valor = $valores[$campo] ?? null;
 
-        $ehRegra = $acao === AcaoAuditada::PERMISSAO && str_contains($campo, '/');
+        $ehRegra = $evento->acao === AcaoAuditada::PERMISSAO && str_contains($campo, '/');
 
         return match (true) {
             $valor === null, $valor === ''      => Text::_('COM_PROMETHEUS_AUDITORIA_VAZIO'),
@@ -133,8 +134,8 @@ class EventoModel extends BaseDatabaseModel
             $valor === EventoDeAuditoria::MASCARA => Text::_('COM_PROMETHEUS_AUDITORIA_MASCARADO'),
             $ehRegra                             => Text::_($valor === 1 ? 'JLIB_RULES_ALLOWED' : 'JLIB_RULES_DENIED'),
             \in_array($campo, self::USUARIOS, true) => $this->usuario((int) $valor),
-            \in_array($campo, self::DATAS, true) => HTMLHelper::_('date', (string) $valor, Text::_('DATE_FORMAT_LC6')),
-            \is_scalar($valor) => (string) $valor,
+            \in_array($campo, self::DATAS, true) => DataNaTela::comHora($valor),
+            \is_scalar($valor) => ValorDoCampo::texto($evento->contexto, $campo, $valor) ?? (string) $valor,
             default => (string) json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
         };
     }

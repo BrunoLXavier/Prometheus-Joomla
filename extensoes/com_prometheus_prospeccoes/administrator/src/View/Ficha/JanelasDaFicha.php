@@ -119,6 +119,31 @@ trait JanelasDaFicha
     {
         $this->dados  = DadosDaProspeccao::de($this->item, $this->prospeccao);
         $this->secoes = $secoes;
+
+        if (\in_array('qualificacao', $secoes, true)) {
+            array_unshift($this->dados['qualificacao'], $this->respostaDoQuestionario());
+        }
+    }
+
+    /**
+     * A versão do questionário e quem respondeu (RF-DEM-014), como as Demandas a dão pela aba delas, já escapada.
+     *
+     * @return  array{0: string, 1: string}
+     */
+    private function respostaDoQuestionario(): array
+    {
+        $codigo = 'questionario_respondido';
+
+        foreach ($this->abasDasOutrasExtensoes((int) $this->item->id) as $aba) {
+            if (isset($aba->feitos[$codigo])) {
+                return ['COM_PROMETHEUS_PROSPECCOES_CAMPO_QUESTIONARIO_LABEL', $aba->feitos[$codigo]];
+            }
+        }
+
+        return [
+            'COM_PROMETHEUS_PROSPECCOES_CAMPO_QUESTIONARIO_LABEL',
+            Text::_('COM_PROMETHEUS_PROSPECCOES_QUESTIONARIO_NAO_RESPONDIDO'),
+        ];
     }
 
     /**

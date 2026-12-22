@@ -15,23 +15,12 @@ use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
-use Prometheus\Biblioteca\Evento\CargaDoColaboradorEvent;
-use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
-use Prometheus\Biblioteca\Evento\DinheiroEmOutraMoedaEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
-use Prometheus\Biblioteca\Evento\OuveCargaDoColaborador;
-use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
-use Prometheus\Biblioteca\Evento\OuveDinheiroEmOutraMoeda;
-use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
 use Prometheus\Biblioteca\Evento\OuveQualificacaoGravada;
-use Prometheus\Biblioteca\Evento\OuveRegistroMudou;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
-use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
-use Prometheus\Biblioteca\Evento\ProspeccoesAceitasDaRaizEvent;
 use Prometheus\Biblioteca\Evento\QualificacaoGravadaEvent;
 use Prometheus\Biblioteca\Evento\RegistroMudouEvent;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
-use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\Joomla\Cotacao\BuscaDaPtax;
 use Prometheus\Biblioteca\Joomla\NomeDoComponente;
 use Prometheus\Biblioteca\Joomla\Saude\AvisoDeSaude;
@@ -59,16 +48,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     /** Categoria do log (administrator/logs/prometheus.php). */
     private const LOG = 'prometheus';
 
-    /** Evento de pergunta => a interface de quem responde e o método dela (repassarPergunta). */
-    private const PERGUNTAS = [
-        UsoDoValorEvent::NOME               => [OuveUsoDoValor::class, 'usoDoValor'],
-        DinheiroEmOutraMoedaEvent::NOME     => [OuveDinheiroEmOutraMoeda::class, 'dinheiroEmOutraMoeda'],
-        DependenciasDoRegistroEvent::NOME   => [OuveDependenciasDoRegistro::class, 'dependenciasDoRegistro'],
-        ProspeccoesAceitasDaRaizEvent::NOME => [OuveProspeccoesAceitasDaRaiz::class, 'prospeccoesAceitasDaRaiz'],
-        CargaDoColaboradorEvent::NOME       => [OuveCargaDoColaborador::class, 'cargaDoColaborador'],
-        RegistroMudouEvent::NOME            => [OuveRegistroMudou::class, 'registroMudou'],
-    ];
-
     /** Grupo e elemento dos plugins carregados em toda requisição (carregarPlugins). */
     private const CARREGADOS = [
         ['content', 'prometheusauditoria'],
@@ -91,7 +70,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
             'onTaskOptionsList'               => 'advertiseRoutines',
             'onExecuteTask'                   => 'standardRoutineHandler',
             'onPageCacheIsExcluded'           => 'foraDoCache',
-        ] + array_fill_keys(array_keys(self::PERGUNTAS), 'repassarPergunta');
+        ] + array_fill_keys(array_keys(PerguntasDaPonte::MAPA), 'repassarPergunta');
     }
 
     /**
@@ -171,7 +150,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
      */
     public function repassarPergunta(Event $event): void
     {
-        [$interface, $metodo] = self::PERGUNTAS[$event->getName()];
+        [$interface, $metodo] = PerguntasDaPonte::MAPA[$event->getName()];
         $falhou               = $event instanceof RegistroMudouEvent ? static fn () => null : $this->recusar(...);
 
         foreach ($this->componentesQue($interface, $falhou) as $componente) {
