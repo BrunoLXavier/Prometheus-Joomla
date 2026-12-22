@@ -5,7 +5,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>ISI SVP</copyright>
     <license>Proprietária</license>
-    <version>1.2.2</version>
+    <version>1.3.0</version>
     <description>COM_PROMETHEUS_CONTATOS_XML_DESCRIPTION</description>
     <namespace path="src">Prometheus\Component\Contatos</namespace>
 
@@ -25,6 +25,15 @@
         <filename>joomla.asset.json</filename>
         <folder>js</folder>
     </media>
+
+    <!-- Só a página pública que confirma o pedido de privacidade sem conta (RS-21), aonde o plg_system_prometheusficha
+         leva o visitante que abre o link do e-mail do com_privacy. -->
+    <files folder="site">
+        <folder>forms</folder>
+        <folder>language</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+    </files>
 
     <administration>
         <!-- Sem submenu: o menu "Prometheus" (preset da Configuração) leva às telas. -->

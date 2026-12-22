@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Confirmação do pedido de privacidade sem conta (RS-21): o e-mail para o qual o pedido foi aberto e o código que o
+     e-mail do núcleo trouxe (o link já o preenche). O controlador limita os dois de novo, sem confiar no formulário. -->
+<form>
+    <fieldset name="confirmar">
+        <field
+            name="email"
+            type="email"
+            label="COM_PROMETHEUS_CONTATOS_CONFIRMAR_EMAIL_LABEL"
+            description="COM_PROMETHEUS_CONTATOS_CONFIRMAR_EMAIL_LABEL_DICA"
+            required="true"
+            maxlength="100"
+            validate="email"
+            filter="string"
+            autocomplete="email"
+        />
+        <field
+            name="codigo"
+            type="text"
+            label="COM_PROMETHEUS_CONTATOS_CONFIRMAR_CODIGO_LABEL"
+            description="COM_PROMETHEUS_CONTATOS_CONFIRMAR_CODIGO_LABEL_DICA"
+            required="true"
+            maxlength="64"
+            filter="alnum"
+            autocomplete="off"
+        />
+    </fieldset>
+</form>
