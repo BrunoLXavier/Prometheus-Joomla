@@ -63,7 +63,7 @@ No Prometheus:
 - Nada de alterar o núcleo do Joomla: o que faltar entra por extensão, override de template ou plugin.
 - Cada tarefa do plano roda em contexto novo (subagente ou conversa nova) e vira um PR pequeno.
 - Achado da homologação só é marcado resolvido com o ok escrito do Bruno, depois que ele confirma a correção.
-- Cada pacote atualiza o roteiro de regressão (`docs/verificacao/regressao.md`) no mesmo PR que muda o comportamento, e o agente o roda com Playwright na conferência e na instalação da AL_XAVIER, com o relatório por ID de passo (ADR 0022).
+- Cada pacote atualiza o roteiro de regressão (`docs/verificacao/regressao.md`) no mesmo PR que muda o comportamento, e o agente o roda com Playwright, com o pt-BR oficial, na conferência e na instalação da AL_XAVIER, com o relatório por ID de passo (ADR 0022); ao Bruno vão só os passos que falharam e as decisões.
 
 ## 5. Escopo
 
@@ -127,7 +127,7 @@ Antes de dizer "pronto": rode lint, tipos, build, os testes existentes e os chec
 - **Integração:** PHPUnit com MariaDB (serviço do runner): adaptadores, tabelas, semente e instalação do pacote num Joomla limpo. Roda no CI.
 - **Tela:** Cypress com `joomla-cypress` só nos fluxos sensíveis (filtro da RN-18, portal, ACL). Roda na AL_XAVIER, na instalação de cada entrega.
 - O teste vem num PR próprio, depois do PR do comportamento.
-- **Regressão pela tela:** cada pacote atualiza o roteiro de regressão (`docs/verificacao/regressao.md`) e o agente o roda com Playwright, com o pt-BR oficial; ao Bruno vão só os passos que falharam e as decisões.
+- **Regressão pela tela:** o roteiro de regressão, pelo agente com Playwright (seção 4).
 
 ## 10. Git, PR e integração contínua
 

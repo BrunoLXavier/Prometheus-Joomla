@@ -4,7 +4,7 @@ Data: 22/12/2026. Tarefa 3.48. Joomla 6.2.2 descartável na nuvem (`joomla:6.2-p
 
 O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR oficial 6.0.3 (seção 15 do `AGENTS.md`): as frases do núcleo saem em inglês, e isso não conta como falha. O texto do pacote oficial se confere na instalação da AL_XAVIER.
 
-**Totais (233 passos), depois das rodadas de correção 3.48b a 3.48e:** 204 passaram, 20 passaram com ressalva, 2 falharam (SES-02, PEN-226, e ACT-01), 4 simulados e 3 não se aplicam no descartável. Antes delas: 196, 27, 2, 5 e 3.
+**Totais (233 passos), depois das rodadas de correção 3.48b a 3.48e:** 204 passaram, 20 passaram com ressalva, 2 falharam (SES-02, com a PEN-226, e ACT-01), 4 simulados e 3 não se aplicam no descartável. Antes delas: 196, 27, 2, 5 e 3.
 
 ## Conferência da atualização 1.3.2 → 1.3.3
 
