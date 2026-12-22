@@ -17,10 +17,14 @@ use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 
 /**
  * A anonimização apaga do contato o motivo da inativação, mas a trilha o guarda: no Histórico do contato anonimizado,
- * esse motivo só aparece ao Administrador (RD-04).
+ * na aba e no detalhe do evento, esse motivo só aparece a quem consulta a trilha (que o vê nela de todo jeito) e ao
+ * Administrador (RD-04).
  */
 final class MotivoNoHistorico
 {
+    /** @var array<int, bool> Contato => se foi anonimizado, uma consulta por contato em cada requisição. */
+    private static array $anonimizados = [];
+
     /** Administrador do Prometheus, pela Configuração (PerfilAdministrador); sem ela, ninguém é. */
     private static function ehAdministrador(User $usuario): bool
     {
@@ -32,10 +36,16 @@ final class MotivoNoHistorico
     public static function esconde(\stdClass $evento, User $usuario): bool
     {
         return $evento->contexto === Contexto::CONTATOS_CONTATO && $evento->acao === AcaoAuditada::INATIVACAO
-            && self::anonimizado((int) $evento->registro_id) && !self::ehAdministrador($usuario);
+            && !LeituraDoHistorico::consultaATrilha($usuario) && !self::ehAdministrador($usuario)
+            && self::anonimizado((int) $evento->registro_id);
     }
 
     private static function anonimizado(int $id): bool
+    {
+        return self::$anonimizados[$id] ??= self::contarAnonimizacoes($id) > 0;
+    }
+
+    private static function contarAnonimizacoes(int $id): int
     {
         $db       = Factory::getContainer()->get(DatabaseInterface::class);
         $contexto = Contexto::CONTATOS_CONTATO;
@@ -51,6 +61,6 @@ final class MotivoNoHistorico
                 ->bind(':contexto', $contexto)
                 ->bind(':id', $id, ParameterType::INTEGER)
                 ->bind(':acao', $acao)
-        )->loadResult() > 0;
+        )->loadResult();
     }
 }

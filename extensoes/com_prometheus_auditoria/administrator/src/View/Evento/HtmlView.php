@@ -52,7 +52,7 @@ class HtmlView extends BaseHtmlView
 
         $usuario = $this->getCurrentUser();
 
-        if (!LeituraDoHistorico::consultaATrilha($usuario) && MotivoNoHistorico::esconde($evento, $usuario)) {
+        if (MotivoNoHistorico::esconde($evento, $usuario)) {
             $evento->motivo = '';
         }
 
