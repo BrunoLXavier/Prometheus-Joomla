@@ -1,6 +1,6 @@
 # Roteiro de regressão no Joomla descartável — pacote 1.3.3, com o pt-BR emulado
 
-Data: 22/12/2026. Tarefa 3.48. Joomla 6.2.2 descartável na nuvem (`joomla:6.2-php8.4-apache`, MariaDB 11.8, Mailpit), contas `.teste` e dados fictícios (`exemplo.invalid`). Pacote `pkg_prometheus-1.3.3.zip`, SHA-256 `5bc5eaacb4a9a34f5ba1b0f82ded64f5bcd778ccbc00561b2564b4038f5021c5` (com as correções da 3.48b à 3.48e; antes, `0abc8fb4…` na primeira rodada, `1ed32841…` na 3.48b, `6ead1cab…` na 3.48c e `eae355d5…` na 3.48d), instalado por atualização sobre o 1.3.2 (SHA-256 `65f8487d…`). Roteiro: `docs/verificacao/regressao.md`. Capturas fora do repositório.
+Data: 22/12/2026. Tarefa 3.48. Joomla 6.2.2 descartável na nuvem (`joomla:6.2-php8.4-apache`, MariaDB 11.8, Mailpit), contas `.teste` e dados fictícios (`exemplo.invalid`). Pacote `pkg_prometheus-1.3.3.zip`, SHA-256 `4d675748a2775abd889b4c15845f62d2b64f0748b3c945ab1be9bb0e91bca0e7` (com as correções da 3.48b à 3.48e e as da revisão final; antes, `0abc8fb4…` na primeira rodada, `1ed32841…` na 3.48b, `6ead1cab…` na 3.48c, `eae355d5…` na 3.48d e `5bc5eaac…` na 3.48e), instalado por atualização sobre o 1.3.2 (SHA-256 `65f8487d…`). Roteiro: `docs/verificacao/regressao.md`. Capturas fora do repositório.
 
 O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR oficial 6.0.3 (seção 15 do `AGENTS.md`): as frases do núcleo saem em inglês, e isso não conta como falha. O texto do pacote oficial se confere na instalação da AL_XAVIER.
 
@@ -429,6 +429,12 @@ Corrigido nas rodadas 3.48c a 3.48e:
     - um usuário interno de um grupo de conferência, com `core.manage` negado nas Prospecções, recebe 403 no evento da prospecção, na aba Histórico pela URL direta, na exclusão, na permissão e na trilha geral, e abre o evento da empresa;
     - Coordenação, que consulta a trilha geral pelo perfil, abre o evento de permissão, o da cotação e o do colaborador inativo pela trilha (comportamento mantido);
     - contato inativado com motivo e com a anonimização simulada na trilha (o evento `anonimizacao` gravado pelo banco): o motivo não aparece na aba Histórico da ficha ao lider1 nem à Coordenação; aparece ao Administrador. No detalhe do evento aberto pela trilha geral, a Coordenação o vê, porque consulta a trilha (mantido).
+
+Corrigido na revisão final (conferido com Playwright num descartável novo, instalação limpa):
+
+- `privacidade.tentativas` e `privacidade.tentativas_minutos` são do tipo "Inteiro positivo": a vigência com 0 é recusada ("Número inteiro, de 1 em diante."), e a com 3 grava.
+- O motivo da inativação do contato anonimizado segue a mesma regra na aba Histórico e no detalhe do evento: aparece à Coordenação e ao Administrador, que consultam a trilha, e não ao lider1 (nem à Coordenação com a trilha negada só no descartável).
+- O limite de tentativas da confirmação conta o IPv6 pelo prefixo /64 (o IPv4 continua inteiro); conferido só pela função, porque o descartável não recebe pedidos por IPv6.
 
 Achados que ficam abertos:
 
