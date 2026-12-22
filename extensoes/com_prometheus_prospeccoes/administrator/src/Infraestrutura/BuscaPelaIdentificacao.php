@@ -15,6 +15,7 @@ use Joomla\Database\DatabaseInterface;
 final class BuscaPelaIdentificacao
 {
     /** Quantas prospecções o número e o ano podem trazer para conferir a identificação. */
+    // O corte porque cada candidata monta a identificação no PHP e vai num IN: "1" sozinho casaria com quase todas.
     private const CANDIDATAS = 200;
 
     public function __construct(
