@@ -93,10 +93,23 @@ final class AvaliarTemperatura
 
         if (self::mudou($antes, $depois)) {
             $this->portas->trilha->auditoria->registrar(
-                (new EventoDeAuditoria($this->portas->trilha->contexto, $id, AcaoAuditada::ALTERACAO, $usuarioId))
+                (new EventoDeAuditoria($this->portas->trilha->contexto, $id, self::acao($antes, $depois), $usuarioId))
                     ->comValores($antes, $depois)
             );
         }
+    }
+
+    /**
+     * A mudança da temperatura vai ao Histórico da ficha, com a de antes e a de depois; o recálculo que muda só os
+     * pontos fica só na trilha (decisão 4B).
+     *
+     * @param   array{temperatura: string|null, temperatura_pontos: string|null}  $antes   Como estava.
+     * @param   array{temperatura: string|null, temperatura_pontos: string|null}  $depois  Como ficou.
+     */
+    private static function acao(array $antes, array $depois): string
+    {
+        return $antes['temperatura'] !== $depois['temperatura']
+            ? AcaoAuditada::MUDANCA_DE_TEMPERATURA : AcaoAuditada::RECALCULO_DA_TEMPERATURA;
     }
 
     /**

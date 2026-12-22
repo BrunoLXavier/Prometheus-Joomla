@@ -7,9 +7,11 @@ namespace Prometheus\Testes\Unidade\Prospeccoes;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
+use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\CriarProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\NovaProspeccao;
+use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Porta\NomesDosColaboradores;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\Qualificar;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrilhaDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\TrocarLider;
@@ -107,19 +109,22 @@ final class CadastroDaProspeccaoTest extends TestCase
         $this->cenario->vizinhos->colaboradoresAtivos = [31];
         $this->cenario->prospeccoes->lideres[self::ID] = 30;
 
-        (new TrocarLider($this->cenario->portasDaProspeccao, $this->cenario->portas->bloqueio))
-            ->executar(self::ID, 31, self::USUARIO);
+        $this->trocarLider()->executar(self::ID, 31, self::USUARIO);
 
         self::assertSame(31, $this->cenario->prospeccoes->lideres[self::ID]);
         $evento = $this->cenario->portas->auditoria->unico();
-        self::assertSame([['lider_id' => 30], ['lider_id' => 31]], [$evento->antes(), $evento->depois()]);
+        self::assertSame(AcaoAuditada::DELEGACAO_DA_CONDUCAO, $evento->acao);
+        self::assertSame(
+            [['lider_id' => 30, 'pessoa' => 'Colaborador 30'], ['lider_id' => 31, 'pessoa' => 'Colaborador 31']],
+            [$evento->antes(), $evento->depois()]
+        );
     }
 
     #[Test]
     #[TestDox('RN-02: recusa Líder vazio, inativo, na prospecção encerrada ou inexistente')]
     public function recusaLider(): void
     {
-        $trocar = new TrocarLider($this->cenario->portasDaProspeccao, $this->cenario->portas->bloqueio);
+        $trocar = $this->trocarLider();
         $this->cenario->vizinhos->colaboradoresAtivos = [31];
         $this->cenario->portas->abrir(8, self::USUARIO);
 
@@ -143,5 +148,17 @@ final class CadastroDaProspeccaoTest extends TestCase
             new RelogioParado('2026-12-11'),
             ''
         );
+    }
+
+    private function trocarLider(): TrocarLider
+    {
+        $nomes = new class implements NomesDosColaboradores {
+            public function nome(int $colaboradorId): string
+            {
+                return 'Colaborador ' . $colaboradorId;
+            }
+        };
+
+        return new TrocarLider($this->cenario->portasDaProspeccao, $this->cenario->portas->bloqueio, $nomes);
     }
 }
