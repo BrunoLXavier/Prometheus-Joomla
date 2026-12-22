@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus: correções do pacote 1.3.3</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--cbg:light-dark(#f3f4f6,#0f1215);--cink:light-dark(#212529,#e9ecef);--cink2:light-dark(#505153,#aeb4bb);--cline:light-dark(#d6d9df,#2c333a);--cpan:light-dark(#fff,#171b20)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cbg);color:var(--cink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+.casca{max-width:1480px;margin:0 auto;padding:20px max(3vw,16px) 40px}
+.casca h1{font-size:24px;margin:0 0 4px}
+.casca .sub{color:var(--cink2);margin:0 0 16px;max-width:75ch}
+.esc{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--cpan);border:1px solid var(--cline);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.esc fieldset{border:0;margin:0;padding:0;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.esc legend{float:left;font-size:13px;color:var(--cink2);margin-right:6px}
+.seg{border:1px solid var(--cline);background:transparent;color:var(--cink);border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
+.seg[aria-pressed=true]{background:var(--cink);border-color:var(--cink);color:var(--cbg);font-weight:600}
+.telas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.nota{background:var(--cpan);border:1px solid var(--cline);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.nota .req{font-size:13px;color:var(--cink2)}
+.nota .txt{flex-basis:100%;font-size:13px;color:var(--cink2)}
+.palco{display:flex;justify-content:center;overflow-x:auto}
+.palco.pc .fr{width:100%;min-width:980px;min-height:600px}
+.palco.cel .fr{width:360px;min-height:700px;border-radius:22px;box-shadow:0 0 0 8px #2b2f33}
+
+.fr{--bg:#f3f4f6;--sf:#fff;--ink:#212529;--ink2:#505153;--line:#e2e4e9;--acc:#00abe5;--onacc:#212529;--link:#00729a;--erbg:#fbe3e1;--erink:#9b1c14;--avbg:#fff4d6;--avink:#6b4a00;--okbg:#e2f3e8;--ok:#1e7a46;
+  background:var(--bg);color:var(--ink);font:14px/1.5 Figtree,system-ui,sans-serif;border:1px solid var(--line);overflow:hidden}
+.fr.escuro{--bg:#111417;--sf:#1a1f24;--ink:#e9ecef;--ink2:#b4bac1;--line:#2c333a;--onacc:#0b1a20;--link:#5cc9f2;--erbg:#3d1916;--erink:#ffb4ab;--avbg:#3a2f12;--avink:#f3d58a;--okbg:#173322;--ok:#6fd49a}
+.fr .cab{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:56px;background:var(--sf);border-bottom:2px solid var(--acc);font-weight:600;flex-wrap:wrap}
+.fr .corpo{padding:20px}
+.fr .b{min-height:36px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font:inherit;cursor:pointer}
+.fr .b.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.fr .painel{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:24px;text-align:center;color:var(--ink2)}
+.fr .painel.erro{background:var(--erbg);color:var(--erink);border-color:transparent}
+.fr .painel.aviso{background:var(--avbg);color:var(--avink);border-color:transparent}
+.fr .esqueleto{height:14px;border-radius:4px;background:var(--line);margin:10px 0;animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.fr .esqueleto{animation:none}}
+.fr .cartao{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+.fr label{display:block;font-weight:600;margin:12px 0 4px}
+.fr .i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--link);color:#fff;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle;text-decoration:none}
+.fr input{width:100%;min-height:38px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--sf);color:var(--ink);font:inherit}
+.fr .comcal{display:flex;gap:6px}.fr .comcal input{flex:1}
+.fr .msg{border-radius:6px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px}
+.fr .msg.ok{background:var(--okbg);color:var(--ok)}.fr .msg.er{background:var(--erbg);color:var(--erink)}.fr .msg.av{background:var(--avbg);color:var(--avink)}
+.fr table{width:100%;border-collapse:collapse;background:var(--sf)}
+.fr th,.fr td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.fr th{font-size:13px;color:var(--ink2)}
+.fr .eti{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--line)}
+.fr .eti.s{background:var(--acc);color:var(--onacc)}
+.fr .novo{outline:2px dashed var(--acc);outline-offset:2px}
+.fr .pilula{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-weight:500;font-size:13px;background:var(--bg)}
+.fr .cal{border:1px solid var(--line);border-radius:8px;background:var(--sf);padding:8px;width:240px;margin-top:6px;font-size:13px}
+.fr .cal div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.fr .cal span{padding:4px 0;border-radius:4px}.fr .cal .h{background:var(--acc);color:var(--onacc);font-weight:700}
+.fr .site{background:var(--sf);border-bottom:1px solid var(--line);padding:14px 20px;font-weight:700}
+.fr .muted{color:var(--ink2);font-size:13px}
+.palco.cel .fr table, .palco.cel .fr thead{display:block}.palco.cel .fr thead{display:none}.palco.cel .fr tbody, .palco.cel .fr tr, .palco.cel .fr td{display:block}.palco.cel .fr tr{border-bottom:1px solid var(--line);padding:6px 0}.palco.cel .fr td{border:0;padding:2px 10px}
+</style>
+</head>
+<body>
+<div class="casca">
+  <h1>Prometheus: correções do pacote 1.3.3</h1>
+  <p class="sub">Alta fidelidade das telas que mudam no 1.3.3. O contorno tracejado marca o que mudou. Troque o aparelho, o tema e o estado.</p>
+  <div class="esc">
+    <fieldset><legend>Aparelho</legend><button class="seg" data-g="aparelho" data-v="pc">Computador</button><button class="seg" data-g="aparelho" data-v="cel">Celular 360 px</button></fieldset>
+    <fieldset><legend>Tema</legend><button class="seg" data-g="tema" data-v="claro">Claro</button><button class="seg" data-g="tema" data-v="escuro">Escuro</button></fieldset>
+    <fieldset><legend>Estado</legend><button class="seg" data-g="estado" data-v="normal">Normal</button><button class="seg" data-g="estado" data-v="vazio">Vazio</button><button class="seg" data-g="estado" data-v="erro">Erro</button><button class="seg" data-g="estado" data-v="carregando">Carregando</button><button class="seg" data-g="estado" data-v="sem-permissao">Sem permissão</button></fieldset>
+  </div>
+  <nav class="telas" id="abas"></nav>
+  <div class="nota"><span id="nota-tela"></span><span class="req" id="nota-req"></span><span class="txt" id="nota-txt"></span></div>
+  <div class="palco" id="palco"><div class="fr" id="fr"><div class="cab" id="fr-cab"></div><div class="corpo" id="fr-corpo"></div></div></div>
+</div>
+<script>
+const cal = () => '<div class="cal novo"><b>dezembro de 2026</b><div><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>' +
+  Array.from({length:31},(_,i)=>'<span'+(i===21?' class="h"':'')+'>'+(i+1)+'</span>').join('') + '</div><p style="margin:6px 0 0"><button class="b">Hoje</button> <button class="b">Limpar</button></p></div>';
+const TELAS = [
+  {id:'priv', nome:'Confirmar o pedido de privacidade (site)', req:'RS-21, RD-04 · decisão 3A',
+   txt:'Página pública do Prometheus no site, para o contato sem conta. Chega pelo link do e-mail do pedido, com o código preenchido. Todas as falhas dão a mesma mensagem (estado Erro). Estado Vazio: o limite de tentativas. Estado Sem permissão não existe: a página é pública.',
+   cab:() => 'Instituto SENAI de Inovação',
+   normal: () => '<div class="cartao novo" style="max-width:520px;margin:0 auto"><h2 style="margin:0 0 6px;font-size:20px">Confirmar o pedido de privacidade</h2><p class="muted">Para confirmar que o pedido é seu, informe o e-mail para o qual ele foi aberto. O código já veio do link do e-mail.</p><label>E-mail<a class="i" href="#" title="Pedidos de privacidade" aria-label="Pedidos de privacidade">i</a></label><input value="contato.um@exemplo.invalid"><label>Código<a class="i" href="#" title="Pedidos de privacidade" aria-label="Pedidos de privacidade">i</a></label><input value="9f3a1c…"><p class="muted">O código vale 24 horas a partir do envio do e-mail.</p><p><button class="b p" data-ir="privok">Confirmar o pedido</button></p></div>',
+   erro: () => '<div style="max-width:520px;margin:0 auto"><div class="msg er novo"><span>Não foi possível confirmar. Confira o e-mail e o código, ou peça um novo link a quem registrou o pedido.</span><span>×</span></div>' + TELAS[0].normal().replace('class="cartao novo" style="max-width:520px;margin:0 auto"','class="cartao"') + '</div>',
+   vazio: () => '<div style="max-width:520px;margin:0 auto"><div class="msg av novo"><span>Não foi possível confirmar. Confira o e-mail e o código, ou peça um novo link a quem registrou o pedido. Novas tentativas a partir das 10:45.</span><span>×</span></div><div class="cartao"><h2 style="margin:0 0 6px;font-size:20px">Confirmar o pedido de privacidade</h2><p class="muted">O botão volta às 10:45.</p><p><button class="b p" disabled>Confirmar o pedido</button></p></div></div>',
+   semPermissao: () => '<div class="painel">A página é pública: não há estado sem permissão. Quem está conectado com conta segue a página do próprio Joomla.</div>'},
+  {id:'privok', nome:'Pedido confirmado (site)', req:'RS-21, RD-04 · decisão 3A',
+   txt:'Depois da confirmação. O pedido fica como o Joomla o deixaria (confirmado), os administradores recebem o aviso do Joomla e a trilha registra.',
+   cab:() => 'Instituto SENAI de Inovação',
+   normal: () => '<div style="max-width:520px;margin:0 auto"><div class="msg ok novo"><span>Pedido confirmado. A equipe vai atendê-lo e responder por e-mail.</span><span>×</span></div><div class="cartao"><p style="margin:0">Você já pode fechar esta página.</p></div></div>',
+   vazio: () => '<div class="painel">Sem estado vazio: a página só aparece depois de uma confirmação.</div>',
+   semPermissao: () => '<div class="painel">A página é pública.</div>'},
+  {id:'data', nome:'Campo de data em pt-BR (Nova vigência)', req:'Regras de dados, PEN-224 · decisão 1A',
+   txt:'Vale para todo campo de data do Prometheus. Em pt-BR e es-ES, dd/mm/aaaa; em en-US, mm/dd/yyyy. O dia escolhido e o "Hoje" sempre gravam; a data gravada reabre igual. Estado Erro: data que não existe digitada à mão.',
+   cab:() => 'Parâmetro: Ticket médio de referência › Nova vigência',
+   normal: () => '<div class="cartao"><label>Valor<a class="i" href="#" title="Ticket médio de referência" aria-label="Ticket médio de referência">i</a></label><input value="R$ 420.000,00"><label>Início<a class="i" href="#" title="Vigência dos parâmetros" aria-label="Vigência dos parâmetros">i</a></label><div class="comcal novo"><input value="01/01/2027"><button class="b" aria-label="Abrir o calendário">📅</button></div>' + cal() + '<label>Motivo<a class="i" href="#" title="Motivo" aria-label="Motivo">i</a></label><input value="Vigência de 2027"><p style="margin-top:12px"><button class="b p">Salvar</button></p></div>',
+   erro: () => '<div class="msg er"><span>Corrija 1 campo: <a href="#">Início</a> <span class="eti s">→ Ir</span></span><span>×</span></div><div class="cartao"><label>Início</label><div class="comcal novo"><input value="31/02/2027" style="border-color:var(--erink)"><button class="b">📅</button></div><p class="muted" style="color:var(--erink)">A data não existe. Escolha o dia no calendário.</p></div>',
+   vazio: () => '<div class="cartao"><label>Início</label><div class="comcal"><input placeholder="dd/mm/aaaa"><button class="b">📅</button></div><p class="muted">Campo vazio mostra o formato esperado.</p></div>'},
+  {id:'hist', nome:'Histórico da prospecção', req:'RF-PRO-006 · decisão 4B',
+   txt:'Três linhas novas: a delegação da condução aceita, a exceção da fila esgotada e a mudança de faixa da temperatura (só quando muda). O recálculo que não muda a faixa fica só na Auditoria.',
+   cab:() => 'ABI-018/2026 › Histórico',
+   normal: () => '<table><thead><tr><th>Quando</th><th>Por</th><th>O que</th></tr></thead><tbody>' +
+     '<tr class="novo"><td>21/12/2026 10:12</td><td>Sistema</td><td><b>Temperatura</b>: de Morna para Quente</td></tr>' +
+     '<tr class="novo"><td>20/12/2026 16:40</td><td>Coordenação Fictícia</td><td><b>Exceção da fila esgotada</b>: designado Líder Fictício Dois. Motivo: todos da área no limite.</td></tr>' +
+     '<tr class="novo"><td>20/12/2026 09:05</td><td>Líder Fictício Um</td><td><b>Delegação da condução</b>: Líder Fictício Um passou a conduzir</td></tr>' +
+     '<tr><td>19/12/2026 14:30</td><td>PMO Fictício</td><td><b>Status</b>: Triagem</td></tr></tbody></table>'},
+  {id:'deleg', nome:'Delegar a execução', req:'RN-35 · decisão 7B, PEN-222, PEN-223',
+   txt:'Normal: execução com o Líder Fictício Um; a etiqueta "Sugerido" vai ao primeiro da fila que pode ser escolhido, e designá-lo pede só o motivo da troca. Vazio: prospecção sem área; o campo abre vazio e a fila só aparece depois da escolha.',
+   cab:() => 'ABI-018/2026 › Delegar a execução',
+   normal: () => '<div class="msg av"><span>A execução está com Líder Fictício Um desde 18/12/2026. Uma nova delegação aceita troca o responsável.</span><span>×</span></div><div class="cartao"><label>Área<a class="i" href="#" title="Áreas" aria-label="Áreas">i</a></label><input value="Sistemas Ciberfísicos Avançados"><label>Motivo da troca do responsável<a class="i" href="#" title="Delegação" aria-label="Delegação">i</a></label><input placeholder="Obrigatório"></div><table><thead><tr><th>Ordem</th><th>Pessoa</th><th>Carga</th><th></th></tr></thead><tbody>' +
+     '<tr><td>1</td><td>Líder Fictício Um <span class="eti">Responsável atual</span></td><td>2 de 5</td><td class="muted">Já é o responsável: não se escolhe de novo</td></tr>' +
+     '<tr class="novo"><td>2</td><td>Líder Fictício Dois <span class="eti s">Sugerido</span></td><td>1 de 5</td><td><button class="b p">Designar</button></td></tr>' +
+     '<tr><td>3</td><td>Coordenação Fictícia</td><td>0 de 5</td><td><button class="b">Designar</button> <span class="muted">Exige justificativa</span></td></tr></tbody></table>',
+   vazio: () => '<div class="cartao novo"><label>Área<a class="i" href="#" title="Áreas" aria-label="Áreas">i</a></label><input placeholder="Escolha a área"><p class="muted">A fila aparece depois que você escolhe a área.</p></div>'},
+  {id:'param', nome:'Regras › Parâmetros', req:'ADR 0016 (sem códigos na tela)',
+   txt:'A coluna Regra mostra o nome com o ⓘ do artigo da wiki, nunca o código. O ⓘ abre o resumo também pelo teclado. O mesmo vale para Regras › Requisitos (nome do requisito, não o código do domínio).',
+   cab:() => 'Regras › Parâmetros',
+   normal: () => '<table><thead><tr><th>Parâmetro</th><th>Regra</th><th>Valor vigente</th></tr></thead><tbody>' +
+     '<tr><td>Ticket médio de referência</td><td class="novo">Valor de referência do ticket<a class="i" href="#" title="Valor de referência do ticket" aria-label="Valor de referência do ticket">i</a></td><td>R$ 400.000,00</td></tr>' +
+     '<tr><td>Limite de condução por Líder</td><td class="novo">Carga dos Líderes<a class="i" href="#" title="Carga dos Líderes" aria-label="Carga dos Líderes">i</a></td><td>20</td></tr></tbody></table>'},
+  {id:'sessao', nome:'Pílula da sessão', req:'RS-03',
+   txt:'Depois da meia-noite do limite, o rótulo diz "amanhã". Antes, continua "hoje".',
+   cab:() => 'Painel  <span class="pilula novo" style="margin-left:auto">Limite: amanhã às 13:23</span>',
+   normal: () => '<div class="cartao"><p style="margin:0">No menu do usuário: <b class="novo">Limite: amanhã às 13:23</b>. Antes da meia-noite: "Limite: hoje às 13:23".</p></div>',
+   vazio: () => '<div class="painel">Sem estado vazio: a pílula aparece em toda tela da administração.</div>'},
+];
+const PADRAO = {
+  vazio: t => '<div class="painel">Nenhum registro em "' + t.nome + '" ainda.</div>',
+  erro: () => '<div class="painel erro">Não foi possível carregar. Tente de novo.<br><br><button class="b">Tentar de novo</button></div>',
+  carregando: () => '<div aria-busy="true">' + '<div class="esqueleto"></div>'.repeat(6) + '</div>',
+  'sem-permissao': () => '<div class="painel aviso">Você não tem permissão para esta tela. Fale com a administração.</div>',
+};
+const est = {aparelho:'pc', tema:'claro', estado:'normal', tela:TELAS[0].id};
+function desenha() {
+  const t = TELAS.find(x => x.id === est.tela);
+  document.querySelectorAll('.seg').forEach(b => b.setAttribute('aria-pressed', est[b.dataset.g] === b.dataset.v));
+  document.getElementById('palco').className = 'palco ' + est.aparelho;
+  document.getElementById('fr').className = 'fr' + (est.tema === 'escuro' ? ' escuro' : '');
+  document.getElementById('nota-tela').textContent = t.nome;
+  document.getElementById('nota-req').textContent = 'Requisitos: ' + t.req;
+  document.getElementById('nota-txt').textContent = t.txt;
+  document.getElementById('fr-cab').innerHTML = t.cab ? t.cab() : t.nome;
+  const chave = est.estado === 'sem-permissao' ? 'semPermissao' : est.estado;
+  document.getElementById('fr-corpo').innerHTML = t[chave] ? t[chave]() : (est.estado === 'normal' ? t.normal() : PADRAO[est.estado](t));
+}
+const abas = document.getElementById('abas');
+TELAS.forEach(t => { const b = document.createElement('button'); b.className = 'seg'; b.dataset.g = 'tela'; b.dataset.v = t.id; b.textContent = t.nome; abas.appendChild(b); });
+document.addEventListener('click', e => {
+  const s = e.target.closest('.seg'); if (s) { est[s.dataset.g] = s.dataset.v; desenha(); return; }
+  const ir = e.target.closest('[data-ir]'); if (ir) { est.tela = ir.dataset.ir; est.estado = 'normal'; desenha(); }
+});
+desenha();
+</script>
+</body>
+</html>
