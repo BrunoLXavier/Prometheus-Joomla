@@ -16,6 +16,8 @@ parameters:
         - vendor/joomla/joomla-cms/administrator/components/com_privacy/src
         # O override da visão do pedido (tpl_prometheus_admin) mostra o registro de ações, como o original.
         - vendor/joomla/joomla-cms/administrator/components/com_actionlogs/src
+        # A confirmação do pedido de privacidade sem conta (com_prometheus_contatos) avisa os superusuários como o núcleo.
+        - vendor/joomla/joomla-cms/administrator/components/com_messages/src
         # O override do menu da administração (tpl_prometheus_admin) lê o preset pelo MenusHelper e recebe o CssMenu.
         - vendor/joomla/joomla-cms/administrator/components/com_menus/src
         - vendor/joomla/joomla-cms/administrator/modules/mod_menu/src
