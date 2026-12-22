@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Model;
 use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
@@ -164,12 +165,11 @@ class ProspeccoesModel extends ModeloDeLista
     /** Atualizada desde o dia escolhido (no fuso do site): a última gravação é `modified`, que está em UTC. */
     private function filtrarAtualizada(QueryInterface $consulta): void
     {
-        $dia  = (string) $this->getState('filter.atualizada');
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $dia, new \DateTimeZone(
+        $data = DataNaTela::dia((string) $this->getState('filter.atualizada'), new \DateTimeZone(
             (string) Factory::getApplication()->get('offset', 'UTC') ?: 'UTC'
         ));
 
-        if ($data === false) {
+        if ($data === null) {
             return;
         }
 

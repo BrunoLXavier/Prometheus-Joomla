@@ -110,6 +110,8 @@ class DinheiroField extends FormField
 
         $partes['valor']   = NumeroNoIdioma::paraDecimal($partes['valor']);
         $partes['cotacao'] = NumeroNoIdioma::paraDecimal($partes['cotacao']);
+        // A data que não vale fica como veio, e o validate() a recusa.
+        $partes['data_cotacao'] = DataNaTela::paraBanco($partes['data_cotacao']) ?? $partes['data_cotacao'];
 
         return $partes;
     }
@@ -160,7 +162,9 @@ class DinheiroField extends FormField
             return Dinheiro::fromString($partes['valor'], $moeda);
         }
 
-        $data    = new \DateTimeImmutable($partes['data_cotacao'] ?: throw new \DomainException('data_cotacao'));
+        $data    = new \DateTimeImmutable(
+            DataNaTela::paraBanco($partes['data_cotacao']) ?? throw new \DomainException('data_cotacao')
+        );
         $cotacao = new Cotacao(new ParDeMoedas($moeda, $base), $partes['cotacao'], $data, self::FONTE_DIGITADA);
 
         return Dinheiro::fromString($partes['valor'], $moeda, $cotacao);
@@ -229,11 +233,7 @@ class DinheiroField extends FormField
 
     private function data(string $atual): FormField
     {
-        $xml = $this->xml('data_cotacao', 'calendar', 'LIB_PROMETHEUS_CAMPO_DINHEIRO_DATA_COTACAO');
-        $xml->addAttribute('format', '%Y-%m-%d');
-        $xml->addAttribute('translateformat', 'false');
-        // Data sem hora: sem conversão de fuso (USER_UTC).
-        $xml->addAttribute('filter', 'raw');
+        $xml = $this->xml('data_cotacao', 'Data', 'LIB_PROMETHEUS_CAMPO_DINHEIRO_DATA_COTACAO');
 
         return $this->subcampo($xml, $atual);
     }
@@ -253,7 +253,9 @@ class DinheiroField extends FormField
      */
     private function subcampo(\SimpleXMLElement $xml, string $valor): FormField
     {
-        $campo = FormHelper::loadFieldType((string) $xml['type']) ?: throw new \LogicException((string) $xml['type']);
+        $tipo  = (string) $xml['type'];
+        $campo = $tipo === 'Data' ? new DataField() : FormHelper::loadFieldType($tipo);
+        $campo = $campo ?: throw new \LogicException($tipo);
         $campo->setForm($this->form);
 
         // Como faz o Form::loadField(): o calendário consulta a data nula do banco.

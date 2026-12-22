@@ -5,6 +5,7 @@ namespace Prometheus\Component\Delegacao\Administrator\Model;
 use Joomla\CMS\Factory;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Colaboradores\Administrator\Extension\ColaboradoresService;
 use Prometheus\Component\Delegacao\Administrator\Extension\DelegacaoComponent;
@@ -132,11 +133,11 @@ class MinhasModel extends ModeloDeLista
      */
     private function inicioDoDia(string $dia): string
     {
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $dia, new \DateTimeZone(
+        $data = DataNaTela::dia($dia, new \DateTimeZone(
             (string) Factory::getApplication()->get('offset', 'UTC') ?: 'UTC'
         ));
 
-        return $data === false ? '' : $data->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        return $data === null ? '' : $data->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 
     /**

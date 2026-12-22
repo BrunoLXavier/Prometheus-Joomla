@@ -34,14 +34,11 @@
         </field>
         <field
             name="data_decisao"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL"
             required="true"
             description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_DESC"
             showon="para:recusada,desistencia,nao_aderente"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="licoes_aprendidas"

@@ -26,13 +26,11 @@
         />
         <field
             name="data"
-            type="calendar"
+            type="Data"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
             label="COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_LABEL"
             description="COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_DESC"
             required="true"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="origem"

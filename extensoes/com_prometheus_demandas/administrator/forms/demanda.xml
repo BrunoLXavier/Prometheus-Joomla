@@ -16,14 +16,9 @@
         </field>
         <field
             name="data_contato"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_DEMANDAS_CAMPO_DATA_CONTATO_LABEL"
             description="COM_PROMETHEUS_DEMANDAS_CAMPO_DATA_CONTATO_DESC"
-            format="%d/%m/%Y"
-            filterformat="%Y-%m-%d"
-            translateformat="true"
-            showtime="false"
-            filter="string"
         />
         <field
             name="empresa_id"

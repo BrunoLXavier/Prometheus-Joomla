@@ -5,6 +5,7 @@ namespace Prometheus\Component\Demandas\Administrator\Controller;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\ControladorDeFicha;
 use Prometheus\Component\Demandas\Administrator\Aplicacao\NovaDemanda;
 use Prometheus\Component\Demandas\Administrator\Dominio\DemandaRecusada;
@@ -120,7 +121,7 @@ class DemandaController extends ControladorDeFicha
     }
 
     /**
-     * Confere a data e chama o caso de uso; a recusa volta ao formulário.
+     * Chama o caso de uso; a recusa volta ao formulário. A data já vem conferida pelo campo (DataField).
      *
      * @param   array<string, mixed>  $validos  Os campos validados.
      * @param   array<string, mixed>  $dados    O que veio do formulário.
@@ -129,17 +130,6 @@ class DemandaController extends ControladorDeFicha
      */
     private function registrar(array $validos, array $dados): int
     {
-        $data = trim((string) ($validos['data_contato'] ?? ''));
-
-        if ($data !== '' && $this->dia($data) === null) {
-            $this->voltar($dados, Text::sprintf(
-                'JLIB_FORM_VALIDATE_FIELD_INVALID',
-                Text::_('COM_PROMETHEUS_DEMANDAS_CAMPO_DATA_CONTATO_LABEL')
-            ), 'error');
-
-            return 0;
-        }
-
         try {
             $id = $this->componente()->casos()->registrarDemanda()->executar(
                 $this->novaDemanda($validos, $dados),
@@ -172,24 +162,15 @@ class DemandaController extends ControladorDeFicha
         );
         $respostas = json_decode((string) ($dados['respostas'] ?? ''), true);
         $respostas = \is_array($respostas) ? $respostas : [];
+        $fuso      = new \DateTimeZone(self::FUSO);
 
-        $nova->dataDoContato = $this->dia(trim((string) ($validos['data_contato'] ?? '')));
+        $nova->dataDoContato = DataNaTela::dia((string) ($validos['data_contato'] ?? ''), $fuso);
         $nova->descricao     = trim((string) ($validos['descricao'] ?? ''));
         $nova->pessoas       = array_values((array) ($validos['pessoas'] ?? []));
         $nova->versao        = (int) ($respostas['versao'] ?? 0);
         $nova->escolhas      = array_map('intval', (array) ($respostas['escolhas'] ?? []));
 
         return $nova;
-    }
-
-    /**
-     * O dia do contato, como o calendário o envia (AAAA-MM-DD, às vezes com a hora); null vazio ou fora do formato.
-     */
-    private function dia(string $data): ?\DateTimeImmutable
-    {
-        $dia = \DateTimeImmutable::createFromFormat('!Y-m-d', substr($data, 0, 10), new \DateTimeZone(self::FUSO));
-
-        return $dia !== false && $dia->format('Y-m-d') === substr($data, 0, 10) ? $dia : null;
     }
 
     /**

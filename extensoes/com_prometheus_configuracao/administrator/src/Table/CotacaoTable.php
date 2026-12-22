@@ -4,6 +4,7 @@ namespace Prometheus\Component\Configuracao\Administrator\Table;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\DispatcherInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Valor\Cotacao;
 use Prometheus\Biblioteca\Valor\Dinheiro;
 
@@ -34,10 +35,10 @@ class CotacaoTable extends CadastroTable
 
     protected function erroDeFormato(): ?string
     {
-        // O calendário pode mandar a hora junto; a coluna é só o dia.
-        $this->data = substr((string) $this->data, 0, 10);
+        // A coluna é só o dia: o formato da tela (DataField) ou AAAA-MM-DD, com ou sem a hora.
+        $data       = DataNaTela::paraBanco((string) $this->data);
+        $this->data = $data ?? $this->data;
         $valor      = (string) $this->valor;
-        $data       = \DateTimeImmutable::createFromFormat('!Y-m-d', $this->data);
 
         $decimal = Dinheiro::decimalValido($valor) && Dinheiro::casas($valor) <= Cotacao::CASAS;
 
@@ -47,7 +48,7 @@ class CotacaoTable extends CadastroTable
 
         $moeda = (bool) preg_match('/^[A-Z]{3}$/', (string) $this->moeda);
 
-        return $data === false || trim((string) $this->fonte) === '' || !$moeda
+        return $data === null || trim((string) $this->fonte) === '' || !$moeda
             ? 'COM_PROMETHEUS_CONFIGURACAO_ERRO_COTACAO'
             : null;
     }

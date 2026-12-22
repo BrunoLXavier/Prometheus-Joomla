@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Controller;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Valor\Motivo;
@@ -30,15 +31,15 @@ trait TarefasDoHandoff
         $id    = $this->input->getInt('id', 0);
         $dados = (array) $this->input->post->get('jform', [], 'array');
         $item  = (string) preg_replace('/[^a-z0-9_]/', '', (string) ($dados['handoff_item'] ?? ''));
-        $marca = [
-            // O calendário pode mandar a hora junto: vale o dia; outro formato o caso de uso recusa.
-            'data'       => substr(trim((string) ($dados['handoff_data'] ?? '')), 0, 10),
-            'observacao' => (string) ($dados['handoff_observacao'] ?? ''),
-        ];
+        $data  = trim((string) ($dados['handoff_data'] ?? ''));
+        $marca = ['data' => $data, 'observacao' => (string) ($dados['handoff_observacao'] ?? '')];
         $this->exigirHandoff($id);
 
-        $feito = $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()
-            ->marcarItemDoHandoff()->executar($id, $item, $marca, $usuario));
+        // No formato da tela (DataField); a que não vale volta com a mensagem do campo, a vazia o caso de uso recusa.
+        $rotulo = Text::_('COM_PROMETHEUS_PROSPECCOES_CAMPO_HANDOFF_DATA_LABEL');
+        $feito  = $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()
+            ->marcarItemDoHandoff()
+            ->executar($id, $item, ['data' => DataNaTela::paraBancoOuRecusa($data, $rotulo)] + $marca, $usuario));
 
         $this->guardarDigitado('handoff.' . $id, ['handoff_item' => $item, 'handoff_data' => $marca['data'],
             'handoff_observacao' => $marca['observacao']], $feito);

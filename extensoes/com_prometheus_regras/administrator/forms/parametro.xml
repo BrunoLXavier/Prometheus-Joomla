@@ -14,14 +14,11 @@
         />
         <field
             name="inicio"
-            type="calendar"
+            type="Data"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
             label="COM_PROMETHEUS_REGRAS_CAMPO_INICIO_LABEL"
             description="COM_PROMETHEUS_REGRAS_CAMPO_INICIO_DESC"
             required="true"
-            format="%Y-%m-%d"
-            translateformat="true"
-            showtime="false"
-            filter="string"
         />
         <field
             name="motivo"

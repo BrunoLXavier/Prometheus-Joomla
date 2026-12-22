@@ -216,14 +216,11 @@
         </field>
         <field
             name="data_decisao"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL"
             description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_DESC"
             required="true"
             showon="decisao_aderencia:fora_do_perfil,encaminhar_ou_coexecutar"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="licoes_aprendidas"
@@ -259,23 +256,17 @@
         </field>
         <field
             name="data_apresentacao"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_LABEL"
             required="true"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="data_visita"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_VISITA_LABEL"
             description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_VISITA_DESC"
             required="true"
             showon="formato_apresentacao!:on_line"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="ambientes_visitados"
@@ -299,12 +290,9 @@
         />
         <field
             name="data_resumo_cliente"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_RESUMO_LABEL"
             description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_RESUMO_DESC"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
     </fieldset>
     <fieldset name="pasta" label="COM_PROMETHEUS_PROSPECCOES_SECAO_PASTA">
@@ -431,12 +419,9 @@
         />
         <field
             name="data_apresentacao_formal"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_FORMAL_LABEL"
             description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_APRESENTACAO_FORMAL_DESC"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="justificativa_estrategica"
@@ -631,13 +616,10 @@
         />
         <field
             name="data_decisao"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL"
             description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_DESC"
             required="true"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="licoes_aprendidas"
@@ -663,13 +645,10 @@
         </field>
         <field
             name="data_decisao"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL"
             description="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_DESC"
             required="true"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="licoes_aprendidas"
@@ -687,12 +666,9 @@
     <fieldset name="contrato" label="COM_PROMETHEUS_PROSPECCOES_SECAO_CONTRATO">
         <field
             name="data_assinatura"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_ASSINATURA_LABEL"
             required="true"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="numero_contrato"
@@ -743,12 +719,9 @@
         />
         <field
             name="handoff_data"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_HANDOFF_DATA_LABEL"
             required="true"
-            showtime="false"
-            translateformat="true"
-            filter="string"
         />
         <field
             name="handoff_observacao"

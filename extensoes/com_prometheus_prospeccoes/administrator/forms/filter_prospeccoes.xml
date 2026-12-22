@@ -96,11 +96,9 @@
         </field>
         <field
             name="atualizada"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_PROSPECCOES_FILTRO_ATUALIZADA_LABEL"
             hint="COM_PROMETHEUS_PROSPECCOES_FILTRO_ATUALIZADA_LABEL"
-            format="%Y-%m-%d"
-            filter="string"
             onchange="this.form.submit();"
         />
     </fields>

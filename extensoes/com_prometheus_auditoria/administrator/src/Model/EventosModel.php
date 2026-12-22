@@ -7,6 +7,7 @@ use Joomla\Database\DatabaseDriver;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
 
@@ -191,9 +192,9 @@ class EventosModel extends ModeloDeLista
         $fuso = new \DateTimeZone(
             (string) $this->getCurrentUser()->getParam('timezone', Factory::getApplication()->get('offset', 'UTC'))
         );
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($dia), $fuso);
+        $data = DataNaTela::dia($dia, $fuso);
 
-        if ($data === false || $data->format('Y-m-d') !== trim($dia)) {
+        if ($data === null) {
             return null;
         }
 
