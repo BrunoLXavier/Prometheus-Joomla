@@ -35,13 +35,27 @@ final class DataNaTela
      * Data e hora de um instante, no formato de leitura da tela e no fuso do usuário (o do site, America/Sao_Paulo,
      * quando o usuário não escolheu outro), sem o formato do pacote de idioma do Joomla (que em en-GB é AAAA-MM-DD).
      *
-     * @param   \DateTimeInterface  $instante  Em qualquer fuso; o HTMLHelper::date converte do UTC.
+     * @param   \DateTimeInterface|string|null  $instante  Em qualquer fuso; o texto é o do banco, em UTC.
+     *
+     * @return  string  '' sem o instante.
      */
-    public static function comHora(\DateTimeInterface $instante): string
+    public static function comHora(\DateTimeInterface|string|null $instante): string
     {
-        $utc = \DateTimeImmutable::createFromInterface($instante)->setTimezone(new \DateTimeZone('UTC'));
+        return self::noFuso($instante, self::formato() . ' H:i');
+    }
 
-        return HTMLHelper::_('date', $utc->format('Y-m-d H:i:s'), self::formato() . ' H:i');
+    /**
+     * Só o dia em que o instante cai, no mesmo formato e fuso do comHora(). A data sem hora (coluna DATE) não se
+     * converte de fuso: essa vai pelo paraTela().
+     *
+     * @param   \DateTimeInterface|string|null  $instante  Como no comHora().
+     * @param   string|null                     $fuso      O fuso fixo da regra; null para o do usuário.
+     *
+     * @return  string  '' sem o instante.
+     */
+    public static function diaDoInstante(\DateTimeInterface|string|null $instante, ?string $fuso = null): string
+    {
+        return self::noFuso($instante, self::formato(), $fuso);
     }
 
     /**
@@ -116,6 +130,20 @@ final class DataNaTela
         Idioma::carregar();
 
         return Text::sprintf('LIB_PROMETHEUS_DATA_INVALIDA', $rotulo);
+    }
+
+    private static function noFuso(
+        \DateTimeInterface|string|null $instante,
+        string $formato,
+        ?string $fuso = null
+    ): string {
+        if ($instante instanceof \DateTimeInterface) {
+            $utc      = \DateTimeImmutable::createFromInterface($instante)->setTimezone(new \DateTimeZone('UTC'));
+            $instante = $utc->format('Y-m-d H:i:s');
+        }
+
+        // O HTMLHelper::date mostraria o instante de agora no lugar do vazio.
+        return (string) $instante === '' ? '' : HTMLHelper::_('date', $instante, $formato, $fuso ?? true);
     }
 
     private static function ler(string $formato, string $texto): ?string
