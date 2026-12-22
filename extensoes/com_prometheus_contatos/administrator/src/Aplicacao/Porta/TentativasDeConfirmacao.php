@@ -25,6 +25,8 @@ interface TentativasDeConfirmacao
 
     /**
      * A retenção: apaga as tentativas anteriores ao instante, de todas as chaves.
+     *
+     * @return  int  Quantas apagou.
      */
-    public function apagarAntesDe(\DateTimeImmutable $instante): void;
+    public function apagarAntesDe(\DateTimeImmutable $instante): int;
 }

@@ -65,7 +65,7 @@ final class TentativasDeConfirmacaoJoomla implements TentativasDeConfirmacao
         )->execute();
     }
 
-    public function apagarAntesDe(\DateTimeImmutable $instante): void
+    public function apagarAntesDe(\DateTimeImmutable $instante): int
     {
         $db     = $this->db;
         $limite = self::utc($instante);
@@ -75,6 +75,8 @@ final class TentativasDeConfirmacaoJoomla implements TentativasDeConfirmacao
                 ->where($db->quoteName('criada') . ' < :limite')
                 ->bind(':limite', $limite)
         )->execute();
+
+        return $db->getAffectedRows();
     }
 
     private function hmac(string $chave): string

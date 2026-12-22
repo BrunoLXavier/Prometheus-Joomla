@@ -12,6 +12,7 @@ use Prometheus\Biblioteca\Joomla\Adaptador\BloqueioJoomla;
 use Prometheus\Biblioteca\Joomla\Adaptador\TransacaoJoomla;
 use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\Anonimizar;
+use Prometheus\Component\Contatos\Administrator\Aplicacao\ApagarTentativasVencidas;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\ConferirContato;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\ConferirReativacaoDoContato;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\ConfirmarPedidoDePrivacidade;
@@ -81,7 +82,7 @@ final class CasosDoComponente
         return new ConfirmarPedidoDePrivacidade(
             new PortasDaConfirmacao(
                 new PedidosDePrivacidadeJoomla($this->db),
-                new TentativasDeConfirmacaoJoomla($this->db, (string) Factory::getApplication()->get('secret')),
+                $this->tentativas(),
                 new CodigoDoPedidoJoomla(),
                 new LimiteDaConfirmacaoJoomla()
             ),
@@ -92,6 +93,14 @@ final class CasosDoComponente
             ),
             $this->relogio
         );
+    }
+
+    /**
+     * A retenção das tentativas, pela rotina diária do plg_system_prometheusficha.
+     */
+    public function apagarTentativasVencidas(): ApagarTentativasVencidas
+    {
+        return new ApagarTentativasVencidas($this->tentativas(), new LimiteDaConfirmacaoJoomla(), $this->relogio);
     }
 
     /**
@@ -110,6 +119,11 @@ final class CasosDoComponente
             new TransacaoJoomla($this->db),
             Contexto::CONTATOS_CONTATO
         );
+    }
+
+    private function tentativas(): TentativasDeConfirmacaoJoomla
+    {
+        return new TentativasDeConfirmacaoJoomla($this->db, (string) Factory::getApplication()->get('secret'));
     }
 
     private function contatos(): CadastroDeContatosJoomla
