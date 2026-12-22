@@ -75,4 +75,14 @@ interface ContatosService
      * @return  list<int>  Os que existem e estão ativos (o inativo e o anonimizado ficam de fora).
      */
     public function ativos(array $ids): array;
+
+    /**
+     * A retenção das tentativas de confirmar um pedido de privacidade pela página do site (RS-21): apaga as que saíram
+     * da janela do limite. Para a rotina diária do plg_system_prometheusficha.
+     *
+     * @return  int  Quantas apagou.
+     *
+     * @throws  \RuntimeException  Sem os parâmetros do limite, ou falha do banco.
+     */
+    public function apagarTentativasVencidas(): int;
 }

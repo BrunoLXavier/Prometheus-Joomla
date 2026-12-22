@@ -49,15 +49,14 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
     use TaskPluginTrait;
+    use PaginaForaDoCache;
 
     /** As rotinas do agendador (TaskPluginTrait). */
     protected const TASKS_MAP = RenovacaoAgendada::ROTINAS;
 
     private const PREFIXO = 'com_prometheus_';
 
-    /**
-     * Categoria do log (administrator/logs/prometheus.php).
-     */
+    /** Categoria do log (administrator/logs/prometheus.php). */
     private const LOG = 'prometheus';
 
     /** Evento de pergunta => a interface de quem responde e o método dela (repassarPergunta). */
@@ -91,6 +90,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
             QualificacaoGravadaEvent::NOME    => 'qualificacaoGravada',
             'onTaskOptionsList'               => 'advertiseRoutines',
             'onExecuteTask'                   => 'standardRoutineHandler',
+            'onPageCacheIsExcluded'           => 'foraDoCache',
         ] + array_fill_keys(array_keys(self::PERGUNTAS), 'repassarPergunta');
     }
 
@@ -185,8 +185,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     public function qualificacaoGravada(QualificacaoGravadaEvent $event): void
     {
         // Quem falha já foi para o log (iniciar, chamar); o questionário segue gravado.
-        $registrar = static function (): void {
-        };
+        $registrar = static fn () => null;
 
         foreach ($this->componentesQue(OuveQualificacaoGravada::class, $registrar) as $opcao => $componente) {
             $this->chamar($opcao, fn () => $componente->qualificacaoGravada($event), $registrar);
@@ -196,17 +195,18 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     public function depoisDaRota(): void
     {
         IdiomaDoFluxo::carregar($this->getApplication());
+        PrivacidadeSemLogin::levar($this->getApplication());
         (new AvisoDeSaude($this->getApplication(), $this->getDatabase()))->mostrar();
     }
 
     /**
-     * A rotina diária que copia as vigências por ano civil (TASKS_MAP, RenovacaoAgendada).
+     * A tarefa diária (TASKS_MAP): a renovação das vigências por ano civil e a retenção das tentativas (RotinaDiaria).
      */
     protected function renovar(ExecuteTaskEvent $event): int
     {
-        $this->logTask((new RenovacaoAgendada($this->getApplication()))->executar());
+        $semFalha = (new RotinaDiaria($this->getApplication()))->executar($this->logTask(...));
 
-        return Status::OK;
+        return $semFalha ? Status::OK : Status::KNOCKOUT;
     }
 
     /**
@@ -284,8 +284,6 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     /**
      * Para as perguntas de uso (exclusão definitiva, troca da moeda base): sem a resposta de um componente, quem
      * perguntou não pode concluir que nada depende, e a ação é recusada.
-     *
-     * @return  never
      */
     private function recusar(string $opcao): never
     {

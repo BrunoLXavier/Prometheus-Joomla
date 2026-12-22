@@ -16,13 +16,11 @@ use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
-use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Biblioteca\Joomla\Campo\FonteDeRelacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\CasosDeUsoComuns;
 use Prometheus\Biblioteca\Joomla\Mvc\PermissaoComMotivo;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
-use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\PedidoDeVinculo;
 use Prometheus\Component\Contatos\Administrator\Infraestrutura\ConsultaDosContatos;
 use Prometheus\Component\Contatos\Administrator\Infraestrutura\PosseTemporaria;
@@ -67,6 +65,11 @@ class ContatosComponent extends MVCComponent implements
     public const ACOES_COM_MOTIVO = PermissaoComMotivo::ACOES + ['anonimizar' => self::ACAO_ANONIMIZAR];
 
     public const TABELAS = [Contexto::CONTATOS_CONTATO => Tabelas::CONTATOS];
+
+    /** A página do site que confirma o pedido de privacidade: a visão, a tarefa e o prefixo do estado dela. */
+    public const VISAO_DA_CONFIRMACAO  = 'confirmar';
+    public const TAREFA_DA_CONFIRMACAO = 'confirmacao.confirmar';
+    public const ESTADO_DA_CONFIRMACAO = self::OPCAO . '.confirmar';
 
     /**
      * Contêiner filho onde o provider.php registrou os adaptadores e os casos de uso.
@@ -174,6 +177,11 @@ class ContatosComponent extends MVCComponent implements
         return $this->consulta()->ligadosAs($empresas);
     }
 
+    public function apagarTentativasVencidas(): int
+    {
+        return $this->casos()->apagarTentativasVencidas()->executar();
+    }
+
     public function casos(): CasosDoComponente
     {
         return $this->container->get(CasosDoComponente::class);
@@ -226,20 +234,11 @@ class ContatosComponent extends MVCComponent implements
     }
 
     /**
-     * @throws  \RuntimeException  Sem a Configuração, ou item que não gravou.
+     * @throws  \RuntimeException  Sem a Configuração ou as Regras, ou item que não gravou.
      */
     public function semear(): void
     {
-        $configuracao = Factory::getApplication()->bootComponent('com_prometheus_configuracao');
-
-        if (!$configuracao instanceof ConfiguracaoService) {
-            throw new \RuntimeException(self::OPCAO . ': a semente exige a Configuração');
-        }
-
-        (new SementeDosContatos(
-            $configuracao,
-            new CodigosSemeadosJoomla($this->container->get(DatabaseInterface::class), Tabelas::SEMEADOS)
-        ))->semear();
+        SementeDosContatos::doSistema($this->container->get(DatabaseInterface::class))->semear();
     }
 
     public function inativar(string $contexto): Inativar
