@@ -9,7 +9,8 @@ use Prometheus\Component\Delegacao\Administrator\Dominio\DelegacaoRecusada;
 /**
  * A fila esgotada sem designar (RN-38, RF-DEL-006), na condução ou na execução: com todos da fila com a carga cheia,
  * a gestão registra a decisão (postergar, buscar parceiro: domínio decisao_fila_esgotada) e a justificativa, como
- * exceção. Ninguém é designado e o Líder não muda.
+ * exceção. Ninguém é designado e o Líder não muda. A exceção vai também ao Histórico da prospecção, com a
+ * justificativa como motivo (decisão 4B).
  */
 final class RegistrarFilaEsgotada
 {
@@ -49,11 +50,27 @@ final class RegistrarFilaEsgotada
             'decisao'       => $decisao,
             'justificativa' => Delegacao::texto($pedido->justificativa, DelegacaoRecusada::SEM_JUSTIFICATIVA),
         ];
-        $id    = 0;
+
+        return $this->gravar($linha, $usuarioId);
+    }
+
+    /**
+     * A exceção na trilha da delegação e no Histórico da prospecção, com a justificativa como motivo.
+     *
+     * @param   array<string, mixed>  $linha  A exceção, com prospeccao_id e justificativa.
+     */
+    private function gravar(array $linha, int $usuarioId): int
+    {
+        $id = 0;
 
         $this->portas->trilha->transacao->executar(function () use (&$id, $linha, $usuarioId): void {
             $id = $this->portas->delegacoes->inserir($linha + ['delegado_por' => $usuarioId]);
             $this->portas->trilha->auditar($id, AcaoAuditada::CRIACAO, $usuarioId, [[], $linha]);
+            $this->portas->trilha->auditoria->registrar(
+                $this->portas->trilha
+                    ->naProspeccao((int) $linha['prospeccao_id'], AcaoAuditada::EXCECAO_DA_FILA_ESGOTADA, $usuarioId)
+                    ->comMotivo((string) $linha['justificativa'])
+            );
         });
 
         return $id;

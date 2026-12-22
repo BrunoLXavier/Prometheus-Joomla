@@ -51,7 +51,12 @@ final class CenarioDaDelegacao
         $this->portas = new PortasDaDelegacao(
             $this->delegacoes,
             new VizinhosDaDelegacao($this->vizinhos, $this->vizinhos, $this->vizinhos),
-            new TrilhaDaDelegacao($this->auditoria, $this->transacao, 'com_prometheus_delegacao.delegacao'),
+            new TrilhaDaDelegacao(
+                $this->auditoria,
+                $this->transacao,
+                'com_prometheus_delegacao.delegacao',
+                'com_prometheus_prospeccoes.prospeccao'
+            ),
             $this->delegacoes
         );
         $this->vizinhos->prospeccaoAberta(self::PROSPECCAO);

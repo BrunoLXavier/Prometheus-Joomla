@@ -7,14 +7,16 @@ use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Biblioteca\Inativacao\Transacao;
 
 /**
- * A gravação da delegação numa transação só, com a auditoria no contexto dela.
+ * A gravação da delegação numa transação só, com a auditoria no contexto dela e, no que o Histórico da prospecção
+ * mostra (a exceção da fila esgotada, decisão 4B), também no contexto da prospecção.
  */
 final class TrilhaDaDelegacao
 {
     public function __construct(
         public readonly Auditoria $auditoria,
         public readonly Transacao $transacao,
-        public readonly string $contexto
+        public readonly string $contexto,
+        public readonly string $contextoDaProspeccao
     ) {
     }
 
@@ -26,5 +28,13 @@ final class TrilhaDaDelegacao
         $this->auditoria->registrar(
             (new EventoDeAuditoria($this->contexto, $id, $acao, $usuarioId))->comValores($valores[0], $valores[1])
         );
+    }
+
+    /**
+     * O evento na trilha da prospecção, para quem chama completar (valores, motivo) e registrar.
+     */
+    public function naProspeccao(int $prospeccaoId, string $acao, int $usuarioId): EventoDeAuditoria
+    {
+        return new EventoDeAuditoria($this->contextoDaProspeccao, $prospeccaoId, $acao, $usuarioId);
     }
 }
