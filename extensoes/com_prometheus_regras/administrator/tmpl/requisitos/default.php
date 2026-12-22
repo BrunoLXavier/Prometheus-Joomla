@@ -106,7 +106,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         (string) $item->codigo,
                         (string) $item->componente
                     );
-                    $nome              = $chave === '' ? (string) $item->codigo : Text::_($chave);
+                    $nome              = RotuloDoRequisito::nome($item);
                     ?>
                     <tr class="d-block d-md-table-row"
                         data-prometheus-nome="<?php echo $this->escape($nome); ?>">
