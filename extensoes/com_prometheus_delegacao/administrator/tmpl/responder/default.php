@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\UserFactoryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
@@ -31,7 +32,7 @@ $linhas = [
     'COM_PROMETHEUS_DELEGACAO_RESUMO_DELEGADA_POR' => Text::sprintf(
         'COM_PROMETHEUS_DELEGACAO_QUEM_QUANDO',
         $this->escape($quem),
-        HTMLHelper::_('date', $r['delegadaEm'], Text::_('DATE_FORMAT_LC5'))
+        DataNaTela::comHora($r['delegadaEm'])
     ),
     $carga                                         => $r['limite'] === null ? (string) (int) $r['carga']
         : Text::sprintf('COM_PROMETHEUS_DELEGACAO_CARGA_COM_ESTA', (int) $r['carga'], (int) $r['limite']),

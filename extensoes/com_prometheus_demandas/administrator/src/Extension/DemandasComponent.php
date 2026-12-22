@@ -5,7 +5,6 @@ namespace Prometheus\Component\Demandas\Administrator\Extension;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -16,6 +15,7 @@ use Prometheus\Biblioteca\Evento\AcaoDoRequisito;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
@@ -124,7 +124,7 @@ class DemandasComponent extends MVCComponent implements
         return htmlspecialchars(Text::sprintf(
             'COM_PROMETHEUS_DEMANDAS_RESPONDIDO_EM',
             $resposta['versao'],
-            HTMLHelper::_('date', $resposta['quando'], Text::_('DATE_FORMAT_LC5')),
+            DataNaTela::comHora($resposta['quando']),
             (string) $quem
         ), ENT_QUOTES, 'UTF-8');
     }

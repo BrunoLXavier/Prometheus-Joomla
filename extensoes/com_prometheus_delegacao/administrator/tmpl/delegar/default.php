@@ -7,6 +7,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Delegacao\Administrator\Extension\TelaDaDelegacao;
 
@@ -40,7 +41,7 @@ $colunas  = [
             <?php echo Text::sprintf(
                 'COM_PROMETHEUS_DELEGACAO_EXECUCAO_PENDENTE',
                 $this->escape($this->pendente['nome']),
-                HTMLHelper::_('date', $this->pendente['desde'], Text::_('DATE_FORMAT_LC5'))
+                DataNaTela::comHora($this->pendente['desde'])
             ); ?>
         </div>
     <?php else : ?>
@@ -58,7 +59,7 @@ $colunas  = [
                     <?php echo Text::sprintf(
                         'COM_PROMETHEUS_DELEGACAO_TROCA_DO_RESPONSAVEL',
                         $this->escape($this->responsavel['nome']),
-                        HTMLHelper::_('date', $this->responsavel['desde'], Text::_('DATE_FORMAT_LC4'), null)
+                        DataNaTela::paraTela((string) $this->responsavel['desde'])
                     ); ?>
                 </div>
                 <?php echo $fila['linhas'] !== [] ? $this->form->renderField('motivo_da_troca') : ''; ?>

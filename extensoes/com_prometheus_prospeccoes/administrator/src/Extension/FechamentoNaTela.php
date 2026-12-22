@@ -2,10 +2,10 @@
 
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Aceite;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Proposta;
@@ -118,12 +118,7 @@ final class FechamentoNaTela
         }
 
         if ($aceite->temDataDaDecisao()) {
-            $feitos[DoAceite::DATA_DA_DECISAO] = HTMLHelper::_(
-                'date',
-                $aceite->dataDecisao,
-                Text::_('DATE_FORMAT_LC4'),
-                null
-            );
+            $feitos[DoAceite::DATA_DA_DECISAO] = DataNaTela::paraTela($aceite->dataDecisao);
         }
 
         return $feitos;

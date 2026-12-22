@@ -11,6 +11,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Joomla\CMS\User\UserFactoryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\NaoEncontrado;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\DatasDasEtapas;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\PermissaoDoEncerrar;
@@ -181,15 +182,12 @@ class HtmlView extends BaseHtmlView
      */
     public function desde(): string
     {
-        $formato = Text::_('DATE_FORMAT_LC4');
-
         // A chegada é hora em UTC; a abertura é só a data, sem fuso para converter.
         if ($this->datas['entrada'] !== null) {
-            return HTMLHelper::_('date', $this->datas['entrada'], $formato);
+            return DataNaTela::diaDoInstante($this->datas['entrada']);
         }
 
-        return $this->prospeccao['abertura'] === ''
-            ? '' : HTMLHelper::_('date', $this->prospeccao['abertura'], $formato, null);
+        return DataNaTela::paraTela($this->prospeccao['abertura']);
     }
 
     /**
@@ -208,7 +206,7 @@ class HtmlView extends BaseHtmlView
         return Text::sprintf(
             'COM_PROMETHEUS_PROSPECCOES_ETAPA_SAIU',
             $nome,
-            HTMLHelper::_('date', $saida['quando'], Text::_('DATE_FORMAT_LC4')),
+            DataNaTela::diaDoInstante($saida['quando']),
             HTMLHelper::_('date', $saida['quando'], 'H:i'),
             (string) $quem
         );

@@ -3,9 +3,9 @@
 namespace Prometheus\Component\Prospeccoes\Administrator\Extension;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\DinheiroNaTela;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Handoff;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\PassagemAExecucao;
@@ -222,6 +222,6 @@ final class AceitaNaTela
      */
     private static function data(string $data): string
     {
-        return $data === '' ? '' : HTMLHelper::_('date', $data, Text::_('DATE_FORMAT_LC4'), null);
+        return $data === '' ? '' : DataNaTela::paraTela($data);
     }
 }

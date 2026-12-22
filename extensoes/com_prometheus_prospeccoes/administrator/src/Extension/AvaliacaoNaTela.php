@@ -6,6 +6,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Component\Prospeccoes\Administrator\Aplicacao\AvaliarTemperatura;
 use Prometheus\Component\Prospeccoes\Administrator\Dominio\Etapas;
@@ -111,7 +112,7 @@ final class AvaliacaoNaTela
         }
 
         $momento = (string) $item->temperatura_momento;
-        $data    = HTMLHelper::_('date', (string) $em, Text::_('DATE_FORMAT_LC4'));
+        $data    = DataNaTela::diaDoInstante($em);
 
         return match (true) {
             $momento === AvaliarTemperatura::RESPOSTAS => Text::sprintf(
@@ -155,7 +156,7 @@ final class AvaliacaoNaTela
 
         $texto = htmlspecialchars(Text::sprintf(
             'COM_PROMETHEUS_PROSPECCOES_PERCEPCOES_GRAVADAS',
-            HTMLHelper::_('date', (string) $em, Text::_('DATE_FORMAT_LC4')),
+            DataNaTela::diaDoInstante($em),
             HTMLHelper::_('date', (string) $em, 'H:i')
         ), ENT_QUOTES, 'UTF-8');
 
