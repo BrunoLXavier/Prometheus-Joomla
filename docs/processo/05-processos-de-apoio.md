@@ -74,6 +74,8 @@ Na versão em Joomla (pacote 1.3.0), a delegação da execução usa a mesma tel
 
 No pacote 1.3.3, o Histórico da prospecção mostra também a delegação da condução aceita ("Delegação da condução", com quem passou a conduzir, no lugar da antiga "Alteração") e a exceção da fila esgotada ("Exceção da fila esgotada", com a justificativa como motivo), que antes só apareciam na Auditoria.
 
+Ainda no pacote 1.3.3 (decisão 7B), com a execução já aceita, a etiqueta "Sugerido" pula o responsável atual e vai ao primeiro da fila que pode ser escolhido, pela regra de sempre; designá-lo pede só o motivo da troca, sem a justificativa do desvio, e escolher outra pessoa fora da ordem continua pedindo a justificativa. Na prospecção sem área gravada, o campo Área da tela de delegação abre vazio ("Escolha a área") e a fila só aparece depois da escolha; com área gravada, a fila já vem filtrada por ela.
+
 Quadro 40 – Definições para aplicar as regras de delegação
 
 | **Termo**                    | **Definição**                                                                                                                                                                                                             |
