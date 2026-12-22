@@ -32,8 +32,8 @@ final class DataNaTela
     }
 
     /**
-     * Data e hora de um instante, no formato de leitura da tela e no fuso do site (America/Sao_Paulo), sem o formato
-     * do pacote de idioma do Joomla (que em en-GB é AAAA-MM-DD).
+     * Data e hora de um instante, no formato de leitura da tela e no fuso do usuário (o do site, America/Sao_Paulo,
+     * quando o usuário não escolheu outro), sem o formato do pacote de idioma do Joomla (que em en-GB é AAAA-MM-DD).
      *
      * @param   \DateTimeInterface  $instante  Em qualquer fuso; o HTMLHelper::date converte do UTC.
      */
