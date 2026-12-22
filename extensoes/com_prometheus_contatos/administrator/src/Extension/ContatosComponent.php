@@ -66,10 +66,7 @@ class ContatosComponent extends MVCComponent implements
 
     public const TABELAS = [Contexto::CONTATOS_CONTATO => Tabelas::CONTATOS];
 
-    /**
-     * A página do site que confirma o pedido de privacidade: a visão, a tarefa e o prefixo do estado dela (o
-     * controlador grava, a visão lê).
-     */
+    /** A página do site que confirma o pedido de privacidade: a visão, a tarefa e o prefixo do estado dela. */
     public const VISAO_DA_CONFIRMACAO  = 'confirmar';
     public const TAREFA_DA_CONFIRMACAO = 'confirmacao.confirmar';
     public const ESTADO_DA_CONFIRMACAO = self::OPCAO . '.confirmar';
@@ -178,6 +175,11 @@ class ContatosComponent extends MVCComponent implements
     public function ligadosAs(array $empresas): array
     {
         return $this->consulta()->ligadosAs($empresas);
+    }
+
+    public function apagarTentativasVencidas(): int
+    {
+        return $this->casos()->apagarTentativasVencidas()->executar();
     }
 
     public function casos(): CasosDoComponente
