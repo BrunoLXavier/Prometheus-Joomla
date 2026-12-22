@@ -7,7 +7,8 @@
  * Uso: php ferramentas/verificar-idiomas.php
  * Para cada extensão de extensoes/ (AGENTS.md, seção 7; RI-30), falha (saída 1) com a lista quando:
  * - um arquivo .ini ou .sys.ini não existe nos três idiomas, ou os três não têm as mesmas chaves;
- * - uma chave usada em PHP ou XML da extensão não está nos arquivos dela nem no en-GB do Joomla 6.2.2;
+ * - uma chave usada em PHP ou XML da extensão não está nos arquivos dela, nos da biblioteca nem no en-GB do núcleo;
+ * - a extensão usa JYES ou JNO do núcleo (o pt-BR oficial traduz JNO como "Nunca"): use LIB_PROMETHEUS_SIM e _NAO;
  * - uma chave dos arquivos dela não é usada (as que o Joomla monta sozinho a partir da opção contam como usadas);
  * - Text::_() e afins recebem um literal (nem chave do padrão nem do en-GB do núcleo), ou tmpl com texto fora do PHP.
  * - um rótulo de campo ou de coluna não tem o resumo do ícone ⓘ (_DICA; ferramentas/dicas-dos-rotulos.php).
@@ -17,11 +18,11 @@
 declare(strict_types=1);
 
 require __DIR__ . '/dicas-dos-rotulos.php';
+require __DIR__ . '/chaves-de-fora.php';
 
 const IDIOMAS      = ['pt-BR', 'en-US', 'es-ES'];
 // DATE_FORMAT_* são formatos de data do núcleo; PROMETHEUS_* é o <name> de um template, que vira chave sem prefixo.
 const PADRAO_CHAVE = '/^(?:(?:COM|PLG|PKG|LIB|MOD|TPL|PROMETHEUS)_[A-Z0-9_]+|J[A-Z0-9_]+|DATE_FORMAT_[A-Z0-9_]+)$/';
-const NUCLEO       = 'vendor/joomla/joomla-cms';
 
 /** Sufixos que o Joomla junta à opção (FormController, AdminController, com_config, títulos do com_mails). */
 const SUFIXOS_DO_JOOMLA = '/_(?:CONFIGURATION|SAVE_SUCCESS|SUBMIT_SAVE_SUCCESS|N_ITEMS_[A-Z_]+?'
@@ -54,28 +55,6 @@ function chavesDoIni(string $arquivo): array
     preg_match_all('/^\s*([A-Z0-9_.\-]+)\s*=/m', (string) file_get_contents($arquivo), $achados);
 
     return array_fill_keys($achados[1], true);
-}
-
-/**
- * @return  array<string, true>  Chaves do en-GB do núcleo (site e administração).
- */
-function chavesDoNucleo(string $raiz): array
-{
-    $pastas = [$raiz . '/' . NUCLEO . '/language/en-GB', $raiz . '/' . NUCLEO . '/administrator/language/en-GB'];
-    $chaves = [];
-
-    foreach ($pastas as $pasta) {
-        if (!is_dir($pasta)) {
-            fwrite(STDERR, 'ERRO: falta ' . NUCLEO . '; rode composer install.' . PHP_EOL);
-            exit(2);
-        }
-
-        foreach (arquivos($pasta, '/\.ini$/') as $arquivo) {
-            $chaves += chavesDoIni($arquivo);
-        }
-    }
-
-    return $chaves;
 }
 
 /**
@@ -236,11 +215,11 @@ function chavesDerivadas(array $usadas, array $proprias): array
 }
 
 /**
- * @param   array<string, true>  $nucleo  Chaves do en-GB do núcleo.
+ * @param   array<string, true>  $deFora  Chaves do en-GB do núcleo e da biblioteca, que toda extensão pode usar.
  *
  * @return  list<string>  Problemas da extensão.
  */
-function verificarExtensao(string $pasta, array $nucleo): array
+function verificarExtensao(string $pasta, array $deFora): array
 {
     $erros    = [];
     $proprias = chavesDaExtensao($pasta, $erros);
@@ -268,7 +247,7 @@ function verificarExtensao(string $pasta, array $nucleo): array
     $usadas = array_fill_keys(array_filter($textos, fn ($t) => preg_match(PADRAO_CHAVE, $t) === 1), true);
     $usadas = chavesDerivadas($usadas, $proprias);
 
-    foreach (array_keys(array_diff_key($usadas, $proprias, $nucleo)) as $chave) {
+    foreach (array_keys(array_diff_key($usadas, $proprias, $deFora)) as $chave) {
         $erros[] = "chave usada sem entrada nos idiomas: {$chave}";
     }
 
@@ -278,15 +257,16 @@ function verificarExtensao(string $pasta, array $nucleo): array
         }
     }
 
-    return array_merge($erros, verificarDicas($pasta, $proprias));
+    return array_merge($erros, chavesRecusadas($usadas), verificarDicas($pasta, $proprias));
 }
 
 $raiz   = dirname(__DIR__);
 $nucleo = chavesDoNucleo($raiz);
+$deFora = $nucleo + chavesDaBiblioteca($raiz);
 $falhou = false;
 
 foreach (glob($raiz . '/extensoes/*', GLOB_ONLYDIR) ?: [] as $pasta) {
-    $erros = verificarExtensao($pasta, $nucleo);
+    $erros = verificarExtensao($pasta, $deFora);
 
     foreach ($erros as $erro) {
         fwrite(STDERR, 'ERRO: ' . basename($pasta) . ': ' . $erro . PHP_EOL);
