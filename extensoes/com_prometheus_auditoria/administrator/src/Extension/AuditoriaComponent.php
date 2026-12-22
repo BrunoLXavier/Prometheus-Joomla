@@ -120,14 +120,17 @@ class AuditoriaComponent extends MVCComponent implements
     }
 
     /**
-     * A aba Histórico, com os eventos do registro (RD-12), só para quem pode consultar a trilha.
+     * A aba Histórico, com os eventos do registro (RD-12), para quem abre a ficha dele (LeituraDoHistorico).
      */
     public function abasDaFicha(AbasDaFichaEvent $event): void
     {
         $app     = Factory::getApplication();
         $usuario = $app->getIdentity();
 
-        if ($usuario === null || !LeituraDoHistorico::permite($usuario, $event->getContexto())) {
+        if (
+            $usuario === null
+            || !LeituraDoHistorico::permite($usuario, $event->getContexto(), $event->getIdDoRegistro())
+        ) {
             return;
         }
 
@@ -141,9 +144,15 @@ class AuditoriaComponent extends MVCComponent implements
         $modelo->setState('list.start', 0);
         $modelo->setState('list.limit', self::EVENTOS_NA_ABA);
 
+        $itens = $modelo->getItems();
+
+        foreach ($itens as $item) {
+            $item->motivo = MotivoNoHistorico::esconde($item, $usuario) ? '' : $item->motivo;
+        }
+
         $html = LayoutHelper::render(
             'historico',
-            ['itens' => $modelo->getItems(), 'total' => $modelo->getTotal()],
+            ['itens' => $itens, 'total' => $modelo->getTotal()],
             JPATH_ADMINISTRATOR . '/components/' . self::OPCAO . '/layouts'
         );
 

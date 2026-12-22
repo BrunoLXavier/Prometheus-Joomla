@@ -2,7 +2,10 @@
 
 namespace Prometheus\Component\Auditoria\Administrator\Extension;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\User\User;
+use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
+use Prometheus\Biblioteca\Evento\LeituraDoRegistroEvent;
 use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -10,34 +13,54 @@ use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * Quem vê o Histórico de um registro (RI-09, RN-72): quem lê a ficha dele, isto é, quem tem core.manage no componente
- * dono do contexto (o despachante de cada componente exige essa ação para abrir a ficha). A trilha inteira continua só
- * para quem tem core.manage na Auditoria; o Histórico não a concede.
+ * Quem vê o Histórico de um registro (RI-09, RN-72, RD-12): quem abre a ficha dele, pela regra do controlador do
+ * componente dono, que responde à LeituraDoRegistroEvent. Contexto que nenhum dono reconhece, registro que não existe
+ * e falha do dono dão não. A trilha inteira continua só para quem tem core.manage na Auditoria; o Histórico não a
+ * concede.
  */
 final class LeituraDoHistorico
 {
-    /**
-     * Se o usuário lê a ficha do contexto (com_prometheus_prospeccoes.prospeccao: core.manage nas Prospecções).
-     */
-    public static function permite(User $usuario, string $contexto): bool
-    {
-        $componente = strstr($contexto, '.', true);
+    /** Ações que só quem consulta a trilha vê: a ACL é do Administrador, e o registro excluído não tem mais ficha. */
+    private const SO_NA_TRILHA = [AcaoAuditada::PERMISSAO, AcaoAuditada::EXCLUSAO_DEFINITIVA];
 
-        return \is_string($componente) && preg_match('/^com_[a-z0-9_]+$/', $componente) === 1
-            && (bool) $usuario->authorise('core.manage', $componente);
+    public static function consultaATrilha(User $usuario): bool
+    {
+        return (bool) $usuario->authorise('core.manage', AuditoriaComponent::OPCAO);
     }
 
     /**
-     * Se o usuário abre o detalhe do evento: quem consulta a trilha abre qualquer um; quem só lê a ficha, os do
-     * Histórico dela (os mesmos que a aba lista).
+     * Se o usuário abre a ficha do registro, segundo o dono do contexto.
+     */
+    public static function permite(User $usuario, string $contexto, int $idDoRegistro): bool
+    {
+        if ($idDoRegistro <= 0) {
+            return false;
+        }
+
+        try {
+            $pergunta = new LeituraDoRegistroEvent($contexto, $idDoRegistro, $usuario);
+            Factory::getApplication()->getDispatcher()->dispatch($pergunta->getName(), $pergunta);
+
+            return $pergunta->permitida();
+        } catch (\Throwable) {
+            // A ponte recusa quando um componente não inicia: sem a resposta, o Histórico não abre.
+            return false;
+        }
+    }
+
+    /**
+     * Se o usuário abre o detalhe do evento: quem consulta a trilha abre qualquer um; os outros, só os que a aba
+     * Histórico de uma ficha que eles abrem lista.
      */
     public static function permiteOEvento(User $usuario, \stdClass $evento): bool
     {
-        if ($usuario->authorise('core.manage', AuditoriaComponent::OPCAO)) {
+        if (self::consultaATrilha($usuario)) {
             return true;
         }
 
-        return !\in_array((string) $evento->acao, EventosModel::FORA_DO_HISTORICO, true)
-            && self::permite($usuario, (string) $evento->contexto);
+        $fora = [...EventosModel::FORA_DO_HISTORICO, ...self::SO_NA_TRILHA];
+
+        return !\in_array((string) $evento->acao, $fora, true)
+            && self::permite($usuario, (string) $evento->contexto, (int) $evento->registro_id);
     }
 }
