@@ -49,9 +49,7 @@ class ConfiguracaoComponent extends MVCComponent implements
 {
     use RespondeLeituraDoRegistro;
 
-    protected const FICHAS_COM_HISTORICO = [
-        'dominio' => 'core.create', 'valor' => 'core.create', 'moeda' => 'core.create', 'cotacao' => '',
-    ];
+    protected const FICHAS_COM_HISTORICO = ['dominio', 'valor', 'moeda', 'cotacao'];
 
     /**
      * O Joomla deduziria com_configuracao do namespace; controladores e modelos a repassam na constante OPCAO.

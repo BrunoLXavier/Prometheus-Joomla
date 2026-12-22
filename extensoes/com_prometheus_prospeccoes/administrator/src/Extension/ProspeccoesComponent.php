@@ -69,7 +69,7 @@ class ProspeccoesComponent extends MVCComponent implements
     use FonteDaProspeccao;
     use RespondeLeituraDoRegistro;
 
-    protected const FICHAS_COM_HISTORICO = ['prospeccao' => ''];
+    protected const FICHAS_COM_HISTORICO = ['prospeccao'];
 
     /** O Joomla deduziria com_prospeccoes do namespace; controladores e modelos a repassam na constante OPCAO. */
     public const OPCAO = 'com_prometheus_prospeccoes';

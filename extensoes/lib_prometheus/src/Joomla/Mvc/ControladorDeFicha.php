@@ -3,10 +3,12 @@
 namespace Prometheus\Biblioteca\Joomla\Mvc;
 
 use Joomla\CMS\Access\Exception\NotAllowed;
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Ficha\RegraDaFicha;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -21,7 +23,7 @@ use Joomla\CMS\Router\Route;
  * O cadastro aberto pelo "Novo" do campo de relação (relacao=1 na janela) leva o pedido até a gravação e, salvo, vai à
  * leitura do registro com escolhido=1, que o devolve ao campo (BotoesDaRelacao, VisaoDeLeitura).
  */
-abstract class ControladorDeFicha extends FormController
+abstract class ControladorDeFicha extends FormController implements RegraDaFicha
 {
     use PosseDaFicha;
 
@@ -87,6 +89,34 @@ abstract class ControladorDeFicha extends FormController
     protected function abreSoParaLeitura(int $id): bool
     {
         return false;
+    }
+
+    /**
+     * A regra do edit(): o registro abre só para leitura (abreSoParaLeitura()) ou para edição (allowEdit(), que no
+     * núcleo é o core.edit), e tem de existir. A recusa do allowEdit() não deixa mensagem na fila: aqui é só pergunta.
+     */
+    public function abreAFicha(int $id): bool
+    {
+        if ($id <= 0 || !$this->getModel()->getTable()->load($id)) {
+            return false;
+        }
+
+        if ($this->abreSoParaLeitura($id)) {
+            return true;
+        }
+
+        $fila = $this->app instanceof CMSApplication ? $this->app->getMessageQueue(true) : [];
+        $abre = $this->allowEdit(['id' => $id], 'id');
+
+        if ($this->app instanceof CMSApplication) {
+            $this->app->getMessageQueue(true);
+
+            foreach ($fila as $mensagem) {
+                $this->app->enqueueMessage($mensagem['message'], $mensagem['type']);
+            }
+        }
+
+        return $abre;
     }
 
     /**

@@ -52,7 +52,7 @@ class RegrasComponent extends MVCComponent implements
 {
     use RespondeLeituraDoRegistro;
 
-    protected const FICHAS_COM_HISTORICO = ['parametro' => '', 'requisito' => ''];
+    protected const FICHAS_COM_HISTORICO = ['parametro', 'requisito'];
 
     /**
      * O Joomla deduziria com_regras do namespace; controladores e modelos a repassam na constante OPCAO.

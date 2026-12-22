@@ -45,7 +45,7 @@ class TermosComponent extends MVCComponent implements
 {
     use RespondeLeituraDoRegistro;
 
-    protected const FICHAS_COM_HISTORICO = ['termo' => ''];
+    protected const FICHAS_COM_HISTORICO = ['termo'];
 
     /**
      * O Joomla deduziria com_termos do namespace; controladores e modelos a repassam na constante OPCAO.

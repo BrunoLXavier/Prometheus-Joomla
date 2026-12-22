@@ -55,7 +55,7 @@ class ContatosComponent extends MVCComponent implements
 {
     use RespondeLeituraDoRegistro;
 
-    protected const FICHAS_COM_HISTORICO = ['contato' => ''];
+    protected const FICHAS_COM_HISTORICO = ['contato'];
 
     /**
      * O Joomla deduziria com_contatos do namespace; controladores e modelos a repassam na constante OPCAO.
