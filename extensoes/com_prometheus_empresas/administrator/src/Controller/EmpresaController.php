@@ -230,9 +230,12 @@ class EmpresaController extends FichaDoCadastro
         return true;
     }
 
+    /**
+     * A empresa que já existe (CNPJ repetido, aviso do CNPJ) se consulta só para leitura, sem check-out.
+     */
     private function linkDaFicha(int $id): string
     {
-        return Route::_('index.php?option=' . $this->option . '&task=empresa.edit&id=' . $id, false);
+        return Route::_('index.php?option=' . $this->option . '&view=leitura&ficha=empresa&id=' . $id, false);
     }
 
     private function escapar(string $texto): string
