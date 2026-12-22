@@ -19,8 +19,9 @@ use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 
 /**
  * "Confirmar o pedido" da página pública do pedido de privacidade (RS-21). Sem o token do formulário, recusa como o
- * núcleo. Toda recusa volta com a mesma mensagem, e a do limite com a hora para tentar de novo. O e-mail e o código
- * digitados voltam à página pelo estado do usuário, nunca pela URL, e nunca vão para o log.
+ * núcleo. Toda recusa volta com a mesma mensagem, e a do limite com a hora para tentar de novo. Na recusa, o e-mail
+ * digitado volta à página pelo estado do usuário, e o código pela URL, como veio no link do e-mail: o código não fica
+ * na sessão. Nenhum dos dois vai para o log.
  */
 class ConfirmacaoController extends BaseController
 {
@@ -46,7 +47,9 @@ class ConfirmacaoController extends BaseController
         $resultado = $this->executar($email, $codigo);
         $estado    = ContatosComponent::ESTADO_DA_CONFIRMACAO;
 
-        $digitado  = $resultado->confirmado ? null : ['email' => $email, 'codigo' => $codigo];
+        $digitado  = $resultado->confirmado ? null : ['email' => $email];
+        $visao     = '&view=' . ContatosComponent::VISAO_DA_CONFIRMACAO;
+        $volta     = $resultado->confirmado || $codigo === '' ? '' : '&codigo=' . $codigo;
         $app       = $this->app;
 
         if ($app instanceof CMSWebApplicationInterface) {
@@ -56,7 +59,7 @@ class ConfirmacaoController extends BaseController
         }
 
         $this->setRedirect(
-            Route::_('index.php?option=' . $this->option . '&view=' . ContatosComponent::VISAO_DA_CONFIRMACAO, false),
+            Route::_('index.php?option=' . $this->option . $visao . $volta, false),
             ...$this->mensagem($resultado)
         );
     }

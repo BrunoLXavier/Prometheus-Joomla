@@ -66,7 +66,9 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * @param   array<mixed>  $digitado  O e-mail e o código da tentativa recusada.
+     * O código vem sempre da URL (o link do e-mail, ou a volta da recusa); da sessão, só o e-mail digitado.
+     *
+     * @param   array<mixed>  $digitado  O e-mail da tentativa recusada.
      */
     private function formulario(array $digitado): Form
     {
@@ -74,10 +76,9 @@ class HtmlView extends BaseHtmlView
             ->createForm(ContatosComponent::OPCAO . '.confirmar', ['control' => 'jform']);
         $form->loadFile(JPATH_SITE . '/components/' . ContatosComponent::OPCAO . '/forms/confirmar.xml');
 
-        $codigoDoLink = Factory::getApplication()->getInput()->get->getAlnum('codigo', '');
         $form->bind([
             'email'  => \is_string($digitado['email'] ?? null) ? $digitado['email'] : '',
-            'codigo' => \is_string($digitado['codigo'] ?? null) ? $digitado['codigo'] : $codigoDoLink,
+            'codigo' => substr(Factory::getApplication()->getInput()->get->getAlnum('codigo', ''), 0, 64),
         ]);
 
         return $form;
