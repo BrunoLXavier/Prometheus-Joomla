@@ -73,13 +73,13 @@ class VersaoController extends ControladorDeFicha
         $this->app->setUserState($this->option . '.edit.' . $this->context . '.data', null);
 
         if ($this->getTask() === 'apply') {
-            $this->setRedirect($this->ficha($id), Text::_('COM_PROMETHEUS_DEMANDAS_VERSAO_GRAVADA'));
+            $this->setRedirect($this->ficha($id), Text::_('COM_PROMETHEUS_DEMANDAS_SAVE_SUCCESS'));
 
             return true;
         }
 
         $this->soltar($id);
-        $this->setRedirect($this->lista(), Text::_('COM_PROMETHEUS_DEMANDAS_VERSAO_GRAVADA'));
+        $this->setRedirect($this->lista(), Text::_('COM_PROMETHEUS_DEMANDAS_SAVE_SUCCESS'));
 
         return true;
     }
