@@ -9,6 +9,8 @@ use Joomla\CMS\Extension\MVCComponent;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Dominio\ValorDeDominio;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
+use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
@@ -42,8 +44,15 @@ class ConfiguracaoComponent extends MVCComponent implements
     PerfilAdministrador,
     SementeDoComponente,
     CasosDeUsoComuns,
-    RegistrosComBloqueio
+    RegistrosComBloqueio,
+    OuveLeituraDoRegistro
 {
+    use RespondeLeituraDoRegistro;
+
+    protected const FICHAS_COM_HISTORICO = [
+        'dominio' => 'core.create', 'valor' => 'core.create', 'moeda' => 'core.create', 'cotacao' => '',
+    ];
+
     /**
      * O Joomla deduziria com_configuracao do namespace; controladores e modelos a repassam na constante OPCAO.
      */

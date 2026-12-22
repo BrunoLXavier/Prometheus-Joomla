@@ -9,7 +9,9 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
+use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Biblioteca\Joomla\Campo\FonteDeRelacao;
@@ -47,8 +49,13 @@ class ColaboradoresComponent extends MVCComponent implements
     FonteDeRelacao,
     SementeDoComponente,
     RegistrosComBloqueio,
-    OuveUsoDoValor
+    OuveUsoDoValor,
+    OuveLeituraDoRegistro
 {
+    use RespondeLeituraDoRegistro;
+
+    protected const FICHAS_COM_HISTORICO = ['colaborador' => ''];
+
     /**
      * O Joomla deduziria com_colaboradores do namespace; controladores e modelos a repassam na constante OPCAO.
      */

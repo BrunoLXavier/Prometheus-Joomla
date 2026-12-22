@@ -13,11 +13,13 @@ use Joomla\Database\DatabaseDriver;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
 use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
 use Prometheus\Biblioteca\Evento\OuveRequisitosDaTransicao;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\ProspeccoesAceitasDaRaizEvent;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
+use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\Dependencia;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
@@ -58,12 +60,16 @@ class ProspeccoesComponent extends MVCComponent implements
     OuveRequisitosDaTransicao,
     OuveDependenciasDoRegistro,
     OuveProspeccoesAceitasDaRaiz,
-    OuveUsoDoValor
+    OuveUsoDoValor,
+    OuveLeituraDoRegistro
 {
     use WorkflowServiceTrait;
     use ServicoDasProspeccoes;
     use ServicoDaAceita;
     use FonteDaProspeccao;
+    use RespondeLeituraDoRegistro;
+
+    protected const FICHAS_COM_HISTORICO = ['prospeccao' => ''];
 
     /** O Joomla deduziria com_prospeccoes do namespace; controladores e modelos a repassam na constante OPCAO. */
     public const OPCAO = 'com_prometheus_prospeccoes';
@@ -164,9 +170,7 @@ class ProspeccoesComponent extends MVCComponent implements
         $this->dependencia($event, $this->consulta()->citacoes($event->getContexto(), $event->getIdDoRegistro()));
     }
 
-    /**
-     * Empresa nova (RN-25): as prospecções da raiz aceitas no período.
-     */
+    /** Empresa nova (RN-25): as prospecções da raiz aceitas no período. */
     public function prospeccoesAceitasDaRaiz(ProspeccoesAceitasDaRaizEvent $event): void
     {
         $db      = $this->container->get(DatabaseDriver::class);

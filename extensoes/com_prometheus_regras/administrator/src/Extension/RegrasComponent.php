@@ -6,6 +6,8 @@ use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
+use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
@@ -45,16 +47,19 @@ class RegrasComponent extends MVCComponent implements
     RepositorioDeParametros,
     SementeDoComponente,
     CasosDeUsoComuns,
-    RegistrosComBloqueio
+    RegistrosComBloqueio,
+    OuveLeituraDoRegistro
 {
+    use RespondeLeituraDoRegistro;
+
+    protected const FICHAS_COM_HISTORICO = ['parametro' => '', 'requisito' => ''];
+
     /**
      * O Joomla deduziria com_regras do namespace; controladores e modelos a repassam na constante OPCAO.
      */
     public const OPCAO = 'com_prometheus_regras';
 
-    /**
-     * Contextos dos registros, para quem não enxerga os eventos da biblioteca (os controladores).
-     */
+    /** Contextos dos registros, para quem não enxerga os eventos da biblioteca (os controladores). */
     public const CONTEXTO_PARAMETRO = Contexto::REGRAS_PARAMETRO;
     public const CONTEXTO_REQUISITO = Contexto::REGRAS_REQUISITO;
     public const CONTEXTO_DISPENSA  = Contexto::REGRAS_DISPENSA;
@@ -68,9 +73,7 @@ class RegrasComponent extends MVCComponent implements
         Contexto::REGRAS_REQUISITO => RepositorioDeRequisitosJoomla::REQUISITOS,
     ];
 
-    /**
-     * Contêiner filho onde o provider.php registrou os repositórios e os casos de uso.
-     */
+    /** Contêiner filho onde o provider.php registrou os repositórios e os casos de uso. */
     private ContainerInterface $container;
 
     public function boot(ContainerInterface $container): void

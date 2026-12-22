@@ -5,6 +5,8 @@ namespace Prometheus\Component\Termos\Administrator\Extension;
 use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
+use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
 use Prometheus\Biblioteca\Inativacao\Reativar;
@@ -38,8 +40,13 @@ class TermosComponent extends MVCComponent implements
     BootableExtensionInterface,
     SementeDoComponente,
     CasosDeUsoComuns,
-    RegistrosComBloqueio
+    RegistrosComBloqueio,
+    OuveLeituraDoRegistro
 {
+    use RespondeLeituraDoRegistro;
+
+    protected const FICHAS_COM_HISTORICO = ['termo' => ''];
+
     /**
      * O Joomla deduziria com_termos do namespace; controladores e modelos a repassam na constante OPCAO.
      */

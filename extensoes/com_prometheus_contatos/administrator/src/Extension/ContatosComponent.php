@@ -11,7 +11,9 @@ use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
+use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
@@ -48,8 +50,13 @@ class ContatosComponent extends MVCComponent implements
     RegistrosComBloqueio,
     OuveUsoDoValor,
     OuveAbasDaFicha,
-    OuveDependenciasDoRegistro
+    OuveDependenciasDoRegistro,
+    OuveLeituraDoRegistro
 {
+    use RespondeLeituraDoRegistro;
+
+    protected const FICHAS_COM_HISTORICO = ['contato' => ''];
+
     /**
      * O Joomla deduziria com_contatos do namespace; controladores e modelos a repassam na constante OPCAO.
      */
@@ -71,9 +78,7 @@ class ContatosComponent extends MVCComponent implements
     public const TAREFA_DA_CONFIRMACAO = 'confirmacao.confirmar';
     public const ESTADO_DA_CONFIRMACAO = self::OPCAO . '.confirmar';
 
-    /**
-     * Contêiner filho onde o provider.php registrou os adaptadores e os casos de uso.
-     */
+    /** Contêiner filho onde o provider.php registrou os adaptadores e os casos de uso. */
     private ContainerInterface $container;
 
     public function boot(ContainerInterface $container): void
@@ -197,9 +202,7 @@ class ContatosComponent extends MVCComponent implements
         }
     }
 
-    /**
-     * A aba Contatos da ficha da empresa, para quem consulta contatos.
-     */
+    /** A aba Contatos da ficha da empresa, para quem consulta contatos. */
     public function abasDaFicha(AbasDaFichaEvent $event): void
     {
         if ($event->getContexto() !== Contexto::EMPRESAS_EMPRESA) {
@@ -256,9 +259,7 @@ class ContatosComponent extends MVCComponent implements
         return $this->casoComum(ExcluirDefinitivamente::class, $contexto);
     }
 
-    /**
-     * Chave do caso de uso comum no contêiner (provider.php).
-     */
+    /** Chave do caso de uso comum no contêiner (provider.php). */
     public static function chaveDoCaso(string $classe): string
     {
         return $classe . '@' . Contexto::CONTATOS_CONTATO;

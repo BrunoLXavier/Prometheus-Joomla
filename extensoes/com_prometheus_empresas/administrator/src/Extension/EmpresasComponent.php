@@ -7,7 +7,9 @@ use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Evento\Contexto;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
+use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExcluirDefinitivamente;
 use Prometheus\Biblioteca\Inativacao\Inativar;
@@ -44,8 +46,13 @@ class EmpresasComponent extends MVCComponent implements
     SementeDoComponente,
     CasosDeUsoComuns,
     RegistrosComBloqueio,
-    OuveUsoDoValor
+    OuveUsoDoValor,
+    OuveLeituraDoRegistro
 {
+    use RespondeLeituraDoRegistro;
+
+    protected const FICHAS_COM_HISTORICO = ['empresa' => '', 'contrato' => ''];
+
     /**
      * O Joomla deduziria com_empresas do namespace; controladores e modelos a repassam na constante OPCAO.
      */
