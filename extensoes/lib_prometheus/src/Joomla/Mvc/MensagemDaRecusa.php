@@ -3,7 +3,6 @@
 namespace Prometheus\Biblioteca\Joomla\Mvc;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\UserFactoryInterface;
 use Prometheus\Biblioteca\Bloqueio\Posse;
@@ -12,6 +11,7 @@ use Prometheus\Biblioteca\ExclusaoDefinitiva\Dependencia;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\ExclusaoRecusada;
 use Prometheus\Biblioteca\Inativacao\InativacaoRecusada;
 use Prometheus\Biblioteca\Inativacao\RegistroInexistente;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Valor\MotivoVazio;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -56,7 +56,7 @@ final class MensagemDaRecusa
             return Text::sprintf('LIB_PROMETHEUS_ERRO_EM_EDICAO_POR_SEM_HORA', self::escapar((string) $nome));
         }
 
-        $desde = HTMLHelper::_('date', $posse->desde->format('Y-m-d H:i:s'), Text::_('DATE_FORMAT_LC2'));
+        $desde = DataNaTela::comHora($posse->desde);
 
         return Text::sprintf('LIB_PROMETHEUS_ERRO_EM_EDICAO_POR', self::escapar((string) $nome), $desde);
     }

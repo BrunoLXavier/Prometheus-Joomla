@@ -3,6 +3,7 @@
 namespace Prometheus\Biblioteca\Joomla\Campo;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Idioma;
 
@@ -28,6 +29,19 @@ final class DataNaTela
     public static function formato(): string
     {
         return self::texto('LIB_PROMETHEUS_DATA_LEITURA');
+    }
+
+    /**
+     * Data e hora de um instante, no formato de leitura da tela e no fuso do site (America/Sao_Paulo), sem o formato
+     * do pacote de idioma do Joomla (que em en-GB é AAAA-MM-DD).
+     *
+     * @param   \DateTimeInterface  $instante  Em qualquer fuso; o HTMLHelper::date converte do UTC.
+     */
+    public static function comHora(\DateTimeInterface $instante): string
+    {
+        $utc = \DateTimeImmutable::createFromInterface($instante)->setTimezone(new \DateTimeZone('UTC'));
+
+        return HTMLHelper::_('date', $utc->format('Y-m-d H:i:s'), self::formato() . ' H:i');
     }
 
     /**

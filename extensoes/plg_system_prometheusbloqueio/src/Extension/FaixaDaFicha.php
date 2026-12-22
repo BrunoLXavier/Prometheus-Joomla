@@ -5,11 +5,11 @@ namespace Prometheus\Plugin\System\Bloqueio\Extension;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\UserFactoryInterface;
 use Prometheus\Biblioteca\Bloqueio\Posse;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -147,7 +147,7 @@ final class FaixaDaFicha
     {
         return $data === null
             ? Text::_($semData)
-            : HTMLHelper::_('date', $data->format('Y-m-d H:i:s'), Text::_('DATE_FORMAT_LC5'));
+            : DataNaTela::comHora($data);
     }
 
     private function escapar(string $texto): string

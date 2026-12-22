@@ -9,6 +9,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\UserFactoryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Colaboradores\Administrator\View\TextoDaCarga;
 
@@ -41,7 +42,7 @@ $colunas   = [
                 'COM_PROMETHEUS_COLABORADORES_FILA_EM_REORDENACAO',
                 $this->escape((string) Factory::getContainer()->get(UserFactoryInterface::class)
                     ->loadUserById((int) $fila->checked_out)->name),
-                HTMLHelper::_('date', $fila->checked_out_time, Text::_('DATE_FORMAT_LC2'))
+                DataNaTela::comHora(new \DateTimeImmutable((string) $fila->checked_out_time, new \DateTimeZone('UTC')))
             ); ?>
         </div>
     <?php endif; ?>
