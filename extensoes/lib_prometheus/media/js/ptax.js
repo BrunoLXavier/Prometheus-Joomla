@@ -5,7 +5,6 @@
  */
 ((document, Joomla) => {
   const ESPERA_DO_NAVEGADOR_MS = 15000;
-  const SEM_DATA = '0000-00-00 00:00:00';
 
   const texto = (chave) => Joomla.Text._(chave);
 
@@ -26,17 +25,6 @@
     const por = (nome) => formulario.querySelector(`[name="jform[${nome}]"]`);
 
     return { moeda: por('moeda'), data: por('data'), valor: por('valor'), fonte: por('fonte') };
-  };
-
-  // O calendário do Joomla guarda a data em AAAA-MM-DD hh:mm:ss no data-alt-value, qualquer que seja o formato mostrado.
-  const dataIso = (entrada) => {
-    const alternativo = entrada.getAttribute('data-alt-value');
-
-    if (alternativo && alternativo !== SEM_DATA) {
-      return alternativo.slice(0, 10);
-    }
-
-    return /^\d{4}-\d{2}-\d{2}$/.test(entrada.value) ? entrada.value : '';
   };
 
   const gravarData = (entrada, iso) => {
@@ -68,7 +56,8 @@
       [botao.dataset.prometheusPtaxToken]: '1',
       opcao: botao.dataset.prometheusPtaxOpcao || '',
       moeda: campos.moeda.value,
-      data: campos.data ? dataIso(campos.data) : '',
+      // Como o campo a mostra: o servidor a lê no formato do Prometheus (DataNaTela).
+      data: campos.data ? campos.data.value.trim() : '',
     });
     const controle = new AbortController();
     const relogio = setTimeout(() => controle.abort(), ESPERA_DO_NAVEGADOR_MS);
@@ -102,7 +91,7 @@
     fonte.value = cotacao.fonte;
 
     const conferir = () => {
-      if (valor.value !== cotacao.valorNaTela || (data && dataIso(data) !== cotacao.data)) {
+      if (valor.value !== cotacao.valorNaTela || (data && data.value.trim() !== cotacao.dataNaTela)) {
         fonte.value = anterior;
         valor.removeEventListener('input', conferir);
         data?.removeEventListener('change', conferir);
@@ -127,11 +116,9 @@
       guardarFonte(campos, cotacao);
     }
 
-    const quando = new Date(`${cotacao.data}T00:00:00`).toLocaleDateString(document.documentElement.lang || undefined);
-
     mensagem(
       'message',
-      texto('LIB_PROMETHEUS_PTAX_ENCONTRADA').replace('%1$s', cotacao.valorNaTela).replace('%2$s', quando)
+      texto('LIB_PROMETHEUS_PTAX_ENCONTRADA').replace('%1$s', cotacao.valorNaTela).replace('%2$s', cotacao.dataNaTela)
     );
   };
 

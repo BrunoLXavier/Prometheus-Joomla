@@ -9,6 +9,7 @@ use Joomla\CMS\Session\Session;
 use Prometheus\Biblioteca\Cotacao\CotacaoExterna;
 use Prometheus\Biblioteca\Cotacao\CotacaoExternaFalhou;
 use Prometheus\Biblioteca\Joomla\Adaptador\PtaxDoBancoCentral;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\FonteDosCampos;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Idioma;
@@ -82,7 +83,7 @@ final class BuscaDaPtax
     }
 
     /**
-     * @return  array<string, mixed>  `cotacao` (valor, valorNaTela, data) ou `erro`, o texto para a tela.
+     * @return  array<string, mixed>  `cotacao` (valor, valorNaTela, data, dataNaTela) ou `erro`, o texto para a tela.
      */
     public function responder(CMSApplicationInterface $app): array
     {
@@ -146,6 +147,7 @@ final class BuscaDaPtax
             'valor'       => $cotacao->valor,
             'valorNaTela' => NumeroNoIdioma::paraTela($cotacao->valor, 0),
             'data'        => $cotacao->data->format('Y-m-d'),
+            'dataNaTela'  => DataNaTela::paraTela($cotacao->data->format('Y-m-d')),
             'fonte'       => $cotacao->fonte,
         ]];
     }
@@ -185,17 +187,17 @@ final class BuscaDaPtax
     }
 
     /**
-     * @param   string  $texto  AAAA-MM-DD, ou vazio para hoje (America/Sao_Paulo).
+     * @param   string  $texto  A data como o campo a mostra (DataNaTela), ou vazio para hoje (America/Sao_Paulo).
      */
     private function data(string $texto): ?\DateTimeImmutable
     {
-        if ($texto === '') {
+        if (trim($texto) === '') {
             return new \DateTimeImmutable('today', new \DateTimeZone('America/Sao_Paulo'));
         }
 
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $texto);
+        $dia = DataNaTela::paraBanco($texto);
 
-        return $data !== false && $data->format('Y-m-d') === $texto ? $data : null;
+        return $dia === null ? null : new \DateTimeImmutable($dia);
     }
 
     private function registrar(CotacaoExternaFalhou $erro): void
