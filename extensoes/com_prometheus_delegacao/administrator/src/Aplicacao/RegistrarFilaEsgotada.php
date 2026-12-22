@@ -29,7 +29,12 @@ final class RegistrarFilaEsgotada
     ): int {
         $prospeccao = ProspeccaoAberta::doTipo($this->portas->vizinhos->prospeccoes, $pedido->prospeccaoId, $tipo);
         $area       = $this->area($pedido, $prospeccao['area'], $tipo);
-        $fila       = $this->filas->de($area, $tipo, $prospeccao['liderId']);
+        $fila       = $this->filas->de(
+            $area,
+            $tipo,
+            $prospeccao['liderId'],
+            $this->filas->responsavelAtual($prospeccao['id'], $tipo)
+        );
 
         if (!$fila->esgotada()) {
             throw new DelegacaoRecusada(DelegacaoRecusada::FILA_NAO_ESGOTADA);

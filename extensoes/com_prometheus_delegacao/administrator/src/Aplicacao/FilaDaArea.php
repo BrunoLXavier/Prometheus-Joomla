@@ -20,12 +20,18 @@ final class FilaDaArea
     }
 
     /**
-     * @param   int  $liderId  O Líder da prospecção, sugerido primeiro na execução; 0 sem ele.
+     * @param   int  $liderId        O Líder da prospecção, sugerido primeiro na execução; 0 sem ele.
+     * @param   int  $responsavelId  O responsável pela execução já aceita, que a sugestão pula (decisão 7B); 0 sem
+     *                               ele.
      *
      * @throws  DelegacaoRecusada  SEM_LIMITE: sem o parâmetro do limite.
      */
-    public function de(string $area, string $tipo = Delegacao::CONDUCAO, int $liderId = 0): SugestaoDaFila
-    {
+    public function de(
+        string $area,
+        string $tipo = Delegacao::CONDUCAO,
+        int $liderId = 0,
+        int $responsavelId = 0
+    ): SugestaoDaFila {
         $vizinhos = $this->portas->vizinhos;
         $limite   = $vizinhos->regras->limite($tipo)
             ?? throw new DelegacaoRecusada(DelegacaoRecusada::SEM_LIMITE, $tipo);
@@ -50,7 +56,17 @@ final class FilaDaArea
 
         $lider = $execucao ? $this->candidato($liderId, 0, $contexto, $nomes) : null;
 
-        return SugestaoDaFila::daExecucao($lider, $fila, $limite, $nomes);
+        return SugestaoDaFila::daExecucao($lider, $fila, $limite, $nomes)->semSugerir($responsavelId);
+    }
+
+    /**
+     * @return  int  O responsável pela execução já aceita da prospecção, que a sugestão pula (decisão 7B); 0 na
+     *               condução ou sem execução aceita.
+     */
+    public function responsavelAtual(int $prospeccaoId, string $tipo): int
+    {
+        return $tipo === Delegacao::EXECUCAO
+            ? ($this->portas->vizinhos->prospeccoes->responsavelPelaExecucao($prospeccaoId)['colaboradorId'] ?? 0) : 0;
     }
 
     /**
