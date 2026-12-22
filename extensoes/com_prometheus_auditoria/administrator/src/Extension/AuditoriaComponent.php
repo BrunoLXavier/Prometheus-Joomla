@@ -29,7 +29,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Componente da Auditoria: a trilha (RD-05, RD-12, RS-08), o histórico de status (RN-73) e os bloqueios ativos
  * (RF-BAS-006). Serviço público (AuditoriaService) do plugin da auditoria e a aba Histórico das fichas dos outros
- * componentes, para quem pode consultar a trilha.
+ * componentes, para quem lê a ficha (LeituraDoHistorico).
  */
 class AuditoriaComponent extends MVCComponent implements
     BootableExtensionInterface,
@@ -124,9 +124,10 @@ class AuditoriaComponent extends MVCComponent implements
      */
     public function abasDaFicha(AbasDaFichaEvent $event): void
     {
-        $app = Factory::getApplication();
+        $app     = Factory::getApplication();
+        $usuario = $app->getIdentity();
 
-        if (!$app->getIdentity()?->authorise('core.manage', self::OPCAO)) {
+        if ($usuario === null || !LeituraDoHistorico::permite($usuario, $event->getContexto())) {
             return;
         }
 
