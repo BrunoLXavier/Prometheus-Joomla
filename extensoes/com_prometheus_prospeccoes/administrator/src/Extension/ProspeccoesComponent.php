@@ -6,12 +6,10 @@ use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Router\Route;
 use Joomla\CMS\Workflow\WorkflowServiceInterface;
 use Joomla\CMS\Workflow\WorkflowServiceTrait;
 use Joomla\Database\DatabaseDriver;
 use Prometheus\Biblioteca\Evento\Contexto;
-use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
 use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
@@ -20,8 +18,6 @@ use Prometheus\Biblioteca\Evento\OuveUsoDoValor;
 use Prometheus\Biblioteca\Evento\ProspeccoesAceitasDaRaizEvent;
 use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Evento\RespondeLeituraDoRegistro;
-use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
-use Prometheus\Biblioteca\ExclusaoDefinitiva\Dependencia;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
 use Prometheus\Biblioteca\Joomla\Campo\BuscaDeRelacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
@@ -67,6 +63,7 @@ class ProspeccoesComponent extends MVCComponent implements
     use ServicoDasProspeccoes;
     use ServicoDaAceita;
     use FonteDaProspeccao;
+    use DependenciasNasProspeccoes;
     use RespondeLeituraDoRegistro;
 
     protected const FICHAS_COM_HISTORICO = ['prospeccao'];
@@ -165,34 +162,14 @@ class ProspeccoesComponent extends MVCComponent implements
         RequisitosDasTransicoes::responder($event, $id, $this->casos()->repositorio()->foto($id));
     }
 
-    public function dependenciasDoRegistro(DependenciasDoRegistroEvent $event): void
-    {
-        $this->dependencia($event, $this->consulta()->citacoes($event->getContexto(), $event->getIdDoRegistro()));
-    }
-
-    /** Empresa nova (RN-25): as prospecções da raiz aceitas no período. */
+    /**
+     * Empresa nova (RN-25): as prospecções da raiz aceitas no período.
+     */
     public function prospeccoesAceitasDaRaiz(ProspeccoesAceitasDaRaizEvent $event): void
     {
         $db      = $this->container->get(DatabaseDriver::class);
         $aceitas = new AceitasDaRaiz($db, new EmpresasJoomla(), $this->estagios());
         $event->addResult($aceitas->desde($event->getRaiz(), $event->getInicio()));
-    }
-
-    public function usoDoValor(UsoDoValorEvent $event): void
-    {
-        $this->dependencia($event, $this->consulta()->usoDoValor($event->getDominio(), $event->getCodigo()));
-    }
-
-    private function dependencia(DependenciasDoRegistroEvent|UsoDoValorEvent $event, int $quantas): void
-    {
-        if ($quantas > 0) {
-            $this->carregarIdioma();
-            $event->addResult(new Dependencia(
-                Text::_('COM_PROMETHEUS_PROSPECCOES_DEPENDENCIA'),
-                $quantas,
-                Route::_('index.php?option=' . self::OPCAO . '&view=prospeccoes', false)
-            ));
-        }
     }
 
     /**

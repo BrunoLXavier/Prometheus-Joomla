@@ -20,14 +20,7 @@ use Prometheus\Biblioteca\Relogio\Relogio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
 use Prometheus\Component\Regras\Administrator\Aplicacao\AgendarVigencia;
 use Prometheus\Component\Regras\Administrator\Aplicacao\CancelarVigencia;
-use Prometheus\Component\Regras\Administrator\Aplicacao\ConcederDispensa;
-use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensa;
-use Prometheus\Component\Regras\Administrator\Aplicacao\EncerrarDispensasDaEtapa;
-use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeDispensa;
-use Prometheus\Component\Regras\Administrator\Controller\MensagemDaRegra;
-use Prometheus\Component\Regras\Administrator\Dominio\RegistroDispensado;
 use Prometheus\Component\Regras\Administrator\Dominio\TipoDoParametro;
-use Prometheus\Component\Regras\Administrator\Infraestrutura\AcessoAsDispensas;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeParametrosJoomla;
 use Prometheus\Component\Regras\Administrator\Infraestrutura\RepositorioDeRequisitosJoomla;
 use Psr\Container\ContainerInterface;
@@ -51,6 +44,7 @@ class RegrasComponent extends MVCComponent implements
     OuveLeituraDoRegistro
 {
     use RespondeLeituraDoRegistro;
+    use ServicoDasDispensas;
 
     protected const FICHAS_COM_HISTORICO = ['parametro', 'requisito'];
 
@@ -59,7 +53,9 @@ class RegrasComponent extends MVCComponent implements
      */
     public const OPCAO = 'com_prometheus_regras';
 
-    /** Contextos dos registros, para quem não enxerga os eventos da biblioteca (os controladores). */
+    /**
+     * Contextos dos registros, para quem não enxerga os eventos da biblioteca (os controladores).
+     */
     public const CONTEXTO_PARAMETRO = Contexto::REGRAS_PARAMETRO;
     public const CONTEXTO_REQUISITO = Contexto::REGRAS_REQUISITO;
     public const CONTEXTO_DISPENSA  = Contexto::REGRAS_DISPENSA;
@@ -73,7 +69,9 @@ class RegrasComponent extends MVCComponent implements
         Contexto::REGRAS_REQUISITO => RepositorioDeRequisitosJoomla::REQUISITOS,
     ];
 
-    /** Contêiner filho onde o provider.php registrou os repositórios e os casos de uso. */
+    /**
+     * Contêiner filho onde o provider.php registrou os repositórios e os casos de uso.
+     */
     private ContainerInterface $container;
 
     public function boot(ContainerInterface $container): void
@@ -94,78 +92,6 @@ class RegrasComponent extends MVCComponent implements
     public function requisitos(int $transicaoId): array
     {
         return $this->container->get(RepositorioDeRequisitosJoomla::class)->daTransicao($transicaoId);
-    }
-
-    public function dispensados(int $transicaoId, string $contexto, int $registroId): array
-    {
-        return $this->container->get(RepositorioDeRequisitosJoomla::class)
-            ->dispensados($transicaoId, $contexto, $registroId);
-    }
-
-    public function dispensar(int $requisitoId, string $contexto, int $registroId, string $motivo): void
-    {
-        $pedido = new PedidoDeDispensa(
-            $requisitoId,
-            new RegistroDispensado($contexto, $registroId),
-            $this->quemAge(),
-            $motivo
-        );
-
-        try {
-            $this->container->get(ConcederDispensa::class)->executar($pedido);
-        } catch (\DomainException $e) {
-            // Quem chama é outro componente: o idioma das Regras pode não estar carregado (cai para o pt-BR).
-            $idioma = Factory::getApplication()->getLanguage();
-            $pasta  = JPATH_ADMINISTRATOR . '/components/' . self::OPCAO;
-            $idioma->load(self::OPCAO, $pasta) || $idioma->load(self::OPCAO, $pasta, 'pt-BR');
-
-            throw new \DomainException(MensagemDaRegra::de($e), 0, $e);
-        }
-    }
-
-    public function podeDispensar(int $requisitoId): bool
-    {
-        return $this->container->get(ConcederDispensa::class)->pode($requisitoId, $this->quemAge());
-    }
-
-    public function podeVerAsDispensas(): bool
-    {
-        $usuario = Factory::getApplication()->getIdentity();
-
-        return $usuario !== null && $this->container->get(AcessoAsDispensas::class)->abreALista($usuario, self::OPCAO);
-    }
-
-    /**
-     * @return  bool  Se a lista Dispensas de quem está conectado se limita às que ele concedeu (entrou só por ter
-     *                dispensa ativa).
-     */
-    public function soAsDispensasDele(): bool
-    {
-        $usuario = Factory::getApplication()->getIdentity();
-
-        return $usuario !== null && $this->container->get(AcessoAsDispensas::class)->soAsDele($usuario, self::OPCAO);
-    }
-
-    /**
-     * @return  bool  Se quem está conectado encerra qualquer dispensa (o Administrador); os outros, só as que
-     *                concederam.
-     */
-    public function encerraQualquerDispensa(): bool
-    {
-        $usuario = Factory::getApplication()->getIdentity();
-
-        return $usuario !== null && $this->container->get(AcessoAsDispensas::class)->encerraQualquer($usuario);
-    }
-
-    public function encerrarDaEtapa(string $contexto, int $registroId): void
-    {
-        $this->container->get(EncerrarDispensasDaEtapa::class)
-            ->executar(new RegistroDispensado($contexto, $registroId), $this->quemAge());
-    }
-
-    public function encerrarDispensa(): EncerrarDispensa
-    {
-        return $this->container->get(EncerrarDispensa::class);
     }
 
     public function porCodigo(string $codigo): Parametro

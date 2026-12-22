@@ -53,6 +53,7 @@ class ContatosComponent extends MVCComponent implements
     OuveDependenciasDoRegistro,
     OuveLeituraDoRegistro
 {
+    use PrivacidadeDosContatos;
     use RespondeLeituraDoRegistro;
 
     protected const FICHAS_COM_HISTORICO = ['contato'];
@@ -78,7 +79,9 @@ class ContatosComponent extends MVCComponent implements
     public const TAREFA_DA_CONFIRMACAO = 'confirmacao.confirmar';
     public const ESTADO_DA_CONFIRMACAO = self::OPCAO . '.confirmar';
 
-    /** Contêiner filho onde o provider.php registrou os adaptadores e os casos de uso. */
+    /**
+     * Contêiner filho onde o provider.php registrou os adaptadores e os casos de uso.
+     */
     private ContainerInterface $container;
 
     public function boot(ContainerInterface $container): void
@@ -89,28 +92,6 @@ class ContatosComponent extends MVCComponent implements
     public function tabelasComBloqueio(): array
     {
         return self::TABELAS;
-    }
-
-    public function porEmail(string $email): array
-    {
-        return $this->consulta()->porEmail($email);
-    }
-
-    public function exportar(array $ids): array
-    {
-        $this->carregarIdioma();
-
-        return $this->servico()->exportar($ids);
-    }
-
-    public function anonimizar(array $ids, string $motivo): int
-    {
-        return $this->servico()->anonimizar($ids, $motivo);
-    }
-
-    public function impedimentoParaAnonimizar(array $ids): ?string
-    {
-        return $this->servico()->impedimentoParaAnonimizar($ids);
     }
 
     public function ligadosAEmpresa(int $empresaId): array
@@ -202,7 +183,9 @@ class ContatosComponent extends MVCComponent implements
         }
     }
 
-    /** A aba Contatos da ficha da empresa, para quem consulta contatos. */
+    /**
+     * A aba Contatos da ficha da empresa, para quem consulta contatos.
+     */
     public function abasDaFicha(AbasDaFichaEvent $event): void
     {
         if ($event->getContexto() !== Contexto::EMPRESAS_EMPRESA) {
@@ -259,7 +242,9 @@ class ContatosComponent extends MVCComponent implements
         return $this->casoComum(ExcluirDefinitivamente::class, $contexto);
     }
 
-    /** Chave do caso de uso comum no contêiner (provider.php). */
+    /**
+     * Chave do caso de uso comum no contêiner (provider.php).
+     */
     public static function chaveDoCaso(string $classe): string
     {
         return $classe . '@' . Contexto::CONTATOS_CONTATO;
