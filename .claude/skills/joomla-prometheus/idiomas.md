@@ -38,3 +38,11 @@ COM_PROMETHEUS_N_PROSPECCOES_INATIVADAS_1="Uma prospecção inativada."
 - Sobreposição de texto pela interface (Sistema › Idiomas › Sobreposições) é do Administrador e não substitui a chave no arquivo.
 - Para achar chave faltando: Configuração Global › Sistema › Depurar idioma = Sim, no ambiente de desenvolvimento.
 - Datas e números exibidos pelo formato do idioma (`HTMLHelper::_('date', ...)` com a chave de formato do idioma, por exemplo `DATE_FORMAT_LC4`); nada de formato fixo no código.
+
+## Chaves do núcleo
+
+- Chave do núcleo que o pacote pt-BR oficial traduz mal ou não tem não aparece na tela do Prometheus (ADR 0022): o idioma da AL_XAVIER é o oficial, não a cópia do en-GB das conferências.
+  - Sim/Não: nada de `JYES` e `JNO` (o pt-BR oficial traduz `JNO` como "Nunca"); o `verificar-idiomas` os recusa. No formulário, o campo `SimNao` da biblioteca (`type="SimNao"`, `addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"`, opções `LIB_PROMETHEUS_NAO` e `LIB_PROMETHEUS_SIM` no XML, na ordem do layout), que carrega o idioma da biblioteca antes de traduzir; na lista ou na leitura, `Tela\SimNao::texto($bool)`.
+  - Recusa 404 da tela que não existe para o registro (registro que não existe, janela que não vale para o status): `throw NaoEncontrado::excecao()` (`Joomla\Mvc`), nunca `JGLOBAL_RESOURCE_NOT_FOUND`.
+  - Título das Opções do componente: `<OPÇÃO>_CONFIGURATION`, sem ele o `com_config` mostra `com_prometheus_<x>_configuration` cru. Vai no `.sys.ini` da administração (conferido nos três idiomas); os componentes mais antigos o têm no `.ini`, que o `com_config` também carrega.
+- Chave da biblioteca (`LIB_PROMETHEUS_*`) vale em qualquer extensão (o `verificar-idiomas` a procura nos `.ini` da biblioteca), mas o idioma da biblioteca só é carregado por quem a usa (`Idioma::carregar()`): use pelas classes dela, que o carregam.
