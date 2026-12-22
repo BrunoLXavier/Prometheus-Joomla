@@ -512,14 +512,14 @@
         />
         <field
             name="potencial_pi"
-            type="radio"
+            type="SimNao"
             layout="joomla.form.field.radio.buttons"
             label="COM_PROMETHEUS_PROSPECCOES_CAMPO_POTENCIAL_PI_LABEL"
             required="true"
             filter="string"
             >
-            <option value="1">JYES</option>
-            <option value="0">JNO</option>
+            <option value="1">LIB_PROMETHEUS_SIM</option>
+            <option value="0">LIB_PROMETHEUS_NAO</option>
         </field>
         <field
             name="clausula_pi"

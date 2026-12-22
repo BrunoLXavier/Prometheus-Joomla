@@ -10,6 +10,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
+use Prometheus\Biblioteca\Joomla\Tela\SimNao;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Requisitos\HtmlView $this */
 
@@ -156,7 +157,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_REGRAS_COLUNA_DISPENSAVEL_PELA_TRILHA'); ?>
                             </span>
-                            <?php echo Text::_($item->dispensavel_pela_trilha ? 'JYES' : 'JNO'); ?>
+                            <?php echo SimNao::texto((bool) $item->dispensavel_pela_trilha); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">
