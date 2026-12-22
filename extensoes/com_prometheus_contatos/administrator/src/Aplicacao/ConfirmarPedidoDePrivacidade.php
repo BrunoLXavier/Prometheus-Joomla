@@ -38,7 +38,9 @@ final class ConfirmarPedidoDePrivacidade
     public function executar(PedidoDeConfirmacao $pedido): ResultadoDaConfirmacao
     {
         $agora    = $this->relogio->agora();
-        $email    = trim($pedido->email);
+        // Sem os espaços das pontas, também os do Unicode (U+00A0, U+3000): o `=` da colação os ignora no fim, e a
+        // forma não, e a mesma grafia contaria em outra chave.
+        $email    = (string) preg_replace('/^[\s\p{Z}]+|[\s\p{Z}]+$/u', '', $pedido->email);
         $forma    = $email === '' ? '' : $this->portas->pedidos->formaDoEmail($email);
         $liberaEm = $this->contarTentativa(['ip:' . $pedido->ip, 'email:' . $forma], $agora);
 
