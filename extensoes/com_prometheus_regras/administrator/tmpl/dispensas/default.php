@@ -60,6 +60,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     $encerravel = $item->situacao === DispensasModel::ATIVA
                         && ($this->encerraQualquer || (int) $item->concedida_por === (int) $usuario->id);
                     $requisito  = RotuloDoRequisito::de($item, $this->transicoes);
+                    $nomeDaLinha = RotuloDoRequisito::nome($item);
                     [$opcao, $entidade] = explode('.', (string) $item->contexto, 2) + ['', ''];
                     // O rótulo do registro vem de quem o guarda (a prospecção mostra a identificação).
                     $registro   = (ComponentHelper::isEnabled($opcao)
@@ -71,7 +72,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         );
                     ?>
                     <tr class="d-block d-md-table-row"
-                        data-prometheus-nome="<?php echo $this->escape(RotuloDoRequisito::nome($item) . ' · ' . $registro); ?>">
+                        data-prometheus-nome="<?php echo $this->escape($nomeDaLinha . ' · ' . $registro); ?>">
                         <td class="d-block d-md-table-cell text-md-center">
                             <?php if ($encerravel) : ?>
                                 <?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $requisito); ?>
