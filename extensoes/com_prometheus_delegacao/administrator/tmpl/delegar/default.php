@@ -18,8 +18,9 @@ use Prometheus\Component\Delegacao\Administrator\Extension\TelaDaDelegacao;
  * do sugerido é o primário. Na execução, o Líder vem primeiro, marcado, e a execução já pendente aparece no lugar da
  * fila (a quem, desde quando). Com a execução já aceita (mockup "Delegar a execução: troca do responsável"), o aviso
  * diz quem é o responsável e desde quando, o motivo da troca vem antes da área, obrigatório, e o responsável fica
- * marcado na fila, sem o Designar (decisão 4B). O Designar não usa a validação do navegador: a recusa é do servidor,
- * com o "→ Ir" e o digitado de volta (RN-35).
+ * marcado na fila, sem o Designar (decisão 4B), e a sugestão vai ao primeiro da fila depois dele (decisão 7B). Na
+ * prospecção sem área, o campo abre em "Escolha a área" e a fila só aparece depois da escolha (PEN-223). O Designar
+ * não usa a validação do navegador: a recusa é do servidor, com o "→ Ir" e o digitado de volta (RN-35).
  *
  * @var \Prometheus\Component\Delegacao\Administrator\View\Delegar\HtmlView $this
  */
@@ -63,7 +64,11 @@ $colunas  = [
                 <?php echo $fila['linhas'] !== [] ? $this->form->renderField('motivo_da_troca') : ''; ?>
             <?php endif; ?>
             <?php echo $this->form->renderField('area'); ?>
-            <?php if ($fila['linhas'] === []) : ?>
+            <?php if ($this->area === '') : ?>
+                <p class="text-body-secondary">
+                    <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_FILA_DEPOIS_DA_AREA'); ?>
+                </p>
+            <?php elseif ($fila['linhas'] === []) : ?>
                 <div class="alert alert-info">
                     <?php echo Text::_($execucao ? 'COM_PROMETHEUS_DELEGACAO_FILA_VAZIA_EXECUCAO'
                         : 'COM_PROMETHEUS_DELEGACAO_FILA_VAZIA'); ?>
@@ -166,13 +171,15 @@ $colunas  = [
             <input type="hidden" name="task" value="delegacao.delegar">
             <?php echo HTMLHelper::_('form.token'); ?>
         </form>
-        <p class="small text-body-secondary mb-0">
-            <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_NINGUEM_DISPONIVEL'); ?>
-            <button type="button" class="btn btn-link p-0 align-baseline"
-                data-joomla-dialog="<?php echo $this->escape($this->janelaDaFilaEsgotada()); ?>"
-                data-close-on-message data-reload-on-close>
-                <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_REGISTRAR_ESGOTADA'); ?>
-            </button>
-        </p>
+        <?php if ($this->area !== '') : ?>
+            <p class="small text-body-secondary mb-0">
+                <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_NINGUEM_DISPONIVEL'); ?>
+                <button type="button" class="btn btn-link p-0 align-baseline"
+                    data-joomla-dialog="<?php echo $this->escape($this->janelaDaFilaEsgotada()); ?>"
+                    data-close-on-message data-reload-on-close>
+                    <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_REGISTRAR_ESGOTADA'); ?>
+                </button>
+            </p>
+        <?php endif; ?>
     <?php endif; ?>
 </div>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Delegar a condução ou a execução: a área (só as ativas do domínio area) e a justificativa, que o caso de uso exige
-     na carga cheia, no desvio da ordem ou na fila esgotada; na execução já aceita, o motivo da troca do responsável
+<!-- Delegar a condução ou a execução: a área (só as ativas do domínio area; vazia, "Escolha a área", na prospecção
+     sem área, PEN-223) e a justificativa, que o caso de uso exige na carga cheia, no desvio da ordem ou na fila
+     esgotada; na execução já aceita, o motivo da troca do responsável
      (RN-35, decisão 4C), que a tela só mostra nesse caso e o caso de uso confere. O colaborador vem do botão
      "Designar" de cada linha da fila. -->
 <form addfieldprefix="Prometheus\Biblioteca\Joomla\Campo">
@@ -10,7 +11,9 @@
         dominio="area"
         label="COM_PROMETHEUS_DELEGACAO_CAMPO_AREA"
         onchange="const f = document.getElementById('prometheus-delegar-area'); f.elements.area.value = this.value; f.submit();"
-    />
+    >
+        <option value="">COM_PROMETHEUS_DELEGACAO_ESCOLHA_A_AREA</option>
+    </field>
     <field
         name="motivo_da_troca"
         type="textarea"
