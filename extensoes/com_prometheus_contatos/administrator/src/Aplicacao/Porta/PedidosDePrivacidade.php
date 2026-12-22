@@ -16,6 +16,12 @@ interface PedidosDePrivacidade
     public function pendentesDoEmail(string $email): array;
 
     /**
+     * A forma do e-mail na colação da busca dos pedidos: as grafias que a busca junta (caixa, acento, ß e ss) dão a
+     * mesma forma, haja ou não pedido com elas.
+     */
+    public function formaDoEmail(string $email): string;
+
+    /**
      * Passa o pedido a confirmado (status 1) e limpa o código, só se ele ainda está pendente.
      *
      * @return  bool  false se outra requisição já o tirou de pendente.

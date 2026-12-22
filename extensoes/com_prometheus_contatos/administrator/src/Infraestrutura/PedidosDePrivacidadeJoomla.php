@@ -18,6 +18,9 @@ use Prometheus\Component\Contatos\Administrator\Dominio\PedidoPendente;
  */
 final class PedidosDePrivacidadeJoomla implements PedidosDePrivacidade
 {
+    /** A colação da coluna email do #__privacy_requests no SQL de instalação do núcleo. */
+    private const COLACAO = 'utf8mb4_unicode_ci';
+
     public function __construct(private readonly DatabaseInterface $db)
     {
     }
@@ -29,7 +32,7 @@ final class PedidosDePrivacidadeJoomla implements PedidosDePrivacidade
         // O e-mail compara sem diferença de maiúsculas pela colação da coluna, como o load() da tabela do núcleo.
         $linhas = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(['id', 'confirm_token', 'confirm_token_created_at', 'email']))
+                ->select($db->quoteName(['id', 'confirm_token', 'confirm_token_created_at']))
                 ->from($db->quoteName(Tabelas::PEDIDOS_DE_PRIVACIDADE))
                 ->where($db->quoteName('email') . ' = :email')
                 ->where($db->quoteName('status') . ' = 0')
@@ -42,11 +45,24 @@ final class PedidosDePrivacidadeJoomla implements PedidosDePrivacidade
                 (int) $linha->id,
                 (string) $linha->confirm_token,
                 $linha->confirm_token_created_at === null ? null
-                    : new \DateTimeImmutable((string) $linha->confirm_token_created_at, new \DateTimeZone('UTC')),
-                (string) $linha->email
+                    : new \DateTimeImmutable((string) $linha->confirm_token_created_at, new \DateTimeZone('UTC'))
             ),
             $linhas
         );
+    }
+
+    /**
+     * O peso do texto na colação da coluna email do núcleo (utf8mb4_unicode_ci), que é a da busca dos pendentes.
+     */
+    public function formaDoEmail(string $email): string
+    {
+        $db = $this->db;
+
+        return (string) $db->setQuery(
+            $db->createQuery()
+                ->select('HEX(WEIGHT_STRING(CONVERT(:email USING utf8mb4) COLLATE ' . self::COLACAO . '))')
+                ->bind(':email', $email)
+        )->loadResult();
     }
 
     public function confirmar(int $id): bool

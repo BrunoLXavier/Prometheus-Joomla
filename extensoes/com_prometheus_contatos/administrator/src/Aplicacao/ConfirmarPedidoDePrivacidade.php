@@ -11,11 +11,11 @@ use Prometheus\Component\Contatos\Administrator\Dominio\PedidoPendente;
  * com_prometheus_contatos, aonde o link do e-mail do núcleo leva o visitante. Repete a conferência do núcleo
  * (ConfirmacaoDoPedido) com o e-mail digitado no lugar do da conta, e deixa o pedido como o núcleo o deixaria.
  *
- * Cada tentativa é gravada antes de qualquer conferência, por endereço IP, pelo e-mail digitado e pelo titular (o
- * e-mail gravado no pedido pendente, que a colação do banco acha também pela grafia com outro acento ou caixa; sem
- * pedido, o digitado), e só depois se conta: duas requisições ao mesmo tempo veem uma a outra, e a rajada não passa do
- * limite. A tentativa recusada pelo limite sai, para quem insiste não empurrar o prazo para a frente. Toda recusa é
- * igual para quem pede, também no tempo: as três chaves e as conferências do código são sempre as mesmas em número.
+ * Cada tentativa é gravada antes de qualquer conferência, por endereço IP e pelo e-mail na forma da colação da busca
+ * (as grafias que a busca junta, com outro acento ou caixa, contam juntas, haja ou não pedido), e só depois se conta:
+ * duas requisições ao mesmo tempo veem uma a outra, e a rajada não passa do limite. A tentativa recusada pelo limite
+ * sai, para quem insiste não empurrar o prazo para a frente. Toda recusa é igual para quem pede, também no tempo e no
+ * limite: as chaves não dependem de haver pedido, e as conferências do código são sempre as mesmas em número.
  */
 final class ConfirmarPedidoDePrivacidade
 {
@@ -37,18 +37,17 @@ final class ConfirmarPedidoDePrivacidade
      */
     public function executar(PedidoDeConfirmacao $pedido): ResultadoDaConfirmacao
     {
-        $agora     = $this->relogio->agora();
-        $email     = trim($pedido->email);
-        $pendentes = $email === '' ? [] : $this->portas->pedidos->pendentesDoEmail($email);
-        $titular   = $pendentes === [] ? $email : $pendentes[0]->email;
-        $chaves    = ['ip:' . $pedido->ip, 'email:' . mb_strtolower($email), 'titular:' . mb_strtolower($titular)];
-        $liberaEm  = $this->contarTentativa($chaves, $agora);
+        $agora    = $this->relogio->agora();
+        $email    = trim($pedido->email);
+        $forma    = $email === '' ? '' : $this->portas->pedidos->formaDoEmail($email);
+        $liberaEm = $this->contarTentativa(['ip:' . $pedido->ip, 'email:' . $forma], $agora);
 
         if ($liberaEm !== null) {
             return ResultadoDaConfirmacao::noLimite($liberaEm);
         }
 
-        $achado = $this->pedidoDoCodigo($pedido->codigo, $pendentes);
+        $pendentes = $email === '' ? [] : $this->portas->pedidos->pendentesDoEmail($email);
+        $achado    = $this->pedidoDoCodigo($pedido->codigo, $pendentes);
 
         if ($achado === null) {
             return ResultadoDaConfirmacao::recusado();
