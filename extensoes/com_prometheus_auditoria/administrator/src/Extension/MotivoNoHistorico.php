@@ -22,7 +22,7 @@ use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 final class MotivoNoHistorico
 {
     /** Administrador do Prometheus, pela Configuração (PerfilAdministrador); sem ela, ninguém é. */
-    public static function ehAdministrador(User $usuario): bool
+    private static function ehAdministrador(User $usuario): bool
     {
         $configuracao = Factory::getApplication()->bootComponent('com_prometheus_configuracao');
 

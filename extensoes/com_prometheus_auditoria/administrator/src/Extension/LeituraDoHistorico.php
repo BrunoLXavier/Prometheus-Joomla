@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Auditoria\Administrator\Extension;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\User\User;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Evento\LeituraDoRegistroEvent;
@@ -42,8 +43,16 @@ final class LeituraDoHistorico
             Factory::getApplication()->getDispatcher()->dispatch($pergunta->getName(), $pergunta);
 
             return $pergunta->permitida();
-        } catch (\Throwable) {
-            // A ponte recusa quando um componente não inicia: sem a resposta, o Histórico não abre.
+        } catch (\Throwable $erro) {
+            // A ponte recusa quando um componente não inicia: sem a resposta, o Histórico não abre. O log leva o
+            // contexto e o erro, sem o usuário.
+            Log::addLogger(['text_file' => 'prometheus.php'], Log::ALL, ['prometheus']);
+            Log::add(
+                LeituraDoRegistroEvent::NOME . ' (' . $contexto . '): ' . $erro::class . ': ' . $erro->getMessage(),
+                Log::ERROR,
+                'prometheus'
+            );
+
             return false;
         }
     }
