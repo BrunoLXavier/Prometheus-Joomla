@@ -131,6 +131,7 @@ class AuditoriaComponent extends MVCComponent implements
         $modelo = $this->getMVCFactory()->createModel('Eventos', 'Administrator', ['ignore_request' => true]);
         $modelo->setState('filter.contexto', $event->getContexto());
         $modelo->setState('filter.registro_id', $event->getIdDoRegistro());
+        $modelo->setState('filter.historico', true);
         $modelo->setState('list.start', 0);
         $modelo->setState('list.limit', self::EVENTOS_NA_ABA);
 

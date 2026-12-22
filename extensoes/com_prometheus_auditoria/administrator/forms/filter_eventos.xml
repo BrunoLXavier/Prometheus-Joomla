@@ -54,6 +54,10 @@
             <option value="reordenacao_da_fila">COM_PROMETHEUS_AUDITORIA_ACAO_REORDENACAO_DA_FILA</option>
             <option value="aviso_por_email">COM_PROMETHEUS_AUDITORIA_ACAO_AVISO_POR_EMAIL</option>
             <option value="troca_do_responsavel_pela_execucao">COM_PROMETHEUS_AUDITORIA_ACAO_TROCA_DO_RESPONSAVEL_PELA_EXECUCAO</option>
+            <option value="delegacao_da_conducao">COM_PROMETHEUS_AUDITORIA_ACAO_DELEGACAO_DA_CONDUCAO</option>
+            <option value="excecao_da_fila_esgotada">COM_PROMETHEUS_AUDITORIA_ACAO_EXCECAO_DA_FILA_ESGOTADA</option>
+            <option value="mudanca_de_temperatura">COM_PROMETHEUS_AUDITORIA_ACAO_MUDANCA_DE_TEMPERATURA</option>
+            <option value="recalculo_da_temperatura">COM_PROMETHEUS_AUDITORIA_ACAO_RECALCULO_DA_TEMPERATURA</option>
         </field>
         <field
             name="componente"
