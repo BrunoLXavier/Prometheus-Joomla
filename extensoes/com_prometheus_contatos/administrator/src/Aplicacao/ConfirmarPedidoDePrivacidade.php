@@ -3,6 +3,7 @@
 namespace Prometheus\Component\Contatos\Administrator\Aplicacao;
 
 use Prometheus\Biblioteca\Relogio\Relogio;
+use Prometheus\Component\Contatos\Administrator\Dominio\ChaveDoEndereco;
 use Prometheus\Component\Contatos\Administrator\Dominio\ConfirmacaoDoPedido;
 use Prometheus\Component\Contatos\Administrator\Dominio\PedidoPendente;
 
@@ -11,11 +12,12 @@ use Prometheus\Component\Contatos\Administrator\Dominio\PedidoPendente;
  * com_prometheus_contatos, aonde o link do e-mail do núcleo leva o visitante. Repete a conferência do núcleo
  * (ConfirmacaoDoPedido) com o e-mail digitado no lugar do da conta, e deixa o pedido como o núcleo o deixaria.
  *
- * Cada tentativa é gravada antes de qualquer conferência, por endereço IP e pelo e-mail na forma da colação da busca
- * (as grafias que a busca junta, com outro acento ou caixa, contam juntas, haja ou não pedido), e só depois se conta:
- * duas requisições ao mesmo tempo veem uma a outra, e a rajada não passa do limite. A tentativa recusada pelo limite
- * sai, para quem insiste não empurrar o prazo para a frente. Toda recusa é igual para quem pede, também no tempo e no
- * limite: as chaves não dependem de haver pedido, e as conferências do código são sempre as mesmas em número.
+ * Cada tentativa é gravada antes de qualquer conferência, por endereço IP (o IPv6 pelo prefixo /64, ChaveDoEndereco) e
+ * pelo e-mail na forma da colação da busca (as grafias que a busca junta, com outro acento ou caixa, contam juntas, haja
+ * ou não pedido), e só depois se conta: duas requisições ao mesmo tempo veem uma a outra, e a rajada não passa do
+ * limite. A tentativa recusada pelo limite sai, para quem insiste não empurrar o prazo para a frente. Toda recusa é
+ * igual para quem pede, também no tempo e no limite: as chaves não dependem de haver pedido, e as conferências do
+ * código são sempre as mesmas em número.
  */
 final class ConfirmarPedidoDePrivacidade
 {
@@ -42,7 +44,7 @@ final class ConfirmarPedidoDePrivacidade
         // forma não, e a mesma grafia contaria em outra chave.
         $email    = (string) preg_replace('/^[\s\p{Z}]+|[\s\p{Z}]+$/u', '', $pedido->email);
         $forma    = $email === '' ? '' : $this->portas->pedidos->formaDoEmail($email);
-        $liberaEm = $this->contarTentativa(['ip:' . $pedido->ip, 'email:' . $forma], $agora);
+        $liberaEm = $this->contarTentativa(['ip:' . ChaveDoEndereco::de($pedido->ip), 'email:' . $forma], $agora);
 
         if ($liberaEm !== null) {
             return ResultadoDaConfirmacao::noLimite($liberaEm);
