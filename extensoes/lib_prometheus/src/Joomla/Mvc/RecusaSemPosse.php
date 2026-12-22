@@ -8,6 +8,7 @@ use Prometheus\Biblioteca\Bloqueio\Posse;
 use Prometheus\Biblioteca\Bloqueio\SemBloqueio;
 use Prometheus\Biblioteca\Joomla\Config\CamposDoFormulario;
 use Prometheus\Biblioteca\Joomla\Idioma;
+use Prometheus\Biblioteca\Joomla\Tela\ValorDoCampo;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -16,8 +17,8 @@ use Prometheus\Biblioteca\Joomla\Idioma;
 /**
  * Mensagem da gravação recusada por falta de posse (RF-BAS-005, ponto de atenção 1 do plano): quem edita agora, ou que
  * outra pessoa alterou o registro, e os valores atuais dele, campo a campo (os que têm rótulo no formulário do
- * contexto), como estão no banco. Campo da RN-51 (sensivel="rn51") fica de fora. Sai como HTML (a fila de mensagens
- * não escapa): rótulos e valores entram escapados.
+ * contexto), como a ficha os mostra (ValorDoCampo). Campo da RN-51 (sensivel="rn51") fica de fora. Sai como HTML
+ * (a fila de mensagens não escapa): rótulos e valores entram escapados.
  */
 final class RecusaSemPosse
 {
@@ -44,8 +45,9 @@ final class RecusaSemPosse
 
         foreach (CamposDoFormulario::rotulos($contexto) as $campo => $rotulo) {
             if ($tabela->hasField($campo) && !isset($sensiveis[$campo])) {
+                $valor   = $tabela->{$campo};
                 $itens[] = '<li>' . self::escapar(Text::_($rotulo)) . ': '
-                    . self::escapar((string) $tabela->{$campo}) . '</li>';
+                    . self::escapar(ValorDoCampo::texto($contexto, $campo, $valor) ?? (string) $valor) . '</li>';
             }
         }
 
