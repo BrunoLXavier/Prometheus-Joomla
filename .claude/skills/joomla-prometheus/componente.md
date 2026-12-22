@@ -264,4 +264,5 @@ protected function attemptCheckin(BaseDatabaseModel $model, $recordId, $urlVar):
 
 - Só o que a empresa convidada vê. Toda visão do site lê os dados pelo filtro da RN-18 ([regras-sensiveis.md](regras-sensiveis.md)).
 - Nível de acesso e grupo do convidado são nativos; a visão confere o vínculo do usuário com a prospecção e a data limite em toda requisição.
+- Página pública sem login (a confirmação do pedido de privacidade, `com_prometheus_contatos`, tarefa 3.43): despachante do site que só deixa passar a visão e a tarefa dela (404 no resto), formulário com `form.token` e `checkToken()`, a mesma mensagem para toda recusa, limite de tentativas por IP e por e-mail gravado antes da conferência, nada do que se digitou na URL nem no log, e o caso de uso e a conferência em `Dominio/` e `Aplicacao/`, chamados pelo serviço do componente (`casos()`).
 - Roteador de URL amigável (SEF) só se o plano pedir; se pedir, são três partes (classe do roteador, `RouterServiceInterface` na `Extension` e `RouterFactory` no provider).
