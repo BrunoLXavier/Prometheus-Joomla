@@ -10,6 +10,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Prometheus\Biblioteca\Joomla\Mvc\NaoEncontrado;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
 use Prometheus\Component\Prospeccoes\Administrator\View\DadosDaProspeccao;
 use Prometheus\Component\Prospeccoes\Administrator\View\DadosDoFechamento;
@@ -69,7 +70,7 @@ trait JanelasDaFicha
             'encerramento' => $this->encerramento(),
             'handoff'   => $this->janelaDoHandoff(),
             'empresas', 'temperatura', 'valor', 'trilha' => null,
-            default     => throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404),
+            default     => throw NaoEncontrado::excecao(),
         };
     }
 
@@ -130,7 +131,7 @@ trait JanelasDaFicha
         $esta  = array_search($etapa, $ordem, true);
 
         if ($esta === false || ($atual !== false && $esta >= $atual)) {
-            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+            throw NaoEncontrado::excecao();
         }
 
         $this->etapa = $etapa;
@@ -151,7 +152,7 @@ trait JanelasDaFicha
             }
         }
 
-        throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+        throw NaoEncontrado::excecao();
     }
 
     /**
@@ -172,7 +173,7 @@ trait JanelasDaFicha
             }
         }
 
-        throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+        throw NaoEncontrado::excecao();
     }
 
     /**
@@ -211,7 +212,7 @@ trait JanelasDaFicha
     private function encerramento(): void
     {
         if (!\in_array($this->prospeccao['status'], ProspeccoesComponent::SEM_CONVERSAO, true)) {
-            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+            throw NaoEncontrado::excecao();
         }
 
         $this->dados  = ['encerramento' => DadosDoFechamento::semConversao(

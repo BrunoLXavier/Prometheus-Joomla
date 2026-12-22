@@ -11,6 +11,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Evento\AbaDaFicha;
 use Joomla\CMS\User\UserFactoryInterface;
+use Prometheus\Biblioteca\Joomla\Mvc\NaoEncontrado;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\DatasDasEtapas;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\PermissaoDoEncerrar;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\ProspeccoesComponent;
@@ -97,7 +98,6 @@ class HtmlView extends BaseHtmlView
 
     /**
      * @param   string|null  $tpl  Sublayout.
-     *
      * @throws  \RuntimeException  Prospecção que não existe (404).
      */
     public function display($tpl = null): void
@@ -110,7 +110,7 @@ class HtmlView extends BaseHtmlView
         $item       = $modelo instanceof ProspeccaoModel ? $modelo->getItem($id) : null;
 
         if ($prospeccao === null || !$item instanceof \stdClass) {
-            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+            throw NaoEncontrado::excecao();
         }
 
         $usuario          = $this->getCurrentUser();

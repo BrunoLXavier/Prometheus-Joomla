@@ -12,6 +12,7 @@ use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
+use Prometheus\Biblioteca\Joomla\Mvc\NaoEncontrado;
 use Prometheus\Component\Delegacao\Administrator\Extension\DelegacaoComponent;
 use Prometheus\Component\Delegacao\Administrator\Extension\TelaDaDelegacao;
 
@@ -61,7 +62,7 @@ class HtmlView extends BaseHtmlView
             ? $componente->casos()->vizinhos()->prospeccao($input->getInt('prospeccao', 0)) : null;
 
         if ($prospeccao === null) {
-            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+            throw NaoEncontrado::excecao();
         }
 
         $componente->carregarIdioma();
