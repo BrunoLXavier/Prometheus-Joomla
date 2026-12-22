@@ -57,18 +57,23 @@ class ContratoController extends FichaDoCadastro
             return false;
         }
 
-        $pedido = new PedidoDeContrato(
-            (int) ($dados['empresa_id'] ?? 0),
-            (string) ($dados['origem'] ?? ''),
-            (string) ($dados['numero'] ?? ''),
-            // No formato da tela (DataField); a que não vale chega vazia, e o caso de uso a recusa.
-            DataNaTela::paraBanco((string) ($dados['data'] ?? '')) ?? ''
-        );
-
         try {
+            $pedido = new PedidoDeContrato(
+                (int) ($dados['empresa_id'] ?? 0),
+                (string) ($dados['origem'] ?? ''),
+                (string) ($dados['numero'] ?? ''),
+                // No formato da tela (DataField); a que não vale sai com a mensagem do campo e o "→ Ir".
+                DataNaTela::paraBancoOuRecusa(
+                    (string) ($dados['data'] ?? ''),
+                    Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_LABEL')
+                )
+            );
             $this->componente()->casos()->conferirContratoAnterior()->executar($id, $pedido);
         } catch (ContratoRecusado $e) {
             return $this->recusar($this->mensagem($e), $dados, $id);
+        } catch (\DomainException $e) {
+            // A data que não vale (DataNaTela); ContratoRecusado também é DomainException e vem antes.
+            return $this->recusar($e->getMessage(), $dados, $id);
         }
 
         return parent::save($key, $urlVar);
