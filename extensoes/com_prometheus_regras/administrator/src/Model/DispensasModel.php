@@ -2,11 +2,13 @@
 
 namespace Prometheus\Component\Regras\Administrator\Model;
 
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Form\Form;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
 
@@ -211,6 +213,34 @@ class DispensasModel extends ModeloDeLista
             $consulta->bind(':busca' . $i, $termo);
         }
 
-        $consulta->where('(' . implode(' OR ', $partes) . ')');
+        $consulta->where('(' . implode(' OR ', [...$partes, ...$this->registrosDaBusca($busca)]) . ')');
+    }
+
+    /**
+     * O registro dispensado pelo rótulo que a lista mostra (a identificação da prospecção): quem o guarda acha os
+     * números pelo texto (BuscaDeRelacao), em cada contexto que tem dispensa.
+     *
+     * @return  list<string>  Uma condição por contexto com achados.
+     */
+    private function registrosDaBusca(string $busca): array
+    {
+        $db       = $this->getDatabase();
+        $contexto = $db->setQuery(
+            $db->createQuery()->select('DISTINCT ' . $db->quoteName('contexto'))->from($db->quoteName(self::TABELA))
+        )->loadColumn();
+        $partes   = [];
+
+        foreach ($contexto as $um) {
+            [$opcao, $entidade] = explode('.', (string) $um, 2) + ['', ''];
+            $ids                = ComponentHelper::isEnabled($opcao)
+                ? array_map('intval', Fontes::daBusca($opcao)?->registrosDaBusca($entidade, $busca) ?? []) : [];
+
+            if ($ids !== []) {
+                $partes[] = '(' . $db->quoteName('a.contexto') . ' = ' . $db->quote((string) $um) . ' AND '
+                    . $db->quoteName('a.registro_id') . ' IN (' . implode(',', $ids) . '))';
+            }
+        }
+
+        return $partes;
     }
 }

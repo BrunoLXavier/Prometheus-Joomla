@@ -21,7 +21,7 @@ use Prometheus\Biblioteca\Evento\RequisitosDaTransicaoEvent;
 use Prometheus\Biblioteca\Evento\UsoDoValorEvent;
 use Prometheus\Biblioteca\ExclusaoDefinitiva\Dependencia;
 use Prometheus\Biblioteca\Joomla\Adaptador\CodigosSemeadosJoomla;
-use Prometheus\Biblioteca\Joomla\Campo\FonteDeRelacao;
+use Prometheus\Biblioteca\Joomla\Campo\BuscaDeRelacao;
 use Prometheus\Biblioteca\Joomla\Instalacao\SementeDoComponente;
 use Prometheus\Biblioteca\Joomla\Mvc\RegistrosComBloqueio;
 use Prometheus\Component\Configuracao\Administrator\Extension\ConfiguracaoService;
@@ -52,7 +52,7 @@ class ProspeccoesComponent extends MVCComponent implements
     BootableExtensionInterface,
     WorkflowServiceInterface,
     ProspeccoesService,
-    FonteDeRelacao,
+    BuscaDeRelacao,
     SementeDoComponente,
     RegistrosComBloqueio,
     OuveRequisitosDaTransicao,
@@ -63,6 +63,7 @@ class ProspeccoesComponent extends MVCComponent implements
     use WorkflowServiceTrait;
     use ServicoDasProspeccoes;
     use ServicoDaAceita;
+    use FonteDaProspeccao;
 
     /** O Joomla deduziria com_prospeccoes do namespace; controladores e modelos a repassam na constante OPCAO. */
     public const OPCAO = 'com_prometheus_prospeccoes';
@@ -141,11 +142,6 @@ class ProspeccoesComponent extends MVCComponent implements
     public function filterTransitions(array $transitions, int $pk): array
     {
         return $transitions;
-    }
-
-    public function rotulo(string $entidade, int $id): ?string
-    {
-        return $entidade === 'prospeccao' ? ($this->consulta()->prospeccao($id)['identificacao'] ?? null) : null;
     }
 
     /**

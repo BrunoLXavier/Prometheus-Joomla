@@ -53,4 +53,16 @@ final class Fontes
 
         return $componente instanceof FonteDeRelacao ? $componente : null;
     }
+
+    /**
+     * @param   string  $opcao  Componente dono do registro (com_prometheus_<capacidade>).
+     *
+     * @return  BuscaDeRelacao|null  Null se o componente não está instalado ou não acha registros pelo texto.
+     */
+    public static function daBusca(string $opcao): ?BuscaDeRelacao
+    {
+        $componente = Factory::getApplication()->bootComponent($opcao);
+
+        return $componente instanceof BuscaDeRelacao ? $componente : null;
+    }
 }
