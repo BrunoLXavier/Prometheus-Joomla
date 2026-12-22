@@ -2,7 +2,6 @@
 
 namespace Prometheus\Component\Regras\Administrator\View;
 
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
@@ -12,7 +11,7 @@ use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
  * Nome com o ⓘ, nunca o código da documentação (ADR 0016): a regra de origem de um parâmetro (gravada pela semente
- * de quem o semeou) e o requisito de uma transição (o nome vem do idioma do componente que o confere).
+ * de quem o semeou). O nome do requisito de uma transição vem do RotuloDoRequisito.
  */
 final class RegraNaTela
 {
@@ -45,24 +44,5 @@ final class RegraNaTela
         }
 
         return htmlspecialchars(Text::_($chave), ENT_QUOTES, 'UTF-8') . Dica::html($chave);
-    }
-
-    /**
-     * O nome do requisito é a chave <OPÇÃO>_REQUISITO_<CÓDIGO> do idioma do componente que o confere, a mesma do
-     * quadro da ficha dele; o ⓘ, a mesma chave com _DICA (Dica::html()).
-     *
-     * @return  string  A chave do nome; vazia sem ela (componente desinstalado): a tela mostra o código.
-     */
-    public static function chaveDoRequisito(string $codigo, string $componente): string
-    {
-        if (!preg_match('/^com_prometheus_[a-z0-9_]+$/', $componente)) {
-            return '';
-        }
-
-        $idioma = Factory::getApplication()->getLanguage();
-        $chave  = strtoupper($componente . '_REQUISITO_' . $codigo);
-        $idioma->load($componente, JPATH_ADMINISTRATOR . '/components/' . $componente);
-
-        return $idioma->hasKey($chave) ? $chave : '';
     }
 }

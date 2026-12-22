@@ -73,7 +73,7 @@ class DispensasModel extends ModeloDeLista
     }
 
     /**
-     * @return  array<int, string>  Requisito => "código · transição", dos que têm dispensa.
+     * @return  array<int, string>  Requisito => "nome · transição", dos que têm dispensa.
      */
     public function requisitosDispensados(): array
     {
@@ -81,7 +81,7 @@ class DispensasModel extends ModeloDeLista
         $transicoes = $this->transicoes();
         $linhas     = $db->setQuery(
             $db->createQuery()
-                ->select('DISTINCT ' . implode(', ', $db->quoteName(['r.id', 'r.codigo', 'r.transicao_id'])))
+                ->select('DISTINCT ' . implode(', ', $db->quoteName(['r.id', 'r.codigo', 'r.componente', 'r.transicao_id'])))
                 ->from($db->quoteName(self::TABELA, 'a'))
                 ->join('INNER', $db->quoteName('#__prometheus_regras_requisito_transicao', 'r'), $db->quoteName('r.id')
                     . ' = ' . $db->quoteName('a.requisito_id'))
@@ -143,7 +143,7 @@ class DispensasModel extends ModeloDeLista
         $consulta = $db->createQuery()
             ->select($db->quoteName(['a.id', 'a.contexto', 'a.registro_id', 'a.requisito_id', 'a.motivo']))
             ->select($db->quoteName(['a.situacao', 'a.concedida_por', 'a.concedida_em', 'a.encerrada_em']))
-            ->select($db->quoteName(['a.motivo_encerramento', 'r.codigo', 'r.transicao_id']))
+            ->select($db->quoteName(['a.motivo_encerramento', 'r.codigo', 'r.componente', 'r.transicao_id']))
             ->select($db->quoteName(['q.name', 'e.name'], ['quem', 'quem_encerrou']))
             ->from($db->quoteName(self::TABELA, 'a'))
             ->join('INNER', $db->quoteName('#__prometheus_regras_requisito_transicao', 'r'), $db->quoteName('r.id')

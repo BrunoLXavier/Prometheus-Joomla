@@ -12,7 +12,7 @@ use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Biblioteca\Joomla\Tela\SimNao;
-use Prometheus\Component\Regras\Administrator\View\RegraNaTela;
+use Prometheus\Component\Regras\Administrator\Model\RotuloDoRequisito;
 
 /** @var \Prometheus\Component\Regras\Administrator\View\Requisitos\HtmlView $this */
 
@@ -102,7 +102,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
                     $abre              = $podeEditar && $item->situacao === 'ativo' && !$bloqueadoPorOutro;
                     $desligado         = !ComponentHelper::isEnabled((string) $item->componente);
-                    $chave             = RegraNaTela::chaveDoRequisito(
+                    $chave             = RotuloDoRequisito::chave(
                         (string) $item->codigo,
                         (string) $item->componente
                     );

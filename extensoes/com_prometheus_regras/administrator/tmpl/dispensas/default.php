@@ -71,7 +71,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                         );
                     ?>
                     <tr class="d-block d-md-table-row"
-                        data-prometheus-nome="<?php echo $this->escape($item->codigo . ' · ' . $registro); ?>">
+                        data-prometheus-nome="<?php echo $this->escape(RotuloDoRequisito::nome($item) . ' · ' . $registro); ?>">
                         <td class="d-block d-md-table-cell text-md-center">
                             <?php if ($encerravel) : ?>
                                 <?php echo HTMLHelper::_('grid.id', $i, $item->id, false, 'cid', 'cb', $requisito); ?>
