@@ -85,7 +85,7 @@ joomla-dialog[data-prometheus-minimizada] .joomla-dialog-container > :not(.jooml
     content: "⧉";
 }
 
-/* ---------- Listas: filtros abertos no computador; no celular, recolhidos e com uma etiqueta × por filtro ativo ---------- */
+/* ---------- Listas: filtros abertos no computador, recolhidos no celular; etiqueta × por filtro ativo ---------- */
 
 @media (width >= 768px) {
     html .js-stools .js-stools-container-filters {
@@ -93,8 +93,7 @@ joomla-dialog[data-prometheus-minimizada] .joomla-dialog-container > :not(.jooml
         flex-wrap: wrap;
     }
 
-    html .js-stools .js-stools-btn-filter,
-    [data-prometheus-filtros-ativos] {
+    html .js-stools .js-stools-btn-filter {
         display: none !important;
     }
 

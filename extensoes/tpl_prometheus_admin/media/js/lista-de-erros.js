@@ -54,8 +54,10 @@
       .filter((item) => item.rotulo.length > 1)
       .sort((a, b) => b.rotulo.length - a.rotulo.length);
 
+    // A mensagem com lista (os valores atuais da recusa por falta de posse, as dependências) cita rótulos sem que o
+    // campo tenha erro: fica sem o botão.
     alerta.querySelectorAll('.alert-message').forEach((mensagem) => {
-      if (mensagem.querySelector('[data-prometheus-ir]')) {
+      if (mensagem.querySelector('[data-prometheus-ir], ul')) {
         return;
       }
 

@@ -8,9 +8,11 @@
 
   const { texto, rotuloDo, botaoIr } = window.PrometheusTelas;
 
-  // O campo só para leitura (a ficha que só se consulta ou que outra pessoa edita) não se preenche: não conta.
+  // O campo só para leitura (a ficha que só se consulta ou que outra pessoa edita) não se preenche: não conta. A
+  // seleção com busca (choices) esconde o <select> original com o atributo hidden: vale a caixa dela, que está à vista.
   const escondido = (campo) => campo.disabled || campo.readOnly || campo.type === 'hidden'
-    || campo.closest('.control-group')?.style.display === 'none' || campo.closest('[hidden]:not([role="tabpanel"])');
+    || campo.closest('.control-group')?.style.display === 'none'
+    || (campo.closest('.choices') ?? campo).closest('[hidden]:not([role="tabpanel"])');
 
   /** @returns {Array<{campo: Element, preenchido: boolean}>} Um item por campo obrigatório (por grupo de opções). */
   const obrigatorios = (formulario) => {
