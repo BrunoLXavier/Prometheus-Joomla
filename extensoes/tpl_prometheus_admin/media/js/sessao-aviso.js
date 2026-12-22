@@ -125,7 +125,7 @@ window.PrometheusSessaoAviso = (() => {
     }
   };
 
-  /** O limite do dia na pílula e no menu: "hoje" ou, se ele cai depois da meia-noite, "amanhã". */
+  /** O limite do dia no aviso, na pílula e no menu: "hoje" ou, se ele cai depois da meia-noite, "amanhã". */
   const limiteDoDia = (chave, instante, agora, fuso) => {
     const amanha = diaNoFuso(instante, fuso) !== diaNoFuso(agora, fuso);
 
@@ -138,10 +138,10 @@ window.PrometheusSessaoAviso = (() => {
       return texto('TPL_PROMETHEUS_ADMIN_SESSAO_SEM_USO').replace('%s', minutos(restante));
     }
 
-    const limite = opcoes.horas === 1 ? texto('TPL_PROMETHEUS_ADMIN_SESSAO_DIA_1')
-      : texto('TPL_PROMETHEUS_ADMIN_SESSAO_DIA').replace('%d', opcoes.horas);
+    const chave = opcoes.horas === 1 ? 'TPL_PROMETHEUS_ADMIN_SESSAO_DIA_1' : 'TPL_PROMETHEUS_ADMIN_SESSAO_DIA';
 
-    return limite.replace('%s', horaDoFim(prazo.instante, opcoes.fuso));
+    // O agora do servidor (o sessao.js corrige o relógio da máquina): o instante do fim menos o que resta.
+    return limiteDoDia(chave, prazo.instante, prazo.instante - restante, opcoes.fuso).replace('%d', opcoes.horas);
   };
 
   const trocar = (elemento, atributo, valor) => {
