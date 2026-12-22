@@ -25,6 +25,7 @@ $texto = match ($displayData['tipo']) {
     'dias'     => Text::sprintf('COM_PROMETHEUS_REGRAS_VALOR_DIAS', $valor),
     'minutos'  => Text::sprintf('COM_PROMETHEUS_REGRAS_VALOR_MINUTOS', $valor),
     'decimal'  => NumeroNoIdioma::paraTela($valor, 0),
+    'limitado' => NumeroNoIdioma::paraTela($valor, 0),
     'dinheiro' => Text::sprintf(
         'COM_PROMETHEUS_REGRAS_VALOR_DINHEIRO',
         (string) $displayData['moeda'],

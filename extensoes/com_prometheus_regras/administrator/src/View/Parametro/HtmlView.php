@@ -51,7 +51,11 @@ class HtmlView extends FichaDasRegras
         $model              = $this->getModel();
         $this->agora        = Factory::getDate()->toSql();
         $this->vigencias    = $model->vigencias((int) $this->item->id);
-        $this->cancelamento = $model->formularioDoCancelamento($this->vigencias, $this->agora);
+        $this->cancelamento = $model->formularioDoCancelamento(
+            $this->vigencias,
+            $this->agora,
+            ['tipo' => (string) $this->item->tipo, 'moeda' => $this->item->moeda]
+        );
 
         /** @var RegrasComponent $regras */
         $regras = Factory::getApplication()->bootComponent(RegrasComponent::OPCAO);
