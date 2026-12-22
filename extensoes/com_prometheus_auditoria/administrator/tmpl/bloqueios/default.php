@@ -8,12 +8,12 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /** @var \Prometheus\Component\Auditoria\Administrator\View\Bloqueios\HtmlView $this */
 
 // Datas gravadas em UTC, exibidas no fuso de quem vê. No celular, cada linha vira um cartão.
-$formato = Text::_('DATE_FORMAT_LC5');
 $ordem   = $this->escape((string) $this->state->get('list.ordering'));
 $direcao = $this->escape((string) $this->state->get('list.direction'));
 // Escolha das colunas exibidas: o seletor nativo do Joomla, gravado no navegador por lista (ADR 0016).
@@ -108,7 +108,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                                 <?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_DESDE'); ?>
                             </span>
                             <?php echo $item->desde !== null
-                                ? HTMLHelper::_('date', $item->desde, $formato)
+                                ? DataNaTela::comHora($item->desde)
                                 : Text::_('COM_PROMETHEUS_AUDITORIA_DESDE_DESCONHECIDO'); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
@@ -118,7 +118,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <?php if ($item->ultimo_sinal === null) : ?>
                                 <?php echo Text::_('COM_PROMETHEUS_AUDITORIA_SEM_SINAL'); ?>
                             <?php else : ?>
-                                <?php echo HTMLHelper::_('date', $item->ultimo_sinal, $formato); ?>
+                                <?php echo DataNaTela::comHora($item->ultimo_sinal); ?>
                             <?php endif; ?>
                             <?php if ($restam !== null && $restam > 0) : ?>
                                 <span class="badge bg-warning text-dark">

@@ -3,12 +3,12 @@
 namespace Prometheus\Component\Auditoria\Administrator\Model;
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Config\CamposDoFormulario;
 use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
@@ -133,7 +133,7 @@ class EventoModel extends BaseDatabaseModel
             $valor === EventoDeAuditoria::MASCARA => Text::_('COM_PROMETHEUS_AUDITORIA_MASCARADO'),
             $ehRegra                             => Text::_($valor === 1 ? 'JLIB_RULES_ALLOWED' : 'JLIB_RULES_DENIED'),
             \in_array($campo, self::USUARIOS, true) => $this->usuario((int) $valor),
-            \in_array($campo, self::DATAS, true) => HTMLHelper::_('date', (string) $valor, Text::_('DATE_FORMAT_LC6')),
+            \in_array($campo, self::DATAS, true) => DataNaTela::comHora($valor),
             \is_scalar($valor) => (string) $valor,
             default => (string) json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
         };
