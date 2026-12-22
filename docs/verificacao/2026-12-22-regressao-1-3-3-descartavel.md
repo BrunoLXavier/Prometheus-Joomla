@@ -1,10 +1,10 @@
 # Roteiro de regressão no Joomla descartável — pacote 1.3.3, com o pt-BR emulado
 
-Data: 22/12/2026. Tarefa 3.48. Joomla 6.2.2 descartável na nuvem (`joomla:6.2-php8.4-apache`, MariaDB 11.8, Mailpit), contas `.teste` e dados fictícios (`exemplo.invalid`). Pacote `pkg_prometheus-1.3.3.zip`, SHA-256 `0abc8fb4299fdef7f7f1e963c3a2cc06df773c7380d370e9b2f1fe1e12ff170f`, instalado por atualização sobre o 1.3.2 (SHA-256 `65f8487d…`). Roteiro: `docs/verificacao/regressao.md`. Capturas fora do repositório.
+Data: 22/12/2026. Tarefa 3.48. Joomla 6.2.2 descartável na nuvem (`joomla:6.2-php8.4-apache`, MariaDB 11.8, Mailpit), contas `.teste` e dados fictícios (`exemplo.invalid`). Pacote `pkg_prometheus-1.3.3.zip`, SHA-256 `1ed3284193a63f2c4f40a11f7f3446d36e9472ba8fbd2a3e69fe70593f0401f8` (com as correções da 3.48b; o da primeira rodada era `0abc8fb4…`), instalado por atualização sobre o 1.3.2 (SHA-256 `65f8487d…`). Roteiro: `docs/verificacao/regressao.md`. Capturas fora do repositório.
 
 O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR oficial 6.0.3 (seção 15 do `AGENTS.md`): as frases do núcleo saem em inglês, e isso não conta como falha. O texto do pacote oficial se confere na instalação da AL_XAVIER.
 
-**Totais (233 passos):** 196 passaram, 27 passaram com ressalva, 2 falharam, 5 simulados e 3 não se aplicam no descartável.
+**Totais (233 passos), depois da rodada de correção 3.48b:** 203 passaram, 20 passaram com ressalva, 3 falharam (SES-02, ACT-01 e DLC-07), 4 simulados e 3 não se aplicam no descartável. Antes dela: 196, 27, 2, 5 e 3.
 
 ## Conferência da atualização 1.3.2 → 1.3.3
 
@@ -15,6 +15,14 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
   - os parâmetros novos `privacidade.tentativas` (5) e `privacidade.tentativas_minutos` (15), com a vigência semeada, e as duas anotações em `#__prometheus_contatos_semeado`.
 - Núcleo comparado com o pacote oficial 6.2.2 (SHA-256 `b8987dfd…`, conferido): 0 alterados, 0 faltando, 0 sobrando.
 - Instalação limpa do 1.3.3 no segundo serviço (`joomla2`, outro banco): todas as extensões do pacote instaladas e ativas, `pkg_prometheus` 1.3.3.
+
+Rodada de correção 3.48b: o descartável foi refeito do zero (1.3.2, dados da versão anterior, atualização para o pacote com as correções). Na foto do banco, além do que está acima, mudou só o previsto pelas correções:
+
+- `#__prometheus_configuracao_dominio`: o "Usado em" dos 8 domínios das Empresas, sem "(com_prometheus_empresas)";
+- `#__workflow_stages`: os 10 estágios das Prospecções com `ordering` de 1 a 10, na ordem dos status, e a anotação `estagios:ordem` em `#__prometheus_prospeccoes_semeado`;
+- `#__assets` sem mudança: a ACL das transições gravada antes continua.
+
+Na instalação limpa (`joomla2`, refeita), os estágios saem com `ordering` de 1 a 10 e a anotação gravada; `pkg_prometheus` 1.3.3, nenhuma extensão desligada. O núcleo não foi comparado de novo com o pacote oficial: as correções não mudam arquivo fora de `extensoes/` (`verificar-nucleo-intocado.sh` verde).
 
 ## 3.1 Instalação e versões
 
@@ -33,8 +41,8 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | TEL-01 | Passou | Entrada com a fonte Figtree, borda azul (#00ABE5, 4 px) no topo do cartão e "ISI SVP · Firjan SENAI"; a 360 px sem rolagem (345 px). |
 | TEL-02 | Passou | Esquema Claro e Escuro gravados e vistos na lista de Prospecções (texto #212529 no claro; fundo escuro com texto claro); devolvido a "os". Monocromático mostra "Não" e "Sim". |
 | TEL-03 | Passou | Prospecções, Registrar demanda, ficha, Empresas (lista e ficha), Colaboradores e Parâmetros: um ⓘ por rótulo, circular (50%), fundo azul; abre ao passar o mouse e ao focar pelo Tab, fica aberto com o mouse sobre o resumo e fecha no Esc; nenhum código da documentação no texto das telas nem nos resumos; o ⓘ não tem link. |
-| TEL-04 | Falhou | A lista de erros ao salvar vazio está certa ("Corrija os campos (3)" com Porta de entrada, Empresa e Líder Responsável, cada um com "→ Ir" que foca o campo e borda de erro). Mas a barra diz "0 de 1 obrigatórios · Faltam: Porta de entrada" e, escolhida a porta, "1 de 1 … Tudo pronto para salvar", com Empresa e Líder vazios: os campos de seleção com busca não contam (achado 1). |
-| TEL-05 | Falhou | Filtros abertos no computador; a 360 px recolhidos, 4 etiquetas ×, o × da Etapa tira só ela; lista em cartões sem rolagem horizontal; "Colunas" esconde e mostra Temperatura. Oito colunas ordenam nos dois sentidos; Status dá a mesma ordem em ASC e DESC (achado 2). |
+| TEL-04 | Passou | Refeito na 3.48b: Novo (como coord): a barra diz "0 de 2 obrigatórios · Faltam: Porta de entrada, Empresa"; escolhida a porta, "1 de 2"; escolhida a empresa, "2 de 2 … Tudo pronto para salvar". Como lider1 (que tem também o Líder Responsável obrigatório), salvar vazio dá "Corrija os campos (2)", com os mesmos campos que a barra conta. Antes da correção a barra não contava as seleções com busca. |
+| TEL-05 | Passou | Refeito na 3.48b: Status ASC: PAI-001 e PAI-003 (Triagem) antes de PAI-002 (Apresentação); DESC na ordem inversa. A 1280 px, filtros abertos e as 4 etiquetas × à vista; o × da Etapa tira só ela. A 360 px, filtros recolhidos com as etiquetas, lista em cartões sem rolagem horizontal (largura 345 px); "Colunas" esconde e mostra Temperatura. Oito colunas ordenam nos dois sentidos. Antes da correção o Status dava a mesma ordem nos dois sentidos. |
 | TEL-06 | Passou | O bloco Pessoas recolhido continua recolhido ao recarregar. A janela "Dados da prospecção" minimiza para o canto (340 × 83), restaura, maximiza (1280 × 900) e fecha; as mensagens ficam numa área só, com ×. |
 | TEL-07 | Passou | 33 telas a 360 px, claro e escuro (painel, Usuários, Grupos, Configuração global, Auditoria › Trilha com 5 por página e as 28 do menu Prometheus): nenhuma rola na horizontal (scrollWidth ≤ 360); título com reticência (text-overflow: ellipsis); paginação quebra a linha (flex-wrap). |
 
@@ -77,7 +85,7 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | BLQ-02 | Passou | Sessão 2: "Em edição por Coordenação Fictícia desde 22/12/2026 15:06. Você pode consultar; para editar, espere a pessoa salvar ou fechar e clique em “Tentar de novo”.", campos só leitura, "Tentar de novo", cadeado na lista; a barra de preenchimento fica escondida. |
 | BLQ-03 | Passou | Bloqueios ativos: "Empresa nº 1 · Coordenação Fictícia · 22/12/2026 15:06"; o diálogo pede o motivo; "Bloqueio encerrado."; trilha `encerramento_de_bloqueio` com o motivo. |
 | BLQ-04 | Passou | Sessão 1 gravou ("Registro salvo."). |
-| BLQ-05 | Passou com ressalva | `bloqueio.expira_minutos` = 1; sessão 1 saiu da ficha sem salvar; 130 s depois a sessão 2 abriu, alterou e gravou; a sessão 1 voltou pelo histórico e foi recusada com "Outra pessoa alterou este registro depois que você o abriu…", os valores atuais e o digitado na tela. Mas os valores atuais saem com o código cru dos domínios e do CNPJ (`empresa_privada`, `pme`, `dado_publico`, `rj`, `24681357000140`) e a lista de erros toma a linha "UF da unidade atendida: rj" por um campo com erro (borda vermelha e "Corrija os campos (1)"): achado 3. Parâmetro devolvido a 15. |
+| BLQ-05 | Passou com ressalva | `bloqueio.expira_minutos` = 1; sessão 1 saiu da ficha sem salvar; 130 s depois a sessão 2 abriu, alterou e gravou; a sessão 1 voltou pelo histórico e foi recusada com "Outra pessoa alterou este registro depois que você o abriu…", os valores atuais e o digitado na tela. Refeito na 3.48b: os valores atuais saem com os rótulos ("Tipo de empresa: Empresa privada", "Porte: PME", "Fonte: Dado público", "UF: RJ") e a lista de erros fica vazia (a linha da UF não é mais tomada por campo com erro). Ressalva: o CNPJ continua sem máscara ("24681357000140"), porque a máscara está no domínio das Empresas, fora do alcance da biblioteca. Parâmetro devolvido a 15. |
 
 ## 3.6 Regras: parâmetros, vigências e requisitos
 
@@ -88,11 +96,11 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | REG-03 | Passou com ressalva | A coluna Requisito mostra o nome, sem código. A consulta (`view=leitura&ficha=requisito`) tem o título "Consulta: Visita e ambientes" e não mostra o código. Ressalva: o link da lista, para o Administrador, abre a edição ("Editar requisito", com check-out), que mostra o "Código do requisito" (`visita_e_ambientes`) em campo só de leitura; a consulta só se abriu pelo endereço. |
 | REG-04 | Passou | Ordenada por "Dispensável pela trilha" (decrescente): só "Visita e ambientes" e "Data da apresentação formal" em "Sim"; o resto "Não"; nenhum "Nunca"; a coluna tem o ⓘ. |
 | REG-05 | Passou | Evidência do aceite: "Ninguém" em Dispensável por; Valor da prospecção (→ Definir fomento) e Cláusula de propriedade intelectual acordada (→ Em avaliação): "Coordenação". |
-| REG-06 | Passou com ressalva | 100000 recusado ("Número de 0 a 99.999,999, com até três casas decimais, depois da vírgula."); 7,5 gravado; volta a 7. Ressalva: a tabela das vigências mostra "7.5", com ponto (o tipo `limitado` cai no `default` do layout `valor.php`), e a recusa leva também a linha "Nenhum evento nesta lista." (mensagem da aba Histórico). |
+| REG-06 | Passou com ressalva | 100000 recusado ("Número de 0 a 99.999,999, com até três casas decimais, depois da vírgula."); 7,5 gravado; volta a 7. Ressalva: antes da correção, a tabela das vigências mostrava "7.5", com ponto (o tipo `limitado` cai no `default` do layout `valor.php`), e a recusa leva também a linha "Nenhum evento nesta lista." (mensagem da aba Histórico). Refeito na 3.48b: a tabela das vigências mostra "7,5" (agendada para 10/12/2027) e a lista dos parâmetros "7,5 a partir de…". A linha "Nenhum evento nesta lista." na recusa continua (ressalva). |
 | REG-07 | Passou | "Renovação: Anual: copiada para o ano seguinte se ninguém criar a do ano", com o ⓘ; a vigência de 2026 vai até 31/12/2026. Sem rolagem lateral a 360 px. |
 | REG-08 | Passou | Uma só tarefa do Prometheus, título antigo "Prometheus: renovar as vigências anuais" (instalação atualizada), tipo "…e apagar as tentativas vencidas", próxima execução 23.12.26 00:05 (formato do núcleo com o pt-BR emulado). |
 | REG-09 | Passou | Super User: "Run Task" → "Status: Completed"; nenhuma vigência criada. |
-| REG-10 | Passou com ressalva | Agendada: a de 2026 até 31/12/2026 e a nova de 01/01/2027 a 31/12/2027, "Por" Administrador Fictício. Cancelada com a mensagem exata do roteiro; a de 2026 continua até 31/12/2026. Ressalva: a lista "Escolha a vigência" do cancelamento mostra o valor cru ("A partir de 01/01/2027: 420000.00"). |
+| REG-10 | Passou | Agendada: a de 2026 até 31/12/2026 e a nova de 01/01/2027 a 31/12/2027, "Por" Administrador Fictício. Cancelada com a mensagem exata do roteiro; a de 2026 continua até 31/12/2026. Antes da correção, a lista "Escolha a vigência" do cancelamento mostrava o valor cru ("A partir de 01/01/2027: 420000.00"). Refeito na 3.48b: a lista do cancelamento mostra "A partir de 10/12/2027: 7,5" e, no dinheiro, "BRL 420.000,00". |
 | REG-11 | Passou | Agendada: a atual (15 min) vai até 28/02/2027. Cancelada: "Vigência cancelada." e o "Até" da atual volta a "—". |
 | REG-13 | Simulado | A rotina chamada por um script em `cli/` com a data 02/01/2027: criou a de 01/01/2027 a 31/12/2027, BRL 400.000,00, "Cópia automática da vigência de 2026", "Por" Sistema. |
 
@@ -155,7 +163,7 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | EMP-15 | Passou | Pela barra da ABI, "Novo contrato anterior" (empresa já escolhida); `CA-2020-01`, 10/01/2020 escolhido no calendário (navegando ano e mês), PD&I, ISI SVP: "Registro salvo."; a aba mostra Contratos anteriores (1) e a ABI continua "Sim". |
 | EMP-16 | Passou | `CA-2025-07`, 15/07/2025, Serviço tecnológico, ISI SVP: "Empresa nova: Não: contrato anterior de 15/07/2025, dentro dos últimos 3 anos.", também na unidade 0002-62. |
 | EMP-17 | Passou | 23/12/2026 (amanhã) escolhido no calendário: "A data do contrato não pode ser futura."; número e data digitados voltam. |
-| EMP-18 | Passou com ressalva | ISI SVP, 01/08/2025: "Já há contrato ativo com este número nesta empresa e origem: abrir o contrato."; com IST EDI, grava. Ressalva (achado): o link "abrir o contrato" vai para `task=contrato.edit`, abre a edição e faz o check-out do contrato, em vez da consulta (`view=leitura`), como o link do CNPJ repetido do EMP-03. |
+| EMP-18 | Passou | ISI SVP, 01/08/2025: "Já há contrato ativo com este número nesta empresa e origem: abrir o contrato."; com IST EDI, grava. Antes da correção, o link "abrir o contrato" ia para `task=contrato.edit`, abria a edição e fazia o check-out do contrato, em vez da consulta (`view=leitura`), como o link do CNPJ repetido do EMP-03. Refeito na 3.48b: o link vai para a consulta (`view=leitura&ficha=contrato`): "Consulta: PRE-2020-01", campos travados, contrato sem check-out. |
 | EMP-19 | Passou | A lista mostra número, empresa com a sigla ("Alfa Beta Indústria Ltda (ABI)"), data dd/mm/aaaa, natureza, origem e situação; filtros: origem IST EDI (1 linha), período 01/01/2025 a 31/07/2025 (só o CA-2025-07 de 15/07/2025; os campos continuam em dd/mm/aaaa), empresa (PAI: só o PRE-2020-01) e situação (Inativos: nenhum). |
 | EMP-20 | Passou | Inativado com motivo; aberto pela lista (Inativos) e pela aba da ABI: título "CA-2020-01", só leitura, aviso "Contrato anterior inativo desde 22/12/2026, por Coordenação Fictícia: “Inativação fictícia do contrato”. Só consulta: reative para editar.", barra Mais ações (Reativar) e Fechar, sem "Tudo pronto para salvar". Reativado por Mais ações; volta a editar. |
 | EMP-21 | Passou | O caminho do menu é Prometheus › Cadastros › Empresas; Novo, "Delta Épsilon Ltda" gravou com a sigla DE. |
@@ -212,8 +220,8 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | DEM-01 | Passou | Porta 1, data de ontem (21/12/2026) pelo calendário, ABI por `11222333`: o bloco mostra UF RJ, porte PME, "Empresa nova: Não. Contrato anterior de 01/08/2025, dentro dos 3 anos." e as prospecções da raiz; sem campo Líder, o painel diz "Você (Líder Fictício Um), até a delegação aceita". Abriu a ficha em Triagem, ABI-001/2026 (A-1), Líder Fictício Um. |
 | DEM-02 | Passou | Porta 4 sem a anterior: "Corrija os campos (1): Prospecção anterior: One of the options must be selected" (frase do núcleo em en-GB, pelo pt-BR emulado). |
 | DEM-03 | Passou | Para o `admin.teste` aparece "Líder Responsável", que lista só os ativos aptos a conduzir (Coordenação, Líder Um, Líder Dois, Pré Um, Pré Dois; o colaborador sem aptidão não aparece). Sem ele: "Líder Responsável: One of the options must be selected", e o digitado continua; com o Líder Dois, gravou (prospecção 5), Líder Fictício Dois, "Líder com delegação aceita" pendente. |
-| DEM-04 | Passou com ressalva | "2 de 16 respondidas · Faltam: 3, 4, … 16 · → Ir"; o "→ Ir" leva à pergunta 3; as sem resposta ficam tracejadas, com o selo "Sem resposta". Ressalva (achado): a barra visível do progresso fica vazia (value 0) com 2 respondidas. |
-| DEM-05 | Passou com ressalva | Revisão: "Dentro do perfil", área IA Cognitiva, apoio, natureza PD&I, maturidade "TRL 1 e CRL 1"; "Respostas gravadas: a qualificação foi preenchida."; a Qualificação mostra área, apoio, natureza, resultado e TRL. A versão e quem respondeu ("Versão 2, em 22/12/2026 15:48, por Líder Fictício Um.") estão na aba Questionário, não na Qualificação: texto do roteiro corrigido. A cor verde não foi conferida. |
+| DEM-04 | Passou | "2 de 16 respondidas · Faltam: 3, 4, … 16 · → Ir"; o "→ Ir" leva à pergunta 3; as sem resposta ficam tracejadas, com o selo "Sem resposta". Antes da correção, a barra visível do progresso ficava vazia (value 0) com 2 respondidas. Refeito na 3.48b: com 2 respondidas, a barra visível está em 2 de 16. |
+| DEM-05 | Passou | Revisão: "Dentro do perfil", área IA Cognitiva, apoio, natureza PD&I, maturidade "TRL 1 e CRL 1"; "Respostas gravadas: a qualificação foi preenchida."; a Qualificação mostra área, apoio, natureza, resultado e TRL. Refeito na 3.48b: a seção Qualificação mostra também "Questionário: Versão 2, em 22/12/2026 17:22, por Líder Fictício Um." (P-1) e "Ainda não respondido" na prospecção sem questionário, como pede o texto original do roteiro (RF-DEM-014). A cor verde não foi conferida. |
 | DEM-06 | Passou | Rascunho "Registro salvo."; "Versão publicada: ela está em uso e a anterior foi arquivada."; a Versão 2 abre só leitura com o título "Versão 2 · Arquivada" e a barra com Fechar (a 360 px, atrás da engrenagem, sem rolagem lateral); a A-1 continua com o texto da versão 2. O texto original voltou publicando a versão 4. |
 | DEM-07 | Passou | A-2 (ABI-003/2026, porta 2, pergunta 9 "Exige investimento não previsto"): resultado "Avaliar na reunião semanal" e a pendência "Decisão da Coordenação" no quadro. Na Triagem, o Líder vê a decisão travada (só a justificativa editável); a Coordenação gravou "Seguir com a prospecção", a pendência sumiu (4 de 6) e a A-2 continua em Triagem. |
 | DEM-08 | Passou | `semprosp.teste`: UF, porte e contrato, com "Nenhuma prospecção desta raiz do CNPJ."; `lider1.teste`: a lista das prospecções da raiz (ABI-001 a 003/2026). |
@@ -238,7 +246,7 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | TRI-15 | Passou | Na A-2: área principal igual a uma das áreas de apoio; "A área escolhida também está em Áreas de apoio: tire-a de lá ou escolha outra área. → Ir" (antes, a frase do núcleo "Save failed with the following error:", em inglês pela emulação do pt-BR); o "→ Ir" foca a busca das Áreas de apoio. |
 | TRI-16 | Passou | A-4: ficha com "Prospecção encerrada em 22/12/2026 como Não aderente", sem botões de mudança, só o Editar das Observações (coord e lider1); o Histórico abre (TRI-12). A URL da seção Triagem: "Prospecção encerrada: só as Observações se editam.", sem campos editáveis. |
 | TRI-17 | Passou | A-4: Observações editadas e salvas ("Registro salvo."), linha Alteração no Histórico; lider1 abrindo ao mesmo tempo vê "Em edição por Coordenação Fictícia desde 22/12/2026 16:03…" com "Tentar de novo". |
-| TRI-18 | Simulado | A aba Permissões da transição (Sistema › Fluxos de trabalho › Prospecção › Transições › Triagem → Não aderente) não tem nenhuma ação para nenhum grupo (tabela vazia), então a negação não se faz pela tela (achado). Simulado gravando no #__assets da transição 9 {"core.execute.transition":{"12":0}}: o botão "Marcar como não aderente" some da ficha; a janela aberta pela URL recusa "Você não tem permissão para esta mudança de status."; a decisão "Fora do perfil" recusa com a mesma mensagem e não grava nada (decisão, justificativa e status ficam como estavam). Regra devolvida ({}). |
+| TRI-18 | Passou | Refeito na 3.48b: a aba Permissões da transição (Sistema › Fluxos de trabalho › Prospecção › Transições › Triagem → Não aderente) traz a ação "Executar transição" para cada grupo; negada pela tela à Coordenação, o ativo 126 ficou {"core.execute.transition":{"12":0}} e o botão "Marcar como não aderente" sumiu da ficha da coord. Na rodada anterior, com a mesma regra gravada direto no banco: a janela aberta pela URL recusa "Você não tem permissão para esta mudança de status."; a decisão "Fora do perfil" recusa com a mesma mensagem e não grava nada. Regra devolvida ({}) e o botão voltou. |
 | TRI-19 | Passou | A lista de transições do fluxo Prospecção traz as da Triagem e da Apresentação (Mudar para Apresentação, Marcar como não aderente, Mudar para Demanda(s) identificada(s)) e as das etapas 3 a 6: Mudar para Definir fomento, Mudar para Proposta em elaboração, Mudar para Em avaliação, Registrar o aceite, Registrar a recusa e Registrar desistência. |
 | TRI-20 | Passou | pmo abre a ficha pela lista; a janela de etapa que não vale para o status (etapa=aceite ou apresentacao na A-1, em Triagem) dá 404 "Não encontrado: o registro não existe ou esta tela não vale para ele no status atual.", sem chave crua; a seção do aceite pela URL recusa com a mensagem do aceite. |
 
@@ -253,7 +261,7 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | DLC-05 | Passou | P-12: cancelar e recusar pedem motivo (o diálogo não fecha sem ele). E-mail "Delegação da prospecção ABI-008/2026 cancelada" ao designado (lider1) no cancelamento da P-11; na P-12 o primeiro designado era a própria coord, que cancelou, e quem age não recebe aviso (AvisosPorEmail.php:75). Recusa de lider1 com motivo: "Delegação recusada. Quem delegou recebe o aviso." e e-mail "Delegação da prospecção ABI-009/2026 recusada" a coord. O Líder não mudou. As pendentes da Coordenação ficam em "Pendentes de resposta". |
 | TRI-09 | Passou | Sessão 2 com lider2 (depois do DLC-04 o Líder da A-1 é o designado, Líder Dois): desmarcou o ponto focal e salvou; a sessão 1 (coord), com o botão ainda habilitado, clicou "Mudar para Apresentação": "O status não mudou: falta cumprir o que esta etapa pede… Ponto focal da empresa → Ir", com o ⓘ; ficou em Triagem. Ponto focal marcado de novo. |
 | DLC-06 | Passou | A-1 levada à Apresentação ("Status mudado."). Filas por área › IA Cognitiva e "Delegar a condução" da P-13 mostram a mesma carga do Líder da A-1 (Líder Dois): 2 de 20 nas duas telas (no descartável ele já conduzia a A-admin, por isso 2 e não 1). |
-| DLC-07 | Passou | A-3 = ABI-012 (registrada por lider1, pergunta 1 em Simulação…): "Sugerido o redirecionamento a Líder Fictício Dois: o primeiro que assumir vira Líder."; lider1 vê o aviso sem botão; lider2 vê "Assumir a condução", assume ("Condução assumida: você é o Líder da prospecção.") e vira Líder. O Histórico (visto como coord: os Líderes não têm a aba Histórico, que exige a consulta da trilha) mostra "Delegação da condução: Líder Fictício Dois passou a conduzir". |
+| DLC-07 | Falhou | A-3 = ABI-012 (registrada por lider1, pergunta 1 em Simulação…): "Sugerido o redirecionamento a Líder Fictício Dois: o primeiro que assumir vira Líder."; lider1 vê o aviso sem botão; lider2 vê "Assumir a condução", assume ("Condução assumida: você é o Líder da prospecção.") e vira Líder. Falhou na 3.48b, pelo texto original do roteiro: os Líderes não têm a aba Histórico (só quem consulta a trilha, como coord, vê "Delegação da condução: Líder Fictício Dois passou a conduzir"). A especificação põe o Histórico entre as janelas da ficha (achado 10). |
 | DLC-08 | Passou | Limite 1; Líder Dois, Líder Um e Coordenação (com uma pendente na P-14) todos "Cheia" e "Exige justificativa" na P-13. A janela "Fila de IA Cognitiva esgotada" diz "Todos da fila estão com a carga cheia ou fora do tema. A decisão é da gestão e fica registrada como exceção."; gravou "Fila esgotada registrada como exceção."; Histórico "Exceção da fila esgotada" com a justificativa na coluna Motivo, sem designado. Limite devolvido a 20. |
 | DLC-09 | Passou | P-14 (ABI-011) com delegação pendente à Coordenação: "Marcar como não aderente" (janela) gravou "Encerramento gravado: a prospecção mudou para Não aderente."; em Minhas delegações › Respondidas: "Cancelada pelo sistema: a prospecção foi encerrada como Não aderente."; e-mail "Delegação da prospecção ABI-011/2026 cancelada pelo sistema" ao designado. |
 | DLC-10 | Passou com ressalva | Feito como coord: o lider1 não edita a Qualificação (só a Coordenação enquadra), texto do roteiro ajustado. Na P-16 (ABI-013, sugestão de redirecionamento aberta), a troca da área principal para IA Cognitiva fechou a sugestão com "Fechada pelo sistema: a área principal mudou para IA Cognitiva." (gravado na resposta da delegação); nenhum e-mail (Mailpit 11 → 11). Na P-11, trocar a área não cancelou a delegação pendente (id 5 continua pendente). Ressalva: a sugestão fechada e o motivo não aparecem em nenhuma tela que o agente achou (não está em Minhas delegações de ninguém nem na ficha); conferido no banco. |
@@ -265,7 +273,7 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | APR-01 | Passou | A-1 como lider2 (o Líder depois do DLC-04). "Na empresa" sem visita nem ambientes: o envio é barrado no navegador (nenhum POST), com visita e ambientes obrigatórios. Completo (data de anteontem pelo calendário, visita, ambientes, percepções): "Registro salvo." e, ao reabrir, "Percepções gravadas em 22/12/2026 às 16:22. Com atraso". No "On-line", visita e ambientes somem e deixam de ser obrigatórios. |
 | APR-02 | Passou | Pasta https://arquivos.exemplo.invalid/pasta e canal https://canal.exemplo.invalid/canal gravados; o quadro passou de 3 para 4 de 6 feitos, sem a linha "Pasta de trabalho e canal". |
 | APR-03 | Passou | As seis respondidas (todas com 2 pontos): cabeçalho Quente; a janela Temperatura mostra as questões, respostas e pontos e "12 × fator 1,0 = 12,0 (Quente a partir de 7)", avaliada "22/12/2026, ao gravar as respostas"; nenhum campo para escolher a temperatura. Histórico (coord): "Mudança da temperatura: de não calculada para Quente". |
-| APR-04 | Passou | Mudar só a 1ª resposta (12 → 11 pontos, continua Quente) não aparece no Histórico; na trilha da Auditoria (admin) sai "Recálculo da temperatura". Todas em 0 pontos: Histórico "Mudança da temperatura: de Quente para Fria". (Na trilha a coluna Registro mostra "com_prometheus_prospeccoes.prospeccao nº 4": achado da trilha já listado.) |
+| APR-04 | Passou | Mudar só a 1ª resposta (12 → 11 pontos, continua Quente) não aparece no Histórico; na trilha da Auditoria (admin) sai "Recálculo da temperatura". Todas em 0 pontos: Histórico "Mudança da temperatura: de Quente para Fria". (Na trilha a coluna Registro mostra "com_prometheus_prospeccoes.prospeccao nº 4": achado da trilha já listado.) Refeito na 3.48b: o Registro sai "Prospecção nº N". |
 | APR-05 | Passou | coord e admin: a janela Temperatura é só leitura, com "Quem responde: Líder Fictício Dois, o Líder da prospecção", sem "Responder às questões". A URL da seção: "Só o Líder da prospecção responde às questões da temperatura.". |
 | APR-06 | Passou | Sem a data do resumo, o "Mudar para Demanda(s) identificada(s)" vem desabilitado e, forçado, recusa com "Resumo enviado à empresa → Ir" (linha própria no quadro). "Preencher" abre a janela da Apresentação com a data do resumo; com a data de ontem pelo calendário: "Status mudado.", Demanda(s) identificada(s); ao reabrir, 21/12/2026. |
 
@@ -332,7 +340,7 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 
 | Passo | Resultado | Observação |
 | --- | --- | --- |
-| ACT-01 | Passou com ressalva | P-1 Aceita: a ficha traz "Prospecção Aceita: os dados das etapas anteriores ficam travados. Só o contrato, as receitas, a delegação da execução e o handoff ainda mudam."; a URL da seção comercial volta com a mesma mensagem. Ressalvas: em "Dados da prospecção" só Observações tem Editar (o Contrato aparece sem Editar ali; ele se preenche pelo quadro, ACT-03) e a mensagem não aparece dentro dos Dados, só na ficha; o Histórico abre para quem consulta a trilha (coord), não para o lider1. |
+| ACT-01 | Falhou | P-1 Aceita: a ficha traz "Prospecção Aceita: os dados das etapas anteriores ficam travados. Só o contrato, as receitas, a delegação da execução e o handoff ainda mudam."; a URL da seção comercial volta com a mesma mensagem. Falhou (reclassificado na 3.48b): o Histórico, que a especificação lista entre o que fica disponível na Aceita, não abre para o lider1, só para quem consulta a trilha (achado 10). Também: em "Dados da prospecção" só Observações tem Editar (o Contrato se preenche pelo quadro, ACT-03) e a mensagem do travamento não aparece dentro dos Dados. |
 | ACT-02 | Passou | Sem o contrato, a barra da P-1 tem "Handoff" e não "Delegar a execução" (lider1 e coord). A URL da delegação da execução: "A passagem à execução ainda não está completa: faltam a data de assinatura, o valor por fonte ou a receita por ano.". |
 | ACT-03 | Passou | Contrato da P-1: anos 2026 e 2027 sugeridos pelo prazo de 10 meses; com 500.000,00 + 39.999,99: "Faltam R$ 0,01." e grava (receita pendente); com 40.000,00: "Igual ao valor final.", itens feitos, e a barra ganha "Delegar a execução" (para a Coordenação; o lider1 não delega, a barra dele continua só com Handoff). A assinatura reabre como 22/12/2026. |
 | ACT-04 | Passou com ressalva | pmo na P-1: data futura recusada ("A data não pode ser futura.") e a observação volta; os seis itens marcados com a data que a janela traz (hoje), "Feito em" e "Por" (PMO Fictício); sem anexo; observação até 2.000. Ressalva (texto do roteiro): com os seis marcados o handoff não conclui neste ponto, porque ainda falta a execução aceita ("O handoff conclui com todos marcados e a execução aceita"; quadro 9 de 10); a conclusão fica para depois do DLE (ver ACT-05). |
@@ -351,7 +359,7 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | DLE-05 | Não se aplica no descartável | A fila de execução de IA Cognitiva só tem o sugerido (Líder Dois) além do responsável atual, que não se escolhe; o roteiro manda pular. |
 | DLE-06 | Passou | Designar o sugerido sem motivo: "Motivo da troca do responsável: obrigatório para delegar a execução que já foi aceita por alguém." com "→ Ir", que foca o campo; a linha escolhida volta ("Escolhido"); nada delegado. |
 | DLE-07 | Passou | Com o motivo, Designar o sugerido (Líder Dois) sem justificativa: "Execução delegada…"; e-mail a lider2. Depois do aceite, cabeçalho "Execução Líder Fictício Dois". Histórico (coord): uma linha "Troca do responsável pela execução: Líder Fictício Um → Líder Fictício Dois" com o motivo, sem "Alteração" para essa troca. |
-| DLE-08 | Passou com ressalva | Trilha filtrada por "Troca do responsável pela execução": a linha da P-1; o detalhe tem o motivo e "Pessoa: Líder Fictício Um → Líder Fictício Dois". Ressalva: em "Campos alterados" saem também "Execução 4 → 5" (ids dos colaboradores) e "Data da delegação da execução 2026-12-22 → 2026-12-22" (formato AAAA-MM-DD), e o Registro como "com_prometheus_prospeccoes.prospeccao nº 17" (achado da trilha). |
+| DLE-08 | Passou | Trilha filtrada por "Troca do responsável pela execução": a linha da P-1; o detalhe tem o motivo e "Pessoa: Líder Fictício Um → Líder Fictício Dois". Refeito na 3.48b: num evento igual da troca, gravado no descartável refeito, "Campos alterados" mostra "Execução: Líder Fictício Um → Líder Fictício Dois" e a data como 20/12/2026 → 22/12/2026, e o Registro sai "Prospecção nº 1" (pelo número: limitação, achado 4). |
 | DLE-09 | Passou | Com o value do único "Designar" trocado pelo do responsável atual (Líder Dois, 5): "Esta pessoa já é o responsável pela execução desta prospecção: escolha outra pessoa da fila."; nada delegado. |
 | DLE-10 | Passou | Com execucao.limite_por_responsavel = 1 desde hoje, "Delegar a execução" da P-9 (IA Cognitiva): Líder Dois (responsável pela P-1) com "1 de 1", "Cheia" e "Exige justificativa". Filas por área › IA Cognitiva › Execução conta a execução: Líder Dois 1 de 1 "Carga cheia". Limite devolvido a 5. |
 | REG-12 | Passou | A vigência anterior à do DLE-10 está encerrada e o "Até" mostra 22/12/2026, o último dia em que valeu (a seguinte começou no mesmo dia, às 16:49, por isso não é a véspera). |
@@ -371,7 +379,7 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 | Passo | Resultado | Observação |
 | --- | --- | --- |
 | SES-01 | Passou | Sessão de 7 min, lider2 digitando a cada minuto por 4 min na seção Observações: a pílula ficou em "Sessão 7 min" a cada digitação, sem aviso. Parado desde 183 s, o aviso "Sua sessão termina em 5 minutos por falta de uso." com "Continuar conectado" veio aos 312 s (captura SES-01-aviso-1280). Tempo de sessão devolvido a 15. |
-| SES-02 | Passou com ressalva | Duas abas: aviso nas duas; "Continuar conectado" numa tirou o aviso das duas, sem sair. Ao vencer (refeito com 3 min), as duas voltaram à entrada (182 s e 192 s), mas só a primeira a chegar mostrou "A sessão terminou depois de N minutos sem uso. Entre de novo."; a outra entrou sem mensagem (o cookie do motivo é lido uma vez). O roteiro espera a mensagem nas duas. |
+| SES-02 | Falhou | Duas abas: aviso nas duas; "Continuar conectado" numa tirou o aviso das duas, sem sair. Ao vencer (refeito com 3 min), as duas voltaram à entrada (182 s e 192 s), mas só a primeira a chegar mostrou "A sessão terminou depois de N minutos sem uso. Entre de novo."; a outra entrou sem mensagem (o cookie do motivo é lido uma vez). O roteiro espera a mensagem nas duas. Reclassificado na 3.48b; fica para depois (PEN-226, achado 11). |
 | SES-03 | Passou | Menu do usuário: "Sem uso: a sessão termina em 7 minutos" e "Limite: amanhã às 08:54"; pílula "Sessão N min". Limite do dia não muda ao digitar (mesmo horário antes e depois do SES-01). |
 | SES-04 | Não se aplica no descartável | Opcional; exige ficar perto do limite de 1 hora de uso, que não cabe no tempo da conferência (o limite do dia aparece no menu, SES-03). |
 
@@ -391,39 +399,51 @@ O pt-BR do descartável é a cópia do en-GB com as chaves de data do pt-BR ofic
 
 ## Achados
 
-Defeitos do pacote, sem correção nesta tarefa (a rodada de correção é decisão do Bruno).
+Os nove achados da primeira rodada foram corrigidos na rodada 3.48b, dentro do pacote 1.3.3, e conferidos no descartável com Playwright (passos marcados "Refeito na 3.48b"):
 
-1. **TEL-04: a barra de preenchimento não conta as seleções com busca** (`choices`). Ao salvar vazio, a lista de erros traz os três campos certos, mas a barra diz "0 de 1 obrigatórios". Causa provável: o `<select>` original do `choices` fica escondido, e o filtro `escondido()` o tira da conta (`extensoes/tpl_prometheus_admin/media/js/barra-de-preenchimento.js:11-12`).
-2. **TEL-05: a coluna Status da lista de Prospecções não ordena.** `s.ordering ASC` e `DESC` dão a mesma ordem (as outras oito colunas mudam). Causa: os estágios do fluxo semeado têm todos `ordering` 0 (`#__workflow_stages` 2 a 11). A semente cria os estágios sem ordem (`extensoes/com_prometheus_prospeccoes/administrator/src/Extension/FluxoDaSemente.php:149`), e a lista ordena por ela (`ProspeccoesModel.php:30`).
-3. **BLQ-05: a recusa por posse vencida mostra os valores atuais crus.** Aparece o código do domínio e o número, não o rótulo (`extensoes/lib_prometheus/src/Joomla/Mvc/RecusaSemPosse.php:48`, `(string) $tabela->{$campo}`).
-4. **APR-04 e DLE-08: a trilha mostra o contexto técnico.** O Registro sai como "com_prometheus_prospeccoes.prospeccao nº N", porque o mapa `AuditoriaComponent::REGISTROS` (`com_prometheus_auditoria/administrator/src/Extension/AuditoriaComponent.php:47`) não tem os contextos da prospecção e da delegação, e `Rotulos::registro()` cai no contexto cru (`Model/Rotulos.php:198-201`). O detalhe "Campos alterados" mostra também ids e datas em AAAA-MM-DD, por exemplo "Execução 4 → 5" (ressalva do DAT-07).
-5. **EMP: "Usado em" mostra o nome técnico** "(com_prometheus_empresas)" (`com_prometheus_empresas` pt-BR `.ini:190`, `COM_PROMETHEUS_EMPRESAS_SEMENTE_USADO_EM`).
-6. **REG-06 e REG-10: valor do tipo `limitado` fora do formato do idioma.**
-   - A tabela das vigências mostra "7.5", com ponto (`com_prometheus_regras/administrator/layouts/valor.php`).
-   - A lista do cancelamento mostra o valor cru (`ParametroModel.php:110-115`, `$vigencia->valor` sem formatar).
-7. **EMP-18: o link "abrir o contrato" da recusa de contrato repetido abre a edição** (`task=contrato.edit`, com check-out), não a consulta. O padrão de telas pede `Referencia::link()` (`com_prometheus_empresas/administrator/src/Controller/ContratoController.php:116`).
-8. **DEM-04: a barra visível do progresso do questionário não avança.** O texto conta as respondidas, mas o `<progress>` visível fica parado. Causa provável: só o primeiro `progress` do formulário recebe o valor (`com_prometheus_demandas/media/js/questionario.js:25`).
-9. **TRI-18: as permissões por transição não se editam pela tela.** A aba Permissões da transição no `com_workflow` vem vazia, porque o `access.xml` das Prospecções não tem `<section name="transition">` (`com_prometheus_prospeccoes/administrator/access.xml`, só `section name="component"`; o `com_prometheus_poc` tinha a seção). Com a regra gravada direto no `#__assets` (ativo 126), a negação é respeitada (simulado).
+1. **TEL-04:** a barra de preenchimento conta as seleções com busca (`choices`); o `<select>` original fica escondido, e a barra agora olha o `.choices` em volta dele.
+2. **TEL-05:** a coluna Status ordena pela ordem dos status. Os estágios ganham `ordering` na criação e, no fluxo já instalado, uma vez só, nos que estão em 0. As etiquetas × dos filtros aparecem também no computador.
+3. **BLQ-05:** a recusa por posse vencida mostra os rótulos dos domínios e as datas da tela, e a lista de erros não toma mais a linha da recusa por campo com erro. Limitação: o CNPJ sai sem máscara (a máscara é do domínio das Empresas).
+4. **APR-04 e DLE-08, trilha:** o Registro sai "Prospecção nº N", "Delegação nº N", "Demanda nº N", sem o contexto técnico; "Campos alterados" com rótulos, datas da tela e o nome do colaborador no lugar do id. Limitações:
+   - o Registro da prospecção sai pelo número, não pelo código, porque a Auditoria fica abaixo das Prospecções e não pode perguntar a elas (Deptrac), e as Prospecções não têm `FonteDeRelacao`;
+   - campos técnicos sem rótulo no formulário (id, raiz, ordem, situação) continuam pelo nome;
+   - o CNPJ continua sem máscara.
+5. **"Usado em"** sem "(com_prometheus_empresas)", também no banco já instalado (`sql/updates` da Configuração).
+6. **REG-06 e REG-10:** o valor `limitado` sai no formato decimal do idioma ("7,5"), e a lista do cancelamento sai formatada.
+7. **EMP-18:** o link "abrir o contrato" vai para a consulta, sem check-out. Ele é montado pelo `Route`, como o do CNPJ repetido, e não pelo `Referencia::link()`, porque a mensagem com HTML passa pelo filtro da fila de mensagens.
+8. **DEM-04:** a barra visível do questionário avança.
+9. **TRI-18:** o `access.xml` das Prospecções tem a seção `transition`, e as permissões da transição se editam pela tela; a ACL gravada antes se mantém.
+
+Também corrigido na 3.48b:
+
+- **DEM-05:** a seção Qualificação mostra a versão do questionário e quem respondeu, ou "Ainda não respondido" (RF-DEM-014). O texto original do roteiro voltou.
+
+Achados que ficam abertos:
+
+10. **ACT-01 e DLC-07: o Líder não vê o Histórico da prospecção.** A especificação da 3a põe o Histórico entre as janelas da ficha, e a da 3b o lista entre o que fica disponível na Aceita. Mas a aba só aparece para quem tem `core.manage` na Auditoria (`com_prometheus_auditoria/administrator/src/Extension/AuditoriaComponent.php`, `abasDaFicha()`). O roteiro foi acertado à especificação (texto original do DLC-07). Não corrigido nesta rodada.
+11. **SES-02: com duas abas, só a primeira a chegar à entrada mostra o motivo** da sessão vencida (o cookie do motivo é lido uma vez). Registrado como PEN-226, para depois.
+
+Para olhar (passaram com ressalva; podem ser defeito):
+
+- **SOL-03:** a janela diz "Ao salvar, a Coordenação recebe um aviso por e-mail." mesmo quando a faixa já foi avisada e nenhum e-mail vai sair.
+- **DLC-10:** a sugestão de redirecionamento fechada pelo sistema (área principal mudou) não aparece em nenhuma tela; o motivo fica só na resposta da delegação.
+- **TRI-01:** na A-1, o feito "Decisão da Coordenação" traz a explicação da pendência, que não vale para ele.
+- **PRI-09:** o texto do quadro "O que será removido".
+- **CON-06:** a recusa da exclusão começa por "Registro 2:", o número interno, e não o nome da empresa.
 
 Ressalvas menores, sem defeito claro:
 
-- **CON-06:** a ordem da mensagem.
-- **PRI-09:** o texto do quadro.
-- **TRI-01:** o feito da Coordenação na A-1.
 - **REG-03:** o link da consulta.
 - **EMP-02:** a trilha.
 - **ENC:** a exceção grava também "Mudança de status".
-- **SOL-03:** a janela diz que vai mandar e-mail mesmo quando a faixa já foi avisada.
 - **PRO-02:** o parceiro sai com o CNPJ no meio da linha.
-- **ACT-01:** nos Dados, só Observações tem Editar, e a mensagem do travamento não aparece lá.
-- **DLC-10:** a sugestão fechada pelo sistema não aparece em nenhuma tela.
-- **SES-02:** ao vencer a sessão com duas abas, só a primeira a chegar à entrada mostra o motivo; o cookie do motivo é lido uma vez.
+- **REG-06:** a recusa leva também a linha "Nenhum evento nesta lista.".
 
-Correções do texto do roteiro (commit próprio): INS-05, TEL-05, DAT-02, BLQ-01, EMP-11, EMP-12, EMP-22, DEM-05, TRI-11, TRI-09, DLC-07, DLC-10, ACT-03 e ACT-04/05.
+Correções do texto do roteiro (commit próprio da primeira rodada): INS-05, DAT-02, BLQ-01, EMP-11, EMP-12, EMP-22, TRI-11, TRI-09, DLC-10, ACT-03 e ACT-04/05. Na 3.48b, TEL-05, DEM-05 e DLC-07 voltaram ao texto original, e a seção BLQ ficou coerente (usa a empresa ABI, depois da 3.11).
 
 ## Estado deixado
 
-Descartável desmontado ao fim (`docker compose -p conf348 down -v`). Durante a rodada, o que se mudou para um passo voltou ao fim dele:
+Descartável desmontado ao fim (`docker compose -p conf348 down -v`), também depois da rodada 3.48b. Durante a rodada, o que se mudou para um passo voltou ao fim dele:
 
 - limites de condução e execução;
 - grupos do `pmo.teste`;
