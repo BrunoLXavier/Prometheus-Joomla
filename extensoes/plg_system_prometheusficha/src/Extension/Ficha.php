@@ -18,10 +18,12 @@ use Prometheus\Biblioteca\Evento\AbasDaFichaEvent;
 use Prometheus\Biblioteca\Evento\CargaDoColaboradorEvent;
 use Prometheus\Biblioteca\Evento\DependenciasDoRegistroEvent;
 use Prometheus\Biblioteca\Evento\DinheiroEmOutraMoedaEvent;
+use Prometheus\Biblioteca\Evento\LeituraDoRegistroEvent;
 use Prometheus\Biblioteca\Evento\OuveAbasDaFicha;
 use Prometheus\Biblioteca\Evento\OuveCargaDoColaborador;
 use Prometheus\Biblioteca\Evento\OuveDependenciasDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveDinheiroEmOutraMoeda;
+use Prometheus\Biblioteca\Evento\OuveLeituraDoRegistro;
 use Prometheus\Biblioteca\Evento\OuveProspeccoesAceitasDaRaiz;
 use Prometheus\Biblioteca\Evento\OuveQualificacaoGravada;
 use Prometheus\Biblioteca\Evento\OuveRegistroMudou;
@@ -67,6 +69,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
         ProspeccoesAceitasDaRaizEvent::NOME => [OuveProspeccoesAceitasDaRaiz::class, 'prospeccoesAceitasDaRaiz'],
         CargaDoColaboradorEvent::NOME       => [OuveCargaDoColaborador::class, 'cargaDoColaborador'],
         RegistroMudouEvent::NOME            => [OuveRegistroMudou::class, 'registroMudou'],
+        LeituraDoRegistroEvent::NOME        => [OuveLeituraDoRegistro::class, 'leituraDoRegistro'],
     ];
 
     /** Grupo e elemento dos plugins carregados em toda requisição (carregarPlugins). */
@@ -179,9 +182,7 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
         }
     }
 
-    /**
-     * Falha aberta: é só um aviso depois da gravação; a falha de quem ouve vai para o log e não a desfaz.
-     */
+    /** Falha aberta: é só um aviso depois da gravação; a falha de quem ouve vai para o log e não a desfaz. */
     public function qualificacaoGravada(QualificacaoGravadaEvent $event): void
     {
         // Quem falha já foi para o log (iniciar, chamar); o questionário segue gravado.
