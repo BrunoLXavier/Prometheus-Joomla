@@ -54,4 +54,9 @@ final class Contexto
     public const PROSPECCOES_PROSPECCAO = 'com_prometheus_prospeccoes.prospeccao';
 
     public const DELEGACAO_DELEGACAO = 'com_prometheus_delegacao.delegacao';
+
+    /**
+     * Pedido de privacidade do núcleo (com_privacy), confirmado pelo titular na página do com_prometheus_contatos.
+     */
+    public const PRIVACIDADE_PEDIDO = 'com_privacy.request';
 }
