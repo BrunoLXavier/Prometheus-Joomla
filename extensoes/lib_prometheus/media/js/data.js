@@ -45,8 +45,11 @@
     }
   };
 
+  // O calendário regrava o data-alt-value no blur do próprio campo; o focusout chega depois, mas a ordem entre os
+  // dois muda de navegador para navegador: o setTimeout põe a conferência depois do blur, em qualquer um. No input,
+  // o ouvinte do campo (o do calendário) já roda antes deste, que está no document.
   document.addEventListener('input', conferir);
-  document.addEventListener('focusout', conferir);
+  document.addEventListener('focusout', (evento) => setTimeout(() => conferir(evento), 0));
 
   // O calendário só se monta no DOMContentLoaded e, montado, reescreveria o digitado: ele volta no load.
   window.addEventListener('load', () => {

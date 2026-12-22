@@ -67,16 +67,20 @@ class DataField extends CalendarField
             $ativos->useScript('lib_prometheus.data');
         }
 
-        $texto = trim((string) $this->value);
-        $valor = DataNaTela::paraTela($texto);
+        $texto     = trim((string) $this->value);
+        $valor     = DataNaTela::paraTela($texto);
+        $atributos = $this->dataAttributes;
 
         // A data digitada e recusada volta como foi digitada (data.js), não vazia; a do banco (AAAA-MM-DD) não.
         if ($valor === '' && $texto !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}/', $texto)) {
             $this->dataAttributes['data-prometheus-digitado'] = $texto;
         }
 
-        $dados          = $this->collectLayoutData();
-        $dados['value'] = $valor;
+        // getLayoutData(), e não o collectLayoutData(), que guarda o primeiro render: o digitado vale só para este,
+        // e o mesmo campo desenhado de novo, com outro valor, não o leva.
+        $dados                = $this->getLayoutData();
+        $dados['value']       = $valor;
+        $this->dataAttributes = $atributos;
 
         return $this->getRenderer($this->layout)->render($dados);
     }
