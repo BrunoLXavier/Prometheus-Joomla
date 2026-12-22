@@ -18,4 +18,9 @@
         <action name="prometheus.encerrar" title="COM_PROMETHEUS_PROSPECCOES_ACAO_ENCERRAR"
             description="COM_PROMETHEUS_PROSPECCOES_ACAO_ENCERRAR_DESC" />
     </section>
+    <!-- A aba Permissões de cada transição do fluxo (com_workflow) lê esta seção: sem ela, a transição não se nega a um
+         grupo pela tela. As regras de cada transição já gravadas continuam; a que não tem regra herda do componente. -->
+    <section name="transition">
+        <action name="core.execute.transition" title="JACTION_EXECUTETRANSITION" />
+    </section>
 </access>
