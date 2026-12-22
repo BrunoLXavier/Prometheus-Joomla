@@ -22,7 +22,8 @@
     formulario.querySelector('[data-prometheus-faltam]').textContent = faltam.length
       ? Joomla.Text._('COM_PROMETHEUS_DEMANDAS_FALTAM').replace('%s', faltam.map((p) => p.dataset.prometheusPergunta).join(', '))
       : '';
-    formulario.querySelector('progress').value = respondidas;
+    // O do progresso, não o da barra de preenchimento, que o template põe antes no mesmo formulário.
+    formulario.querySelector('[data-prometheus-progresso] progress').value = respondidas;
     ir.classList.toggle('d-none', !faltam.length);
     ir.dataset.alvo = faltam.length ? faltam[0].id : '';
   };
