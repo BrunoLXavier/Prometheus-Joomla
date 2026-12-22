@@ -16,9 +16,14 @@
       return;
     }
 
-    // O calendário guarda a data escolhida em data-alt-value (AAAA-MM-DD hh:mm:ss), qualquer que seja o formato da tela.
+    // O calendário guarda a data escolhida em data-alt-value, no formato do botão (data-date-format, "%d/%m/%Y" ou
+    // "%m/%d/%Y"): o ano e o mês saem da posição de %Y e de %m nele.
+    const formato = data.closest('.field-calendar')?.querySelector('[data-date-format]')?.dataset.dateFormat || '';
+    const ordem = formato.match(/%[dmY]/g) || [];
+
     const anos = () => {
-      const [ano, mes] = (data.getAttribute('data-alt-value') || '').split('-').map(Number);
+      const numeros = (data.getAttribute('data-alt-value') || '').match(/\d+/g) || [];
+      const [ano, mes] = ['%Y', '%m'].map((parte) => Number(numeros[ordem.indexOf(parte)]));
 
       if (!ano || !mes) {
         return [];

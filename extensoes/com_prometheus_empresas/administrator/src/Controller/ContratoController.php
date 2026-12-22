@@ -4,6 +4,7 @@ namespace Prometheus\Component\Empresas\Administrator\Controller;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Component\Empresas\Administrator\Aplicacao\PedidoDeContrato;
 use Prometheus\Component\Empresas\Administrator\Dominio\ContratoRecusado;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
@@ -60,7 +61,8 @@ class ContratoController extends FichaDoCadastro
             (int) ($dados['empresa_id'] ?? 0),
             (string) ($dados['origem'] ?? ''),
             (string) ($dados['numero'] ?? ''),
-            (string) ($dados['data'] ?? '')
+            // No formato da tela (DataField); a que não vale chega vazia, e o caso de uso a recusa.
+            DataNaTela::paraBanco((string) ($dados['data'] ?? '')) ?? ''
         );
 
         try {

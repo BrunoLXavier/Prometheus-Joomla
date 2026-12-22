@@ -6,6 +6,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
 use Prometheus\Biblioteca\Parametro\Vigencia;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeCancelamento;
@@ -140,7 +141,7 @@ class ParametroController extends FichaDasRegras
             return $validos;
         }
 
-        $inicio = $this->meiaNoite((string) $validos['inicio'], $this->fusoDoInicio($modelo, $id));
+        $inicio = DataNaTela::dia((string) $validos['inicio'], $this->fusoDoInicio($modelo, $id));
 
         if ($inicio === null) {
             return Text::_('COM_PROMETHEUS_REGRAS_ERRO_DATA_FORMATO');
@@ -182,31 +183,9 @@ class ParametroController extends FichaDasRegras
             return Text::_('JERROR_AN_ERROR_HAS_OCCURRED');
         }
 
-        try {
-            $validos = $form->process($dados);
-        } catch (\Exception) {
-            // O filtro do calendário lança exceção com a data num formato que ele não lê.
-            return Text::_('COM_PROMETHEUS_REGRAS_ERRO_DATA_FORMATO');
-        }
+        $validos = $form->process($dados);
 
         return \is_array($validos) ? $validos : self::errosDoFormulario($form);
-    }
-
-    /**
-     * O dia escolhido (AAAA-MM-DD, data que existe), à meia-noite no fuso dado.
-     *
-     * @return  \DateTimeImmutable|null  null se o dia não vale.
-     */
-    private function meiaNoite(string $dia, \DateTimeZone $fuso): ?\DateTimeImmutable
-    {
-        // O filtro do CalendarField devolve 'Y-m-d H:i:s', com a hora do momento do envio: a hora se descarta.
-        if (!preg_match('/^(\d{4}-\d{2}-\d{2})(?: \d{2}:\d{2}:\d{2})?$/', trim($dia), $partes)) {
-            return null;
-        }
-
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $partes[1], $fuso);
-
-        return $data !== false && $data->format('Y-m-d') === $partes[1] ? $data : null;
     }
 
     /**

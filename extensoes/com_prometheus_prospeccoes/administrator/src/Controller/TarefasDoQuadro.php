@@ -5,6 +5,7 @@ namespace Prometheus\Component\Prospeccoes\Administrator\Controller;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Valor\Motivo;
@@ -126,19 +127,20 @@ trait TarefasDoQuadro
     }
 
     /**
-     * O encerramento digitado na transição fora do quadro; a data só no formato AAAA-MM-DD (o calendário envia o da
-     * tela, que o filtro do Joomla converteria errado).
+     * O encerramento digitado na transição fora do quadro, com a data pelo formato da tela, como na seção do
+     * encerramento (DataField).
      *
      * @param   array<string, string>  $digitado  Os campos da janela.
+     *
+     * @throws  \DomainException  A data digitada não existe ou está fora do formato.
      */
     private static function encerramento(array $digitado): Encerramento
     {
-        $data = \DateTimeImmutable::createFromFormat('!Y-m-d', $digitado['data_decisao']);
+        $rotulo = Text::_('COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL');
 
         return new Encerramento([
             'causa'       => $digitado['causa_nao_conversao'],
-            'dataDecisao' => $data !== false && $data->format('Y-m-d') === $digitado['data_decisao']
-                ? $digitado['data_decisao'] : '',
+            'dataDecisao' => DataNaTela::paraBancoOuRecusa($digitado['data_decisao'], $rotulo),
             'licoes'      => $digitado['licoes_aprendidas'],
         ]);
     }

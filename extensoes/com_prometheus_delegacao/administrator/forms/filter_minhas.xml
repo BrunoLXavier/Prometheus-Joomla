@@ -29,11 +29,9 @@
         </field>
         <field
             name="desde"
-            type="calendar"
+            type="Data"
             label="COM_PROMETHEUS_DELEGACAO_FILTRO_DESDE"
             hint="COM_PROMETHEUS_DELEGACAO_FILTRO_DESDE"
-            format="%Y-%m-%d"
-            filter="string"
             onchange="this.form.submit();"
         />
     </fields>

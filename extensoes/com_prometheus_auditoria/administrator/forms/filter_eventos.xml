@@ -12,20 +12,18 @@
         />
         <field
             name="de"
-            type="calendar"
+            type="Data"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
             label="COM_PROMETHEUS_AUDITORIA_FILTRO_DE"
             hint="COM_PROMETHEUS_AUDITORIA_FILTRO_DE"
-            format="%Y-%m-%d"
-            filter="string"
             onchange="this.form.submit();"
         />
         <field
             name="ate"
-            type="calendar"
+            type="Data"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
             label="COM_PROMETHEUS_AUDITORIA_FILTRO_ATE"
             hint="COM_PROMETHEUS_AUDITORIA_FILTRO_ATE"
-            format="%Y-%m-%d"
-            filter="string"
             onchange="this.form.submit();"
         />
         <field

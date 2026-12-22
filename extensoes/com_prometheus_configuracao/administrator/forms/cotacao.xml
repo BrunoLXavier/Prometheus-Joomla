@@ -15,13 +15,10 @@
         </field>
         <field
             name="data"
-            type="calendar"
+            type="Data"
+            addfieldprefix="Prometheus\Biblioteca\Joomla\Campo"
             label="COM_PROMETHEUS_CONFIGURACAO_CAMPO_DATA_DA_COTACAO_LABEL"
             required="true"
-            format="%Y-%m-%d"
-            translateformat="true"
-            showtime="false"
-            filter="string"
         />
         <field
             name="valor"

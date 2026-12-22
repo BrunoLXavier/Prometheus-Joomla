@@ -4,6 +4,7 @@ namespace Prometheus\Component\Empresas\Administrator\Model;
 
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -54,15 +55,17 @@ class ContratosModel extends ListaDoCadastro
     }
 
     /**
-     * O filtro Data (mockup): de e até, cada um opcional. O calendário manda AAAA-MM-DD, às vezes com a hora.
+     * O filtro Data (mockup): de e até, cada um opcional. Cada data no formato da tela (DataField).
      */
     private function periodo(QueryInterface $consulta): void
     {
         $db = $this->getDatabase();
 
         foreach (['data_de' => '>=', 'data_ate' => '<='] as $filtro => $comparacao) {
-            if (preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $this->getState('filter.' . $filtro), $data)) {
-                $consulta->where($db->quoteName('a.data') . ' ' . $comparacao . ' ' . $db->quote($data[0]));
+            $data = DataNaTela::paraBanco((string) $this->getState('filter.' . $filtro));
+
+            if ($data !== null) {
+                $consulta->where($db->quoteName('a.data') . ' ' . $comparacao . ' ' . $db->quote($data));
             }
         }
     }
