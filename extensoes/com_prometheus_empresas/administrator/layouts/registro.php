@@ -4,9 +4,9 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
@@ -42,7 +42,7 @@ $mudou  = $visao->nomeDoUsuario((int) $item->modified_by);
                     <?php else : ?>
                         <?php echo Text::sprintf(
                             'COM_PROMETHEUS_EMPRESAS_EMPRESA_NOVA_NAO',
-                            HTMLHelper::_('date', (string) $nova['contrato'], Text::_('DATE_FORMAT_LC4'), null),
+                            DataNaTela::paraTela((string) $nova['contrato']),
                             $nova['anos']
                         ); ?>
                     <?php endif; ?>
@@ -50,7 +50,7 @@ $mudou  = $visao->nomeDoUsuario((int) $item->modified_by);
             <?php endif; ?>
             <dt><?php echo Dica::coluna('COM_PROMETHEUS_EMPRESAS_CRIADO_EM'); ?></dt>
             <dd>
-                <?php echo HTMLHelper::_('date', $item->created, Text::_('DATE_FORMAT_LC5')); ?>
+                <?php echo DataNaTela::comHora($item->created); ?>
                 <?php if ($criou !== null) : ?>
                     <?php echo Text::sprintf('COM_PROMETHEUS_EMPRESAS_POR', $visao->escape($criou)); ?>
                 <?php endif; ?>
@@ -62,7 +62,7 @@ $mudou  = $visao->nomeDoUsuario((int) $item->modified_by);
                         : 'COM_PROMETHEUS_EMPRESAS_ALTERADO_EM'); ?>
                 </dt>
                 <dd>
-                    <?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC5')); ?>
+                    <?php echo DataNaTela::comHora($item->modified); ?>
                     <?php if ($mudou !== null) : ?>
                         <?php echo Text::sprintf('COM_PROMETHEUS_EMPRESAS_POR', $visao->escape($mudou)); ?>
                     <?php endif; ?>

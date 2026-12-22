@@ -7,6 +7,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 
 /**
@@ -40,7 +41,7 @@ $botoes   = [
                             <?php echo Text::_('COM_PROMETHEUS_COLABORADORES_COLUNA_ULTIMA_DESIGNACAO'); ?>:
                             <?php echo $membro->ultima_designacao === null
                                 ? Text::_('COM_PROMETHEUS_COLABORADORES_NUNCA')
-                                : HTMLHelper::_('date', $membro->ultima_designacao, Text::_('DATE_FORMAT_LC4')); ?>
+                                : DataNaTela::diaDoInstante($membro->ultima_designacao); ?>
                         </span>
                     </span>
                     <?php foreach ($botoes as $botao => [$icone, $rotulo, $comNome]) : ?>

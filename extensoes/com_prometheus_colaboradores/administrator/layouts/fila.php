@@ -5,7 +5,6 @@
 // phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Factory;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\User\UserFactoryInterface;
@@ -62,7 +61,7 @@ $colunas   = [
                 $valores = [
                     $membro->ultima_designacao === null
                         ? Text::_('COM_PROMETHEUS_COLABORADORES_NUNCA')
-                        : HTMLHelper::_('date', $membro->ultima_designacao, Text::_('DATE_FORMAT_LC4')),
+                        : DataNaTela::diaDoInstante($membro->ultima_designacao),
                     $this->escape(TextoDaCarga::de($membro->carga, $fila->limite)),
                     $membro->carga !== null && $fila->limite !== null && $membro->carga >= (int) $fila->limite
                         ? '<span class="badge bg-danger">'

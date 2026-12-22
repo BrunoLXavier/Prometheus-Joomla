@@ -8,6 +8,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\DialogoDeMotivo;
 use Prometheus\Biblioteca\Joomla\Tela\Referencia;
 use Prometheus\Component\Empresas\Administrator\Extension\EmpresasComponent;
@@ -144,7 +145,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_EMPRESAS_CAMPO_DATA_LABEL'); ?>
                             </span>
-                            <?php echo HTMLHelper::_('date', $item->data, Text::_('DATE_FORMAT_LC4'), null); ?>
+                            <?php echo DataNaTela::paraTela((string) $item->data); ?>
                         </td>
                         <td class="d-block d-md-table-cell">
                             <span class="d-md-none fw-bold">

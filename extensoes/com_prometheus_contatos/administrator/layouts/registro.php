@@ -4,9 +4,9 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
@@ -29,7 +29,7 @@ $inativou = $visao->nomeDoUsuario((int) $item->modified_by);
             <dd><?php echo LayoutHelper::render('situacao', ['situacao' => (string) $item->situacao], __DIR__); ?></dd>
             <dt><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CRIADO_EM'); ?></dt>
             <dd>
-                <?php echo HTMLHelper::_('date', $item->created, Text::_('DATE_FORMAT_LC5')); ?>
+                <?php echo DataNaTela::comHora($item->created); ?>
                 <?php if ($criou !== null) : ?>
                     <?php echo Text::sprintf('COM_PROMETHEUS_CONTATOS_POR', $visao->escape($criou)); ?>
                 <?php endif; ?>
@@ -37,7 +37,7 @@ $inativou = $visao->nomeDoUsuario((int) $item->modified_by);
             <?php if ($visao->inativo) : ?>
                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_INATIVADO_EM'); ?></dt>
                 <dd>
-                    <?php echo HTMLHelper::_('date', $item->modified, Text::_('DATE_FORMAT_LC5')); ?>
+                    <?php echo DataNaTela::comHora($item->modified); ?>
                     <?php if ($inativou !== null) : ?>
                         <?php echo Text::sprintf('COM_PROMETHEUS_CONTATOS_POR', $visao->escape($inativou)); ?>
                     <?php endif; ?>
@@ -45,7 +45,7 @@ $inativou = $visao->nomeDoUsuario((int) $item->modified_by);
             <?php endif; ?>
             <?php if ($visao->anonimizado()) : ?>
                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_ANONIMIZADO_EM'); ?></dt>
-                <dd><?php echo HTMLHelper::_('date', $item->anonimizado, Text::_('DATE_FORMAT_LC5')); ?></dd>
+                <dd><?php echo DataNaTela::comHora($item->anonimizado); ?></dd>
             <?php else : ?>
                 <dt><?php echo Dica::coluna('COM_PROMETHEUS_CONTATOS_CITADO_EM'); ?></dt>
                 <dd><?php echo Text::_('COM_PROMETHEUS_CONTATOS_NENHUMA_PROSPECCAO'); ?></dd>

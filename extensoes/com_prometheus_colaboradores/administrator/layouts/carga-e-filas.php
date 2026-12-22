@@ -4,8 +4,8 @@
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 
 /**
@@ -63,7 +63,7 @@ $quadros  = [
                         </span>
                         <?php echo $fila['ultimaDesignacao'] === null
                             ? Text::_('COM_PROMETHEUS_COLABORADORES_NUNCA')
-                            : HTMLHelper::_('date', $fila['ultimaDesignacao'], Text::_('DATE_FORMAT_LC4')); ?>
+                            : DataNaTela::diaDoInstante($fila['ultimaDesignacao']); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
