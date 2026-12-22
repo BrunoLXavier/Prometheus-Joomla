@@ -20,7 +20,7 @@ Regras do roteiro:
 | **Só no descartável** | O passo pode apagar dado real se a proteção falhar. Na AL_XAVIER, só com o ok escrito do Bruno. |
 | **Opcional** | Depende de data, de espera longa ou de idioma instalado; o relatório diz se foi feito. |
 | "→ Ir" | O link da mensagem de recusa que rola até o campo e põe o foco nele. |
-| Datas | Nos campos, sempre dd/mm/aaaa em pt-BR. "Hoje" quer dizer o dia da rodada. |
+| Datas | Nos campos e fora deles, sempre dd/mm/aaaa (com hora, dd/mm/aaaa hh:mm) em pt-BR. "<data>" nos resultados esperados quer dizer uma data nesse formato; "hoje", o dia da rodada. |
 
 Na AL_XAVIER, que já tem os dados das rodadas anteriores, o passo que cria o que já existe vira conferência: abre-se o registro e confere-se o esperado. O relatório marca o passo como "adaptado".
 
@@ -118,7 +118,7 @@ Ainda como `lider1.teste`, na **P-9**, abra "Dados da prospecção": Solução t
 | ID | Conta | Ação | Esperado |
 | --- | --- | --- | --- |
 | INS-01 (`RR-03`) | **Super User** | Sistema › Gerenciar › Extensões, filtro "prometheus". | Pacote Prometheus 1.3.3. Biblioteca 1.2.5; Prospecções 1.4.3; Regras 1.4.3; Empresas 1.3.3; Configuração 1.3.3; Demandas 1.2.3; Delegação 1.1.3; Auditoria 1.2.4; Contatos 1.3.0; Colaboradores 1.3.2; Termos 1.1.1; plugin "Sistema - Prometheus: ficha" 1.3.3; plugin de bloqueio 1.1.2; template da administração 1.1.3. Tudo ativo. |
-| INS-02 (`RR-03`) | `admin.teste` | Abra o menu do usuário (canto superior direito). | "Prometheus 1.3.3 · instalado em <data>" e a versão do Joomla. |
+| INS-02 (`RR-03`) | `admin.teste` | Abra o menu do usuário (canto superior direito). | "Prometheus 1.3.3 · instalado em <dd/mm/aaaa>" e a versão do Joomla. |
 | INS-03 (`RR-03`) | `admin.teste` | Depois de uma atualização: Cadastros, Configuração › Domínios, Regras › Parâmetros, Auditoria › Trilha e a lista de Prospecções com Situação "Todas". | Tudo o que havia antes continua: empresas, siglas, contratos, contatos (o anonimizado também), colaboradores e ordem das filas, valores dos domínios, vigências, eventos da trilha, e cada prospecção com o mesmo status, Líder, responsável pela execução e Histórico. |
 | INS-04 (`RD-19`) | `admin.teste` | Configuração › Domínios. | Existem, entre outros: Decisão da Coordenação, Modelo de contratação, Fonte de receita, Causa principal da não conversão, Tipo da evidência do aceite, Tipo do parceiro de PD&I e Item do handoff. Têm cadeado (protegidos): os três valores da Decisão da Coordenação; "A definir", "Contratação direta" e "EMBRAPII"; as três fontes; "Fora de perfil" e "Outro"; "E-mail" e "Ata"; "Responsável pela execução delegado". |
 | INS-05 | `coord.teste` | Abra o menu Prometheus. | Grupos Entrada (Prospecções, Registrar demanda), Delegação (Minhas delegações), Cadastros (Empresas, Contratos anteriores, Contatos, Colaboradores, Filas por área), Configuração, Auditoria e Regras (com Dispensas, depois de Requisitos da transição). |
@@ -146,7 +146,7 @@ Ainda como `lider1.teste`, na **P-9**, abra "Dados da prospecção": Solução t
 | DAT-04 | `coord.teste` | Contrato anterior da ABI (seção 3.9): escolha a data no calendário; depois tente 31/02/2025. | A data do calendário grava. A inexistente é recusada com "Data: a data não existe ou não está no formato dd/mm/aaaa. Escolha o dia no calendário." e "→ Ir"; o digitado volta. |
 | DAT-05 | várias | Em cada tela com data, escolha o dia pelo calendário ou pelo "Hoje": registrar demanda, apresentação e resumo à empresa, Solução técnica, aceite, encerramento, decisão da Triagem que encerra, contrato, handoff e "Mudar como exceção" para Recusada; e os filtros de data (Prospecções "Atualizada desde", Minhas delegações, Auditoria, Contratos anteriores). | Todas gravam ou filtram; ao reabrir, a data aparece em dd/mm/aaaa. Os passos das seções seguintes usam estas telas e conferem isso também. |
 | DAT-06 | `coord.teste` | Abra um registro para editar e, noutra sessão, abra o mesmo registro. Depois veja a recusa da fila em reordenação (COL-10). | A faixa diz "Em edição por <nome> desde dd/mm/aaaa hh:mm." e a recusa da fila traz o "desde" no mesmo formato, na hora de Brasília. |
-| DAT-07 | `admin.teste` | Olhe as datas fora dos campos: listas, Histórico, a coluna "Desde" de Auditoria › Bloqueios ativos, o cabeçalho da ficha, mensagens. | Saem no formato de leitura do pacote de idioma do Joomla (no pt-BR oficial 6.0.3, "21.12.26"), nunca como AAAA-MM-DD. Ver a pergunta 3 da seção 5. |
+| DAT-07 | `admin.teste` | Olhe as datas fora dos campos: listas, Histórico, a coluna "Desde" de Auditoria › Bloqueios ativos, o cabeçalho da ficha, as mensagens e o "instalado em" do menu do usuário. Repita com o idioma da conta em en-US (**Opcional**, como no DAT-08). | Saem no formato do Prometheus: em pt-BR e es-ES, dd/mm/aaaa (por exemplo "21/12/2026") e, com hora, dd/mm/aaaa hh:mm ("21/12/2026 14:07"), na hora de Brasília; em en-US, mm/dd/yyyy. Nunca "21.12.26" nem AAAA-MM-DD. |
 | DAT-08 (**Opcional**) | `lider1.teste` | Com o idioma da administração da conta em inglês (en-US instalado), abra uma tela de data. | O calendário mostra e aceita mm/dd/yyyy; 02/30/2026 é recusada com a mensagem em inglês. Volte o idioma ao fim. |
 
 ### 3.4 Configuração: domínios, moedas e cotações
@@ -255,7 +255,7 @@ Os eventos novos do Histórico se conferem onde acontecem: DLC-04, DLC-08, APR-0
 | EMP-13 (`RF-BAS-002`) | `admin.teste`, `coord.teste` | Crie "Teta Exemplo Ltda" (`33.444.555/0001-81`), inative e abra a ficha; Mais ações › Excluir definitivamente, com motivo. | Pede o motivo; exclui; trilha com o motivo; volta à lista. Como `coord.teste`, a ficha inativa não tem Excluir definitivamente. |
 | EMP-14 (`RN-25`) | `coord.teste` | Abra a ABI, quadro "Registro". | "Empresa nova: Sim: sem contrato anterior nem prospecção Aceita nos últimos 3 anos." |
 | EMP-15 | `coord.teste` | Aba Contratos anteriores › Novo: `CA-2020-01`, data 10/01/2020 (pelo calendário), natureza PD&I, origem ISI SVP; salve. | "Registro salvo."; a aba mostra (1); a ABI continua "Sim". |
-| EMP-16 (`RN-25`) | `coord.teste` | Novo contrato: `CA-2025-07`, 15/07/2025, Serviço tecnológico, ISI SVP; salve e volte à empresa. | "Empresa nova: Não: contrato anterior de <15/07/2025>, dentro dos últimos 3 anos." (a data no formato de leitura do idioma, DAT-07). A unidade `0002-62` também mostra "Não". |
+| EMP-16 (`RN-25`) | `coord.teste` | Novo contrato: `CA-2025-07`, 15/07/2025, Serviço tecnológico, ISI SVP; salve e volte à empresa. | "Empresa nova: Não: contrato anterior de 15/07/2025, dentro dos últimos 3 anos." A unidade `0002-62` também mostra "Não". |
 | EMP-17 (`RF-ORG-004`) | `coord.teste` | Novo contrato com a data de amanhã. | "A data do contrato não pode ser futura." |
 | EMP-18 (`RF-ORG-004`) | `coord.teste` | Novo contrato `CA-2025-07` de novo, mesma empresa, origem ISI SVP, 01/08/2025. Depois com a origem IST EDI. | Recusado: "Já há contrato ativo com este número nesta empresa e origem", com o link do contrato do EMP-16. Com IST EDI, grava. |
 | EMP-19 | `coord.teste` | Cadastros › Contratos anteriores. | Contratos com empresa e sigla; filtros de situação, origem, período (datas dd/mm/aaaa) e empresa funcionam. |
@@ -504,7 +504,7 @@ A P-1 não tem área gravada (chegou à Demanda(s) identificada(s) pela exceçã
 
 ## 5. Perguntas para o Bruno
 
-Responda no formato "1A 2B 3C". Nenhuma impede o roteiro. As letras A são o que o sistema faz hoje.
+Responda no formato "1A 2B". Nenhuma impede o roteiro. As letras A são o que o sistema faz hoje.
 
 1. **Fila da execução só com o responsável atual abaixo do limite (RN-35, decisão 7B).** Desde o 1.3.3, a sugestão pula o responsável atual. Se ele é o único da fila abaixo do limite, ninguém escolhível fica abaixo: a fila conta como esgotada, ninguém aparece como "Sugerido", toda escolha pede a justificativa (RN-38), e "Registrar a fila esgotada" é aceito.
    - **A)** Manter. Pró: segue a regra da sugestão sem exceção; a gestão decide e fica registrado. Contra: a troca do responsável pede dois textos nesse caso.
@@ -518,9 +518,3 @@ Responda no formato "1A 2B 3C". Nenhuma impede o roteiro. As letras A são o que
    - **C)** Ordenar e buscar pelo nome exibido. Pró: a busca acha pelo que se lê. Contra: palpite de ~60 a 100 linhas e os testes.
    - **D)** Tirar a ordenação dessas duas colunas. Pró: custo pequeno. Contra: contra a RI-06 (toda coluna ordena).
    - Recomendação: **C**, porque quem não vê o código não tem como buscar por ele.
-3. **Datas fora dos campos.** A especificação do 1.3.3 diz que a exibição fora dos campos (listas, Histórico, mensagens) segue o formato do Prometheus no idioma de quem lê. Hoje ela segue o pacote de idioma do Joomla: com o pt-BR oficial 6.0.3, "21.12.26" (dia, mês e ano com dois algarismos); só a faixa "Em edição por… desde" e a fila em reordenação usam dd/mm/aaaa hh:mm. São cerca de 65 lugares em 49 arquivos.
-   - **A)** Manter o formato do pacote de idioma. Pró: nada muda. Contra: "21.12.26" fora dos campos e dd/mm/aaaa dentro; diverge da especificação.
-   - **B)** Formato do Prometheus em todas as datas fora dos campos (dd/mm/aaaa e dd/mm/aaaa hh:mm em pt-BR). Pró: uma leitura só em todo o sistema; segue a especificação. Contra: palpite de ~65 trocas em 49 arquivos, em quase todos os componentes, e uma rodada de conferência.
-   - **C)** Como B, só nas telas de negócio (fichas, quadro, Histórico), deixando a Auditoria. Pró: menos arquivos. Contra: dois formatos convivendo.
-   - **D)** Corrigir a especificação para dizer que a exibição segue o pacote de idioma. Pró: custo zero. Contra: o ano com dois algarismos continua na tela.
-   - Recomendação: **B**, porque o ano com dois algarismos foi a causa do defeito das datas e a especificação já pede o formato do Prometheus.
