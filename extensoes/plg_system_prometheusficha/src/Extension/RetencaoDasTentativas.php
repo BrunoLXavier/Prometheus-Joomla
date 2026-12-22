@@ -5,16 +5,16 @@ namespace Prometheus\Plugin\System\Ficha\Extension;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
-use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
+use Prometheus\Component\Contatos\Administrator\Extension\ContatosService;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
 /**
- * A retenção das tentativas de confirmar um pedido de privacidade (RS-21), na rotina diária do plugin, depois da
- * renovação das vigências: a tentativa nova já apaga as velhas, e esta apaga as que ficariam sem tentativa depois
- * delas, sem uma tarefa a mais no agendador. A regra é dos Contatos; aqui só a chamada.
+ * A retenção das tentativas de confirmar um pedido de privacidade (RS-21), na rotina diária do plugin (RotinaDiaria):
+ * a tentativa nova já apaga as velhas, e esta apaga as que ficariam sem tentativa depois delas, sem uma tarefa a mais
+ * no agendador. A regra é dos Contatos, pelo serviço público deles; aqui só a chamada.
  */
 final class RetencaoDasTentativas
 {
@@ -37,14 +37,11 @@ final class RetencaoDasTentativas
 
         $contatos = $this->app->bootComponent(self::CONTATOS);
 
-        if (!$contatos instanceof ContatosComponent) {
+        if (!$contatos instanceof ContatosService) {
             throw new \RuntimeException(self::CONTATOS);
         }
 
-        // O idioma do registro já foi carregado pela RenovacaoAgendada, com a queda para o pt-BR.
-        return Text::plural(
-            'PLG_SYSTEM_PROMETHEUSFICHA_N_TENTATIVAS_APAGADAS',
-            $contatos->casos()->apagarTentativasVencidas()->executar()
-        );
+        // O idioma do registro já foi carregado pela RotinaDiaria, com a queda para o pt-BR.
+        return Text::plural('PLG_SYSTEM_PROMETHEUSFICHA_N_TENTATIVAS_APAGADAS', $contatos->apagarTentativasVencidas());
     }
 }

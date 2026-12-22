@@ -200,15 +200,13 @@ final class Ficha extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * A rotina diária que copia as vigências por ano civil (TASKS_MAP, RenovacaoAgendada) e apaga as tentativas de
-     * confirmar um pedido de privacidade que saíram da janela (RetencaoDasTentativas).
+     * A tarefa diária (TASKS_MAP): a renovação das vigências por ano civil e a retenção das tentativas (RotinaDiaria).
      */
     protected function renovar(ExecuteTaskEvent $event): int
     {
-        $this->logTask((new RenovacaoAgendada($this->getApplication()))->executar());
-        $this->logTask((new RetencaoDasTentativas($this->getApplication()))->executar());
+        $semFalha = (new RotinaDiaria($this->getApplication()))->executar($this->logTask(...));
 
-        return Status::OK;
+        return $semFalha ? Status::OK : Status::KNOCKOUT;
     }
 
     /**

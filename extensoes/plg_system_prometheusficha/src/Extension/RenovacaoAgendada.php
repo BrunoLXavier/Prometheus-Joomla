@@ -26,8 +26,6 @@ final class RenovacaoAgendada
         self::ROTINA => ['langConstPrefix' => 'PLG_SYSTEM_PROMETHEUSFICHA_TAREFA_RENOVAR', 'method' => 'renovar'],
     ];
 
-    private const IDIOMA = 'plg_system_prometheusficha';
-
     public function __construct(private readonly CMSApplicationInterface $app)
     {
     }
@@ -47,14 +45,7 @@ final class RenovacaoAgendada
 
         $copiadas = $regras->renovarVigenciasAnuais((new RelogioDoSistema())->agora());
 
-        // O agendador roda na CLI ou na visita de qualquer pessoa, no idioma dela ou no padrão do site; sem o arquivo
-        // do plugin nele, o registro sai em pt-BR, idioma de queda do Prometheus (RF-I18N-003).
-        $idioma = $this->app->getLanguage();
-
-        if (!$idioma->hasKey('PLG_SYSTEM_PROMETHEUSFICHA_N_VIGENCIAS_COPIADAS')) {
-            $idioma->load(self::IDIOMA, JPATH_PLUGINS . '/system/prometheusficha', 'pt-BR');
-        }
-
+        // O idioma do registro já foi carregado pela RotinaDiaria, com a queda para o pt-BR.
         return Text::plural('PLG_SYSTEM_PROMETHEUSFICHA_N_VIGENCIAS_COPIADAS', $copiadas);
     }
 }
