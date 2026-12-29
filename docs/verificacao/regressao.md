@@ -1,6 +1,6 @@
 # Roteiro de regressão do Prometheus
 
-Versão do roteiro: pacote 1.3.3 (decisão 6C, ADR 0022).
+Versão do roteiro: pacote 1.3.4 (decisão 6C, ADR 0022).
 
 ## 1. Para que serve
 
@@ -117,11 +117,12 @@ Ainda como `lider1.teste`, na **P-9**, abra "Dados da prospecção": Solução t
 
 | ID | Conta | Ação | Esperado |
 | --- | --- | --- | --- |
-| INS-01 (`RR-03`) | **Super User** | Sistema › Gerenciar › Extensões, filtro "prometheus". | Pacote Prometheus 1.3.3. Biblioteca 1.2.5; Prospecções 1.4.3; Regras 1.4.3; Empresas 1.3.3; Configuração 1.3.3; Demandas 1.2.3; Delegação 1.1.3; Auditoria 1.2.4; Contatos 1.3.0; Colaboradores 1.3.2; Termos 1.1.1; plugin "Sistema - Prometheus: ficha" 1.3.3; plugin de bloqueio 1.1.2; template da administração 1.1.3. Tudo ativo. |
-| INS-02 (`RR-03`) | `admin.teste` | Abra o menu do usuário (canto superior direito). | "Prometheus 1.3.3 · instalado em <dd/mm/aaaa>" e a versão do Joomla. |
+| INS-01 (`RR-03`) | **Super User** | Sistema › Gerenciar › Extensões, filtro "prometheus". | Pacote Prometheus 1.3.4. Biblioteca 1.2.6; Prospecções 1.4.4; Regras 1.4.4; Empresas 1.3.3; Configuração 1.3.3; Demandas 1.2.3; Delegação 1.1.3; Auditoria 1.2.5; Contatos 1.3.0; Colaboradores 1.3.2; Termos 1.1.1; plugin "Sistema - Prometheus: ficha" 1.3.4; plugin de bloqueio 1.1.2; template da administração 1.1.4. Tudo ativo. |
+| INS-02 (`RR-03`) | `admin.teste` | Abra o menu do usuário (canto superior direito). | "Prometheus 1.3.4 · instalado em <dd/mm/aaaa>" e a versão do Joomla. |
 | INS-03 (`RR-03`) | `admin.teste` | Depois de uma atualização: Cadastros, Configuração › Domínios, Regras › Parâmetros, Auditoria › Trilha e a lista de Prospecções com Situação "Todas". | Tudo o que havia antes continua: empresas, siglas, contratos, contatos (o anonimizado também), colaboradores e ordem das filas, valores dos domínios, vigências, eventos da trilha, e cada prospecção com o mesmo status, Líder, responsável pela execução e Histórico. |
 | INS-04 (`RD-19`) | `admin.teste` | Configuração › Domínios. | Existem, entre outros: Decisão da Coordenação, Modelo de contratação, Fonte de receita, Causa principal da não conversão, Tipo da evidência do aceite, Tipo do parceiro de PD&I e Item do handoff. Têm cadeado (protegidos): os três valores da Decisão da Coordenação; "A definir", "Contratação direta" e "EMBRAPII"; as três fontes; "Fora de perfil" e "Outro"; "E-mail" e "Ata"; "Responsável pela execução delegado". |
 | INS-05 | `coord.teste` | Abra o menu Prometheus. | Grupos Entrada (Prospecções, Registrar demanda), Delegação (Minhas delegações), Cadastros (Empresas, Contratos anteriores, Contatos, Colaboradores, Filas por área), Configuração, Auditoria e Regras (Dispensas; Requisitos da transição, antes de Dispensas, só aparece ao `admin.teste`). |
+| INS-06 | **Super User** | Depois de uma atualização: Sistema › Tarefas agendadas. | A tarefa do Prometheus que renova as vigências anuais tem o título "Prometheus: renovar as vigências anuais e apagar as tentativas vencidas" (ou o mesmo texto no idioma em que foi criada); agenda, estado e última execução como estavam antes. Título que o Administrador tinha mudado fica como ele deixou. |
 
 ### 3.2 Tema, padrão de telas e celular
 
@@ -134,6 +135,8 @@ Ainda como `lider1.teste`, na **P-9**, abra "Dados da prospecção": Solução t
 | TEL-05 (`RI-06`) | `coord.teste` | Prospecções no computador: filtre por etapa, por Líder e por "Atualizada desde"; clique em cada cabeçalho duas vezes; use "Colunas" para esconder e mostrar a coluna Temperatura. Depois a mesma lista a 360 px. | Filtros abertos no computador, uma etiqueta × por filtro ativo (o × tira só aquele); toda coluna ordena nos dois sentidos; "Colunas" esconde e mostra. No celular, filtros recolhidos e a lista em cartões. |
 | TEL-06 (`RI-40`, `RI-53`) | `lider1.teste` | Em Registrar demanda, recolha e expanda um bloco pelo triângulo do título e recarregue a tela. Numa ficha, abra a janela "Dados da prospecção": minimize, restaure, maximize e feche. | O bloco recolhido continua recolhido ao recarregar. As mensagens ficam numa área só, abaixo da barra de botões (no alto, dentro da janela), cada uma com ×. A janela minimiza para a barra no canto, maximiza (só no computador) e fecha. |
 | TEL-07 (`RI-10`) | `admin.teste` | A 360 px, claro e escuro: cada tela do menu Prometheus, o painel, Usuários, Grupos, Opções globais, Auditoria e Auditoria › Trilha com mais de uma página. | Nenhuma tela rola na horizontal; tabelas largas rolam por dentro; títulos longos terminam em reticências; a paginação quebra a linha. O módulo "Logged-in Users" do painel corta a coluna Data: é do núcleo e não conta como falha. |
+| TEL-08 (`RI-06`) | `admin.teste` | Busque um texto (por exemplo "zz") e clique na lupa em Regras › Dispensas, Contatos, Empresas, Contratos anteriores, Colaboradores, Regras › Requisitos da transição, Configuração › Domínios, Moedas e Termos; depois "Limpar". Numa delas, marque um registro e use Inativar com o motivo vazio. | A busca envia e o texto fica no campo, em todas; "Limpar" a desfaz. O diálogo do motivo continua recusando o motivo vazio ("Informe o motivo.") e só envia com ele. |
+| TEL-09 (`RI-10`) | `coord.teste` | No computador (janela de pelo menos 1000 px): Filas por área › IA Cognitiva e Minhas delegações, nas abas com linhas (Pendentes de resposta tem a caixa de seleção). | Cada coluna fica sob o seu cabeçalho, também a posição e o nome da fila e a prospecção da delegação. |
 
 ### 3.3 Datas (pacote 1.3.3)
 
@@ -158,7 +161,7 @@ Ainda como `lider1.teste`, na **P-9**, abra "Dados da prospecção": Solução t
 | CFG-04 (`RF-BAS-001`) | `admin.teste` | Na lista de valores, inative o B com o motivo "teste". Abra a Trilha de auditoria. Depois reative o B com motivo. | Pede o motivo; B some da lista e aparece com Situação = Inativos. A inativação e a reativação entram na trilha com o motivo. |
 | CFG-05 (`RD-19`) | `admin.teste` | Moedas: tente inativar e excluir o BRL. | Recusado nos dois: "Valor protegido: o sistema depende dele e só o rótulo pode mudar." |
 | CFG-06 | `admin.teste` | Reordene os valores do domínio de teste pela alça e recarregue. | A ordem nova fica. |
-| CFG-07 | `coord.teste` | Abra os valores do domínio de teste. | Sem "Excluir definitivamente" (nem Novo nem Inativar: só leitura). |
+| CFG-07 (`RF-ADM-003`) | `coord.teste` | Abra Configuração › Domínios e os valores do domínio de teste (pela URL, se o menu não mostra). | 403 nos dois: domínios, valores e moedas são telas de quem mantém o cadastro (exigem Criar, além de Gerenciar); a Coordenação abre só as Cotações. Se o Bruno quiser a lista só para leitura, a PEN-227 a traz. |
 | CFG-08 (`RF-BAS-002`) | `admin.teste` | Depois da cotação do DAT-02: peça a exclusão definitiva do USD. Depois a do valor A do domínio de teste. | USD recusado: "Não dá para excluir: há registros que dependem deste…", com o link "Cotações desta moeda: 1". O valor A pede motivo, sai, e a exclusão entra na trilha com o motivo. |
 | CFG-09 (`RD-16`) | `coord.teste` | Nova cotação, USD, data de ontem (dia útil), "Buscar na PTAX". | Contra o Banco Central de verdade: cotação de venda, data do boletim e fonte PTAX; grava. Em fim de semana ou feriado, vem o último boletim até a data. O Joomla descartável não alcança o Banco Central: lá o passo usa o servidor falso da seção 15 do `AGENTS.md`. |
 | CFG-10 (`RD-16`) | `admin.teste` | Grave `cotacao.ptax_url` com `http://ptax.exemplo.invalid/odata`, depois com `https://10.0.0.1/odata`, depois com `https://ptax.exemplo.invalid/odata`. Repita o CFG-09. Volte o parâmetro ao fim. | As duas primeiras são recusadas ("Endereço https de um site com nome (não um número de IP)…"); a terceira grava. A busca diz, em até uns 5 segundos, "O serviço do Banco Central não está acessível agora. Digite a cotação ou tente de novo mais tarde.", sem erro do PHP; a cotação digitada grava. |
@@ -200,7 +203,7 @@ Duas sessões: `coord.teste` (sessão 1) e `admin.teste` (sessão 2). Rode esta 
 | ID | Conta | Ação | Esperado |
 | --- | --- | --- | --- |
 | AUD-01 (`RD-12`) | `admin.teste` | Altere o rótulo pt-BR do valor C e grave. Na trilha, abra o evento. | Detalhe com o campo, o antes e o depois. |
-| AUD-02 | `admin.teste` | Na trilha, filtre por período, pessoa e ação; depois Exportar. | Os filtros funcionam; o CSV sai com as mesmas linhas. Sem botão de excluir. |
+| AUD-02 | `admin.teste` | Na trilha, filtre por período, pessoa, ação e componente; depois Exportar. | Os filtros funcionam; o filtro Pessoa lista os nomes (e "Sistema") e o Componente, o nome de cada componente; o CSV sai com as mesmas linhas. Sem botão de excluir. Sem aviso do PHP no log do Joomla ao abrir a trilha (o agente confere no log do contêiner). |
 | AUD-03 | `admin.teste` | Filtro Ação da trilha. | Tem, entre outras: "Troca do responsável pela execução", "Delegação da condução", "Exceção da fila esgotada", "Mudança da temperatura" e "Recálculo da temperatura". |
 | AUD-04 (`RF-PRO-006`) | `coord.teste` | Numa instalação atualizada, abra o Histórico de uma prospecção com eventos gravados antes do 1.3.3 (delegação aceita, exceção da fila, temperatura). | Os eventos antigos continuam como "Alteração", como foram gravados; a exceção da fila esgotada antiga continua só na trilha da delegação. Não há migração de dados. |
 
@@ -461,7 +464,7 @@ A P-1 não tem área gravada (chegou à Demanda(s) identificada(s) pela exceçã
 | DLE-08 (`RN-35`) | `admin.teste` | Trilha: filtre a Ação por "Troca do responsável pela execução" e abra a linha. | A linha da P-1; o detalhe com o motivo e "Pessoa" antes e depois. |
 | DLE-09 (`RN-35`, **Opcional**) | `coord.teste` | Na tela de delegar, com F12, troque o `value` do "Designar" de uma linha pelo número do colaborador do responsável atual e clique. | "Esta pessoa já é o responsável pela execução desta prospecção: escolha outra pessoa da fila."; nada delegado. |
 | DLE-10 (`RN-35`) | `admin.teste`, `coord.teste` | `execucao.limite_por_responsavel` = 1 a partir de hoje; abra "Delegar a execução" da P-9, IA Cognitiva. Saia sem delegar e volte o limite a 5. | Quem tem uma execução aparece com "1 de 1", "Cheia" e "Exige justificativa". Em Filas por área, a fila de execução conta a execução na carga. |
-| REG-12 | `admin.teste` | Rode este passo das Regras aqui, depois do DLE-10: abra `execucao.limite_por_responsavel`. | A vigência que valia antes da do DLE-10 está encerrada, e o "Até" dela mostra o último dia em que valeu, a véspera da seguinte. |
+| REG-12 | `admin.teste` | Rode este passo das Regras aqui, depois do DLE-10: abra `execucao.limite_por_responsavel`. | A vigência que valia antes da do DLE-10 está encerrada, e o "Até" dela mostra o último dia em que valeu: a véspera da seguinte quando a seguinte começou à 00:00, ou o próprio dia quando a seguinte começou no meio dele (a vigência agendada "a partir de hoje" começa na hora em que se grava, e a anterior valeu até ali). |
 
 ### 3.25 Lista de Prospecções e "Minhas"
 
@@ -472,6 +475,7 @@ A P-1 não tem área gravada (chegou à Demanda(s) identificada(s) pela exceçã
 | LIS-03 (`RF-ACO-001`) | `lider2.teste` | "Só as minhas", "Todas". | A P-1 (responsável pela execução desde o DLE-07), a P-13 e as que ele conduz. |
 | LIS-04 (`RF-ACO-001`) | `leitor.teste` | "Só as minhas". | Vazia, com "Nenhuma prospecção em que você seja o Líder, o responsável pela execução ou quem registrou a demanda. Tire o filtro Minhas para ver todas." |
 | LIS-05 | `lider1.teste`, `coord.teste`, `leitor.teste` | Lista sem mexer nos filtros. | Situação padrão "Em andamento". |
+| LIS-06 (`RF-ACO-001`) | `coord.teste` | Busque pela identificação inteira de uma prospecção como a lista a mostra (por exemplo "ABI-007/2026"), depois só pelo número ("007/2026") e pela sigla com o número em minúsculas ("abi-007"). | As três acham a prospecção. |
 
 ### 3.26 Sessão
 
