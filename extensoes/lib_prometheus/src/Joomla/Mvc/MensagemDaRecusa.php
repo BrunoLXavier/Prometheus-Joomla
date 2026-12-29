@@ -12,6 +12,7 @@ use Prometheus\Biblioteca\ExclusaoDefinitiva\ExclusaoRecusada;
 use Prometheus\Biblioteca\Inativacao\InativacaoRecusada;
 use Prometheus\Biblioteca\Inativacao\RegistroInexistente;
 use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
+use Prometheus\Biblioteca\Joomla\Idioma;
 use Prometheus\Biblioteca\Valor\MotivoVazio;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -43,6 +44,17 @@ final class MensagemDaRecusa
             $e instanceof ExclusaoRecusada    => self::exclusao($e),
             default                           => throw $e,
         };
+    }
+
+    /**
+     * O campo obrigatório que voltou vazio ao servidor (o botão que não usa a validação do navegador): a mensagem cita
+     * o rótulo, para a lista de erros pôr o "→ Ir".
+     */
+    public static function campoVazio(string $rotulo): string
+    {
+        Idioma::carregar();
+
+        return Text::sprintf('LIB_PROMETHEUS_ERRO_CAMPO_VAZIO', self::escapar($rotulo));
     }
 
     private static function bloqueio(?Posse $posse): string
