@@ -10,7 +10,8 @@ use Joomla\CMS\Router\Route;
 
 /**
  * Janela "Transição fora do quadro" (mockup), só da Coordenação: o novo status e o motivo, que vão ao histórico;
- * Confirmar muda o status e fecha a janela, Cancelar só a fecha.
+ * Confirmar muda o status e fecha a janela, Cancelar só a fecha. O botão não usa a validação do navegador: o motivo
+ * vazio volta do servidor com "Informe o motivo." e o status escolhido.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -26,7 +27,7 @@ $cancelar = Route::_($this->pagina('fechar') . '&tmpl=component', false);
     </div>
     <?php echo $this->form?->renderFieldset('excecao'); ?>
     <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-primary" formnovalidate>
             <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_FORA_DO_QUADRO'); ?>
         </button>
         <a class="btn btn-secondary" href="<?php echo $this->escape($cancelar); ?>">
