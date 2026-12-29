@@ -52,7 +52,7 @@ As tarefas agendadas do Prometheus (Sistema › Gerenciar › Tarefas agendadas:
 
 ## Atualizar
 
-- **Correção (6.2.x):** faça a cópia (abaixo) e atualize pela administração, em Sistema > Atualização do Joomla. Os arquivos do Joomla ficam no volume `site`; `docker compose pull` só troca a imagem (PHP e Apache), não o Joomla instalado.
+- **Correção (6.2.x):** faça a cópia (abaixo) e atualize pela administração, em Sistema > Atualização do Joomla. Os arquivos do Joomla ficam no volume `site`; `docker compose pull` só troca a imagem (PHP e Apache), não o Joomla instalado. Depois, compare o núcleo com o pacote oficial da versão nova (`docs/operacao/instalacao-do-pacote.md`). Feito em 29/12/2026: de 6.2.0 para 6.2.2, pelo atualizador do Joomla, com a cópia antes em `C:\Projetos\Prometheus-Joomla-copias\2026-12-29_1455_joomla622` e o núcleo igual ao pacote oficial 6.2.2 (0 alterados, 0 faltando, 0 sobrando); as 20 extensões do Prometheus seguiram ativas (decisão 9A, ADR 0023).
 - **Imagem (PHP, Apache, MariaDB, Mailpit):** `docker compose pull` e `docker compose up -d`.
 - **Minor nova (6.3 em diante):** é testada antes de instalada (ADR 0004). Depois do teste, troque a etiqueta da imagem no `compose.yaml` num PR e atualize o Joomla pela administração.
 
