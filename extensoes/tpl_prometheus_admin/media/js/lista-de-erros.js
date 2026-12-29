@@ -4,6 +4,8 @@
  * - recusa no navegador (validate.js do núcleo): os campos marcados como inválidos;
  * - recusa do servidor: cada mensagem que cita o rótulo de um campo do formulário ganha o botão, e o campo fica com a
  *   borda de erro.
+ * A tela pode ter mais de um formulário validado (a ficha do parâmetro e o cancelamento da vigência): valem os campos
+ * de todos, e o rótulo mais longo que couber decide.
  */
 (() => {
   'use strict';
@@ -11,7 +13,8 @@
   const { texto, rotuloDo, botaoIr } = window.PrometheusTelas;
   const CONTROLES = 'input:not([type=hidden]), select, textarea';
 
-  const formulario = () => document.querySelector('form.form-validate');
+  const controles = () => [...document.querySelectorAll('form.form-validate')]
+    .flatMap((form) => [...form.querySelectorAll(CONTROLES)]);
 
   const motivoDo = (campo) => {
     const rotulo = document.getElementById(`${campo.id}-lbl`);
@@ -20,9 +23,9 @@
     return mensagem ? mensagem.textContent.trim() : '';
   };
 
-  const listarInvalidos = (alerta, form) => {
+  const listarInvalidos = (alerta, todos) => {
     const vistos = new Set();
-    const invalidos = [...form.querySelectorAll(CONTROLES)].filter((campo) => {
+    const invalidos = todos.filter((campo) => {
       const invalido = campo.getAttribute('aria-invalid') === 'true' && !vistos.has(campo.name);
       vistos.add(campo.name);
 
@@ -48,8 +51,8 @@
   };
 
   /** Liga cada mensagem do servidor ao campo cujo rótulo (o mais longo que couber) ela cita. */
-  const ligarMensagens = (alerta, form) => {
-    const campos = [...form.querySelectorAll(CONTROLES)]
+  const ligarMensagens = (alerta, todos) => {
+    const campos = todos
       .map((campo) => ({ campo, rotulo: rotuloDo(campo) }))
       .filter((item) => item.rotulo.length > 1)
       .sort((a, b) => b.rotulo.length - a.rotulo.length);
@@ -72,15 +75,15 @@
   };
 
   const tratar = (alerta) => {
-    const form = formulario();
+    const todos = controles();
     const tipo = alerta.getAttribute('type');
 
-    if (!form || (tipo !== 'danger' && tipo !== 'warning')) {
+    if (!todos.length || (tipo !== 'danger' && tipo !== 'warning')) {
       return;
     }
 
-    ligarMensagens(alerta, form);
-    listarInvalidos(alerta, form);
+    ligarMensagens(alerta, todos);
+    listarInvalidos(alerta, todos);
   };
 
   const iniciar = () => {
