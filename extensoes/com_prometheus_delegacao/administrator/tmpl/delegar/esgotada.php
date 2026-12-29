@@ -10,6 +10,7 @@ use Joomla\CMS\Router\Route;
 
 /**
  * Fila esgotada, na janela (mockup "Fila esgotada"): a decisão da gestão e a justificativa, registradas como exceção.
+ * O botão não usa a validação do navegador: o vazio volta do servidor com a mensagem do campo e o digitado.
  *
  * @var \Prometheus\Component\Delegacao\Administrator\View\Delegar\HtmlView $this
  */
@@ -24,7 +25,7 @@ use Joomla\CMS\Router\Route;
     <input type="hidden" name="tipo" value="<?php echo $this->escape($this->tipo); ?>">
     <input type="hidden" name="task" value="delegacao.esgotada">
     <?php echo HTMLHelper::_('form.token'); ?>
-    <button type="submit" class="btn btn-primary">
+    <button type="submit" class="btn btn-primary" formnovalidate>
         <?php echo Text::_('COM_PROMETHEUS_DELEGACAO_REGISTRAR_EXCECAO'); ?>
     </button>
 </form>
