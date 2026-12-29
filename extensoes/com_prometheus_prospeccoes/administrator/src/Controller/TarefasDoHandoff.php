@@ -35,11 +35,16 @@ trait TarefasDoHandoff
         $marca = ['data' => $data, 'observacao' => (string) ($dados['handoff_observacao'] ?? '')];
         $this->exigirHandoff($id);
 
-        // No formato da tela (DataField); a que não vale volta com a mensagem do campo, a vazia o caso de uso recusa.
+        // No formato da tela (DataField); a que não vale volta com a mensagem do campo, e a vazia também (o botão não
+        // usa a validação do navegador), com o rótulo para o "→ Ir".
         $rotulo = Text::_('COM_PROMETHEUS_PROSPECCOES_CAMPO_HANDOFF_DATA_LABEL');
-        $feito  = $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()
+        $feito  = $data !== '' && $this->naProspeccao($id, fn (ProspeccoesComponent $c, int $usuario) => $c->casos()
             ->marcarItemDoHandoff()
             ->executar($id, $item, ['data' => DataNaTela::paraBancoOuRecusa($data, $rotulo)] + $marca, $usuario));
+
+        if ($data === '') {
+            $this->app->enqueueMessage(MensagemDaRecusa::campoVazio($rotulo), 'error');
+        }
 
         $this->guardarDigitado('handoff.' . $id, ['handoff_item' => $item, 'handoff_data' => $marca['data'],
             'handoff_observacao' => $marca['observacao']], $feito);
