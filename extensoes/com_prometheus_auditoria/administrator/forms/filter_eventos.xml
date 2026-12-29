@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Filtros da trilha: período de/até (dias no fuso de quem consulta), pessoa, ação e componente. As ações são os códigos da
-     AcaoAuditada da biblioteca; pessoas e componentes são os que aparecem na trilha. -->
+     AcaoAuditada da biblioteca; pessoas e componentes são os que aparecem na trilha (o campo sql
+     sem key_field e value_field lê a coluna com o nome do campo e deixa aviso do PHP no log). -->
 <form>
     <fields name="filter">
         <field
@@ -29,6 +30,8 @@
         <field
             name="usuario_id"
             type="sql"
+            key_field="value"
+            value_field="text"
             label="COM_PROMETHEUS_AUDITORIA_FILTRO_PESSOA"
             query="SELECT DISTINCT u.id AS value, u.name AS text FROM #__prometheus_auditoria_evento AS e INNER JOIN #__users AS u ON u.id = e.usuario_id ORDER BY u.name"
             onchange="this.form.submit();"
@@ -62,6 +65,8 @@
         <field
             name="componente"
             type="sql"
+            key_field="value"
+            value_field="text"
             label="COM_PROMETHEUS_AUDITORIA_FILTRO_COMPONENTE"
             query="SELECT DISTINCT SUBSTRING_INDEX(contexto, '.', 1) AS value, UPPER(SUBSTRING_INDEX(contexto, '.', 1)) AS text FROM #__prometheus_auditoria_evento ORDER BY value"
             translate="true"
