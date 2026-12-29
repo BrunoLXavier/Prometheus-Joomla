@@ -84,7 +84,8 @@ return new class () implements ServiceProviderInterface {
 
             /**
              * Cria a tarefa agendada que renova as vigências por ano civil, se ainda não existe (o Administrador pode
-             * mudar o horário no Agendador de Tarefas: a atualização não a refaz). Nunca aborta: avisa.
+             * mudar o horário no Agendador de Tarefas: a atualização não a refaz, só acerta o título antigo). Nunca
+             * aborta: avisa.
              */
             public function postflight(string $type, InstallerAdapter $adapter): bool
             {
@@ -96,11 +97,47 @@ return new class () implements ServiceProviderInterface {
                     if ($this->tarefas() === [] && !$this->criarTarefa()) {
                         $this->avisar('PLG_SYSTEM_PROMETHEUSFICHA_ERRO_TAREFA_CRIAR');
                     }
+
+                    $this->acertarTitulo();
                 } catch (\Throwable) {
                     $this->avisar('PLG_SYSTEM_PROMETHEUSFICHA_ERRO_TAREFA_CRIAR');
                 }
 
                 return true;
+            }
+
+            /**
+             * A tarefa criada antes do 1.3.3 ficou com o título de então, que não diz que ela também apaga as
+             * tentativas vencidas: o título antigo, em cada idioma do Prometheus, troca pelo atual do mesmo idioma.
+             * Só o título e só se ainda é o antigo (o que o Administrador escreveu fica); agenda e estado não mudam.
+             * Rodar de novo não acha mais nada.
+             */
+            private function acertarTitulo(): void
+            {
+                $db     = Factory::getContainer()->get(DatabaseInterface::class);
+                $rotina = self::ROTINA;
+
+                foreach (['pt-BR', 'en-US', 'es-ES'] as $tag) {
+                    $idioma = Factory::getContainer()->get(LanguageFactoryInterface::class)->createLanguage($tag);
+
+                    if (!$idioma->load(self::IDIOMA, self::PASTA)) {
+                        continue;
+                    }
+
+                    $antigo = $idioma->_('PLG_SYSTEM_PROMETHEUSFICHA_TAREFA_RENOVAR_TITLE_ANTERIOR');
+                    $atual  = $idioma->_('PLG_SYSTEM_PROMETHEUSFICHA_TAREFA_RENOVAR_TITLE');
+
+                    $db->setQuery(
+                        $db->createQuery()
+                            ->update($db->quoteName('#__scheduler_tasks'))
+                            ->set($db->quoteName('title') . ' = :atual')
+                            ->where($db->quoteName('type') . ' = :rotina')
+                            ->where($db->quoteName('title') . ' = :antigo')
+                            ->bind(':atual', $atual)
+                            ->bind(':rotina', $rotina)
+                            ->bind(':antigo', $antigo)
+                    )->execute();
+                }
             }
 
             private function criarTarefa(): bool
