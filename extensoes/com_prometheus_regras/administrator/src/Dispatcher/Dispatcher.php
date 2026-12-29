@@ -34,11 +34,11 @@ class Dispatcher extends ComponentDispatcher
 
     /**
      * O mesmo controlador que o dispatch() vai escolher: o DispensasController (tarefa "dispensas.x") ou o de exibição
-     * com a visão dispensas.
+     * com a visão dispensas. A tarefa vazia, que o formulário da lista envia ao filtrar, é a exibição, como no núcleo.
      */
     private function ehDasDispensas(): bool
     {
-        $tarefa = $this->input->getCmd('task', 'display');
+        $tarefa = $this->input->getCmd('task', '') ?: 'display';
 
         if (str_contains($tarefa, '.')) {
             return strtolower(explode('.', $tarefa, 2)[0]) === 'dispensas';
