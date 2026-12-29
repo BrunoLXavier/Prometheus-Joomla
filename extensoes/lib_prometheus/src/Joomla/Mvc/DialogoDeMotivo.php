@@ -78,7 +78,8 @@ final class DialogoDeMotivo
 
     /**
      * O diálogo, para a tela da lista imprimir dentro do formulário adminForm, ou a ficha logo depois dele (o motivo
-     * vai junto com a tarefa pelo atributo form).
+     * vai junto com a tarefa pelo atributo form). O script o leva ao body ao carregar a página, para o motivo vazio e
+     * obrigatório não barrar a busca e os filtros da lista.
      * A linha da tabela pode levar data-prometheus-nome com o nome do registro, para o título do diálogo.
      *
      * @param   array<string, string>  $tarefas  Tarefa com motivo própria do componente => prefixo das chaves de idioma

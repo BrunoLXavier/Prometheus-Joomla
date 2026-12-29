@@ -46,19 +46,31 @@
     motivo.value = '';
     motivo.setCustomValidity('');
 
-    // Dentro do cartão da lista, o diálogo fica sob o fundo escuro do Bootstrap: ele vai para o body, e o motivo
-    // continua sendo enviado com o adminForm pelo atributo form, só enquanto o diálogo está aberto (fechado, o motivo
-    // vazio e obrigatório barraria o Salvar da ficha).
+    // O diálogo já está no body (tirarDoFormulario); o motivo vai com o adminForm pelo atributo form, só enquanto o
+    // diálogo está aberto (fechado, o motivo vazio e obrigatório barraria o Salvar da ficha).
     motivo.setAttribute('form', document.adminForm.id);
     dialogo.addEventListener('hide.bs.modal', () => motivo.removeAttribute('form'), { once: true });
-
-    if (dialogo.parentElement !== document.body) {
-      document.body.appendChild(dialogo);
-    }
 
     window.bootstrap.Modal.getOrCreateInstance(dialogo).show();
     dialogo.addEventListener('shown.bs.modal', () => motivo.focus(), { once: true });
   };
+
+  // A lista imprime o diálogo dentro do adminForm, no cartão: lá ele ficaria sob o fundo escuro do Bootstrap, e o
+  // motivo vazio e obrigatório barraria a busca e os filtros da lista (o navegador valida o formulário inteiro). Ele
+  // vai para o body logo ao carregar, antes de qualquer envio.
+  const tirarDoFormulario = () => {
+    const dialogo = document.getElementById('prometheus-motivo');
+
+    if (dialogo && dialogo.parentElement !== document.body) {
+      document.body.appendChild(dialogo);
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', tirarDoFormulario);
+  } else {
+    tirarDoFormulario();
+  }
 
   Joomla.submitbutton = (tarefaCompleta, ...resto) => {
     const tarefa = String(tarefaCompleta).split('.').pop();
