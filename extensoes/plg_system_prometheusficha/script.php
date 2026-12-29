@@ -97,10 +97,14 @@ return new class () implements ServiceProviderInterface {
                     if ($this->tarefas() === [] && !$this->criarTarefa()) {
                         $this->avisar('PLG_SYSTEM_PROMETHEUSFICHA_ERRO_TAREFA_CRIAR');
                     }
-
-                    $this->acertarTitulo();
                 } catch (\Throwable) {
                     $this->avisar('PLG_SYSTEM_PROMETHEUSFICHA_ERRO_TAREFA_CRIAR');
+                }
+
+                try {
+                    $this->acertarTitulo();
+                } catch (\Throwable) {
+                    $this->avisar('PLG_SYSTEM_PROMETHEUSFICHA_ERRO_TAREFA_TITULO');
                 }
 
                 return true;
@@ -109,7 +113,8 @@ return new class () implements ServiceProviderInterface {
             /**
              * A tarefa criada antes do 1.3.3 ficou com o título de então, que não diz que ela também apaga as
              * tentativas vencidas: o título antigo, em cada idioma do Prometheus, troca pelo atual do mesmo idioma.
-             * Só o título e só se ainda é o antigo (o que o Administrador escreveu fica); agenda e estado não mudam.
+             * Só o título e só se ainda é o antigo, letra a letra (BINARY: a colação do banco igualaria maiúsculas e
+             * acentos, e o que o Administrador escreveu fica); agenda e estado não mudam.
              * Rodar de novo não acha mais nada.
              */
             private function acertarTitulo(): void
@@ -132,7 +137,7 @@ return new class () implements ServiceProviderInterface {
                             ->update($db->quoteName('#__scheduler_tasks'))
                             ->set($db->quoteName('title') . ' = :atual')
                             ->where($db->quoteName('type') . ' = :rotina')
-                            ->where($db->quoteName('title') . ' = :antigo')
+                            ->where('BINARY ' . $db->quoteName('title') . ' = :antigo')
                             ->bind(':atual', $atual)
                             ->bind(':rotina', $rotina)
                             ->bind(':antigo', $antigo)
