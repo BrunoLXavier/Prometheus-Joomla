@@ -105,7 +105,8 @@ echo HTMLHelper::_('uitab.startTabSet', 'fichaAbas', ['active' => 'dados', 'reca
             <h3 class="h5"><?php echo Text::_('COM_PROMETHEUS_REGRAS_CANCELAR_VIGENCIA'); ?></h3>
             <p class="text-muted"><?php echo Text::_('COM_PROMETHEUS_REGRAS_CANCELAR_VIGENCIA_DESC'); ?></p>
             <?php echo $this->cancelamento->renderFieldset('cancelamento'); ?>
-            <button type="submit" class="btn btn-danger">
+            <?php // Sem a validação do navegador: o campo vazio volta pelo servidor, com a mensagem e o "→ Ir". ?>
+            <button type="submit" class="btn btn-danger" formnovalidate>
                 <?php echo Text::_('COM_PROMETHEUS_REGRAS_CANCELAR_VIGENCIA'); ?>
             </button>
             <input type="hidden" name="task" value="parametro.cancelarVigencia">

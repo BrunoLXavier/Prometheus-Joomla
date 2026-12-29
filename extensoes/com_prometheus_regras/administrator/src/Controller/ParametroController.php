@@ -8,6 +8,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Router\Route;
 use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Campo\NumeroNoIdioma;
+use Prometheus\Biblioteca\Joomla\Mvc\MensagemDaRecusa;
 use Prometheus\Biblioteca\Parametro\Vigencia;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeCancelamento;
 use Prometheus\Component\Regras\Administrator\Aplicacao\PedidoDeVigencia;
@@ -105,6 +106,11 @@ class ParametroController extends FichaDasRegras
 
         $dados = (array) $this->input->post->get('cancelamento', [], 'array');
         $this->setRedirect($this->paraAFicha($id));
+        $this->app->setUserState(RegrasComponent::CANCELAMENTO_DIGITADO, $dados);
+
+        if ($this->recusouVazios($dados)) {
+            return false;
+        }
 
         try {
             /** @var RegrasComponent $regras */
@@ -121,9 +127,34 @@ class ParametroController extends FichaDasRegras
             return false;
         }
 
+        $this->app->setUserState(RegrasComponent::CANCELAMENTO_DIGITADO, null);
         $this->setMessage(MensagemDaRegra::doCancelamento($anual));
 
         return true;
+    }
+
+    /**
+     * O botão não usa a validação do navegador: o campo vazio volta daqui, com o rótulo para o "→ Ir".
+     *
+     * @param   array<string, mixed>  $dados  O formulário do cancelamento.
+     */
+    private function recusouVazios(array $dados): bool
+    {
+        $faltas = [];
+
+        if ((int) ($dados['vigencia'] ?? 0) === 0) {
+            $faltas[] = 'COM_PROMETHEUS_REGRAS_CAMPO_VIGENCIA_A_CANCELAR_LABEL';
+        }
+
+        if (trim((string) ($dados['motivo'] ?? '')) === '') {
+            $faltas[] = 'COM_PROMETHEUS_REGRAS_CAMPO_MOTIVO_DO_CANCELAMENTO_LABEL';
+        }
+
+        foreach ($faltas as $rotulo) {
+            $this->app->enqueueMessage(MensagemDaRecusa::campoVazio(Text::_($rotulo)), 'error');
+        }
+
+        return $faltas !== [];
     }
 
     /**
