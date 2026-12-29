@@ -2,6 +2,7 @@
 
 namespace Prometheus\Component\Regras\Administrator\View\Parametro;
 
+use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
@@ -56,6 +57,13 @@ class HtmlView extends FichaDasRegras
             $this->agora,
             ['tipo' => (string) $this->item->tipo, 'moeda' => $this->item->moeda]
         );
+        $app = Factory::getApplication();
+
+        if ($app instanceof CMSWebApplicationInterface) {
+            $digitado = (array) $app->getUserState(RegrasComponent::CANCELAMENTO_DIGITADO, []);
+            $app->setUserState(RegrasComponent::CANCELAMENTO_DIGITADO, null);
+            $this->cancelamento?->bind($digitado);
+        }
 
         /** @var RegrasComponent $regras */
         $regras = Factory::getApplication()->bootComponent(RegrasComponent::OPCAO);

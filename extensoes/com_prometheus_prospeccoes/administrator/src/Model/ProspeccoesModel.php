@@ -251,7 +251,7 @@ class ProspeccoesModel extends ModeloDeLista
     }
 
     /**
-     * Pela identificação (código interno ou número), pela empresa (razão social, sigla ou CNPJ) e pelo Líder.
+     * Pela identificação (código, número ou a exibida inteira), pela empresa (razão social, sigla, CNPJ) e Líder.
      */
     private function buscar(QueryInterface $consulta): void
     {
@@ -268,33 +268,33 @@ class ProspeccoesModel extends ModeloDeLista
             'CONCAT(LPAD(' . $db->quoteName('a.numero_cliente') . ', 3, 0), ' . $db->quote('/') . ', '
                 . $db->quoteName('a.ano') . ') LIKE ' . $db->quote($termo),
         ];
-        [$empresas, $lideres] = $this->achadosNaBusca($busca);
+        [$empresas, $lideres, $identificadas] = $this->achadosNaBusca($busca);
 
-        if ($empresas !== []) {
-            $partes[] = $db->quoteName('a.empresa_id') . ' IN (' . implode(',', $empresas) . ')';
-        }
-
-        if ($lideres !== []) {
-            $partes[] = $db->quoteName('a.lider_id') . ' IN (' . implode(',', $lideres) . ')';
+        foreach (['a.empresa_id' => $empresas, 'a.lider_id' => $lideres, 'a.id' => $identificadas] as $coluna => $ids) {
+            if ($ids !== []) {
+                $partes[] = $db->quoteName($coluna) . ' IN (' . implode(',', $ids) . ')';
+            }
         }
 
         $consulta->where('(' . implode(' OR ', $partes) . ')');
     }
 
     /**
-     * @return  array{0: list<int>, 1: list<int>}  As empresas e os colaboradores achados pelos serviços deles.
+     * @return  array{0: list<int>, 1: list<int>, 2: list<int>}  Empresas, Líderes e as da identificação exibida.
      */
     private function achadosNaBusca(string $busca): array
     {
         $app           = Factory::getApplication();
         $empresas      = $app->bootComponent('com_prometheus_empresas');
         $colaboradores = $app->bootComponent('com_prometheus_colaboradores');
+        $prospeccoes   = $app->bootComponent(self::OPCAO);
 
         return [
             $empresas instanceof EmpresasService
                 ? array_map('intval', array_column($empresas->buscar($busca, self::ACHADOS_DA_BUSCA), 'id')) : [],
             $colaboradores instanceof ColaboradoresService
                 ? array_map('intval', array_column($colaboradores->buscar($busca, self::ACHADOS_DA_BUSCA), 'id')) : [],
+            $prospeccoes instanceof ProspeccoesComponent ? $prospeccoes->registrosDaBusca('prospeccao', $busca) : [],
         ];
     }
 }

@@ -14,6 +14,7 @@ use Prometheus\Biblioteca\Joomla\Tela\Dica;
  * Janela "Handoff" (mockup, RN-40): quantos itens estão marcados e a lista com "Feito em", "Por" e, para quem marca,
  * Marcar (abre a data e a observação abaixo da lista) ou Desmarcar (o diálogo do motivo). Lista embutida numa janela:
  * sem seleção, em cartões no celular. Quem não marca vê só a lista.
+ * O Marcar não usa a validação do navegador (formnovalidate): a data vazia volta pelo servidor, com a mensagem.
  *
  * @var \Prometheus\Component\Prospeccoes\Administrator\View\Ficha\HtmlView $this
  */
@@ -109,7 +110,7 @@ $sem      = Text::_('COM_PROMETHEUS_PROSPECCOES_SEM_VALOR');
                         <a class="btn btn-secondary" href="<?php echo $this->escape($voltar); ?>">
                             <?php echo Text::_('JCANCEL'); ?>
                         </a>
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-primary" formnovalidate>
                             <?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_MARCAR'); ?>
                         </button>
                     </div>

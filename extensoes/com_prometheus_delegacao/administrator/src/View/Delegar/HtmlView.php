@@ -71,7 +71,7 @@ class HtmlView extends BaseHtmlView
         $this->tipo       = $input->getCmd('tipo', '') === TelaDaDelegacao::EXECUCAO
             ? TelaDaDelegacao::EXECUCAO : TelaDaDelegacao::CONDUCAO;
         $this->carregarFila($componente->tela());
-        $this->form       = $this->getLayout() === 'esgotada' ? $this->formulario('esgotada') : $this->delegar();
+        $this->form       = $this->getLayout() === 'esgotada' ? $this->esgotada() : $this->delegar();
         $this->getDocument()->getWebAssetManager()->useScript('joomla.dialog-autocreate')->useScript('form.validate');
 
         if ($this->fila['erro'] !== '') {
@@ -127,14 +127,7 @@ class HtmlView extends BaseHtmlView
     private function delegar(): Form
     {
         $form     = $this->formulario('delegar');
-        $app      = Factory::getApplication();
-        $digitado = $app instanceof CMSWebApplicationInterface
-            ? (array) $app->getUserState(DelegacaoComponent::DIGITADO, []) : [];
-
-        // O que a recusa guardou volta uma vez só: a próxima abertura da tela começa limpa.
-        if ($app instanceof CMSWebApplicationInterface) {
-            $app->setUserState(DelegacaoComponent::DIGITADO, null);
-        }
+        $digitado = $this->digitado();
 
         $this->escolhido = (int) ($digitado['colaborador'] ?? 0);
         $form->setValue('area', null, $this->area);
@@ -142,6 +135,35 @@ class HtmlView extends BaseHtmlView
         $form->setValue('motivo_da_troca', null, (string) ($digitado['motivo_da_troca'] ?? ''));
 
         return $form;
+    }
+
+    private function esgotada(): Form
+    {
+        $form     = $this->formulario('esgotada');
+        $digitado = $this->digitado();
+        $form->setValue('decisao', null, (string) ($digitado['decisao'] ?? ''));
+        $form->setValue('justificativa', null, (string) ($digitado['justificativa'] ?? ''));
+
+        return $form;
+    }
+
+    /**
+     * O que a recusa guardou volta uma vez só: a próxima abertura da tela começa limpa.
+     *
+     * @return  array<string, mixed>
+     */
+    private function digitado(): array
+    {
+        $app = Factory::getApplication();
+
+        if (!$app instanceof CMSWebApplicationInterface) {
+            return [];
+        }
+
+        $digitado = (array) $app->getUserState(DelegacaoComponent::DIGITADO, []);
+        $app->setUserState(DelegacaoComponent::DIGITADO, null);
+
+        return $digitado;
     }
 
     private function formulario(string $nome): Form

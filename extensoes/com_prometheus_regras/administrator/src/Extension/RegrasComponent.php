@@ -61,6 +61,11 @@ class RegrasComponent extends MVCComponent implements
     public const CONTEXTO_DISPENSA  = Contexto::REGRAS_DISPENSA;
 
     /**
+     * O digitado no cancelamento de vigência recusado, que volta ao formulário (lido e limpo pela ficha).
+     */
+    public const CANCELAMENTO_DIGITADO = 'com_prometheus_regras.cancelamento.digitado';
+
+    /**
      * Contextos => tabela, para o bloqueio de edição. Inativar, reativar e excluir valem só para o requisito: o
      * parâmetro existe porque o código o lê, e o que muda nele é a vigência.
      */

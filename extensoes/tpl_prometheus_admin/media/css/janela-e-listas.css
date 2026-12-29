@@ -98,8 +98,10 @@ joomla-dialog[data-prometheus-minimizada] .joomla-dialog-container > :not(.jooml
     }
 
     /* O seletor de colunas do Joomla (table.columns) tira o d-md-table-cell das células: a célula do cartão volta a
-       ser célula de tabela no computador. */
-    #content table.table > tbody > tr.d-md-table-row > .d-block:not(.d-none) {
+       ser célula de tabela no computador, também a que fica lado a lado no cartão (d-inline-block, como a posição e
+       o nome das filas). */
+    #content table.table > tbody > tr.d-md-table-row > .d-block:not(.d-none),
+    #content table.table > tbody > tr.d-md-table-row > .d-inline-block:not(.d-none) {
         display: table-cell !important;
     }
 }

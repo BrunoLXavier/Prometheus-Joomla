@@ -58,6 +58,10 @@ class DelegacaoController extends BaseController
         $decisao = $this->input->post->getCmd('decisao', '');
         $fechar  = 'index.php?option=com_prometheus_prospeccoes&view=ficha&layout=fechar&tmpl=component&id='
             . $pedido->prospeccaoId;
+        // Na recusa (também a do campo vazio, que o botão deixa ir ao servidor), a janela volta com o digitado.
+        $this->web()->setUserState(DelegacaoComponent::DIGITADO, [
+            'decisao' => $decisao, 'justificativa' => $pedido->justificativa,
+        ]);
 
         return $this->executar(
             'prometheus.delegar',
@@ -69,7 +73,7 @@ class DelegacaoController extends BaseController
             ),
             [$fechar, 'COM_PROMETHEUS_DELEGACAO_MSG_EXCECAO_REGISTRADA'],
             $this->tela('delegar', $pedido->prospeccaoId, $pedido->area) . '&layout=esgotada&tmpl=component'
-        );
+        ) && $this->esquecer();
     }
 
     public function aceitar(): bool
