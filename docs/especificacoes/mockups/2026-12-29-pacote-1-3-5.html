@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus: pacote 1.3.5</title>
+<style>
+:root{color-scheme:light dark;--cbg:light-dark(#f3f4f6,#0f1215);--cink:light-dark(#212529,#e9ecef);--cink2:light-dark(#505153,#aeb4bb);--cline:light-dark(#d6d9df,#2c333a);--cpan:light-dark(#fff,#171b20)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cbg);color:var(--cink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+.casca{max-width:1480px;margin:0 auto;padding:20px max(3vw,16px) 40px}
+.casca h1{font-size:24px;margin:0 0 4px}
+.casca .sub{color:var(--cink2);margin:0 0 16px;max-width:75ch}
+.esc{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--cpan);border:1px solid var(--cline);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.esc fieldset{border:0;margin:0;padding:0;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.esc legend{float:left;font-size:13px;color:var(--cink2);margin-right:6px}
+.seg{border:1px solid var(--cline);background:transparent;color:var(--cink);border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
+.seg[aria-pressed=true]{background:var(--cink);border-color:var(--cink);color:var(--cbg);font-weight:600}
+.telas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.nota{background:var(--cpan);border:1px solid var(--cline);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.nota .req{font-size:13px;color:var(--cink2)}
+.nota .txt{flex-basis:100%;font-size:13px;color:var(--cink2)}
+.palco{display:flex;justify-content:center;overflow-x:auto}
+.palco.pc .fr{width:100%;min-width:980px;min-height:600px}
+.palco.cel .fr{width:360px;min-height:700px;border-radius:22px;box-shadow:0 0 0 8px #2b2f33}
+
+.fr{--bg:#f3f4f6;--sf:#fff;--ink:#212529;--ink2:#505153;--line:#e2e4e9;--acc:#00abe5;--onacc:#212529;--link:#00729a;--erbg:#fbe3e1;--erink:#9b1c14;--avbg:#fff4d6;--avink:#6b4a00;--okbg:#e2f3e8;--ok:#1e7a46;
+  background:var(--bg);color:var(--ink);font:14px/1.5 Figtree,system-ui,sans-serif;border:1px solid var(--line);overflow:hidden}
+.fr.escuro{--bg:#111417;--sf:#1a1f24;--ink:#e9ecef;--ink2:#b4bac1;--line:#2c333a;--onacc:#0b1a20;--link:#5cc9f2;--erbg:#3d1916;--erink:#ffb4ab;--avbg:#3a2f12;--avink:#f3d58a;--okbg:#173322;--ok:#6fd49a}
+.fr .cab{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:56px;background:var(--sf);border-bottom:2px solid var(--acc);font-weight:600;flex-wrap:wrap}
+.fr .corpo{padding:20px}
+.fr .b{min-height:36px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font:inherit;cursor:pointer}
+.fr .b.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.fr .painel{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:24px;text-align:center;color:var(--ink2)}
+.fr .painel.erro{background:var(--erbg);color:var(--erink);border-color:transparent}
+.fr .painel.aviso{background:var(--avbg);color:var(--avink);border-color:transparent}
+.fr .esqueleto{height:14px;border-radius:4px;background:var(--line);margin:10px 0;animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.fr .esqueleto{animation:none}}
+.fr .cartao{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+.fr label{display:block;font-weight:600;margin:12px 0 4px}
+.fr .i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--link);color:#fff;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle;text-decoration:none}
+.fr input{width:100%;min-height:38px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--sf);color:var(--ink);font:inherit}
+.fr .comcal{display:flex;gap:6px}.fr .comcal input{flex:1}
+.fr .msg{border-radius:6px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px}
+.fr .msg.ok{background:var(--okbg);color:var(--ok)}.fr .msg.er{background:var(--erbg);color:var(--erink)}.fr .msg.av{background:var(--avbg);color:var(--avink)}
+.fr table{width:100%;border-collapse:collapse;background:var(--sf)}
+.fr th,.fr td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.fr th{font-size:13px;color:var(--ink2)}
+.fr .eti{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--line)}
+.fr .eti.s{background:var(--acc);color:var(--onacc)}
+.fr .novo{outline:2px dashed var(--acc);outline-offset:2px}
+.fr .pilula{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-weight:500;font-size:13px;background:var(--bg)}
+.fr .cal{border:1px solid var(--line);border-radius:8px;background:var(--sf);padding:8px;width:240px;margin-top:6px;font-size:13px}
+.fr .cal div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.fr .cal span{padding:4px 0;border-radius:4px}.fr .cal .h{background:var(--acc);color:var(--onacc);font-weight:700}
+.fr .site{background:var(--sf);border-bottom:1px solid var(--line);padding:14px 20px;font-weight:700}
+.fr .muted{color:var(--ink2);font-size:13px}
+.palco.cel .fr table, .palco.cel .fr thead{display:block}.palco.cel .fr thead{display:none}.palco.cel .fr tbody, .palco.cel .fr tr, .palco.cel .fr td{display:block}.palco.cel .fr tr{border-bottom:1px solid var(--line);padding:6px 0}.palco.cel .fr td{border:0;padding:2px 10px}
+.fr .cad{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-radius:3px;margin-right:6px;vertical-align:-2px;position:relative}
+.fr .msg.in{background:light-dark(#e3f4fb,#10313d);color:light-dark(#0b4f66,#9fdcf2)}
+.fr.escuro .msg.in{background:#10313d;color:#9fdcf2}.fr:not(.escuro) .msg.in{background:#e3f4fb;color:#0b4f66}
+.fr .secao{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
+.fr .secao:last-child{border-bottom:0}
+.fr .grupo{display:flex}.fr .grupo input{border-radius:6px 0 0 6px}.fr .grupo span{border:1px solid var(--line);border-left:0;border-radius:0 6px 6px 0;padding:6px 10px;background:var(--bg);color:var(--ink2);white-space:nowrap}
+.fr .seta{font-size:11px;color:var(--ink2);margin-left:4px}
+.fr .ent{max-width:380px;margin:20px auto}
+.fr textarea{width:100%;min-height:60px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--sf);color:var(--ink);font:inherit}
+.fr select{width:100%;min-height:38px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--sf);color:var(--ink);font:inherit}
+.fr .inval{border-color:var(--erink)!important}
+.fr .b.d{background:var(--erink);border-color:var(--erink);color:var(--sf);font-weight:600}
+.fr .barra{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;margin-bottom:8px}
+.fr .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}.fr .tabs span{padding:4px 10px;border-radius:6px 6px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--sf);font-size:13px}.fr .tabs span.at{font-weight:700;border-top:2px solid var(--acc)}
+</style>
+</head>
+<body>
+<div class="casca">
+  <h1>Prometheus: pacote 1.3.5 (decisões de 29/12/2026)</h1>
+  <p class="sub">Alta fidelidade das telas que mudam no 1.3.5. O contorno tracejado marca o que mudou. Decisões do ADR 0023. Troque o aparelho, o tema e o estado.</p>
+  <div class="esc">
+    <fieldset><legend>Aparelho</legend><button class="seg" data-g="aparelho" data-v="pc">Computador</button><button class="seg" data-g="aparelho" data-v="cel">Celular 360 px</button></fieldset>
+    <fieldset><legend>Tema</legend><button class="seg" data-g="tema" data-v="claro">Claro</button><button class="seg" data-g="tema" data-v="escuro">Escuro</button></fieldset>
+    <fieldset><legend>Estado</legend><button class="seg" data-g="estado" data-v="normal">Normal</button><button class="seg" data-g="estado" data-v="vazio">Vazio</button><button class="seg" data-g="estado" data-v="erro">Erro</button><button class="seg" data-g="estado" data-v="carregando">Carregando</button><button class="seg" data-g="estado" data-v="sem-permissao">Sem permissão</button></fieldset>
+  </div>
+  <nav class="telas" id="abas"></nav>
+  <div class="nota"><span id="nota-tela"></span><span class="req" id="nota-req"></span><span class="txt" id="nota-txt"></span></div>
+  <div class="palco" id="palco"><div class="fr" id="fr"><div class="cab" id="fr-cab"></div><div class="corpo" id="fr-corpo"></div></div></div>
+</div>
+<script>
+const i = t => '<a class="i" href="#" title="' + t + '" aria-label="' + t + '">i</a>';
+const tab = (cab, linhas) => '<table><thead><tr>' + cab.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + linhas.map(l => '<tr' + (l.novo ? ' class="novo"' : '') + '>' + l.c.map((x, k) => '<td data-r="' + cab[k] + '">' + x + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+const AVISO_ACEITA = 'Prospecção Aceita: os dados das etapas anteriores ficam travados. Só o contrato, as receitas, a delegação da execução e o handoff ainda mudam.';
+const secoes = (editar) => ['Triagem', 'Qualificação', 'Solução técnica', 'Comercial', 'Proposta', 'Contrato', 'Observações'].map(s =>
+  '<div class="secao"><span><b>' + s + '</b>' + i(s) + '<br><span class="muted">' + (s === 'Observações' ? 'Cliente pediu reunião de início em janeiro.' : 'Dados gravados da seção.') + '</span></span>' +
+  (s === 'Observações' && editar ? '<button class="b">Editar</button>' : '') + '</div>').join('');
+const TELAS = [
+  {id:'aceita', nome:'Dados da prospecção (Aceita)', req:'RN-72 · decisão 3A',
+   txt:'Janela "Dados da prospecção" de uma prospecção Aceita. A mensagem de travamento, a mesma da ficha, vem no alto; só Observações tem "Editar". O contrato continua pelo "Preencher" do quadro. Erro: a seção pedida pela URL direta. Sem permissão: quem só consulta (Leitor) vê a mensagem e nenhum "Editar".',
+   cab:() => 'ABI-031/2026 › Dados da prospecção',
+   normal: () => '<div class="msg in novo" role="status"><span><span class="cad" aria-hidden="true"></span>' + AVISO_ACEITA + '</span></div><div class="cartao">' + secoes(true) + '</div>',
+   erro: () => '<div class="msg er"><span>' + AVISO_ACEITA + '</span><span>×</span></div><div class="cartao">' + secoes(true) + '</div>',
+   vazio: () => '<div class="painel">A janela não tem estado vazio: toda prospecção tem as seções da etapa em que está.</div>',
+   semPermissao: () => '<div class="msg in"><span><span class="cad" aria-hidden="true"></span>' + AVISO_ACEITA + '</span></div><div class="cartao">' + secoes(false) + '</div>'},
+  {id:'privlista', nome:'Pedidos de privacidade (Joomla)', req:'RD-06 · decisão 5B',
+   txt:'Lista do próprio Joomla com override de template: só as datas mudam, para o formato do Prometheus (dd/mm/aaaa hh:mm, hora de Brasília). Antes: "21.12.26 14:07".',
+   cab:() => 'Pedidos de privacidade',
+   normal: () => tab(['Situação', 'E-mail', 'Tipo', 'Solicitado em', 'ID'], [
+     {c:['Confirmado', 'contato.um@exemplo.invalid', 'Exportação', '<span class="novo">22/12/2026 14:07</span>', '4']},
+     {c:['Pendente', 'contato.dois@exemplo.invalid', 'Remoção', '<span class="novo">29/12/2026 09:31</span>', '5']}]),
+   vazio: () => '<div class="painel">Nenhum pedido de privacidade (a mensagem do próprio Joomla, sem mudança).</div>',
+   semPermissao: () => '<div class="painel aviso">Sem a permissão do Administrador, o Joomla recusa a tela (sem mudança).</div>'},
+  {id:'usuarios', nome:'Usuários (Joomla)', req:'RD-06 · decisão 5B',
+   txt:'Override da lista de Usuários: "Última visita" e "Registrado em" no formato do Prometheus. Quem nunca entrou continua com o "Nunca" do Joomla.',
+   cab:() => 'Usuários',
+   normal: () => tab(['Nome', 'Usuário', 'Ativado', 'Última visita', 'Registrado em'], [
+     {c:['Coordenação Fictícia', 'coord.teste', 'Sim', '<span class="novo">29/12/2026 15:02</span>', '<span class="novo">04/12/2026 10:15</span>']},
+     {c:['Líder Fictício Dois', 'lider2.teste', 'Sim', 'Nunca', '<span class="novo">04/12/2026 10:16</span>']}]),
+   vazio: () => '<div class="painel">Sem estado vazio próprio: é a mensagem do Joomla.</div>',
+   semPermissao: () => '<div class="painel aviso">Sem a permissão do Administrador, o Joomla recusa a tela (sem mudança).</div>'},
+  {id:'tarefas', nome:'Tarefas agendadas (Joomla)', req:'RD-06, RN-11 · decisão 5B',
+   txt:'Override da lista de Tarefas agendadas: "Última execução", "Próxima execução" e o "em execução desde" no formato do Prometheus.',
+   cab:() => 'Tarefas agendadas',
+   normal: () => tab(['Tarefa', 'Tipo', 'Última execução', 'Próxima execução'], [
+     {c:['Prometheus: renovar as vigências anuais e apagar as tentativas vencidas', 'Prometheus', '<span class="novo">29/12/2026 00:05</span>', '<span class="novo">30/12/2026 00:05</span>']},
+     {c:['Prometheus: encerrar os bloqueios sem sinal de vida', 'Prometheus', '<span class="novo">29/12/2026 15:40</span>', '<span class="novo">29/12/2026 15:45</span>']}]),
+   vazio: () => '<div class="painel">Sem estado vazio próprio: é a mensagem do Joomla.</div>',
+   semPermissao: () => '<div class="painel aviso">Sem a permissão do Administrador, o Joomla recusa a tela (sem mudança).</div>'},
+  {id:'priv', nome:'Confirmar o pedido (site): limite', req:'RS-21 · decisão 7B',
+   txt:'Normal: passou do limite de tentativas; a mensagem e a página dizem sempre o dia e a hora. Erro: a recusa comum, sem prazo (sem mudança). Sem permissão não existe: a página é pública.',
+   cab:() => 'Instituto SENAI de Inovação',
+   normal: () => '<div style="max-width:520px;margin:0 auto"><div class="msg av novo"><span>Não foi possível confirmar. Confira o e-mail e o código, ou peça um novo link a quem registrou o pedido. Novas tentativas a partir de 29/12/2026 10:45.</span><span>×</span></div><div class="cartao"><h2 style="margin:0 0 6px;font-size:20px">Confirmar o pedido de privacidade</h2><p class="muted novo">O botão volta em 29/12/2026 10:45.</p><p><button class="b p" disabled>Confirmar o pedido</button></p></div></div>',
+   erro: () => '<div style="max-width:520px;margin:0 auto"><div class="msg er"><span>Não foi possível confirmar. Confira o e-mail e o código, ou peça um novo link a quem registrou o pedido.</span><span>×</span></div><div class="cartao"><label>E-mail' + i('Pedidos de privacidade') + '</label><input value="outro@exemplo.invalid"><p><button class="b p">Confirmar o pedido</button></p></div></div>',
+   vazio: () => '<div class="painel">Sem estado vazio: a página sempre abre com o formulário.</div>',
+   semPermissao: () => '<div class="painel">A página é pública: não há estado sem permissão.</div>'},
+  {id:'param', nome:'Regras › Parâmetros', req:'RI-06, RD-07 · decisões 2C e 8A, PEN-225',
+   txt:'Ordenada pela coluna Regra (seta): a ordem segue o nome exibido, no idioma de quem vê. A busca acha pelo nome do parâmetro, da regra e do requisito. Os parâmetros de tempo mostram a unidade. Vazio: busca sem resultado.',
+   cab:() => 'Regras › Parâmetros',
+   normal: () => '<div class="cartao" style="padding:10px"><label style="margin-top:0">Buscar</label><input value="" placeholder="Nome, regra ou código"></div>' + tab(['Parâmetro', 'Regra <span class="seta">▲</span>', 'Vale hoje', 'Desde'], [
+     {c:['Expiração do bloqueio de edição<br><span class="muted">bloqueio.expira_minutos</span>', 'Bloqueio de edição' + i('Bloqueio de edição'), '<span class="novo">15 minutos</span>', '01/12/2026']},
+     {c:['Limite de prospecções conduzidas por líder<br><span class="muted">conducao.limite_por_lider</span>', 'Carga dos Líderes' + i('Carga dos Líderes'), '20', '04/12/2026']},
+     {novo:true, c:['Minutos em que se contam as tentativas de confirmar um pedido de privacidade<br><span class="muted">privacidade.tentativas_minutos</span>', 'Direitos do titular' + i('Direitos do titular'), '<span class="novo">15 minutos</span>', '22/12/2026']},
+     {c:['Anos sem contrato para a empresa ser nova<br><span class="muted">cliente.anos_cliente_novo</span>', 'Empresa nova' + i('Empresa nova'), '<span class="novo">3 anos</span>', '05/12/2026']},
+     {c:['Limite do dia da sessão (horas desde a entrada)<br><span class="muted">sessao.horas_maximas</span>', 'Expiração da sessão' + i('Expiração da sessão'), '<span class="novo">16 horas</span>', '01/12/2026']}]),
+   vazio: () => '<div class="cartao" style="padding:10px"><label style="margin-top:0">Buscar</label><input value="zz"></div><div class="painel">Nenhum parâmetro com "zz" no nome, na regra ou no código.</div>'},
+  {id:'paramficha', nome:'Ficha do parâmetro (unidade)', req:'RD-07 · decisão 8A',
+   txt:'O valor com a unidade no quadro, nas vigências e ao lado do campo da Nova vigência; o que se digita continua só o número. Erro: valor 0, recusado pelo tipo inteiro positivo (sem mudança na regra).',
+   cab:() => 'Parâmetro: Minutos em que se contam as tentativas…',
+   normal: () => '<div class="cartao"><p style="margin:0">Regra: Direitos do titular' + i('Direitos do titular') + ' · Vale hoje: <b class="novo">15 minutos</b></p></div><div class="cartao"><b>Nova vigência</b><label>Valor' + i('Valor') + '</label><div class="grupo novo"><input value="20"><span>minutos</span></div><label>Vale a partir de' + i('Vale a partir de') + '</label><input value="01/02/2027"><label>Motivo' + i('Motivo') + '</label><input value="Janela maior"></div>' + tab(['Valor', 'De', 'Até', 'Motivo'], [{c:['<span class="novo">15 minutos</span>', '22/12/2026', '—', 'Semente']}]),
+   erro: () => '<div class="msg er"><span>Valor: número inteiro, 1 ou mais. <span class="eti s">→ Ir</span></span><span>×</span></div><div class="cartao"><label>Valor</label><div class="grupo"><input class="inval" value="0"><span>minutos</span></div></div>',
+   vazio: () => '<div class="painel">Sem estado vazio: todo parâmetro semeado tem vigência.</div>'},
+  {id:'hist', nome:'Histórico com eventos antigos', req:'RD-12, RF-PRO-006 · decisão 6C',
+   txt:'Prospecção com eventos gravados antes do 1.3.3 (marcados com o contorno). Eles aparecem com o rótulo novo, sem reescrever a trilha: a temperatura com antes e depois; a delegação antiga sem o nome (não foi gravado); a exceção antiga com a justificativa. O recálculo antigo que só mudou os pontos não aparece. Clique na data para o detalhe.',
+   cab:() => 'ABI-012/2026 › Histórico',
+   normal: () => tab(['Quando', 'Quem', 'Ação', 'Motivo'], [
+     {c:['<a href="#" data-ir="evento">23/12/2026 10:12</a>', 'Sistema', '<b>Mudança da temperatura</b>: de Fria para Quente', '']},
+     {novo:true, c:['<a href="#" data-ir="evento">18/12/2026 16:40</a>', 'Coordenação Fictícia', '<b>Exceção da fila esgotada</b>', 'Todos da área no limite (fictício).']},
+     {novo:true, c:['<a href="#" data-ir="evento">17/12/2026 09:05</a>', 'Líder Fictício Um', '<b>Delegação da condução</b>', '']},
+     {novo:true, c:['<a href="#" data-ir="evento">16/12/2026 14:30</a>', 'PMO Fictício', '<b>Mudança da temperatura</b>: de não calculada para Fria', '']},
+     {c:['<a href="#" data-ir="evento">15/12/2026 11:02</a>', 'PMO Fictício', 'Mudança de status: Triagem → Apresentação', '']}]),
+   vazio: () => '<div class="painel">Nenhum evento registrado para esta prospecção.</div>'},
+  {id:'evento', nome:'Detalhe do evento antigo', req:'RD-12 · decisão 6C',
+   txt:'O detalhe mostra a ação com o rótulo novo e diz como o evento foi gravado; os valores de antes e de depois saem como estão na trilha. Sem permissão: quem não abre a ficha da prospecção (403, como hoje).',
+   cab:() => 'Auditoria › Evento nº 812',
+   normal: () => '<p><button class="b" data-ir="hist">Voltar ao Histórico</button></p><div class="cartao"><p style="margin:0"><b>Ação:</b> Mudança da temperatura</p><p class="muted novo" style="margin:4px 0 0">Gravado como "Alteração" antes da versão 1.3.3.</p><p style="margin:8px 0 0"><b>Registro:</b> Prospecção nº 12 · <b>Quem:</b> PMO Fictício · <b>Quando:</b> 16/12/2026 14:30</p></div>' + tab(['Campo', 'Antes', 'Depois'], [{c:['Temperatura', '—', 'Fria']}, {c:['Pontos da temperatura', '—', '5,6']}]),
+   vazio: () => '<div class="painel">Sem estado vazio: o detalhe sempre é de um evento.</div>'},
+  {id:'sessao', nome:'Entrada na segunda aba', req:'RS-03 · decisão 4B, PEN-226',
+   txt:'Duas abas da mesma conta; a sessão venceu. Agora as duas voltam à entrada com o motivo (antes, só a primeira). Depois de entrar de novo, a entrada não mostra mais o motivo (estado Vazio).',
+   cab:() => 'Prometheus · Administração',
+   normal: () => '<div class="ent"><div class="msg av novo"><span>A sessão terminou depois de 15 minutos sem uso. Entre de novo.</span><span>×</span></div><div class="cartao"><label style="margin-top:0">Usuário</label><input value="lider1.teste"><label>Senha</label><input type="password" value="........"><p style="margin-top:12px"><button class="b p">Entrar</button></p></div><p class="muted">Aba 2 de 2: a mesma mensagem da aba 1.</p></div>',
+   vazio: () => '<div class="ent"><div class="cartao"><label style="margin-top:0">Usuário</label><input><label>Senha</label><input type="password"><p style="margin-top:12px"><button class="b p">Entrar</button></p></div><p class="muted">Depois de entrar de novo e sair pelo menu: sem o motivo.</p></div>',
+   semPermissao: () => '<div class="painel">A entrada é para todos: não há estado sem permissão.</div>'},
+  {id:'cancel', nome:'Cancelar vigência agendada (REG-11)', req:'RN-11, RD-07 · correção do REG-11',
+   txt:'Normal: a vigência escolhida e o motivo apagado. Ao sair do campo, o motivo fica com a borda de erro e a barra diz o que falta, mas nada se move (antes, o aviso entrava no rótulo e empurrava o botão 24 px a 360 px, e o clique se perdia). Erro: a recusa do servidor depois do clique.',
+   cab:() => 'Parâmetro: Expiração do bloqueio de edição',
+   normal: () => '<div class="cartao"><div class="barra"><b>1 de 2 obrigatórios preenchidos</b> · Faltam: Motivo do cancelamento</div><b>Cancelar vigência agendada</b><label>Vigência agendada *' + i('Vigência agendada') + '</label><select><option>A partir de 01/03/2027: 20 minutos</option></select><label>Motivo do cancelamento *' + i('Motivo do cancelamento') + '</label><textarea class="inval novo"></textarea><p style="margin-top:12px"><button class="b d">Cancelar vigência agendada</button></p></div>',
+   erro: () => '<div class="msg er"><span>Motivo do cancelamento: preencha este campo. <span class="eti s">→ Ir</span></span><span>×</span></div>' + TELAS.find(t => t.id === 'cancel').normal(),
+   vazio: () => '<div class="painel">Sem vigência agendada, o bloco do cancelamento não aparece.</div>'},
+];
+const PADRAO = {
+  vazio: t => '<div class="painel">Nenhum registro em "' + t.nome + '" ainda.</div>',
+  erro: () => '<div class="painel erro">Não foi possível carregar. Tente de novo.<br><br><button class="b">Tentar de novo</button></div>',
+  carregando: () => '<div aria-busy="true">' + '<div class="esqueleto"></div>'.repeat(6) + '</div>',
+  'sem-permissao': () => '<div class="painel aviso">Você não tem permissão para esta tela. Fale com a administração.</div>',
+};
+const est = {aparelho:'pc', tema:'claro', estado:'normal', tela:TELAS[0].id};
+function desenha() {
+  const t = TELAS.find(x => x.id === est.tela);
+  document.querySelectorAll('.seg').forEach(b => b.setAttribute('aria-pressed', est[b.dataset.g] === b.dataset.v));
+  document.getElementById('palco').className = 'palco ' + est.aparelho;
+  document.getElementById('fr').className = 'fr' + (est.tema === 'escuro' ? ' escuro' : '');
+  document.getElementById('nota-tela').textContent = t.nome;
+  document.getElementById('nota-req').textContent = 'Requisitos: ' + t.req;
+  document.getElementById('nota-txt').textContent = t.txt;
+  document.getElementById('fr-cab').innerHTML = t.cab ? t.cab() : t.nome;
+  const chave = est.estado === 'sem-permissao' ? 'semPermissao' : est.estado;
+  document.getElementById('fr-corpo').innerHTML = t[chave] ? t[chave]() : (est.estado === 'normal' ? t.normal() : PADRAO[est.estado](t));
+}
+const abas = document.getElementById('abas');
+TELAS.forEach(t => { const b = document.createElement('button'); b.className = 'seg'; b.dataset.g = 'tela'; b.dataset.v = t.id; b.textContent = t.nome; abas.appendChild(b); });
+document.addEventListener('click', e => {
+  const s = e.target.closest('.seg'); if (s) { est[s.dataset.g] = s.dataset.v; desenha(); return; }
+  const ir = e.target.closest('[data-ir]'); if (ir) { est.tela = ir.dataset.ir; est.estado = 'normal'; desenha(); }
+});
+desenha();
+</script>
+</body>
+</html>
