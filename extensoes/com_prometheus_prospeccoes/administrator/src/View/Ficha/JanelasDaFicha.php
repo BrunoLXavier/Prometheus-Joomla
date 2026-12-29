@@ -211,9 +211,11 @@ trait JanelasDaFicha
         }
 
         $this->form = $this->formulario('excecao');
-        $this->form->bind($this->digitado('excecao.' . $this->prospeccao['id']));
+        $digitado   = $this->digitado('excecao.' . $this->prospeccao['id']);
+        $this->form->bind($digitado);
 
-        if ((string) $this->form->getValue('data_decisao') === '') {
+        // Hoje só na janela nova: a data apagada que o servidor recusou volta vazia, como foi enviada.
+        if ($digitado === [] && (string) $this->form->getValue('data_decisao') === '') {
             $this->form->setValue('data_decisao', null, SugestoesDaJanela::hoje());
         }
 

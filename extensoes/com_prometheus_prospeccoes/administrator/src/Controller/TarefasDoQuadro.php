@@ -67,21 +67,15 @@ trait TarefasDoQuadro
             $digitado[$campo] = trim((string) ($dados[$campo] ?? ''));
         }
 
+        $faltas = self::faltasNaExcecao($para, $digitado);
+
+        foreach ($faltas as $falta) {
+            $this->app->enqueueMessage($falta, 'error');
+        }
+
         try {
             $motivo = new Motivo($digitado['motivo']);
-            $mudar  = function (ProspeccoesComponent $c, int $usuario) use ($id, $para, $motivo, $digitado): void {
-                // Para um status final sem conversão, a causa e a data vão antes, na mesma transação (RN-21).
-                if (\in_array($para, ProspeccoesComponent::SEM_CONVERSAO, true)) {
-                    $c->casos()->encerrar()->registrar($id, self::encerramento($digitado), $usuario);
-                }
-
-                $c->casos()->transicaoForaDoQuadro()->executar($id, $para, $motivo, $usuario);
-            };
-            $feito  = $this->naProspeccao($id, function (ProspeccoesComponent $c, int $usuario) use ($mudar): void {
-                $c->casos()->transacao()->executar(function () use ($mudar, $c, $usuario): void {
-                    $mudar($c, $usuario);
-                });
-            });
+            $feito  = $faltas === [] && $this->mudarForaDoQuadro($id, $para, $motivo, $digitado);
         } catch (MotivoVazio $e) {
             Idioma::carregar();
             $this->app->enqueueMessage(MensagemDaRecusa::de($e), 'error');
@@ -89,6 +83,59 @@ trait TarefasDoQuadro
 
         $this->guardarDigitado('excecao.' . $id, ['para' => $para] + $digitado, $feito);
         $this->voltarDoQuadro($id, $feito, 'excecao', 'COM_PROMETHEUS_PROSPECCOES_EXCECAO_FEITA');
+    }
+
+    /**
+     * @param   array<string, string>  $digitado  Os campos da janela.
+     */
+    private function mudarForaDoQuadro(int $id, string $para, Motivo $motivo, array $digitado): bool
+    {
+        $mudar = function (ProspeccoesComponent $c, int $usuario) use ($id, $para, $motivo, $digitado): void {
+            // Para um status final sem conversão, a causa e a data vão antes, na mesma transação (RN-21).
+            if (\in_array($para, ProspeccoesComponent::SEM_CONVERSAO, true)) {
+                $c->casos()->encerrar()->registrar($id, self::encerramento($digitado), $usuario);
+            }
+
+            $c->casos()->transicaoForaDoQuadro()->executar($id, $para, $motivo, $usuario);
+        };
+
+        return $this->naProspeccao($id, function (ProspeccoesComponent $c, int $usuario) use ($mudar): void {
+            $c->casos()->transacao()->executar(function () use ($mudar, $c, $usuario): void {
+                $mudar($c, $usuario);
+            });
+        });
+    }
+
+    /**
+     * Os obrigatórios vazios da janela, cada um com o rótulo que a tela mostra (a lista de erros põe o "→ Ir" no
+     * campo): o novo status sempre; a causa e a data, para um status final sem conversão (RN-21). O botão não usa a
+     * validação do navegador, para o motivo vazio voltar do servidor; por isso o servidor confere os outros também.
+     *
+     * @param   array<string, string>  $digitado  Os campos da janela.
+     *
+     * @return  list<string>
+     */
+    private static function faltasNaExcecao(string $para, array $digitado): array
+    {
+        $rotulos = ['para' => 'COM_PROMETHEUS_PROSPECCOES_CAMPO_NOVO_STATUS_LABEL'];
+
+        if (\in_array($para, ProspeccoesComponent::SEM_CONVERSAO, true)) {
+            $rotulos += [
+                'causa_nao_conversao' => 'COM_PROMETHEUS_PROSPECCOES_CAMPO_CAUSA_LABEL',
+                'data_decisao'        => 'COM_PROMETHEUS_PROSPECCOES_CAMPO_DATA_DECISAO_LABEL',
+            ];
+        }
+
+        $valores = ['para' => $para] + $digitado;
+        $faltas  = [];
+
+        foreach ($rotulos as $campo => $rotulo) {
+            if (($valores[$campo] ?? '') === '') {
+                $faltas[] = MensagemDaRecusa::campoVazio(Text::_($rotulo));
+            }
+        }
+
+        return $faltas;
     }
 
     public function dispensar(): void
