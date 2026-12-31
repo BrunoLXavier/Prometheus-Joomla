@@ -90,7 +90,7 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                             <span class="d-md-none fw-bold">
                                 <?php echo Text::_('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?>
                             </span>
-                            <?php echo $this->escape(Rotulos::acao($item->acao)); ?>
+                            <?php echo $this->escape(Rotulos::acaoDoEvento($item)); ?>
                         </td>
                         <td class="d-block d-md-table-cell text-break">
                             <span class="d-md-none fw-bold">

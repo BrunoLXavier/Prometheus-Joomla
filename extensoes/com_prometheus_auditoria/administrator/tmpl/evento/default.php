@@ -23,7 +23,16 @@ $evento = $this->evento;
             <?php echo $this->escape(Rotulos::quem($evento->quem, (int) $evento->usuario_id)); ?>
         </dd>
         <dt><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_ACAO'); ?></dt>
-        <dd><?php echo $this->escape(Rotulos::acao($evento->acao)); ?></dd>
+        <dd>
+            <?php echo $this->escape(Rotulos::acaoDoEvento($evento)); ?>
+            <?php if (Rotulos::reclassificado($evento)) : ?>
+                <div class="small text-muted">
+                    <?php echo $this->escape(
+                        Text::sprintf('COM_PROMETHEUS_AUDITORIA_GRAVADO_ANTES', Rotulos::acao($evento->acao))
+                    ); ?>
+                </div>
+            <?php endif; ?>
+        </dd>
         <dt><?php echo Dica::coluna('COM_PROMETHEUS_AUDITORIA_COLUNA_REGISTRO'); ?></dt>
         <dd class="text-break">
             <?php echo $this->escape(Rotulos::registro($evento->contexto, (int) $evento->registro_id)); ?>

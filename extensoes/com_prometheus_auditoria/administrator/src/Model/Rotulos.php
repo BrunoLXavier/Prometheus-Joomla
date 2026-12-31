@@ -5,6 +5,7 @@ namespace Prometheus\Component\Auditoria\Administrator\Model;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
+use Prometheus\Biblioteca\Auditoria\AcaoExibida;
 use Prometheus\Biblioteca\Auditoria\EventoDeAuditoria;
 use Prometheus\Biblioteca\Joomla\Campo\Fontes;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
@@ -97,19 +98,55 @@ final class Rotulos
     }
 
     /**
+     * O código da ação que a tela mostra: a gravada ou, nos eventos de antes do 1.3.3, a nova (AcaoExibida, decisão
+     * 6C); na aba Histórico, a que o modelo marcou (EventosAntigos::noHistorico()).
+     */
+    public static function codigoExibido(\stdClass $evento): string
+    {
+        if (isset($evento->acao_exibida)) {
+            return (string) $evento->acao_exibida;
+        }
+
+        return AcaoExibida::de(
+            (string) $evento->contexto,
+            (string) $evento->acao,
+            (array) json_decode((string) ($evento->antes ?? ''), true),
+            (array) json_decode((string) ($evento->depois ?? ''), true)
+        );
+    }
+
+    /**
+     * O nome da ação que a tela mostra para o evento (trilha, detalhe e exportação).
+     */
+    public static function acaoDoEvento(\stdClass $evento): string
+    {
+        return self::acao(self::codigoExibido($evento));
+    }
+
+    /**
+     * Se o evento se gravou com outra ação antes do 1.3.3, para o detalhe dizer o que está na trilha.
+     */
+    public static function reclassificado(\stdClass $evento): bool
+    {
+        return self::codigoExibido($evento) !== (string) $evento->acao;
+    }
+
+    /**
      * A ação como o Histórico da ficha a mostra, com a ação em negrito: na troca de papel (os nomes gravados em
      * EventoDeAuditoria::PESSOA), "Troca do responsável pela execução: Davi → Gabi"; na delegação da condução, quem
-     * passou a conduzir; na mudança da temperatura, a de antes e a de depois, no idioma de quem vê (decisão 4B). Nas
-     * outras, só a ação. Sai escapado: a ficha de outro componente imprime o Histórico como está.
+     * passou a conduzir (sem o nome, na gravada antes do 1.3.3, que não o tem); na mudança da temperatura, a de antes e
+     * a de depois, no idioma de quem vê (decisão 4B). Nas outras, só a ação. A ação é a exibida (decisão 6C). Sai
+     * escapado: a ficha de outro componente imprime o Histórico como está.
      */
     public static function acaoNoHistorico(\stdClass $evento): string
     {
-        $nome   = self::escapar(self::acao((string) $evento->acao));
+        $codigo = self::codigoExibido($evento);
+        $nome   = self::escapar(self::acao($codigo));
         $acao   = '<strong>' . $nome . '</strong>';
         $antes  = (array) json_decode((string) ($evento->antes ?? ''), true);
         $depois = (array) json_decode((string) ($evento->depois ?? ''), true);
 
-        $detalhe = match ((string) $evento->acao) {
+        $detalhe = match ($codigo) {
             AcaoAuditada::DELEGACAO_DA_CONDUCAO  => self::conducao($acao, $depois),
             AcaoAuditada::MUDANCA_DE_TEMPERATURA => self::temperatura($acao, $antes, $depois),
             default                              => self::troca($acao, $antes, $depois),

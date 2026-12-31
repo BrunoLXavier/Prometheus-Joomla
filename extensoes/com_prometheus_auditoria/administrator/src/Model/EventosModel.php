@@ -7,6 +7,7 @@ use Joomla\Database\DatabaseDriver;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
+use Prometheus\Biblioteca\Auditoria\AcaoExibida;
 use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Biblioteca\Joomla\Mvc\ModeloDeLista;
 use Prometheus\Component\Auditoria\Administrator\Extension\AuditoriaComponent;
@@ -27,7 +28,7 @@ class EventosModel extends ModeloDeLista
 
     /**
      * Ações que ficam só na trilha, fora da aba Histórico da ficha: o recálculo que não muda a temperatura
-     * (decisão 4B).
+     * (decisão 4B), também o gravado antes do 1.3.3 (pela ação exibida, decisão 6C).
      */
     public const FORA_DO_HISTORICO = [AcaoAuditada::RECALCULO_DA_TEMPERATURA];
 
@@ -225,19 +226,48 @@ class EventosModel extends ModeloDeLista
         }
 
         if (\in_array($acao, AcaoAuditada::todas(), true)) {
-            $consulta->where($db->quoteName('a.acao') . ' = :acao')->bind(':acao', $acao);
+            $consulta->where($this->acaoExibida($acao) . ' = :acao')->bind(':acao', $acao);
         }
 
         if ($contexto !== '') {
-            $consulta->where($db->quoteName('a.contexto') . ' = :contexto')
-                ->where($db->quoteName('a.registro_id') . ' = :registro')
+            $consulta->where($this->doRegistro($contexto, $registro))
                 ->bind(':contexto', $contexto)
                 ->bind(':registro', $registro, ParameterType::INTEGER);
         }
 
         if ($this->getState('filter.historico')) {
-            $consulta->whereNotIn($db->quoteName('a.acao'), self::FORA_DO_HISTORICO, ParameterType::STRING);
+            $exibida = '(' . EventosAntigos::acao($db) . ')';
+            $consulta->whereNotIn($exibida, self::FORA_DO_HISTORICO, ParameterType::STRING);
         }
+    }
+
+    /**
+     * A coluna da ação, ou a ação exibida quando o filtro pode achar um evento antigo (decisão 6C): "Alteração" deixa
+     * de achar os reclassificados, e as ações novas os acham.
+     */
+    private function acaoExibida(string $acao): string
+    {
+        $db = $this->getDatabase();
+
+        return \in_array($acao, [AcaoAuditada::ALTERACAO, ...AcaoExibida::RECLASSIFICAVEIS], true)
+            ? '(' . EventosAntigos::acao($db) . ')' : $db->quoteName('a.acao');
+    }
+
+    /**
+     * Os eventos do registro; no Histórico da prospecção, também a exceção antiga da fila esgotada, que só se gravou
+     * na criação da delegação.
+     */
+    private function doRegistro(string $contexto, int $registro): string
+    {
+        $db       = $this->getDatabase();
+        $proprios = '(' . $db->quoteName('a.contexto') . ' = :contexto AND '
+            . $db->quoteName('a.registro_id') . ' = :registro)';
+
+        if (!$this->getState('filter.historico') || $contexto !== AcaoExibida::CONTEXTO_DA_PROSPECCAO) {
+            return $proprios;
+        }
+
+        return '(' . $proprios . ' OR ' . EventosAntigos::excecaoDaProspeccao($db, $registro) . ')';
     }
 
     /**

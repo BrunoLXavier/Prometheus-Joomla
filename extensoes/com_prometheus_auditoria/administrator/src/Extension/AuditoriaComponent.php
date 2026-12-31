@@ -19,6 +19,7 @@ use Prometheus\Component\Auditoria\Administrator\Aplicacao\RegistrarMudancaDeSta
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\HistoricoDeStatusJoomla;
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\MapaDosBloqueios;
 use Prometheus\Component\Auditoria\Administrator\Infraestrutura\UltimoEventoJoomla;
+use Prometheus\Component\Auditoria\Administrator\Model\EventosAntigos;
 use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 use Psr\Container\ContainerInterface;
 
@@ -147,6 +148,7 @@ class AuditoriaComponent extends MVCComponent implements
         $itens = $modelo->getItems();
 
         foreach ($itens as $item) {
+            EventosAntigos::noHistorico($item, $event->getContexto());
             $item->motivo = MotivoNoHistorico::esconde($item, $usuario) ? '' : $item->motivo;
         }
 
