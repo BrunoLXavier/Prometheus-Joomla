@@ -116,6 +116,30 @@ abstract class ListaDasRegras extends ModeloDeLista
      */
     abstract protected function ampliar(QueryInterface $consulta): void;
 
+    /**
+     * @return  list<string>  Condições a mais no OR da busca, pelo nome que só existe traduzido no PHP (RI-06).
+     */
+    protected function buscaPeloNome(string $busca): array
+    {
+        return [];
+    }
+
+    /**
+     * @param   list<string>  $codigos  Os códigos achados pelo nome.
+     *
+     * @return  list<string>  "<expressão> IN (...)"; sem códigos, nada.
+     */
+    protected function dentre(string $expressao, array $codigos): array
+    {
+        if ($codigos === []) {
+            return [];
+        }
+
+        $db = $this->getDatabase();
+
+        return [$expressao . ' IN (' . implode(', ', array_map([$db, 'quote'], $codigos)) . ')'];
+    }
+
     private function buscar(QueryInterface $consulta): void
     {
         $busca = trim((string) $this->getState('filter.search'));
@@ -132,6 +156,8 @@ abstract class ListaDasRegras extends ModeloDeLista
             $partes[] = $db->quoteName($coluna) . ' LIKE :busca' . $i;
             $consulta->bind(':busca' . $i, $termo);
         }
+
+        $partes = [...$partes, ...$this->buscaPeloNome($busca)];
 
         $consulta->where('(' . implode(' OR ', $partes) . ')');
     }

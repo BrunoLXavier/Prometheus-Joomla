@@ -87,6 +87,7 @@ return new class () implements ServiceProviderInterface {
                     'OuveRequisitosDaTransicao.php', 'RequisitoDaTransicao.php', 'RequisitosDaTransicaoEvent.php',
                 ],
                 '/administrator/components/com_prometheus_delegacao/src/Infraestrutura' => ['IdiomaDoEmail.php'],
+                '/administrator/components/com_prometheus_regras/src/View'                => ['IdiomaDoNome.php'],
             ];
 
             /** Aviso de cada passo que falhou. */

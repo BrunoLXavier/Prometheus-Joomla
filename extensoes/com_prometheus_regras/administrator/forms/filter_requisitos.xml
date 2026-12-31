@@ -36,8 +36,8 @@
             default="a.codigo ASC"
             onchange="this.form.submit();"
             >
-            <option value="a.codigo ASC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_ASC</option>
-            <option value="a.codigo DESC">COM_PROMETHEUS_REGRAS_ORDEM_CODIGO_DESC</option>
+            <option value="a.codigo ASC">COM_PROMETHEUS_REGRAS_ORDEM_REQUISITO_ASC</option>
+            <option value="a.codigo DESC">COM_PROMETHEUS_REGRAS_ORDEM_REQUISITO_DESC</option>
             <option value="a.componente ASC">COM_PROMETHEUS_REGRAS_ORDEM_COMPONENTE_ASC</option>
             <option value="a.componente DESC">COM_PROMETHEUS_REGRAS_ORDEM_COMPONENTE_DESC</option>
             <option value="a.transicao_id ASC">COM_PROMETHEUS_REGRAS_ORDEM_TRANSICAO_ASC</option>

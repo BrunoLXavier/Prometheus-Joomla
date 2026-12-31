@@ -2,8 +2,8 @@
 
 namespace Prometheus\Component\Regras\Administrator\View\Parametros;
 
+use Prometheus\Component\Regras\Administrator\Model\IdiomaDoNome;
 use Prometheus\Component\Regras\Administrator\Model\ListaDasRegras as ModeloDaLista;
-use Prometheus\Component\Regras\Administrator\View\IdiomaDoNome;
 use Prometheus\Component\Regras\Administrator\View\ListaDasRegras;
 
 // phpcs:disable PSR1.Files.SideEffects
