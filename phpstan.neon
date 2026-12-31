@@ -21,6 +21,8 @@ parameters:
         # O override do menu da administração (tpl_prometheus_admin) lê o preset pelo MenusHelper e recebe o CssMenu.
         - vendor/joomla/joomla-cms/administrator/components/com_menus/src
         - vendor/joomla/joomla-cms/administrator/modules/mod_menu/src
+        # O override da lista de Usuários (tpl_prometheus_admin) lê os tipos da visão do com_users.
+        - vendor/joomla/joomla-cms/administrator/components/com_users/src
         - vendor/joomla/joomla-cms/libraries/vendor/joomla
         # A resposta do cliente HTTP do Joomla (Joomla\Http\Response) estende a do Laminas (senhas vazadas).
         - vendor/joomla/joomla-cms/libraries/vendor/laminas/laminas-diactoros/src
@@ -56,3 +58,18 @@ parameters:
                 - property.notFound
             paths:
                 - extensoes/tpl_prometheus_admin/html/mod_menu/default_submenu.php
+        # Exceções: os overrides das listas do núcleo (tpl_prometheus_admin, decisão 5B) são cópias do Joomla 6.2.2 em
+        # que só as datas mudam; o que o PHPStan aponta nelas é do original, e mexer nisso sujaria a comparação que se
+        # faz a cada versão do Joomla. Cada uma vale só para o arquivo e o tipo de aviso.
+        -
+            identifier: method.notFound
+            path: extensoes/tpl_prometheus_admin/html/com_privacy/requests/default.php
+        -
+            identifier: empty.property
+            path: extensoes/tpl_prometheus_admin/html/com_users/users/default.php
+        -
+            identifiers:
+                - class.notFound
+                - property.notFound
+                - variable.undefined
+            path: extensoes/tpl_prometheus_admin/html/com_scheduler/tasks/default.php
