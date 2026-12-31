@@ -135,6 +135,11 @@ class RegrasComponent extends MVCComponent implements
         }
     }
 
+    public function acertarUnidade(string $codigo, string $unidade): void
+    {
+        $this->container->get(SementeDosParametros::class)->acertarUnidade($codigo, $unidade);
+    }
+
     public function semearParametro(string $codigo, array $semente): void
     {
         $this->container->get(SementeDosParametros::class)->garantir($codigo, $semente);

@@ -83,8 +83,8 @@ final class SementeDasEmpresas
     private const UFS = ['ac', 'al', 'ap', 'am', 'ba', 'ce', 'df', 'es', 'go', 'ma', 'mt', 'ms', 'mg', 'pa', 'pb', 'pr',
         'pe', 'pi', 'rj', 'rn', 'rs', 'ro', 'rr', 'sc', 'sp', 'se', 'to'];
 
-    /** Parâmetro da RN-25: tipo, valor, regra e a chave do nome (RegrasService::semearParametro()). */
-    private const PARAMETRO = ['inteiro', '3', 'RN-25', 'COM_PROMETHEUS_EMPRESAS_PARAMETRO_ANOS_CLIENTE_NOVO'];
+    /** Parâmetro da RN-25: tipo, valor, regra, a chave do nome e a unidade (RegrasService::semearParametro()). */
+    private const PARAMETRO = ['inteiro', '3', 'RN-25', 'COM_PROMETHEUS_EMPRESAS_PARAMETRO_ANOS_CLIENTE_NOVO', 'anos'];
 
     /** @var array<string, Language> */
     private array $idiomas = [];
@@ -178,6 +178,9 @@ final class SementeDasEmpresas
             $this->regras->semearParametro(AnosDeClienteNovoJoomla::PARAMETRO, self::PARAMETRO);
             $this->marcar([$marca]);
         }
+
+        // A semente não muda o parâmetro já semeado: a unidade (decisão 8A) se acerta a cada instalação.
+        $this->regras->acertarUnidade(AnosDeClienteNovoJoomla::PARAMETRO, self::PARAMETRO[4]);
     }
 
     /**

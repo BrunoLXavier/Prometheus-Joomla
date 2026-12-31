@@ -44,6 +44,30 @@ class ParametroModel extends FichaDasRegras
     ];
 
     /**
+     * Unidade do parâmetro de tempo (UnidadeDoParametro) => chave do valor com a unidade, no plural do idioma
+     * (Text::plural(), com o _1 do singular), e a do nome da unidade ao lado do campo da Nova vigência (decisão 8A).
+     */
+    public const UNIDADES = [
+        'minutos' => ['COM_PROMETHEUS_REGRAS_VALOR_MINUTOS', 'COM_PROMETHEUS_REGRAS_UNIDADE_MINUTOS'],
+        'horas'   => ['COM_PROMETHEUS_REGRAS_VALOR_HORAS', 'COM_PROMETHEUS_REGRAS_UNIDADE_HORAS'],
+        'dias'    => ['COM_PROMETHEUS_REGRAS_VALOR_DIAS', 'COM_PROMETHEUS_REGRAS_UNIDADE_DIAS'],
+        'meses'   => ['COM_PROMETHEUS_REGRAS_VALOR_MESES', 'COM_PROMETHEUS_REGRAS_UNIDADE_MESES'],
+        'anos'    => ['COM_PROMETHEUS_REGRAS_VALOR_ANOS', 'COM_PROMETHEUS_REGRAS_UNIDADE_ANOS'],
+    ];
+
+    /**
+     * A unidade com que a tela mostra o valor: a gravada no parâmetro ou, sem ela, a do tipo (dias e minutos).
+     *
+     * @return  string|null  Chave de UNIDADES; null sem unidade (só o número).
+     */
+    public static function unidadeNaTela(?string $unidade, string $tipo): ?string
+    {
+        $unidade = $unidade !== null && $unidade !== '' ? $unidade : $tipo;
+
+        return isset(self::UNIDADES[$unidade]) ? $unidade : null;
+    }
+
+    /**
      * @param   array<string, mixed>  $data      Dados.
      * @param   bool                  $loadData  Carrega os dados no formulário.
      *
@@ -51,13 +75,20 @@ class ParametroModel extends FichaDasRegras
      */
     public function getForm($data = [], $loadData = true)
     {
-        $form = parent::getForm($data, $loadData);
-        $tipo = $this->tipo((int) ($data['id'] ?? $form->getValue('id')));
+        $form    = parent::getForm($data, $loadData);
+        $id      = (int) ($data['id'] ?? $form->getValue('id'));
+        $tipo    = $this->tipo($id);
+        $unidade = self::unidadeNaTela($this->unidade($id), $tipo);
 
         // A ajuda diz o formato do tipo; número se digita no formato do idioma.
         $form->setFieldAttribute('valor', 'description', self::TIPOS[$tipo][1] ?? self::TIPOS['texto'][1]);
         $texto = \in_array($tipo, ['texto', 'faixas', 'por_codigo', 'url_https'], true);
         $form->setFieldAttribute('valor', 'inputmode', $texto ? 'text' : 'decimal');
+
+        // O que se digita continua só o número; a unidade fica ao lado do campo.
+        if ($unidade !== null) {
+            $form->setFieldAttribute('valor', 'addonAfter', self::UNIDADES[$unidade][1]);
+        }
 
         return $form;
     }
@@ -91,7 +122,8 @@ class ParametroModel extends FichaDasRegras
     /**
      * @param   list<object>  $vigencias  As do parâmetro (vigencias()).
      * @param   string        $agora      Agora, em UTC, no formato do banco.
-     * @param   array{tipo: string, moeda: string|null}  $tipo  Do parâmetro: o valor sai como na tabela (layout valor).
+     * @param   array{tipo: string, moeda: string|null, unidade: string|null}  $tipo  Do parâmetro: o valor sai como na
+     *                                                                               tabela (layout valor).
      *
      * @return  Form|null  O formulário de cancelar, com as vigências que ainda não começaram; null se não há.
      */
@@ -137,6 +169,16 @@ class ParametroModel extends FichaDasRegras
         $tabela = $this->getTable();
 
         return $id > 0 && $tabela->load($id) ? (string) $tabela->tipo : 'texto';
+    }
+
+    /**
+     * @return  string|null  A unidade gravada no parâmetro (UnidadeDoParametro); null sem ela.
+     */
+    public function unidade(int $id): ?string
+    {
+        $tabela = $this->getTable();
+
+        return $id > 0 && $tabela->load($id) && $tabela->unidade !== null ? (string) $tabela->unidade : null;
     }
 
     /**

@@ -77,13 +77,13 @@ interface RegrasService
 
     /**
      * Semente de um parâmetro que outro componente lê (RF-REG-005; cada componente semeia os seus), com vigência
-     * desde agora. Idempotente pela vigência: parâmetro que já tem vigência fica como o Administrador o deixou.
+     * desde agora. Idempotente pela vigência: parâmetro que já tem vigência fica como o Administrador o deixou. A
+     * semente traz o tipo (inteiro, minutos, texto...), o valor como se grava, a regra de origem, a chave do nome, do
+     * idioma de quem semeia (COM_PROMETHEUS_<CAPACIDADE>_...), e, no parâmetro de tempo, a unidade (acertarUnidade()).
      *
-     * @param   string                                             $codigo   Código do parâmetro.
-     * @param   array{0: string, 1: string, 2: string, 3: string}  $semente  Tipo (inteiro, minutos, texto...), valor
-     *                                                                       como se grava, regra de origem e a chave
-     *                                                                       do nome, do idioma de quem semeia
-     *                                                                       (COM_PROMETHEUS_<CAPACIDADE>_...).
+     * @param   string                                                         $codigo   Código do parâmetro.
+     * @param   array{0: string, 1: string, 2: string, 3: string, 4?: string}  $semente  Tipo, valor, regra, nome e
+     *                                                                                   unidade.
      *
      * @throws  \RuntimeException  Parâmetro que não gravou.
      */
@@ -130,6 +130,17 @@ interface RegrasService
      * @param   string  $tipo    Tipo novo (TipoDoParametro: por exemplo url_https ou limitado).
      */
     public function acertarTipo(string $codigo, string $tipo): void;
+
+    /**
+     * Grava a unidade de um parâmetro de tempo (RD-07, decisão 8A), que a tela mostra junto do valor; a semente não
+     * muda o que já gravou, por isso o parâmetro já semeado a recebe por aqui. Idempotente e sem auditoria; a unidade
+     * que não existe, ou o parâmetro que não existe, vai ao log. Chamado a cada instalação pela semente do componente
+     * dono do parâmetro.
+     *
+     * @param   string  $codigo   Código do parâmetro.
+     * @param   string  $unidade  minutos, horas, dias, meses ou anos (UnidadeDoParametro).
+     */
+    public function acertarUnidade(string $codigo, string $unidade): void;
 
     /**
      * Marca o parâmetro como de vigência por ano civil, copiada para o ano seguinte pela rotina diária (RN-11, decisão

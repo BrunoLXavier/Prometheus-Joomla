@@ -55,7 +55,11 @@ class HtmlView extends FichaDasRegras
         $this->cancelamento = $model->formularioDoCancelamento(
             $this->vigencias,
             $this->agora,
-            ['tipo' => (string) $this->item->tipo, 'moeda' => $this->item->moeda]
+            [
+                'tipo'    => (string) $this->item->tipo,
+                'moeda'   => $this->item->moeda,
+                'unidade' => $this->item->unidade,
+            ]
         );
         $app = Factory::getApplication();
 

@@ -37,7 +37,10 @@ $item  = $visao->item;
             <dd>
                 <?php echo LayoutHelper::render(
                     'valor',
-                    ['valor' => $visao->valorDeHoje, 'tipo' => $item->tipo, 'moeda' => $item->moeda],
+                    [
+                        'valor' => $visao->valorDeHoje, 'tipo' => $item->tipo, 'moeda' => $item->moeda,
+                        'unidade' => $item->unidade,
+                    ],
                     __DIR__
                 ); ?>
             </dd>
