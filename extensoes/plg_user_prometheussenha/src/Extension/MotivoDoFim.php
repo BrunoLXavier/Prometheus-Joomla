@@ -14,7 +14,8 @@ use Joomla\CMS\Uri\Uri;
  * O motivo do fim da sessão até a página de entrada. Vai num cookie, não na sessão: o sinal automático que acha o prazo
  * vencido corre junto com outros pedidos da mesma página, e a sessão de visitante criada por um deles substitui a do
  * outro no navegador; além disso, a resposta da Ajax consome a fila de mensagens. O cookie só diz qual prazo venceu;
- * quem o forjar só vê a mensagem.
+ * quem o forjar só vê a mensagem. A leitura não o apaga, para que toda aba que volta à entrada mostre o motivo: ele se
+ * apaga quando a pessoa entra de novo ou sai pelo menu (apagar()), ou vence em uma hora.
  */
 final class MotivoDoFim
 {
@@ -32,9 +33,19 @@ final class MotivoDoFim
         $this->cookie($fim, time() + 3600);
     }
 
+    public function apagar(): void
+    {
+        if ($this->app->getInput()->cookie->getCmd(self::COOKIE, '') !== '') {
+            $this->cookie('', 1);
+        }
+    }
+
     /**
-     * Na primeira página aberta depois do fim. Nem o pedido da Ajax nem o redirecionamento que um fetch segue (o do
-     * keepalive vencido vai à página de entrada) a mostram, porque a resposta deles consumiria a mensagem.
+     * Em toda página de entrada da administração aberta enquanto o cookie vale. Nem o pedido da Ajax nem o
+     * redirecionamento que um fetch segue (o do keepalive vencido vai à página de entrada) a mostram, porque a resposta
+     * deles consumiria a mensagem; nem as tarefas `login` e `logout`, que redirecionam e levariam a mensagem na fila
+     * (a da entrada, para a sessão que entra). Outro POST de visitante (o Salvar de uma aba velha) desenha a entrada na
+     * mesma resposta: o núcleo troca a opção pelo com_login, que descarta a tarefa, e o motivo aparece.
      *
      * @param   \Closure(): ?int  $horas  O limite do dia, lido só quando é ele o motivo.
      */
@@ -42,14 +53,14 @@ final class MotivoDoFim
     {
         $entrada = $this->app->getInput();
         $fim     = $entrada->cookie->getCmd(self::COOKIE, '');
-        $pagina  = $entrada->server->getString('HTTP_SEC_FETCH_DEST', 'document') === 'document'
+        $pagina  = !\in_array($entrada->getCmd('task', ''), ['login', 'logout'], true)
+            && $entrada->server->getString('HTTP_SEC_FETCH_DEST', 'document') === 'document'
             && $entrada->getCmd('option', '') !== 'com_ajax';
 
         if (!$pagina || !\in_array($fim, ['dia', 'inatividade'], true)) {
             return;
         }
 
-        $this->cookie('', 1);
         $this->app->enqueueMessage($this->mensagem($fim, $horas), 'warning');
     }
 
