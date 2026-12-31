@@ -75,11 +75,13 @@ final class Senha extends CMSPlugin implements SubscriberInterface
     {
         $app = $this->getApplication();
 
-        if ($app instanceof CMSApplication) {
-            (new TempoDaSessao($app))->marcarEntrada();
+        if (!$app instanceof CMSApplication) {
+            return;
         }
 
-        if ($app instanceof CMSApplication && $app->isClient('administrator')) {
+        (new TempoDaSessao($app))->marcarEntrada();
+
+        if ($app->isClient('administrator')) {
             (new MotivoDoFim($app))->apagar();
         }
     }

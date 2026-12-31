@@ -43,7 +43,9 @@ final class MotivoDoFim
     /**
      * Em toda página de entrada da administração aberta enquanto o cookie vale. Nem o pedido da Ajax nem o
      * redirecionamento que um fetch segue (o do keepalive vencido vai à página de entrada) a mostram, porque a resposta
-     * deles consumiria a mensagem; nem o POST da entrada, que guardaria a mensagem na fila da sessão que entra.
+     * deles consumiria a mensagem; nem as tarefas `login` e `logout`, que redirecionam e levariam a mensagem na fila
+     * (a da entrada, para a sessão que entra). Outro POST de visitante (o Salvar de uma aba velha) desenha a entrada na
+     * mesma resposta: o núcleo troca a opção pelo com_login, que descarta a tarefa, e o motivo aparece.
      *
      * @param   \Closure(): ?int  $horas  O limite do dia, lido só quando é ele o motivo.
      */
@@ -51,7 +53,7 @@ final class MotivoDoFim
     {
         $entrada = $this->app->getInput();
         $fim     = $entrada->cookie->getCmd(self::COOKIE, '');
-        $pagina  = $entrada->getMethod() === 'GET'
+        $pagina  = !\in_array($entrada->getCmd('task', ''), ['login', 'logout'], true)
             && $entrada->server->getString('HTTP_SEC_FETCH_DEST', 'document') === 'document'
             && $entrada->getCmd('option', '') !== 'com_ajax';
 
