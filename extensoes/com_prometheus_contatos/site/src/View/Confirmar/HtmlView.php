@@ -6,9 +6,9 @@ use Joomla\CMS\Application\CMSWebApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormFactoryInterface;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 
 // phpcs:disable PSR1.Files.SideEffects
@@ -17,8 +17,8 @@ use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 
 /**
  * A página pública que confirma o pedido de privacidade (RS-21): o e-mail e o código, que o link do e-mail já traz; o
- * aviso de pedido confirmado; ou, no limite de tentativas, a hora em que o botão volta. O estado vem do controlador
- * pelo estado do usuário e vale uma vez.
+ * aviso de pedido confirmado; ou, no limite de tentativas, o dia e a hora em que o botão volta. O estado vem do
+ * controlador pelo estado do usuário e vale uma vez.
  */
 class HtmlView extends BaseHtmlView
 {
@@ -30,7 +30,7 @@ class HtmlView extends BaseHtmlView
 
     protected string $situacao = self::NORMAL;
 
-    /** A hora (no fuso do site) em que a próxima tentativa cabe no limite. */
+    /** O dia e a hora (no fuso do site) em que a próxima tentativa cabe no limite. */
     protected string $volta = '';
 
     public function display($tpl = null): void
@@ -50,7 +50,7 @@ class HtmlView extends BaseHtmlView
 
         if ($liberaEm !== '' && $liberaEm > Factory::getDate()->toSql()) {
             $this->situacao = self::NO_LIMITE;
-            $this->volta    = HTMLHelper::_('date', $liberaEm, 'H:i');
+            $this->volta    = DataNaTela::comHora($liberaEm);
         } else {
             $app->setUserState($estado . '.libera_em', null);
         }
