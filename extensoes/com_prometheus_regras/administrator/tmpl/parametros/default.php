@@ -28,7 +28,12 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
     <div class="main-card">
         <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
         <?php if (empty($this->items)) : ?>
-            <div class="alert alert-info"><?php echo Text::_('COM_PROMETHEUS_REGRAS_SEM_ITENS'); ?></div>
+            <?php $busca = trim((string) $this->state->get('filter.search')); ?>
+            <div class="alert alert-info">
+                <?php echo $busca === ''
+                    ? Text::_('COM_PROMETHEUS_REGRAS_SEM_ITENS')
+                    : Text::sprintf('COM_PROMETHEUS_REGRAS_SEM_PARAMETROS_NA_BUSCA', $this->escape($busca)); ?>
+            </div>
         <?php else : ?>
             <table class="table" id="parametroList">
                 <caption class="visually-hidden">
