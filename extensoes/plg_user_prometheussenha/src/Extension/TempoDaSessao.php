@@ -39,6 +39,9 @@ final class TempoDaSessao
     /** O plugin da Ajax que responde o aviso (consulta dos prazos e "Continuar conectado"). */
     public const PLUGIN_DO_AVISO = 'prometheussenha';
 
+    /** Opção da saída que encerra pelo prazo: o motivo fica para a entrada (Senha::aoSair()). */
+    public const FIM_PELO_PRAZO = 'prometheus_fim_pelo_prazo';
+
     /** Sinal de vida do bloqueio de edição (plg_system_prometheusbloqueio). */
     private const SINAL_DO_BLOQUEIO = 'prometheusbloqueio';
 
@@ -188,7 +191,7 @@ final class TempoDaSessao
      */
     private function encerrar(int $usuario, string $fim): void
     {
-        $this->app->logout($usuario);
+        $this->app->logout($usuario, [self::FIM_PELO_PRAZO => true]);
         (new MotivoDoFim($this->app))->gravar($fim);
 
         if (!$this->sinalSemUso()) {

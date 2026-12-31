@@ -5,6 +5,7 @@ namespace Prometheus\Plugin\User\Senha\Extension;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Event\User\AfterLogoutEvent;
 use Joomla\CMS\Event\User\BeforeSaveEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -37,6 +38,7 @@ final class Senha extends CMSPlugin implements SubscriberInterface
         return [
             'onUserBeforeSave'      => 'conferirSenha',
             'onUserAfterLogin'      => 'marcarEntrada',
+            'onUserAfterLogout'     => 'aoSair',
             'onAfterRoute'          => 'conferirSessao',
             'onBeforeCompileHead'   => 'publicarPrazos',
             'onAjaxPrometheussenha' => 'responderAoAviso',
@@ -75,6 +77,26 @@ final class Senha extends CMSPlugin implements SubscriberInterface
 
         if ($app instanceof CMSApplication) {
             (new TempoDaSessao($app))->marcarEntrada();
+        }
+
+        if ($app instanceof CMSApplication && $app->isClient('administrator')) {
+            (new MotivoDoFim($app))->apagar();
+        }
+    }
+
+    /**
+     * Quem sai pelo menu não vê na entrada o motivo de um fim anterior. O fim pelo prazo (TempoDaSessao::encerrar())
+     * também passa por aqui e grava o motivo logo depois.
+     */
+    public function aoSair(AfterLogoutEvent $event): void
+    {
+        $app = $this->getApplication();
+
+        if (
+            $app instanceof CMSApplication && $app->isClient('administrator')
+            && !isset($event->getOptions()[TempoDaSessao::FIM_PELO_PRAZO])
+        ) {
+            (new MotivoDoFim($app))->apagar();
         }
     }
 
