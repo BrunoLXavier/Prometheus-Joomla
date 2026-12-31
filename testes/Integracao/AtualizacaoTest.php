@@ -51,7 +51,7 @@ final class AtualizacaoTest extends TestCase
         'prometheus_regras_dispensa' => ['motivo_inativacao', 'checked_out', 'checked_out_time'],
     ];
 
-    /** As colunas que a atualização acrescenta, nulas nas linhas antigas (3.14, decisão 6C, 3.21 a 3.25, 3.32). */
+    /** As colunas que a atualização acrescenta, nulas nas linhas antigas (3.14, decisão 6C, 3.21 a 3.25, 3.32, 3.51). */
     private const NOVAS = [
         'prometheus_delegacao_delegacao'        => ['motivo_da_troca'],
         'prometheus_demandas_resposta_item'     => ['pontos_aderencia', 'pontos_area', 'pontos_natureza'],
@@ -63,8 +63,15 @@ final class AtualizacaoTest extends TestCase
             'valor_final_data_cotacao', 'tipo_evidencia_aceite', 'evidencia_aceite', 'data_decisao',
             'licoes_aprendidas', 'causa_nao_conversao', 'data_assinatura', 'numero_contrato',
             'responsavel_execucao_id', 'data_delegacao_execucao', 'observacoes'],
-        'prometheus_regras_parametro'           => ['renovacao_anual'],
+        'prometheus_regras_parametro'           => ['renovacao_anual', 'unidade'],
         'prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha'],
+    ];
+
+    /** A unidade que a semente grava nos parâmetros de tempo que já existiam (3.51, decisão 8A), pelo código. */
+    private const UNIDADE_PELA_SEMENTE = [
+        'bloqueio.expira_minutos' => 'minutos', 'sessao.horas_maximas' => 'horas', 'sessao.minutos_aviso' => 'minutos',
+        'privacidade.tentativas_minutos' => 'minutos', 'cliente.anos_cliente_novo' => 'anos',
+        'trilha_simplificada.prazo_maximo_meses' => 'meses',
     ];
 
     /**
@@ -258,12 +265,20 @@ final class AtualizacaoTest extends TestCase
         foreach (array_keys($foto['linhas']) as $chave) {
             foreach ($colunas as $coluna) {
                 self::assertSame(
-                    self::PADRAO_DAS_NOVAS[$tabela][$coluna] ?? null,
+                    $this->valorDaNova($tabela, $coluna, $foto['linhas'][$chave]),
                     $atuais[$chave][$coluna],
                     "{$tabela} #{$chave} {$coluna}"
                 );
             }
         }
+    }
+
+    /** @param   array<string, mixed>  $linha  A linha antiga, como na foto. */
+    private function valorDaNova(string $tabela, string $coluna, array $linha): ?string
+    {
+        return $tabela === 'prometheus_regras_parametro' && $coluna === 'unidade'
+            ? self::UNIDADE_PELA_SEMENTE[$linha['codigo']] ?? null
+            : self::PADRAO_DAS_NOVAS[$tabela][$coluna] ?? null;
     }
 
     /**
