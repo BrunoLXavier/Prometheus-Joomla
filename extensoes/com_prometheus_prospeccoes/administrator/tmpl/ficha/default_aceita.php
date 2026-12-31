@@ -5,6 +5,7 @@
 // phpcs:enable PSR1.Files.SideEffects
 
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 use Prometheus\Biblioteca\Joomla\Tela\Dica;
 use Prometheus\Component\Prospeccoes\Administrator\Extension\AceitaNaTela;
 
@@ -31,10 +32,11 @@ $janelas   = [
     'handoff'  => '',
 ];
 ?>
-<div class="alert alert-info d-flex gap-2" role="status">
-    <span class="icon-lock mt-1" aria-hidden="true"></span>
-    <span><?php echo Text::_('COM_PROMETHEUS_PROSPECCOES_ERRO_ACEITA_TRAVADA'); ?></span>
-</div>
+<?php echo LayoutHelper::render(
+    'travada',
+    [],
+    JPATH_ADMINISTRATOR . '/components/com_prometheus_prospeccoes/layouts'
+); ?>
 <section class="card mb-3<?php echo $concluido ? ' border-success border-2' : ''; ?>"
     aria-labelledby="prometheus-quadro">
     <div class="card-body">
