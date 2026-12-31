@@ -3,7 +3,6 @@
 namespace Prometheus\Component\Auditoria\Administrator\Model;
 
 use Joomla\Database\DatabaseInterface;
-use Joomla\Database\ParameterType;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Auditoria\AcaoExibida;
 
@@ -66,34 +65,12 @@ final class EventosAntigos
 
         return '(' . $db->quoteName('a.contexto') . ' = ' . $db->quote(AcaoExibida::CONTEXTO_DA_DELEGACAO)
             . ' AND ' . $db->quoteName('a.acao') . ' = ' . $db->quote(AcaoAuditada::CRIACAO)
+            . ' AND JSON_TYPE(JSON_EXTRACT(' . $depois . ', ' . $marca . ')) = ' . $db->quote('BOOLEAN')
             . ' AND JSON_UNQUOTE(JSON_EXTRACT(' . $depois . ', ' . $marca . ')) = ' . $db->quote('true')
             . ' AND ' . self::contemAsChaves($db, 'a.depois', AcaoExibida::CHAVES_DA_EXCECAO)
             . ' AND CAST(JSON_UNQUOTE(JSON_EXTRACT(' . $depois . ', ' . $db->quote('$.prospeccao_id') . '))'
             . ' AS UNSIGNED) = ' . $prospeccaoId
             . ' AND NOT EXISTS (' . $par . '))';
-    }
-
-    /**
-     * Se o evento é a criação antiga da exceção da fila esgotada, que o Histórico da prospecção lista.
-     */
-    public static function ehExcecaoAntiga(DatabaseInterface $db, \stdClass $evento): bool
-    {
-        $depois = (array) json_decode((string) $evento->depois, true);
-
-        if (!AcaoExibida::formaDaExcecao((string) $evento->contexto, (string) $evento->acao, $depois)) {
-            return false;
-        }
-
-        $id = (int) $evento->id;
-
-        return (int) $db->setQuery(
-            $db->createQuery()
-                ->select('COUNT(*)')
-                ->from($db->quoteName(EventosModel::TABELA, 'a'))
-                ->where($db->quoteName('a.id') . ' = :id')
-                ->where(self::excecaoDaProspeccao($db, (int) $depois['prospeccao_id']))
-                ->bind(':id', $id, ParameterType::INTEGER)
-        )->loadResult() > 0;
     }
 
     /**

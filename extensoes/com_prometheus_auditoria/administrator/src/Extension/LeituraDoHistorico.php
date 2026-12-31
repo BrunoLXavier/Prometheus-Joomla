@@ -5,11 +5,8 @@ namespace Prometheus\Component\Auditoria\Administrator\Extension;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\User\User;
-use Joomla\Database\DatabaseInterface;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
-use Prometheus\Biblioteca\Auditoria\AcaoExibida;
 use Prometheus\Biblioteca\Evento\LeituraDoRegistroEvent;
-use Prometheus\Component\Auditoria\Administrator\Model\EventosAntigos;
 use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
 use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 
@@ -77,24 +74,6 @@ final class LeituraDoHistorico
             return false;
         }
 
-        return self::permite($usuario, (string) $evento->contexto, (int) $evento->registro_id)
-            || self::daExcecaoAntiga($usuario, $evento);
-    }
-
-    /**
-     * A criação antiga da exceção da fila esgotada está no Histórico da prospecção (decisão 6C): abre para quem abre a
-     * ficha dela, como o evento que o 1.3.3 grava na prospecção.
-     */
-    private static function daExcecaoAntiga(User $usuario, \stdClass $evento): bool
-    {
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
-
-        if (!EventosAntigos::ehExcecaoAntiga($db, $evento)) {
-            return false;
-        }
-
-        $depois = (array) json_decode((string) $evento->depois, true);
-
-        return self::permite($usuario, AcaoExibida::CONTEXTO_DA_PROSPECCAO, (int) $depois['prospeccao_id']);
+        return self::permite($usuario, (string) $evento->contexto, (int) $evento->registro_id);
     }
 }
