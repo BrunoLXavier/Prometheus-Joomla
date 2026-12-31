@@ -1,6 +1,6 @@
 <?php
 
-namespace Prometheus\Component\Regras\Administrator\View;
+namespace Prometheus\Component\Regras\Administrator\Model;
 
 use Joomla\CMS\Factory;
 

@@ -8,9 +8,9 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Prometheus\Biblioteca\Evento\Contexto;
 use Prometheus\Component\Regras\Administrator\Extension\RegrasComponent;
+use Prometheus\Component\Regras\Administrator\Model\IdiomaDoNome;
 use Prometheus\Component\Regras\Administrator\Model\ParametroModel;
 use Prometheus\Component\Regras\Administrator\View\FichaDasRegras;
-use Prometheus\Component\Regras\Administrator\View\IdiomaDoNome;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
