@@ -104,9 +104,9 @@ final class SementeDasProspeccoes
 
     /**
      * Parâmetro => tipo, valor, regra de origem, a chave do nome e, no de tempo, a unidade
-     * (RegrasService::semearParametro()). Os valores são
-     * os do manual (D-28): Quente com 7 pontos ou mais; fator 1,0 até 60 dias, 0,8 até 120, 0,6 até 180 e 0,4 acima;
-     * cada resposta vale 0, 1 ou 2 pontos, pelo código dela (baixa, media, alta).
+     * (RegrasService::semearParametro()). Os valores são os do manual (D-28): Quente com 7 pontos ou mais; fator 1,0
+     * até 60 dias, 0,8 até 120, 0,6 até 180 e 0,4 acima; cada resposta vale 0, 1 ou 2 pontos, pelo código dela
+     * (baixa, media, alta).
      */
     private const PARAMETROS = [
         Temperatura::MINIMO_QUENTE => ['limitado', '7', 'RN-70', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_MINIMO_QUENTE'],
@@ -197,10 +197,10 @@ final class SementeDasProspeccoes
     /**
      * Os tipos que os parâmetros ganharam depois de semeados (decisão M24): o mínimo para Quente, número com limites
      * (a coluna da pontuação guarda até 99.999,999), e as faixas do fator de tempo, cujo limite por fator o leitor
-     * já confere. O serviço das Regras muda só o que cabe nas vigências e não repete o que já está certo; também a
-     * unidade do prazo da trilha simplificada (decisão 8A), que a tela mostra junto do valor. O ticket
-     * médio vale por ano civil (RN-11, decisão 7D): a marca, e a vigência da semente, se ninguém a mudou, termina em
-     * 31/12 do ano; uma vez só (anotado), para a vigência que alguém mudou não ir ao log a cada atualização.
+     * já confere. O serviço das Regras muda só o que cabe nas vigências e não repete o que já está certo. A unidade do
+     * prazo da trilha simplificada (decisão 8A) se grava a cada instalação, para a tela a mostrar junto do valor. O
+     * ticket médio vale por ano civil (RN-11, decisão 7D): a marca, e a vigência da semente, se ninguém a mudou,
+     * termina em 31/12 do ano; uma vez só (anotado), para a vigência que alguém mudou não ir ao log a cada atualização.
      *
      * @param   array<string, true>  $semeados
      */
