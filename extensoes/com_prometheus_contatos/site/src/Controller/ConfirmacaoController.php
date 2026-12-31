@@ -3,12 +3,12 @@
 namespace Prometheus\Component\Contatos\Site\Controller;
 
 use Joomla\CMS\Application\CMSWebApplicationInterface;
-use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\Utilities\IpHelper;
+use Prometheus\Biblioteca\Joomla\Campo\DataNaTela;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\PedidoDeConfirmacao;
 use Prometheus\Component\Contatos\Administrator\Aplicacao\ResultadoDaConfirmacao;
 use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
@@ -19,9 +19,9 @@ use Prometheus\Component\Contatos\Administrator\Extension\ContatosComponent;
 
 /**
  * "Confirmar o pedido" da página pública do pedido de privacidade (RS-21). Sem o token do formulário, recusa como o
- * núcleo. Toda recusa volta com a mesma mensagem, e a do limite com a hora para tentar de novo. Na recusa, o e-mail
- * digitado volta à página pelo estado do usuário, e o código pela URL, como veio no link do e-mail: o código não fica
- * na sessão. Nenhum dos dois vai para o log.
+ * núcleo. Toda recusa volta com a mesma mensagem, e a do limite com o dia e a hora para tentar de novo. Na recusa, o
+ * e-mail digitado volta à página pelo estado do usuário, e o código pela URL, como veio no link do e-mail: o código
+ * não fica na sessão. Nenhum dos dois vai para o log.
  */
 class ConfirmacaoController extends BaseController
 {
@@ -109,8 +109,9 @@ class ConfirmacaoController extends BaseController
             return [Text::_('COM_PROMETHEUS_CONTATOS_CONFIRMAR_RECUSA'), 'error'];
         }
 
-        $hora = HTMLHelper::_('date', $resultado->liberaEm->format('Y-m-d H:i:s'), 'H:i');
+        // Sempre com o dia: perto da meia-noite, só a hora seria lida como a do dia corrente.
+        $quando = DataNaTela::comHora($resultado->liberaEm);
 
-        return [Text::sprintf('COM_PROMETHEUS_CONTATOS_CONFIRMAR_RECUSA_ATE', $hora), 'warning'];
+        return [Text::sprintf('COM_PROMETHEUS_CONTATOS_CONFIRMAR_RECUSA_ATE', $quando), 'warning'];
     }
 }
