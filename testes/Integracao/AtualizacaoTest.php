@@ -63,7 +63,7 @@ final class AtualizacaoTest extends TestCase
             'valor_final_data_cotacao', 'tipo_evidencia_aceite', 'evidencia_aceite', 'data_decisao',
             'licoes_aprendidas', 'causa_nao_conversao', 'data_assinatura', 'numero_contrato',
             'responsavel_execucao_id', 'data_delegacao_execucao', 'observacoes'],
-        'prometheus_regras_parametro'           => ['renovacao_anual', 'unidade'],
+        'prometheus_regras_parametro'           => ['unidade', 'renovacao_anual'],
         'prometheus_regras_requisito_transicao' => ['dispensavel_pela_trilha'],
     ];
 
