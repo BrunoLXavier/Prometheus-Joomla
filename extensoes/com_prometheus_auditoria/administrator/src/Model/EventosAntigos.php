@@ -40,9 +40,9 @@ final class EventosAntigos
     }
 
     /**
-     * A condição da criação antiga da exceção da fila esgotada na prospecção: a forma da AcaoExibida::formaDaExcecao()
-     * e nenhum par gravado pelo 1.3.3 (o evento da prospecção do mesmo usuário, com a justificativa como motivo, até
-     * AcaoExibida::SEGUNDOS_DO_PAR antes ou depois).
+     * A condição da criação antiga da exceção da fila esgotada na prospecção: contexto da delegação, ação de criação,
+     * a marca booleana e as chaves de AcaoExibida::CHAVES_DA_EXCECAO, e nenhum par gravado pelo 1.3.3 (o evento da
+     * prospecção do mesmo usuário, com a justificativa como motivo, até AcaoExibida::SEGUNDOS_DO_PAR antes ou depois).
      */
     public static function excecaoDaProspeccao(DatabaseInterface $db, int $prospeccaoId): string
     {

@@ -68,19 +68,6 @@ final class AcaoExibida
     }
 
     /**
-     * Se o evento tem a forma da criação da exceção da fila esgotada. A forma não basta para dizer que é a antiga: a
-     * do 1.3.3 é igual e vem com o par na prospecção (SEGUNDOS_DO_PAR), que só o banco confere.
-     *
-     * @param   array<mixed>  $depois  Valores gravados depois.
-     */
-    public static function formaDaExcecao(string $contexto, string $acao, array $depois): bool
-    {
-        return $contexto === self::CONTEXTO_DA_DELEGACAO && $acao === AcaoAuditada::CRIACAO
-            && ($depois[self::MARCA_DA_EXCECAO] ?? null) === true
-            && array_diff(self::CHAVES_DA_EXCECAO, array_keys($depois)) === [];
-    }
-
-    /**
      * @param   array<mixed>  $antes   Valores antes.
      * @param   array<mixed>  $depois  Valores depois.
      * @param   list<string>  $chaves  As chaves esperadas, nem uma a mais nem a menos, dos dois lados.
