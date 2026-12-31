@@ -33,13 +33,16 @@ final class SementeDosContatos
         'assinatura_contrato'       => 'COM_PROMETHEUS_CONTATOS_SEMENTE_FINALIDADE_ASSINATURA',
     ];
 
-    /** Parâmetro => tipo, valor, regra de origem e a chave do nome (RegrasService::semearParametro()). */
+    /**
+     * Parâmetro => tipo, valor, regra de origem, a chave do nome e, no de tempo, a unidade
+     * (RegrasService::semearParametro()).
+     */
     private const PARAMETROS = [
         LimiteDaConfirmacaoJoomla::TENTATIVAS => [
             'positivo', '5', 'RS-21', 'COM_PROMETHEUS_CONTATOS_PARAMETRO_PRIVACIDADE_TENTATIVAS',
         ],
         LimiteDaConfirmacaoJoomla::MINUTOS    => [
-            'positivo', '15', 'RS-21', 'COM_PROMETHEUS_CONTATOS_PARAMETRO_PRIVACIDADE_MINUTOS',
+            'positivo', '15', 'RS-21', 'COM_PROMETHEUS_CONTATOS_PARAMETRO_PRIVACIDADE_MINUTOS', 'minutos',
         ],
     ];
 
@@ -113,6 +116,11 @@ final class SementeDosContatos
             if (!isset($semeados['parametro:' . $codigo])) {
                 $this->regras->semearParametro($codigo, $semente);
                 $this->marcas->marcar(['parametro:' . $codigo]);
+            }
+
+            // A semente não muda o parâmetro já semeado: a unidade (decisão 8A) se acerta a cada instalação.
+            if (isset($semente[4])) {
+                $this->regras->acertarUnidade($codigo, $semente[4]);
             }
         }
     }

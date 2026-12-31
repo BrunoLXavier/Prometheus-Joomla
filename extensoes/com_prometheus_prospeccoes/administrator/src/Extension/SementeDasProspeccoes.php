@@ -103,7 +103,8 @@ final class SementeDasProspeccoes
     ];
 
     /**
-     * Parâmetro => tipo, valor, regra de origem e a chave do nome (RegrasService::semearParametro()). Os valores são
+     * Parâmetro => tipo, valor, regra de origem, a chave do nome e, no de tempo, a unidade
+     * (RegrasService::semearParametro()). Os valores são
      * os do manual (D-28): Quente com 7 pontos ou mais; fator 1,0 até 60 dias, 0,8 até 120, 0,6 até 180 e 0,4 acima;
      * cada resposta vale 0, 1 ou 2 pontos, pelo código dela (baixa, media, alta).
      */
@@ -119,7 +120,7 @@ final class SementeDasProspeccoes
             'dinheiro', '200000.00', 'RN-67', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_TRILHA_VALOR_MAXIMO',
         ],
         Solucao::PRAZO_MAXIMO => [
-            'inteiro', '6', 'RN-67', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_TRILHA_PRAZO_MAXIMO',
+            'inteiro', '6', 'RN-67', 'COM_PROMETHEUS_PROSPECCOES_PARAMETRO_TRILHA_PRAZO_MAXIMO', 'meses',
         ],
         // O Administrador pode já ter criado este pelas Regras: a semente só dá a vigência a quem não tem nenhuma.
         Solucao::MINIMO_SEM_JUSTIFICATIVA => [
@@ -196,7 +197,8 @@ final class SementeDasProspeccoes
     /**
      * Os tipos que os parâmetros ganharam depois de semeados (decisão M24): o mínimo para Quente, número com limites
      * (a coluna da pontuação guarda até 99.999,999), e as faixas do fator de tempo, cujo limite por fator o leitor
-     * já confere. O serviço das Regras muda só o que cabe nas vigências e não repete o que já está certo. O ticket
+     * já confere. O serviço das Regras muda só o que cabe nas vigências e não repete o que já está certo; também a
+     * unidade do prazo da trilha simplificada (decisão 8A), que a tela mostra junto do valor. O ticket
      * médio vale por ano civil (RN-11, decisão 7D): a marca, e a vigência da semente, se ninguém a mudou, termina em
      * 31/12 do ano; uma vez só (anotado), para a vigência que alguém mudou não ir ao log a cada atualização.
      *
@@ -206,6 +208,7 @@ final class SementeDasProspeccoes
     {
         $regras->acertarTipo(Temperatura::MINIMO_QUENTE, 'limitado');
         $regras->acertarTipo(Temperatura::FATOR_TEMPO, 'faixas');
+        $regras->acertarUnidade(Solucao::PRAZO_MAXIMO, self::PARAMETROS[Solucao::PRAZO_MAXIMO][4]);
 
         if (!isset($semeados['renovacao:' . Solucao::TICKET])) {
             $regras->marcarRenovacaoAnual(Solucao::TICKET);
