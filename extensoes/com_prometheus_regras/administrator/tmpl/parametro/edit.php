@@ -18,7 +18,7 @@ use Prometheus\Biblioteca\Joomla\Tela\Dica;
 $item    = $this->item;
 $layouts = JPATH_ADMINISTRATOR . '/components/com_prometheus_regras/layouts';
 $acao    = Route::_('index.php?option=com_prometheus_regras&view=parametro&layout=edit&id=' . (int) $item->id);
-$tipo    = ['tipo' => $item->tipo, 'moeda' => $item->moeda];
+$tipo    = ['tipo' => $item->tipo, 'moeda' => $item->moeda, 'unidade' => $item->unidade];
 ?>
 <div class="main-card">
 <?php

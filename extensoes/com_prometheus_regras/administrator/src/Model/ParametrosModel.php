@@ -39,7 +39,7 @@ class ParametrosModel extends ListaDasRegras
         $agora = Factory::getDate()->toSql();
         $ativo = Situacao::Ativo->value;
 
-        $consulta->select($db->quoteName(['a.codigo', 'a.nome', 'a.regra', 'a.tipo', 'a.moeda']))
+        $consulta->select($db->quoteName(['a.codigo', 'a.nome', 'a.regra', 'a.tipo', 'a.moeda', 'a.unidade']))
             ->select($db->quoteName(['v.valor', 'v.inicio'], ['valor', 'desde']))
             ->select($db->quoteName(['p.valor', 'p.inicio'], ['proximo_valor', 'proximo_inicio']))
             ->join(

@@ -94,7 +94,9 @@ $this->getDocument()->getWebAssetManager()->useScript('table.columns');
                     $bloqueadoPorOutro = $item->checked_out && (int) $item->checked_out !== (int) $usuario->id;
                     $podeDesbloquear   = $usuario->authorise('core.manage', 'com_checkin') || !$bloqueadoPorOutro;
                     $nome              = Text::_($item->nome);
-                    $valor             = ['tipo' => $item->tipo, 'moeda' => $item->moeda];
+                    $valor             = [
+                        'tipo' => $item->tipo, 'moeda' => $item->moeda, 'unidade' => $item->unidade,
+                    ];
                     ?>
                     <tr class="d-block d-md-table-row" data-prometheus-nome="<?php echo $this->escape($nome); ?>">
                         <td class="d-block d-md-table-cell text-md-center">
