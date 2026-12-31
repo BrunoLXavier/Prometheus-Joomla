@@ -53,7 +53,7 @@ final class CsvDaTrilha
                 HTMLHelper::_('date', $evento->criado, 'Y-m-d H:i:s'),
                 Rotulos::quem($evento->quem, (int) $evento->usuario_id),
                 (string) $evento->usuario_id,
-                Rotulos::acao($evento->acao),
+                Rotulos::acaoDoEvento($evento),
                 Rotulos::registro($evento->contexto, (int) $evento->registro_id),
                 $evento->contexto,
                 (string) $evento->motivo,

@@ -8,6 +8,7 @@ use Joomla\CMS\User\User;
 use Prometheus\Biblioteca\Auditoria\AcaoAuditada;
 use Prometheus\Biblioteca\Evento\LeituraDoRegistroEvent;
 use Prometheus\Component\Auditoria\Administrator\Model\EventosModel;
+use Prometheus\Component\Auditoria\Administrator\Model\Rotulos;
 
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
@@ -69,7 +70,10 @@ final class LeituraDoHistorico
 
         $fora = [...EventosModel::FORA_DO_HISTORICO, ...self::SO_NA_TRILHA];
 
-        return !\in_array((string) $evento->acao, $fora, true)
-            && self::permite($usuario, (string) $evento->contexto, (int) $evento->registro_id);
+        if (\in_array(Rotulos::codigoExibido($evento), $fora, true)) {
+            return false;
+        }
+
+        return self::permite($usuario, (string) $evento->contexto, (int) $evento->registro_id);
     }
 }
