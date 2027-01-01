@@ -31,9 +31,7 @@
   };
 
   // Depois do calendário, que trata o mesmo evento no próprio campo.
-  const conferir = (evento) => {
-    const entrada = evento.target;
-
+  const conferir = (entrada) => {
     if (!(entrada instanceof HTMLInputElement) || !entrada.matches(SELETOR)) {
       return;
     }
@@ -48,8 +46,17 @@
   // O calendário regrava o data-alt-value no blur do próprio campo; o focusout chega depois, mas a ordem entre os
   // dois muda de navegador para navegador: o setTimeout põe a conferência depois do blur, em qualquer um. No input,
   // o ouvinte do campo (o do calendário) já roda antes deste, que está no document.
-  document.addEventListener('input', conferir);
-  document.addEventListener('focusout', (evento) => setTimeout(() => conferir(evento), 0));
+  document.addEventListener('input', (evento) => conferir(evento.target));
+  document.addEventListener('focusout', (evento) => setTimeout(() => conferir(evento.target), 0));
+
+  // O calendário também regrava o data-alt-value ao fechar a janela do mês, sem input nem focusout depois, e o envio
+  // levaria o dia do estouro (31/02 gravado como 03/03): a última conferência é no envio, na captura, antes do onSubmit
+  // do calendário, que está no próprio formulário.
+  document.addEventListener('submit', (evento) => {
+    if (evento.target instanceof HTMLFormElement) {
+      evento.target.querySelectorAll(SELETOR).forEach(conferir);
+    }
+  }, true);
 
   // O calendário só se monta no DOMContentLoaded e, montado, reescreveria o digitado: ele volta no load.
   window.addEventListener('load', () => {
