@@ -65,7 +65,7 @@ trait JanelasDaFicha
             'dados'     => $this->comDados(array_keys(DadosDaProspeccao::de($this->item, $this->prospeccao))),
             'etapa'     => $this->etapaFeita($entrada->getCmd('etapa', '')),
             'aba'       => $this->abaVizinha($entrada->getCmd('aba', '')),
-            'dispensar' => $this->dispensa($entrada->getInt('requisito')),
+            'dispensar' => $this->dispensa($entrada->getInt('requisito', 0)),
             'excecao'   => $this->foraDoQuadro(),
             'encerramento' => $this->encerramento(),
             'handoff'   => $this->janelaDoHandoff(),
